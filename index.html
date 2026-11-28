@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoneyTRIO">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=3.145">
+<link rel="stylesheet" href="estilo.css?v=3.146">
 <link rel="stylesheet" href="assistone/assistone-visual.css?v=1.2.1">
 </head>
 <body>
@@ -685,8 +685,8 @@ const I18n = {
 const t = (k, v) => I18n.t(k, v);
 
 </script>
-<script src="textos/frases-en.js?v=3.145"></script>
-<script src="textos/frases-es.js?v=3.145"></script>
+<script src="textos/frases-en.js?v=3.146"></script>
+<script src="textos/frases-es.js?v=3.146"></script>
 <script>
 /* =========================================================
    MoneyTRIO — o resto da tradução
@@ -7722,7 +7722,7 @@ const Importador = {
 };
 
 </script>
-<script src="textos/mudancas.js?v=3.145"></script>
+<script src="textos/mudancas.js?v=3.146"></script>
 <script>
 /* =========================================================
    MoneyTrio — versão e histórico de mudanças
@@ -22451,7 +22451,7 @@ function viewTDeclaracoes(){
   let h = '<div class="card-head"><h1>' + (pt ? 'Declarações' : 'Tax returns') + '</h1>' +
     '<div class="f-actions" style="margin:0"><button class="btn sm" data-acao="tx-dec-manual">' + (pt ? 'Digitar' : 'Type in') + '</button>' +
     '<button class="btn primary sm" data-acao="tx-importar" data-ajuda="declaracao-importar">📄 ' + (pt ? 'Importar PDF' : 'Import PDF') + '</button></div></div>' +
-    '<input type="file" id="txArquivo" accept=".pdf,image/*" multiple class="hidden">';
+    '<input type="file" id="txArquivo" accept=".pdf,.dec,.DEC,image/*" multiple class="hidden">';
   if(!l.length){
     h += '<div class="card"><p class="small" style="margin-top:0">' + (pt
       ? 'Onde achar o PDF: no programa do IRPF, abra a declaração entregue e use <b>Imprimir → Declaração</b> (salvar como PDF); o <b>recibo de entrega</b> sai em Imprimir → Recibo. Escolha os dois de uma vez — da declaração vêm os números, do recibo vem o número do recibo. No site "Meu Imposto de Renda" também dá para baixar as cópias.'
@@ -22503,7 +22503,10 @@ function abrirDeclaracao(d, nova){
   txDec = Object.assign({fontes: [], pagamentos: []}, d || {});
   $('#assetModalTitle').textContent = nova ? (pt ? 'Conferir a declaração lida' : 'Check the return') : (pt ? 'Declaração ' + (txDec.exercicio || '') : 'Return ' + (txDec.exercicio || ''));
   let h = '';
-  if(nova) h += '<div class="aviso-box"><p class="small">' + (txDec.achados
+  if(nova && txDec.origem === 'dec') h += '<div class="aviso-box"><p class="small">' + (pt   /* 3.146: do arquivo .DEC (à mão ou pelo robô) */
+    ? 'Li o arquivo da declaração: ' + (txDec.itensBens || []).length + ' bens' + (txDec.somaConfere ? ' (a soma confere com o total da Receita)' : '') + '. Os números do resumo (imposto, restituição) não vêm deste arquivo: preencha se quiser.'
+    : 'Read the return file: ' + (txDec.itensBens || []).length + ' assets' + (txDec.somaConfere ? ' (the sum matches the official total)' : '') + '. Summary figures (tax, refund) are not in this file: fill them in if you like.') + '</p></div>';
+  else if(nova) h += '<div class="aviso-box"><p class="small">' + (txDec.achados
     ? (pt ? 'Li ' + txDec.achados + ' dos 7 números principais. Confira cada um com o PDF e complete o que ficou em branco antes de salvar.'
           : 'Read ' + txDec.achados + ' of 7 key figures. Check and complete before saving.')
     : (pt ? 'Não achei os números neste arquivo — preencha à mão com o PDF ao lado.' : 'Could not read the figures — fill them in.')) + '</p></div>';
@@ -22618,6 +22621,11 @@ async function importarDeclaracao(arquivos){
     const arq = lista[k];
     Fundo.passo('declaracao', (pt ? 'Lendo ' : 'Reading ') + arq.name + (lista.length > 1 ? ' (' + (k + 1) + '/' + lista.length + ')' : '') + '…', k / lista.length);
     try{
+      /* 3.146: o arquivo .DEC do programa da Receita (texto de largura fixa) — modulos/irpf-dec.js, as mesmas posições do robô */
+      if(/\.dec$/i.test(arq.name || '') && window.IrpfDec){
+        const t = new TextDecoder('iso-8859-1').decode(await arq.arrayBuffer());
+        if(IrpfDec.eh(t)){ lidas.push(IrpfDec.paraApp(IrpfDec.ler(t))); continue; }
+      }
       let texto = '';
       if(/^image\//.test(arq.type)) texto = await Ocr.texto(arq, () => {});
       /* PDF lido pela posição na página: rótulo e valor na mesma linha */
@@ -30382,7 +30390,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/cartoes.js?v=1.4.2"></script>
 <script src="modulos/cartao-foto.js?v=1.0.0"></script>
 <script src="modulos/contraparte.js?v=1.0.1"></script>
-<script src="modulos/declaracao-escolhas.js?v=1.1.1"></script>
+<script src="modulos/declaracao-escolhas.js?v=1.2.0"></script>
 <script src="modulos/origem.js?v=1.1.1"></script>
 <script src="modulos/apelido.js?v=1.1.0"></script>
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
@@ -30417,7 +30425,8 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/recebi-dinheiro.js?v=1.0.0"></script>
 <script src="modulos/canhotos.js?v=1.4.1"></script>
 <script src="modulos/rachai.js?v=1.1.1"></script>
-<script src="modulos/comprovantes.js?v=1.7.0"></script>
+<script src="modulos/comprovantes.js?v=1.7.1"></script>
+<script src="modulos/irpf-dec.js?v=1.0.0"></script>
 <script src="modulos/compra-itens.js?v=1.0.0"></script>
 <script src="modulos/conta-servicos.js?v=1.0.0"></script>
 <script src="modulos/consumo.js?v=1.0.0"></script>

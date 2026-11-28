@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.1.1 · 27/Nov/2026
+   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.2.0 · 28/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (leitura por texto, como já era; nada de IA)
      Ao importar a declaração (FiscalONE → Declarações), antes de salvar, uma lista de escolhas, cada uma com uma frase:
@@ -31,6 +31,15 @@
      [ ] Pagamentos que parecem conta fixa (escola, plano de saúde) → compromisso em Custos, com o valor anual ÷ 12.
      A linha "A declaração de <ano+1> já começa com N bens, N dependentes e N fontes desta" (Tax: baseProxima).
      Tudo o que nasce daqui fica no cofre RESERVADO (escopo 'reservado'); a visão da casa não vê nada disso.
+     1.2.0 (3.146, pedido do dono: "confirmar o que entra no patrimônio, e aprender com isso"):
+     · A declaração também vem do arquivo .DEC (modulos/irpf-dec.js: o escolhido à mão e o do robô): o ticker e a quantidade
+       vêm prontos (b.ticker, b.qtd) e valem antes do palpite pela descrição.
+     · Quem vem marcado: o NOVO vem marcado; o que já existe fica como era (patrimônio sem liquidez: "atualizar" marcado; carteira:
+       "já existe — atualizar?" desmarcado = Pular); vem DESMARCADO a conta pequena (grupo 06 até R$ 1.000: o banco já traz) e o que a pessoa já recusou.
+     · A decisão de cada item fica guardada (ST.tax.decisoesBens, no cofre reservado como o resto do FiscalONE), pela chave
+       ticker ou grupo + descrição normalizada: marcado = "entra"; desmarcado quando vinha marcado (ou já tinha decisão) = "não
+       quero no patrimônio". No ano seguinte a decisão guardada manda; os recusados aparecem juntos em "Você não quis no
+       patrimônio" (fechado, dá para marcar de novo).
    API (window.DeclEscolhas)
      html(d) · ler() · aplicar(d, escolhas) → resumo · conferir(d) → {saude:{dec, app, so*}, educacao:{…}}
      posicoes(d) → {lista (a do ImportarPosicoes, com bem e dono), conferir: [bens sem tipo]} · budget(d) · baseProxima(d)
@@ -60,15 +69,33 @@
   function lerDolar() { var f = document.getElementById('deDolar'); if (!f) return dolar(); return Number(String(f.value || '').replace(',', '.')) || 0; }
   function dolar() { return typeof Mercado !== 'undefined' && Mercado.cambio && Mercado.cambio.USD ? Number(Mercado.cambio.USD.p) || 0 : 0; }
   function decRef(b) { return b.grupo + '.' + b.codigo + '|' + N(b.desc).slice(0, 40); }
+  /* 1.2.0 (3.146): a decisão de cada item ("entra" | "nao"), pela chave ticker ou grupo + descrição normalizada */
+  function chaveDec(b) { return b.ticker ? 'T:' + N(b.ticker) : b.grupo + '|' + N(b.desc).slice(0, 60); }
+  function decisoes() { if (typeof ST === 'undefined' || !ST) return {}; ST.tax = ST.tax || {}; return (ST.tax.decisoesBens = ST.tax.decisoesBens || {}); }
+  function decisao(b) { return decisoes()[chaveDec(b)] || ''; }
+  function pequena(b) { return b.grupo === '06' && (b.depois || 0) <= 1000; }
+  /* marcado de saída: a decisão guardada manda; senão o novo vem marcado e a conta pequena não */
+  function marcaInicial(b, padrao) { var dc = decisao(b); return dc ? dc === 'entra' : (padrao && !pequena(b)); }
+  function guardar(b, marcado, padrao) {
+    var k = chaveDec(b), o = decisoes();
+    if (marcado) o[k] = 'entra'; else if (padrao || o[k]) o[k] = 'nao';
+  }
+  /* os recusados vão juntos, fechados, embaixo: "Você não quis no patrimônio" */
+  function separar(itens, html, bemDe) {
+    var sim = [], nao = [];
+    itens.forEach(function (x, k) { (decisao(bemDe(x)) === 'nao' ? nao : sim).push(html(x, k)); });
+    return sim.join('') + (nao.length ? '<li class="dec-nao-li"><details class="dec-nao"><summary class="small">' + esc(tr('Você não quis no patrimônio (', 'You did not want in net worth (', 'No quisiste en el patrimonio (') + nao.length + ')') +
+      '</summary><ul class="dec-bens">' + nao.join('') + '</ul></details></li>' : '');
+  }
   /* o bem líquido da declaração no formato do importar-posicoes (null = não sabe o tipo: fica para conferir) */
   function posicaoDe(b, d, usd) {
     var desc = String(b.desc || '').replace(/\s+/g, ' ').trim(), ex = fora(b), cod = b.grupo + '.' + b.codigo, v = b.depois;
     var exe = d.exercicio || (d.anoCalendario + 1), data = (d.anoCalendario || exe - 1) + '-12-31';
     var nota = tr('da declaração ', 'from the return ') + exe, emUsd = function (x) { return usd ? Math.round(x / usd * 100) / 100 : 0; };
     var notaUsd = nota + tr(' · custo em R$ da declaração: ', ' · cost in R$ on the return: ') + fmt(v) + (usd ? tr(' (dólar de 31/12: ', ' (dollar on 31/12: ') + String(usd).replace('.', ',') + ')' : '');
-    var primeira = desc.split(' ')[0] || '', q = qtdDe(desc);
+    var primeira = desc.split(' ')[0] || '', q = b.qtd > 0 ? b.qtd : qtdDe(desc);
     if (cod === '03.01' || cod === '07.99') {
-      var m = cod === '07.99' ? (/\(ETF\s+([A-Z0-9.]{1,8})\)/i.exec(desc) || /\bETF\s+([A-Z][A-Z0-9.]{1,7})\b/.exec(desc)) : /^\S+\s+([A-Z][A-Z0-9.]{0,7})\s+-\s+/.exec(desc);
+      var m = b.ticker ? [b.ticker, b.ticker] : cod === '07.99' ? (/\(ETF\s+([A-Z0-9.]{1,8})\)/i.exec(desc) || /\bETF\s+([A-Z][A-Z0-9.]{1,7})\b/.exec(desc)) : /^\S+\s+([A-Z][A-Z0-9.]{0,7})\s+-\s+/.exec(desc);
       if (!m || !(q > 0)) return null;
       var nome = desc.replace(/^\S+\s+/, '').replace(/\s*-?\s*QTDE?\s*E?\s*:?\s*[\d.,]+.*$/i, '').replace(/^[A-Z0-9.]+\s+-\s+/, '').replace(/^ETF\s*\([^)]*\)\s*-?\s*/i, '').trim();
       if (ex) return { ticker: m[1], nome: nome, tipo: cod === '07.99' ? 'etf-us' : 'acao-us', inst: primeira, qtd: q, pm: emUsd(v / q), moeda: 'USD', data: data, notas: notaUsd };
@@ -133,21 +160,21 @@
 
   /* a lista das posições (redesenhada quando o dólar de 31/12 muda) */
   function listaPos(ps, casa) {
-    return '<ul class="dec-bens dec-pos">' + ps.lista.map(function (x, k) {
+    return '<ul class="dec-bens dec-pos">' + separar(ps.lista, function (x, k) {
             var it = x.item || {}, nome = it.tipo !== 'caixa' && it.ticker && it.nome && it.ticker !== it.nome ? it.ticker + ' · ' + it.nome : (it.nome || it.ticker || '');
             var qt = it.qtd && it.tipo !== 'caixa' && it.qtd !== 1 ? ' · ' + String(it.qtd).replace('.', ',') + tr(' un.', ' units') : '';
             var aviso = x.problema ? ' <span style="color:var(--down)">' + esc(x.problema) + '</span>' : x.jaExiste ? ' <span style="color:var(--warn)">' + esc(tr('já existe: ', 'already there: ') + x.jaExiste + tr(' — atualizar?', ' — update?')) + '</span>' : '';
             var donos = '<select class="de-pos-dono" data-k="' + k + '" aria-label="' + esc(tr('De quem é', 'Whose')) + '"><option value="">' + esc(tr('de quem é: titular', 'whose: holder')) + '</option>' + casa.map(function (p) { return '<option value="' + esc(p.id) + '"' + (x.dono === p.id ? ' selected' : '') + '>' + esc(tr('de quem é: ', 'whose: ') + Pessoas.rotulo(p)) + '</option>'; }).join('') + '</select>';
             return '<li><label class="linha-check small"><input type="checkbox" class="de-pos" data-k="' + k + '"' + (x.marcado ? ' checked' : '') + (x.problema ? ' disabled' : '') + '> <span>' + esc(nome) +
               ' <span class="muted">' + esc(((TIPOS[it.tipo] || {}).curto || it.tipo || '') + qt) + '</span> · <b>' + fmt(x.bem.depois) + '</b>' + aviso + '</span></label>' + donos + '</li>';
-          }).join('') + '</ul>';
+          }, function (x) { return x.bem; }) + '</ul>';
   }
   var API = {
     bens: function (d) {
       return (d.itensBens || []).map(function (b, i) {
         var tp = tipoIliq(b); if (!tp || !(b.depois > 0)) return null;
         var ja = window.PatrimonioIliquido ? PatrimonioIliquido.lista().find(function (x) { return N(x.nome) === N(nomeBem(b)) || (x.decRef && x.decRef === b.grupo + '.' + b.codigo + '|' + N(b.desc).slice(0, 40)); }) : null;
-        return { i: i, b: b, tipo: tp, nome: nomeBem(b), ja: ja };
+        return { i: i, b: b, tipo: tp, nome: nomeBem(b), ja: ja, marcado: ja ? decisao(b) !== 'nao' : marcaInicial(b, true) };
       }).filter(Boolean);
     },
     liquidos: function (d) { return (d.itensBens || []).filter(function (b) { return !tipoIliq(b) && b.depois > 0; }); },
@@ -164,7 +191,8 @@
         if (fora(b) && !(usd > 0)) x.problema = tr('falta o dólar de 31/12 (o campo acima)', 'the 31/12 dollar rate is missing (field above)');
         var ja = x.item && !x.problema ? jaNaCarteira(x.item, b) : null;
         if (ja && !x.jaExiste) x.jaExiste = (ja.ticker || ja.nome) + (ja.inst ? ' · ' + ja.inst : '');
-        x.marcado = !x.problema && !x.jaExiste;
+        x.padrao = !x.problema && !x.jaExiste;   /* 1.2.0: o que viria marcado sem decisão guardada */
+        x.marcado = !x.problema && !x.jaExiste && marcaInicial(b, true);   /* já na carteira: "atualizar?" desmarcado (Pular), como era */
         if (x.item && !x.problema) { x.item.decRef = decRef(b); if (b.cnpj) x.item.cnpj = b.cnpj; x.item.escopo = 'reservado'; }
         x.bem = b; x.dono = donoDe(b.desc, d);
         return x;
@@ -199,16 +227,16 @@
       var exe = d.exercicio || (d.anoCalendario ? d.anoCalendario + 1 : new Date().getFullYear());
       var h = '<div class="card dec-esc"><div class="card-head"><h3>' + esc(tr('O que fazer com esta declaração', 'What to do with this return')) + '</h3></div>';
       h += '<label class="linha-check"><input type="checkbox" id="deBens"' + (bens.length ? ' checked' : ' disabled') + '> <span><b>' + esc(tr('Atualizar o patrimônio com os Bens e Direitos de 31/12', 'Update net worth with the assets at 31/12')) + '</b><br><span class="small muted">' +
-        esc(tr('Imóvel e veículo entram como patrimônio sem liquidez. Os que já existem são atualizados; os novos, você confirma um a um.', 'Property and vehicles go in as non-liquid assets. Existing ones are updated; you confirm each new one.')) + '</span></span></label>';
+        esc(tr('Imóvel e veículo entram como patrimônio sem liquidez. Os novos já vêm marcados e os que já existem são atualizados: desmarque o que não quer no patrimônio (o app lembra no ano que vem).', 'Property and vehicles go in as non-liquid assets. Existing ones are updated; you confirm each new one.')) + '</span></span></label>';
       if (bens.length) {
-        h += '<ul class="dec-bens">' + bens.map(function (x) {
+        h += '<ul class="dec-bens">' + separar(bens, function (x) {
           var donos = '<select class="de-dono" data-i="' + x.i + '"><option value="">' + esc(tr('de quem é', 'whose')) + '</option>' + casa.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(Pessoas.rotulo(p)) + '</option>'; }).join('') + '</select>';
           var dv = div.length && x.tipo === 'imovel' ? '<select class="de-div" data-i="' + x.i + '"><option value="">' + esc(tr('sem dívida', 'no debt')) + '</option>' + div.map(function (v, k) {
             var auto = /financ|caixa|habita/i.test(v.desc) && /financ|caixa|habita|minha casa/i.test(x.b.desc);
             return '<option value="' + k + '"' + (auto ? ' selected' : '') + '>' + esc(String(v.desc).slice(0, 40) + ' · ' + fmt(v.depois)) + '</option>'; }).join('') + '</select>' : '';
-          return '<li><label class="linha-check small"><input type="checkbox" class="de-bem" data-i="' + x.i + '"' + (x.ja ? ' checked' : '') + '> ' + esc(x.nome) + ' · <b>' + fmt(x.b.depois) + '</b> ' +
-            '<span class="muted">' + esc(x.ja ? tr('(já existe: atualizar)', '(exists: update)') : tr('(novo: confirme)', '(new: confirm)')) + '</span></label>' + donos + dv + '</li>';
-        }).join('') + '</ul>';
+          return '<li><label class="linha-check small"><input type="checkbox" class="de-bem" data-i="' + x.i + '"' + (x.marcado ? ' checked' : '') + '> ' + esc(x.nome) + ' · <b>' + fmt(x.b.depois) + '</b> ' +
+            '<span class="muted">' + esc(x.ja ? tr('(já existe: atualizar)', '(exists: update)', '(ya existe: actualizar)') : tr('(novo)', '(new)', '(nuevo)')) + '</span></label>' + donos + dv + '</li>';
+        }, function (x) { return x.b; }) + '</ul>';
       }
       /* 3.70: InvestifyONE — a carteira com os investimentos de 31/12 */
       var ps = API.posicoes(d, dolar()), ano = d.anoCalendario || (exe - 1);
@@ -257,7 +285,9 @@
         var i = c.dataset.i, dn = q('.de-dono[data-i="' + i + '"]'), dv = q('.de-div[data-i="' + i + '"]');
         bens.push({ i: Number(i), dono: dn ? dn.value : '', divida: dv && dv.value !== '' ? Number(dv.value) : null });
       });
-      return { bens: q('#deBens') && q('#deBens').checked ? bens : [], rest: !!(q('#deRest') && q('#deRest').checked), restData: (q('#deRestData') || {}).value || '',
+      /* 1.2.0: o estado de cada bem (marcado ou não), para guardar a decisão */
+      var todosBens = q('#deBens') && q('#deBens').checked ? Array.prototype.map.call(document.querySelectorAll('.de-bem'), function (c) { return { i: Number(c.dataset.i), ok: c.checked }; }) : [];
+      return { todosBens: todosBens, bens: q('#deBens') && q('#deBens').checked ? bens : [], rest: !!(q('#deRest') && q('#deRest').checked), restData: (q('#deRestData') || {}).value || '',
         pagar: !!(q('#dePagar') && q('#dePagar').checked), quotas: Number((q('#deQuotas') || {}).value) || 1, conf: !!(q('#deConf') && q('#deConf').checked),
         /* 3.70 */
         usd: lerDolar(),
@@ -269,6 +299,8 @@
     aplicar: function (d, e) {
       if (!e) return null;
       var r = { bens: 0, novos: 0, rest: false, quotas: 0, conf: null }, todos = API.bens(d);
+      /* 1.2.0 (3.146): guarda a decisão de cada bem mostrado (o app lembra no ano que vem) */
+      (e.todosBens || []).forEach(function (s0) { var x = todos.find(function (t) { return t.i === s0.i; }); if (x) guardar(x.b, s0.ok, x.ja ? true : !pequena(x.b)); });
       e.bens.forEach(function (sel) {
         var x = todos.find(function (t) { return t.i === sel.i; }); if (!x || !window.PatrimonioIliquido) return;
         var p = sel.dono && window.Pessoas ? Pessoas.porId(sel.dono) : null, dv = sel.divida != null ? (d.dividas || [])[sel.divida] : null;
@@ -298,7 +330,7 @@
       r.pos = 0; r.deps = 0; r.fontes = 0; r.comps = 0;
       if (e.pos && window.ImportarPosicoes) {
         var ps = API.posicoes(d, e.usd).lista;
-        e.pos.forEach(function (s) { var x = ps[s.k]; if (!x) return; x.marcado = s.ok && !x.problema; if (x.marcado && x.item) {
+        e.pos.forEach(function (s) { var x = ps[s.k]; if (!x) return; if (!x.problema) guardar(x.bem, s.ok, x.padrao && !pequena(x.bem)); x.marcado = s.ok && !x.problema; if (x.marcado && x.item) {
           var p = s.dono && window.Pessoas ? Pessoas.porId(s.dono) : null; if (p) { x.item.dono = Pessoas.rotulo(p); x.item.donoId = p.id; } } });
         /* "já existe: atualizar?" marcado: atualiza a posição que existe (valor de 31/12), não cria outra */
         ps.forEach(function (x) { if (!x.marcado || !x.jaExiste || !x.item) return; var ja = jaNaCarteira(x.item, x.bem); if (!ja) return;
@@ -361,6 +393,6 @@
     var c = document.getElementById('dePos'); if (c && ps.lista.some(function (x) { return x.marcado; })) c.checked = true;
   });
 
-  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.1.1', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); } } });
+  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.2.0', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); } } });
   window.DeclEscolhas = API;
 })();

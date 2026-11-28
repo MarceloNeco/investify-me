@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.145 · 28/Nov/2026
+   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.146 · 28/Nov/2026
    ---------------------------------------------------------------------
    Mesmo esquema do textos/frases-en.js: a chave é a frase em português, o valor é a frase em espanhol. O que não estiver
    aqui aparece em INGLÊS (FRASES_EN). O espanhol ainda é ESCONDIDO: só o interruptor de teste ?lang=es liga, e ele
@@ -8,6 +8,11 @@
    Carregado ANTES do código do app (é uma const global).
    ===================================================================== */
 const FRASES_ES = {
+  /* 3.146 */
+  'A declaração do IR pelo arquivo da Receita, e o app lembra o que você escolheu':'La declaración de la renta desde el archivo oficial, y la app recuerda lo que elegiste',
+  '📄 FiscalONE → Importar declaração agora aceita o arquivo .DEC do programa da Receita (o mesmo que o robô lê quando você manda a declaração por e-mail). Os bens, os pagamentos, os rendimentos e os dependentes vêm certinhos, sem nenhum CPF.':'📄 FiscalONE → Importar declaración ahora acepta el archivo .DEC del programa de la Receita (el mismo que lee el robot cuando envías la declaración por correo). Los bienes, los pagos, los ingresos y los dependientes llegan exactos, sin ningún CPF.',
+  '📥 Quando o robô recebe a sua declaração, o 📥 mostra "Chegou a sua declaração do IR": [Ver e confirmar] abre a mesma conferência. Nada entra sozinho.':'📥 Cuando el robot recibe tu declaración, el 📥 muestra "Llegó tu declaración de la renta": [Ver y confirmar] abre la misma revisión. Nada entra solo.',
+  '☑️ Na conferência, o que é novo já vem marcado; a conta encerrada e a conta pequena que o banco já traz vêm desmarcadas. O que você desmarcar o app lembra no ano que vem, em "Você não quis no patrimônio" (dá para mudar).':'☑️ En la revisión, lo nuevo ya viene marcado; la cuenta cerrada y la cuenta pequeña que el banco ya trae vienen desmarcadas. Lo que desmarques la app lo recuerda el año que viene, en "No quisiste en el patrimonio" (se puede cambiar).',
   /* 3.145 */
   'Dados para abrir arquivos com senha numa tela só':'Datos para abrir archivos con contraseña en una sola pantalla',
   '🔑 Configurações → "Dados para abrir arquivos com senha": [Abrir] leva à tela nova, a mesma em todos os apps da SolverONE. Cadastre CPF, CNPJ, CEP ou data de nascimento uma vez e o robô da família abre sozinho os PDF, Excel e ZIP com senha. Só o responsável da família cadastra; o número inteiro nunca volta para a tela.':'🔑 Ajustes → "Datos para abrir archivos con contraseña": [Abrir] lleva a la pantalla nueva, la misma en todas las apps de SolverONE. Registra una vez el CPF, CNPJ, CEP o la fecha de nacimiento y el robot de la familia abre solo los PDF, Excel y ZIP con contraseña. Solo el responsable de la familia los registra; el número entero nunca vuelve a la pantalla.',
