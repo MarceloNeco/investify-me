@@ -49,7 +49,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     const ap = s1.il.find((x) => x.id === 'il1');
     ok(ap && ap.valor === 123456 && s1.il.some((x) => /CARRO EXEMPLO/.test(x.nome)) && s1.dec === 1, 'o imóvel que existia foi atualizado (R$ 123.456) e o carro entrou; a declaração ficou guardada');
     const l = s1.lotes[0] || {}, nc = Object.keys(l.criados || {}).reduce((s, k) => s + l.criados[k].length, 0);
-    ok(s1.lotes.length === 1 && l.rotulo === 'Declaração do IR 2026' && (l.alterados.patrimonio_iliquido || []).length === 1 && (l.criados['tax.declaracoes'] || []).length === 1 && nc >= 2,
+    ok(s1.lotes.length === 1 && l.rotulo === 'declaracao:2026' && (l.alterados.patrimonio_iliquido || []).length === 1 && (l.criados['tax.declaracoes'] || []).length === 1 && nc >= 2,
       'um lote "Declaração do IR 2026": ' + nc + ' criados e 1 atualizado (com a cópia de antes)');
     ok(/Dá para desfazer por 7 dias em Carteira → Importações\./.test(await toasts()), 'o aviso depois de salvar: "Dá para desfazer por 7 dias em Carteira → Importações."');
 
@@ -90,7 +90,9 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     ok(!restoEn.length, 'ES: nada sobrou em inglês nessa tela' + (restoEn.length ? ': ' + restoEn.join(' | ') : ''));
     await p.click('#assetModalBody [data-acao="tx-dec-salvar"]'); await p.waitForTimeout(300); await p.evaluate(() => fechar('genModal'));
     await p.evaluate(() => { abrirApp('investify'); irPara('carteira'); render(); });
-    ok(/Importaciones/.test(await p.evaluate(() => (document.querySelector('.imp-cartao') || {}).textContent || '')) && /Deshacer importación/.test(await p.evaluate(() => document.querySelector('.imp-cartao').textContent)), 'ES: o cartão "Importaciones" [Deshacer importación]');
+    const cES = await p.evaluate(() => (document.querySelector('.imp-cartao') || {}).textContent || '');
+    ok(/Importaciones/.test(cES) && /Deshacer importación/.test(cES) && /Declaración de la renta 2026/.test(cES), 'ES: o cartão "Importaciones", o lote "Declaración de la renta 2026" [Deshacer importación]');
+    ok(/Declaración guardada\./.test(await toasts()) && /Se puede deshacer durante 7 días en Cartera → Importaciones\./.test(await toasts()), 'ES: o aviso depois de salvar em espanhol');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= 391), '390 px: sem rolagem para o lado');
     ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros.join(' | ') : ''));
   } catch (e) { falhas++; console.log('  ✗ FALHOU: ' + (e && e.stack || e)); }

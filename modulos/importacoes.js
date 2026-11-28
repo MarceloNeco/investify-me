@@ -13,7 +13,7 @@
      · ST.importacoes = [{id, em, rotulo, criados: {col: [id]}, alterados: {col: [item antes]}, desfeitoEm?}], coleção reservada
        (a cópia de antes é do cofre do chefe: quem vê "Só a casa" nem recebe).
    API (window.Importacoes)
-     antes(rotulo) → foto · depois(foto) → lote | null · lista() (os de 7 dias) · desfazer(id) → {apagados, voltaram}
+     antes(rotulo: 'declaracao:<ano>' ou um texto) → foto · depois(foto) → lote | null · lista() (os de 7 dias) · desfazer(id) → {apagados, voltaram}
    PONTOS QUE USA
      investify.carteira.topo · ações imp-desfazer
    ===================================================================== */
@@ -80,6 +80,8 @@
     return r;
   }
   function lista() { return lista0().filter(vivo).slice().reverse(); }
+  /* o nome do lote no idioma de quem olha ("declaracao:2026" → "Declaração do IR 2026") */
+  function nome(l) { var m = /^declaracao:(\d{4})$/.exec(l.rotulo || ''); return m ? tr('Declaração do IR ', 'Tax return ', 'Declaración de la renta ') + m[1] : String(l.rotulo || ''); }
 
   /* ---------- Carteira → Importações ---------- */
   function cartao() {
@@ -90,7 +92,7 @@
         'Lo que entró de una vez se puede deshacer durante 7 días: solo vuelve atrás lo que la importación creó o cambió.')) + '</p>' +
       l.map(function (x) {
         var nc = conta(x.criados), na = conta(x.alterados), fim = new Date(Date.parse(x.em) + DIAS * 86400000).toISOString().slice(0, 10);
-        return '<div class="mini-linha small imp-lote" data-id="' + esc(x.id) + '"><span><b>' + esc(x.rotulo) + '</b> · ' + esc(I18n.data(x.em.slice(0, 10))) + '<br><span class="muted">' +
+        return '<div class="mini-linha small imp-lote" data-id="' + esc(x.id) + '"><span><b>' + esc(nome(x)) + '</b> · ' + esc(I18n.data(x.em.slice(0, 10))) + '<br><span class="muted">' +
           esc(nc + (nc === 1 ? tr(' criado, ', ' created, ', ' creado, ') : tr(' criados, ', ' created, ', ' creados, ')) + na +
             (na === 1 ? tr(' atualizado', ' updated', ' actualizado') : tr(' atualizados', ' updated', ' actualizados')) + tr(' · dá para desfazer até ', ' · can be undone until ', ' · se puede deshacer hasta ') + I18n.data(fim)) +
           '</span></span><button type="button" class="btn sm" data-acao="imp-desfazer" data-id="' + esc(x.id) + '">' + esc(tr('Desfazer importação', 'Undo import', 'Deshacer importación')) + '</button></div>';
@@ -103,9 +105,10 @@
     acoes: {
       'imp-desfazer': function (el) {
         var x = lista0().find(function (l) { return l.id === el.dataset.id; }); if (!x) return;
-        if (!confirm(tr('Desfazer "' + x.rotulo + '"? Sai o que essa importação criou e volta como estava o que ela mudou. O resto fica como está.',
-          'Undo "' + x.rotulo + '"? What this import created is removed and what it changed goes back. Everything else stays.',
-          '¿Deshacer "' + x.rotulo + '"? Se quita lo que esta importación creó y vuelve como estaba lo que cambió. Lo demás queda igual.'))) return;
+        var nm = nome(x);
+        if (!confirm(tr('Desfazer "' + nm + '"? Sai o que essa importação criou e volta como estava o que ela mudou. O resto fica como está.',
+          'Undo "' + nm + '"? What this import created is removed and what it changed goes back. Everything else stays.',
+          '¿Deshacer "' + nm + '"? Se quita lo que esta importación creó y vuelve como estaba lo que cambió. Lo demás queda igual.'))) return;
         var r = desfazer(x.id); if (!r) return;
         if (typeof Store !== 'undefined') Store.salvar(); if (typeof render === 'function') render();
         toast('↩️ ' + tr('Importação desfeita: ', 'Import undone: ', 'Importación deshecha: ') + r.apagados + tr(' itens saíram, ', ' items removed, ', ' elementos quitados, ') + r.voltaram +

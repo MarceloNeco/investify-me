@@ -22604,7 +22604,7 @@ function salvarDeclaracaoTela(){
   delete d._propostas;
   const escolhasDec = window.DeclEscolhas ? DeclEscolhas.ler() : null;   /* 3.65 */
   /* 3.147: a importação vira um lote que dá para desfazer por 7 dias (Carteira → Importações, modulos/importacoes.js) */
-  const fotoImp = window.Importacoes ? Importacoes.antes((pt ? 'Declaração do IR ' : 'Tax return ') + d.exercicio) : null;
+  const fotoImp = window.Importacoes ? Importacoes.antes('declaracao:' + d.exercicio) : null;   /* o nome sai no idioma de quem olha */
   Tax.salvarDeclaracao(d);
   const resDec = escolhasDec ? DeclEscolhas.aplicar(d, escolhasDec) : null;
   let n = 0;
@@ -22612,10 +22612,11 @@ function salvarDeclaracaoTela(){
   Gasto._idx = null;
   const lote = fotoImp ? Importacoes.depois(fotoImp) : null;
   Store.salvar(); fechar('assetModal'); render();
-  toast((pt ? 'Declaração guardada.' : 'Return saved.') + (n ? (pt ? ' ' + n + ' lançamento' + (n > 1 ? 's' : '') + ' no BudgetONE.' : ' ' + n + ' entries in BudgetONE.') : '') +
-    (resDec && (resDec.bens + resDec.novos) ? (pt ? ' Patrimônio: ' : ' Net worth: ') + (resDec.bens + resDec.novos) + (pt ? ' bem(ns).' : ' asset(s).') : '') +
-    (resDec && resDec.rest ? (pt ? ' Restituição prevista.' : ' Refund expected.') : '') + (resDec && resDec.quotas ? (pt ? ' Imposto em ' + resDec.quotas + ' compromisso(s).' : ' Tax as commitments.') : '') +
-    (lote ? (pt ? ' Dá para desfazer por 7 dias em Carteira → Importações.' : ' You can undo it for 7 days in Portfolio → Imports.') : ''));
+  const T = (p, e, s) => pt ? p : (I18n.atual === 'es' ? s : e);   /* 3.147: o aviso também em espanhol */
+  toast(T('Declaração guardada.', 'Return saved.', 'Declaración guardada.') + (n ? T(' ' + n + ' lançamento' + (n > 1 ? 's' : '') + ' no BudgetONE.', ' ' + n + ' entries in BudgetONE.', ' ' + n + ' movimiento' + (n > 1 ? 's' : '') + ' en el BudgetONE.') : '') +
+    (resDec && (resDec.bens + resDec.novos) ? T(' Patrimônio: ', ' Net worth: ', ' Patrimonio: ') + (resDec.bens + resDec.novos) + T(' bem(ns).', ' asset(s).', ' bien(es).') : '') +
+    (resDec && resDec.rest ? T(' Restituição prevista.', ' Refund expected.', ' Devolución prevista.') : '') + (resDec && resDec.quotas ? T(' Imposto em ' + resDec.quotas + ' compromisso(s).', ' Tax as commitments.', ' Impuesto en ' + resDec.quotas + ' compromiso(s).') : '') +
+    (lote ? T(' Dá para desfazer por 7 dias em Carteira → Importações.', ' You can undo it for 7 days in Portfolio → Imports.', ' Se puede deshacer durante 7 días en Cartera → Importaciones.') : ''));
   if(resDec && resDec.conf) DeclEscolhas.mostrarConferencia(resDec.conf);
 }
 
