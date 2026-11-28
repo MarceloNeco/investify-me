@@ -28783,7 +28783,10 @@ function temaDoAparelho(){ return window.matchMedia && matchMedia('(prefers-colo
 function aplicarTema(){
   ST.config = ST.config || {};
   if(ST.config.temaEscolhido === undefined) ST.config.temaEscolhido = ST.tema === 'light';
+  /* o tema mudou desde a última vez, no mesmo estado (não foi um estado novo que chegou da nuvem): foi escolha */
+  if(aplicarTema.st === ST && ST.tema !== aplicarTema.ultimo) ST.config.temaEscolhido = true;
   if(!ST.config.temaEscolhido) ST.tema = temaDoAparelho();
+  aplicarTema.st = ST; aplicarTema.ultimo = ST.tema;
   if(!aplicarTema.ouvindo && window.matchMedia){
     aplicarTema.ouvindo = true;
     const mq = matchMedia('(prefers-color-scheme: light)'), muda = () => { if(!ST.config.temaEscolhido) aplicarTema(); };

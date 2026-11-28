@@ -560,10 +560,12 @@ html.sem-animacao .mt-bg .mt-sheen{display:none}
 html:not(.sem-fundo) .sidenav{background:var(--card)}
 /* e o texto que ficava solto sobre a tela (o rodapé, a frase do Início, a explicação embaixo do título, a linha do "Colar print")
    ganha uma placa de cartão: as setas e as linhas da cena nunca ficam atrás de letra miúda */
-html:not(.sem-fundo) :is(.hub-pe, .hub-frase, .footer, .view > p.muted, .view > .row > .muted, .pc-topo){
+html:not(.sem-fundo) :is(.hub-pe, .footer, .view > p.muted, .view > .row > .muted, .pc-topo){
   background:var(--card); border-radius:12px; padding:6px 10px;
 }
-html:not(.sem-fundo) :is(.hub-pe, .hub-frase){width:fit-content; margin-left:auto; margin-right:auto}
+html:not(.sem-fundo) .hub-pe{width:fit-content; margin-left:auto; margin-right:auto}
+/* a frase do Início fica no lugar de sempre (o passeio do AssistONE recorta o topo dela): no Pérola, só a cor mais forte */
+html[data-theme="light"]:not(.sem-fundo) .hub-frase{color:var(--txt)}
 
 /* cartões levemente translúcidos, para o fundo aparecer sem atrapalhar a leitura */
 :root{
