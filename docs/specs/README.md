@@ -1,0 +1,24 @@
+# Especificações do MoneyTRIO (`docs/specs/`)
+
+Fichas no formato SolverONE (`rootify-one/docs/specs/sdd-solverone.md`, seção 4). Toda mudança de comportamento começa pela
+ficha da unidade que ela toca; o dono dá o "pode" na ficha e só depois vem o código com teste. Ainda não é a extração do app
+inteiro: entram aqui só as unidades mexidas desde a diretriz (28/Nov/2026).
+
+## Unidades
+| Unidade | Ficha | Estado | Versão base | Data |
+|---|---|---|---|---|
+| Fundo animado (`modulos/fundo-animado.js`) | [fundo-animado.md](fundo-animado.md) | extraída (aguarda o "pode") | 3.148 | 28/Nov/2026 |
+| Tema Joia/Pérola (`index.html` `aplicarTema()`, `estilo.css`) | [tema.md](tema.md) | extraída (aguarda o "pode") | 3.148 | 28/Nov/2026 |
+| AssistONE (`assistone/`, `modulos/assist-hermes.js`, objeto `AssistOne`) | — | unidade de outra conversa (ASSISTONE): sem ficha aqui | — | — |
+
+Também: [PERGUNTAS.md](PERGUNTAS.md) (lacunas para o dono) e [RASTREABILIDADE.md](RASTREABILIDADE.md) (arquivo → regra → teste).
+
+## Legenda
+- 🟢 confirmada no código (arquivo e função)
+- 🟡 inferida (diz de onde)
+- 🔴 lacuna: virou pergunta em PERGUNTAS.md
+
+## Estados da ficha
+- **extraída**: escrita a partir do código, ainda sem o "pode" do dono
+- **aprovada pelo dono (data)**: o dono deu o "pode"
+- **desatualizada**: o código mudou e a ficha ainda não acompanhou
