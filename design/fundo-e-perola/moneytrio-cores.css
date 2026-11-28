@@ -1,0 +1,25 @@
+/* MoneyTRIO · cores do tema escuro (Joia) e do tema claro (Perola).
+   Todas as variaveis comecam com --mt- para nao bater com o que o app ja tem.
+   Escuro = padrao. Troque com <html data-theme="light"> ou data-theme="perola". */
+:root,[data-theme="dark"],[data-theme="joia"]{
+  --mt-bg:#0B0E14; --mt-sheet:#121620; --mt-card:#1A1F2B; --mt-line:#2A3140;
+  --mt-tx:#EDEFF4; --mt-mu:#A3ABBD;
+  --mt-gold:#D9B573; --mt-goldtx:#E8C98E; --mt-goldt:rgba(217,181,115,.12); --mt-goldl:rgba(217,181,115,.38);
+  --mt-focus:#F0D9A8; --mt-scrim:rgba(4,6,10,.62); --mt-btn:#D9B573; --mt-btntx:#1B1407;
+  --mt-trio:#D1498F; --mt-c1:#3B8BEB; --mt-c2:#34C795; --mt-c3:#EE9A2E;
+  /* fundo */
+  --mt-fundo:linear-gradient(180deg,#0B0F16,#080A10);
+  --mt-verde-linha:rgba(125,205,175,.26); --mt-verde-seta:#46BE91;
+}
+[data-theme="light"],[data-theme="perola"]{
+  --mt-bg:#F3EEE3; --mt-sheet:#F6EFDF; --mt-sheetg:linear-gradient(180deg,#FBF7EC 0%,#F2E9D4 100%);
+  --mt-card:#F6EFDF; --mt-acard:#FFFFFF; --mt-tile:#FCF9F2; --mt-line:#E2D6BB;
+  --mt-tx:#1E2430; --mt-mu:#585C6A;
+  --mt-pearl:#C79A3E; --mt-pearltx:#7C5A14;
+  --mt-focus:#2F6FD6; --mt-scrim:rgba(30,36,48,.36); --mt-btn:#1E2430; --mt-btntx:#FFFFFF;
+  --mt-trio:#B0306F; --mt-c1:#1F5FB8; --mt-c2:#13795A; --mt-c3:#B15F00;
+  /* fundo perola: gradiente creme -> champanhe */
+  --mt-fundo:linear-gradient(135deg,#FBF7EC 0%,#F3EAD6 52%,#EADCBC 100%);
+  --mt-perola-grad:linear-gradient(135deg,#FBF7EC,#EADCBC);
+  --mt-ouro-linha:rgba(168,124,40,.34); --mt-ouro-seta:#CEA038;
+}

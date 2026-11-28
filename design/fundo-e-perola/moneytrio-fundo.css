@@ -1,0 +1,94 @@
+/* MoneyTRIO · fundo animado (joia/escuro e perola/claro)
+   Como usar: coloque o HTML de moneytrio-fundo.html logo depois de <body>, carregue este CSS e o moneytrio-fundo.js.
+   O tema vem de <html data-theme="dark|joia"> (escuro) ou <html data-theme="light|perola"> (claro). */
+.mt-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
+.mt-scene{position:absolute;inset:0;overflow:hidden;display:none}
+.mt-stage{position:absolute;left:0;top:0;transform-origin:0 0;transform:translate(var(--mt-x,0px),var(--mt-y,0px)) scale(var(--mt-s,1))}
+/* escuro e o padrao */
+html .mt-bg{background:linear-gradient(180deg,#0B0F16,#080A10)}
+html[data-theme="light"] .mt-bg,html[data-theme="perola"] .mt-bg{background:linear-gradient(135deg,#FBF7EC 0%,#F3EAD6 52%,#EADCBC 100%)}
+@media (min-width:701px){
+  :root .mt-dark-desk,
+  html[data-theme="dark"] .mt-dark-desk,html[data-theme="joia"] .mt-dark-desk{display:block}
+  html[data-theme="light"] .mt-dark-desk,html[data-theme="perola"] .mt-dark-desk{display:none}
+  html[data-theme="light"] .mt-pearl-desk,html[data-theme="perola"] .mt-pearl-desk{display:block}
+}
+@media (max-width:700px){
+  :root .mt-dark-mob,
+  html[data-theme="dark"] .mt-dark-mob,html[data-theme="joia"] .mt-dark-mob{display:block}
+  html[data-theme="light"] .mt-dark-mob,html[data-theme="perola"] .mt-dark-mob{display:none}
+  html[data-theme="light"] .mt-pearl-mob,html[data-theme="perola"] .mt-pearl-mob{display:block}
+}
+/* o conteudo do app precisa ter fundo transparente para o fundo aparecer */
+
+@keyframes aoBob {
+  0% { transform: translateY(0) }
+  50% { transform: translateY(-10px) }
+  100% { transform: translateY(0) }
+}
+@keyframes aoShadow {
+  0% { transform: scale(1); opacity: .55 }
+  50% { transform: scale(.7); opacity: .28 }
+  100% { transform: scale(1); opacity: .55 }
+}
+@keyframes aoSpinA {
+  0% { transform: rotateY(0deg) scale(1) }
+  45% { transform: rotateY(330deg) scale(1.24) }
+  100% { transform: rotateY(720deg) scale(1) }
+}
+@keyframes aoSpinB {
+  0% { transform: rotateY(0deg) scale(1) }
+  45% { transform: rotateY(330deg) scale(1.24) }
+  100% { transform: rotateY(720deg) scale(1) }
+}
+@keyframes mtRise {
+  0% { transform: translateY(0); opacity: .6 }
+  50% { transform: translateY(-26px); opacity: 1 }
+  100% { transform: translateY(0); opacity: .6 }
+}
+@keyframes mtDraw {
+  0% { stroke-dashoffset: var(--L); opacity: 1 }
+  55% { stroke-dashoffset: 0; opacity: 1 }
+  88% { stroke-dashoffset: 0; opacity: 1 }
+  100% { stroke-dashoffset: 0; opacity: 0 }
+}
+@keyframes mtSway {
+  0% { transform: rotate(-2.5deg) }
+  50% { transform: rotate(2.5deg) }
+  100% { transform: rotate(-2.5deg) }
+}
+@keyframes mtBar {
+  0% { transform: scaleY(.88) }
+  50% { transform: scaleY(1.04) }
+  100% { transform: scaleY(.88) }
+}
+@keyframes mtDust {
+  0% { transform: translate(0, 0); opacity: 0 }
+  15% { opacity: .85 }
+  85% { opacity: .5 }
+  100% { transform: translate(14px, -130px); opacity: 0 }
+}
+@keyframes mtGlow {
+  0% { opacity: .55; transform: scale(1) }
+  50% { opacity: 1; transform: scale(1.08) }
+  100% { opacity: .55; transform: scale(1) }
+}
+@keyframes mtSheen {
+  0% { transform: translateX(-120%) skewX(-18deg); opacity: 0 }
+  14% { opacity: 1 }
+  46% { opacity: 1 }
+  60% { transform: translateX(300%) skewX(-18deg); opacity: 0 }
+  100% { transform: translateX(300%) skewX(-18deg); opacity: 0 }
+}
+@keyframes mtGear {
+  0% { transform: rotate(0deg) }
+  100% { transform: rotate(360deg) }
+}
+
+/* movimento reduzido: tudo fica parado e o brilho some */
+@media (prefers-reduced-motion: reduce){
+  .mt-bg *{animation:none !important}
+  .mt-bg .mt-sheen{display:none}
+}
+/* aba escondida: pausa */
+html[data-hidden="1"] .mt-bg *{animation-play-state:paused !important}
