@@ -8,7 +8,10 @@
 const MUDANCAS = [
   {v:'3.147', d:'2026-11-28', t:'Desfazer uma importação por 7 dias', itens:[
     '↩️ Carteira → Importações: o que entrou de uma vez (a declaração do IR, à mão ou pelo robô) pode ser desfeito por 7 dias. Só o que a importação criou sai, e o que ela mudou volta como era (o valor, o custo e a quantidade de antes). O resto do app fica como está.',
-    '🇪🇸 A conferência da declaração do IR agora também em espanhol.'
+    '🇪🇸 A conferência da declaração do IR agora também em espanhol.',
+    '🔑 Configurações → "Dados para abrir arquivos com senha": o cartão aberto mostra a lista nova, mascarada (ex.: "Empresa Exemplo · CNPJ ···00"), com [Abrir] para adicionar ou apagar. Sem nada: "Nada cadastrado ainda".',
+    '🧹 Quando a lista nova já tem itens, o bloco "Mudou de lugar" some: a lista antiga é apagada do app e do robô (o robô já usa a nova).',
+    '👪 Quem vê "Só a casa" vê só a quantidade ("7 cadastrados pelo responsável"), sem a lista.'
   ]},
   {v:'3.146', d:'2026-11-28', t:'A declaração do IR pelo arquivo da Receita, e o app lembra o que você escolheu', itens:[
     '📄 FiscalONE → Importar declaração agora aceita o arquivo .DEC do programa da Receita (o mesmo que o robô lê quando você manda a declaração por e-mail). Os bens, os pagamentos, os rendimentos e os dependentes vêm certinhos, sem nenhum CPF.',
