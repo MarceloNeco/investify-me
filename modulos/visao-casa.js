@@ -1,6 +1,7 @@
 /* =====================================================================
-   modulos/visao-casa.js — "dois cofres": o que é da casa e o que é reservado (3.66)        1.6.0 · 28/Nov/2026
+   modulos/visao-casa.js — "dois cofres": o que é da casa e o que é reservado (3.66)        1.6.1 · 28/Nov/2026
    ---------------------------------------------------------------------
+     · 1.6.1 (3.147): ST.config.senhasArquivosN (só a quantidade cadastrada em "Dados para abrir arquivos com senha") é da casa.
      · 1.6.0 (3.144): toda a Família (tipo casa) entra na parte da casa, sem opção de tirar; as Pessoas próximas nunca entram (dono, 28/Nov/2026).
    O QUE FAZ (pedido do dono, 11/Nov/2026; desenho em DESENHO-visao-da-casa.md)
      Um membro da família com a visão "Só a casa" vê a parte da casa; o resto fica RESERVADO e nem chega ao aparelho dele
@@ -44,7 +45,7 @@
   var PJ_SIGLA = /\b(PJ|DAS|TFE|CNPJ|ISS|DARF PJ)\b/;
   var PJ_TEXTO = /\b(contador(a)?|contabilidade|cont[aá]bil|contabilizei|simples nacional|pr[oó][ -]?labore|alvar[aá]|junta comercial|certificado digital)\b/i;
   var CASA_COLS = { pessoas: 1, profissionais: 1, saude_planos: 1, agendamentos: 1, precos: 1, bancos: 1, resumo: 1, orcamentos: 1 };   /* 3.67: o orçamento por categoria vale para a família */
-  var CASA_CONFIG = { visaoCasa: 1, categorias: 1, moedaBase: 1 };
+  var CASA_CONFIG = { visaoCasa: 1, categorias: 1, moedaBase: 1, senhasArquivosN: 1 };   /* 3.147: só a quantidade de dados para abrir arquivos com senha */
 
   var C = { dela: {}, cartoes: {}, rec: {}, origCasa: {} };
   function tem(o, k) { return !!(k && o[k]); }
@@ -280,7 +281,7 @@
   }
 
   MoneyModulos.registrar({
-    id: 'visao-casa', versao: '1.6.0', colecoes: [COL],
+    id: 'visao-casa', versao: '1.6.1', colecoes: [COL],
     pontos: {
       'budget.painel': function () { return API.soCasa() ? gastosDaFamilia() : ''; },
       /* 1.1.0 (3.75): no 📥, o que se pede e por quê, numa linha; o botão abre o cartão sem trocar de app */

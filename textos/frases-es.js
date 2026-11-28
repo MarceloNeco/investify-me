@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.145 · 28/Nov/2026
+   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.147 · 28/Nov/2026
    ---------------------------------------------------------------------
    Mesmo esquema do textos/frases-en.js: a chave é a frase em português, o valor é a frase em espanhol. O que não estiver
    aqui aparece em INGLÊS (FRASES_EN). O espanhol ainda é ESCONDIDO: só o interruptor de teste ?lang=es liga, e ele
@@ -8,6 +8,18 @@
    Carregado ANTES do código do app (é uma const global).
    ===================================================================== */
 const FRASES_ES = {
+  /* 3.147 */
+  'Desfazer uma importação por 7 dias':'Deshacer una importación durante 7 días',
+  '↩️ Carteira → Importações: o que entrou de uma vez (a declaração do IR, à mão ou pelo robô) pode ser desfeito por 7 dias. Só o que a importação criou sai, e o que ela mudou volta como era (o valor, o custo e a quantidade de antes). O resto do app fica como está.':'↩️ Cartera → Importaciones: lo que entró de una vez (la declaración de la renta, a mano o desde el robot) se puede deshacer durante 7 días. Solo se quita lo que la importación creó, y lo que cambió vuelve a como estaba (el valor, el coste y la cantidad de antes). Lo demás de la app queda igual.',
+  '🇪🇸 A conferência da declaração do IR agora também em espanhol.':'🇪🇸 La revisión de la declaración de la renta ahora también en español.',
+  '🔑 Configurações → "Dados para abrir arquivos com senha": o cartão aberto mostra a lista nova, mascarada (ex.: "Empresa Exemplo · CNPJ ···00"), com [Abrir] para adicionar ou apagar. Sem nada: "Nada cadastrado ainda".':'🔑 Configuración → "Datos para abrir archivos con contraseña": la tarjeta abierta muestra la lista nueva, enmascarada (ej.: "Empresa Exemplo · CNPJ ···00"), con [Abrir] para añadir o borrar. Sin nada: "Nada registrado todavía".',
+  '🧹 Quando a lista nova já tem itens, o bloco "Mudou de lugar" some: a lista antiga é apagada do app e do robô (o robô já usa a nova).':'🧹 Cuando la lista nueva ya tiene elementos, el bloque "Cambió de lugar" desaparece: la lista antigua se borra de la app y del robot (el robot ya usa la nueva).',
+  '👪 Quem vê "Só a casa" vê só a quantidade ("7 cadastrados pelo responsável"), sem a lista.':'👪 Quien ve "Solo la casa" ve solo la cantidad ("7 registrados por el responsable"), sin la lista.',
+  /* 3.146 */
+  'A declaração do IR pelo arquivo da Receita, e o app lembra o que você escolheu':'La declaración de la renta desde el archivo oficial, y la app recuerda lo que elegiste',
+  '📄 FiscalONE → Importar declaração agora aceita o arquivo .DEC do programa da Receita (o mesmo que o robô lê quando você manda a declaração por e-mail). Os bens, os pagamentos, os rendimentos e os dependentes vêm certinhos, sem nenhum CPF.':'📄 FiscalONE → Importar declaración ahora acepta el archivo .DEC del programa de la Receita (el mismo que lee el robot cuando envías la declaración por correo). Los bienes, los pagos, los ingresos y los dependientes llegan exactos, sin ningún CPF.',
+  '📥 Quando o robô recebe a sua declaração, o 📥 mostra "Chegou a sua declaração do IR": [Ver e confirmar] abre a mesma conferência. Nada entra sozinho.':'📥 Cuando el robot recibe tu declaración, el 📥 muestra "Llegó tu declaración de la renta": [Ver y confirmar] abre la misma revisión. Nada entra solo.',
+  '☑️ Na conferência, o que é novo já vem marcado; a conta encerrada e a conta pequena que o banco já traz vêm desmarcadas. O que você desmarcar o app lembra no ano que vem, em "Você não quis no patrimônio" (dá para mudar).':'☑️ En la revisión, lo nuevo ya viene marcado; la cuenta cerrada y la cuenta pequeña que el banco ya trae vienen desmarcadas. Lo que desmarques la app lo recuerda el año que viene, en "No quisiste en el patrimonio" (se puede cambiar).',
   /* 3.145 */
   'Dados para abrir arquivos com senha numa tela só':'Datos para abrir archivos con contraseña en una sola pantalla',
   '🔑 Configurações → "Dados para abrir arquivos com senha": [Abrir] leva à tela nova, a mesma em todos os apps da SolverONE. Cadastre CPF, CNPJ, CEP ou data de nascimento uma vez e o robô da família abre sozinho os PDF, Excel e ZIP com senha. Só o responsável da família cadastra; o número inteiro nunca volta para a tela.':'🔑 Ajustes → "Datos para abrir archivos con contraseña": [Abrir] lleva a la pantalla nueva, la misma en todas las apps de SolverONE. Registra una vez el CPF, CNPJ, CEP o la fecha de nacimiento y el robot de la familia abre solo los PDF, Excel y ZIP con contraseña. Solo el responsable de la familia los registra; el número entero nunca vuelve a la pantalla.',

@@ -1,10 +1,22 @@
 /* =====================================================================
-   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.145 · 28/Nov/2026
+   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.147 · 28/Nov/2026
    ---------------------------------------------------------------------
    Saiu do index.html na 3.48 (arrumação interna). Cada versão nova acrescenta aqui, no topo, o título e os itens
    das MUDANCAS em inglês e as frases novas da tela. Carregado ANTES do código do app (é uma const global).
    ===================================================================== */
 const FRASES_EN = {
+  /* 3.147 */
+  'Desfazer uma importação por 7 dias':'Undo an import for 7 days',
+  '↩️ Carteira → Importações: o que entrou de uma vez (a declaração do IR, à mão ou pelo robô) pode ser desfeito por 7 dias. Só o que a importação criou sai, e o que ela mudou volta como era (o valor, o custo e a quantidade de antes). O resto do app fica como está.':'↩️ Portfolio → Imports: what came in all at once (the tax return, by hand or from the robot) can be undone for 7 days. Only what the import created is removed, and what it changed goes back to how it was (the previous value, cost and quantity). Everything else in the app stays as it is.',
+  '🇪🇸 A conferência da declaração do IR agora também em espanhol.':'🇪🇸 The tax return check is now also in Spanish.',
+  '🔑 Configurações → "Dados para abrir arquivos com senha": o cartão aberto mostra a lista nova, mascarada (ex.: "Empresa Exemplo · CNPJ ···00"), com [Abrir] para adicionar ou apagar. Sem nada: "Nada cadastrado ainda".':'🔑 Settings → "Details to open password-protected files": the open card now shows the new list, masked (e.g. "Empresa Exemplo · CNPJ ···00"), with [Open] to add or delete. With nothing: "Nothing added yet".',
+  '🧹 Quando a lista nova já tem itens, o bloco "Mudou de lugar" some: a lista antiga é apagada do app e do robô (o robô já usa a nova).':'🧹 Once the new list has items, the "Moved" block disappears: the old list is deleted from the app and from the robot (the robot already uses the new one).',
+  '👪 Quem vê "Só a casa" vê só a quantidade ("7 cadastrados pelo responsável"), sem a lista.':'👪 Anyone with the "Household only" view sees just the count ("7 added by the guardian"), not the list.',
+  /* 3.146 */
+  'A declaração do IR pelo arquivo da Receita, e o app lembra o que você escolheu':'Your tax return from the official file, and the app remembers your choices',
+  '📄 FiscalONE → Importar declaração agora aceita o arquivo .DEC do programa da Receita (o mesmo que o robô lê quando você manda a declaração por e-mail). Os bens, os pagamentos, os rendimentos e os dependentes vêm certinhos, sem nenhum CPF.':'📄 FiscalONE → Import return now accepts the .DEC file from the Receita program (the same one the robot reads when you e-mail your return). Assets, payments, income and dependants come in exactly, with no CPF at all.',
+  '📥 Quando o robô recebe a sua declaração, o 📥 mostra "Chegou a sua declaração do IR": [Ver e confirmar] abre a mesma conferência. Nada entra sozinho.':'📥 When the robot receives your return, the 📥 shows "Your tax return arrived": [Review and confirm] opens the same check. Nothing goes in by itself.',
+  '☑️ Na conferência, o que é novo já vem marcado; a conta encerrada e a conta pequena que o banco já traz vêm desmarcadas. O que você desmarcar o app lembra no ano que vem, em "Você não quis no patrimônio" (dá para mudar).':'☑️ In the check, new items come ticked; closed accounts and small accounts the bank already brings come unticked. What you untick the app remembers next year, under "You did not want in net worth" (you can change it).',
   /* 3.145 */
   'Dados para abrir arquivos com senha numa tela só':'Details to open password-protected files on one screen',
   '🔑 Configurações → "Dados para abrir arquivos com senha": [Abrir] leva à tela nova, a mesma em todos os apps da SolverONE. Cadastre CPF, CNPJ, CEP ou data de nascimento uma vez e o robô da família abre sozinho os PDF, Excel e ZIP com senha. Só o responsável da família cadastra; o número inteiro nunca volta para a tela.':'🔑 Settings → "Details to open password-protected files": [Open] takes you to the new screen, the same in every SolverONE app. Add a CPF, CNPJ, postcode (CEP) or date of birth once and the family robot opens password-protected PDF, Excel and ZIP files by itself. Only the family guardian can add them; the full number never comes back to the screen.',

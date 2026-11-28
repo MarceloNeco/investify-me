@@ -41,7 +41,7 @@ const TELAS = [['investify', 'painel'], ['investify', 'carteira'], ['investify',
 (async () => {
   const sA = await servidor(ANTES), sB = await servidor(AGORA);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fumaca-'));
-  const b = await chromium.launch();
+  const b = await chromium.launch(), b0 = b;
   async function foto(srv, vp, lang, tela) {
     const BASE = 'http://127.0.0.1:' + srv.address().port;
     const ctx = await b.newContext({ viewport: vp, serviceWorkers: 'block', locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
@@ -89,6 +89,20 @@ const TELAS = [['investify', 'painel'], ['investify', 'carteira'], ['investify',
     await ctx.close();
     return { png, html, css, erros };
   }
+  /* 3.147: compara duas fotos pixel a pixel (no próprio navegador): quantos pixels mudam e a maior diferença de cor */
+  let pgCmp = null;
+  async function ruido(a, b) {
+    if (!pgCmp) pgCmp = await b0.newPage();
+    return pgCmp.evaluate(async ([x, y]) => {
+      const img = (s) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = 'data:image/png;base64,' + s; });
+      const [ia, ib] = await Promise.all([img(x), img(y)]);
+      if (ia.width !== ib.width || ia.height !== ib.height) return { mesmoTamanho: false, n: -1, max: 255 };
+      const px = (i) => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, i.width, i.height).data; };
+      const da = px(ia), db = px(ib); let n = 0, max = 0;
+      for (let k = 0; k < da.length; k += 4) { const m = Math.max(Math.abs(da[k] - db[k]), Math.abs(da[k + 1] - db[k + 1]), Math.abs(da[k + 2] - db[k + 2])); if (m) { n++; if (m > max) max = m; } }
+      return { mesmoTamanho: true, n, max };
+    }, [a.toString('base64'), b.toString('base64')]);
+  }
   /* todo o conteúdo de explicação: cada verbete do glossário (3 níveis × PT/EN, como abre no ⓘ) e cada aula do Coach */
   async function conteudo(srv) {
     const BASE = 'http://127.0.0.1:' + srv.address().port;
@@ -125,7 +139,14 @@ const TELAS = [['investify', 'painel'], ['investify', 'carteira'], ['investify',
             /* HTML e estilo iguais e só a foto diferente: tira as duas de novo uma vez (ex.: a borda do aviso laranja de Deduções em 390 px
                às vezes sai 2 px diferente, com HTML e estilo iguais) */
             if (Buffer.compare(A.png, B.png) !== 0 && A.html === B.html && A.css === B.css) { A = await foto(sA, vp, lang, tela); B = await foto(sB, vp, lang, tela); }
-            const igual = Buffer.compare(A.png, B.png) === 0;
+            let igual = Buffer.compare(A.png, B.png) === 0;
+            /* 3.147: com o MESMO HTML e o MESMO estilo, uma diferença de até 2 pontos de cor (de 255) em poucos pixels é o desenho
+               da borda suavizada do navegador, não mudança de tela (medido no Coach em 390 px: a 3.145 saía de 2 jeitos com o mesmo
+               HTML, 6 pixels com 1 ponto de diferença na borda arredondada de um cartão). Mais que isso continua falha. */
+            if (!igual && A.html === B.html && A.css === B.css) {
+              const d = await ruido(A.png, B.png);
+              if (d.mesmoTamanho && d.max <= 2 && d.n <= 200) { igual = true; console.log('    ' + nome + ': ruído de desenho aceito (' + d.n + ' pixels, no máximo ' + d.max + ' ponto de cor)'); }
+            }
             if (!igual) { fs.writeFileSync(path.join(tmp, 'fumaca-antes-' + nome.replace(/ /g, '-') + '.png'), A.png); fs.writeFileSync(path.join(tmp, 'fumaca-agora-' + nome.replace(/ /g, '-') + '.png'), B.png); }
             ok(igual && A.html === B.html && A.css === B.css, nome + ': mesma foto, mesmo HTML e mesmo estilo' + (igual ? '' : ' (fotos em ' + tmp + ')'));
             ok(B.erros.length === 0, nome + ': sem erro de página' + (B.erros.length ? ': ' + B.erros.join(' | ') : ''));

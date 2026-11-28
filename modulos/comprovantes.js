@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.7.0 · 28/Nov/2026
+   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.7.1 · 28/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, "adiante tudo do e-mail"; sem IA)
      · A caixa do robô (nuvem.js, money_entrada) traz um tipo novo de item, tipo "comprovante", tirado dos e-mails lidos
@@ -46,6 +46,8 @@
        reembolso para "A receber" (modulos/a-receber.js 1.1.0), agora ligado à COMPRA: pelo compra_id (o comprovante da compra e o
        lançamento dele); sem compra_id, a única compra da mesma loja/descritor, valor (±1 %) e final, antes do estorno e sem outro estorno do robô.
        Se a pessoa já tinha pedido o estorno da compra ("↩ Pedi estorno"), usa o mesmo pedido. O reembolso da Amazon ganha a mesma ligação.
+     · 1.7.1 (3.146): o comprovante da declaração do IR (ficha.declaracao, subtipo do robô declaracao_ir → 'outro') não entra nas
+       pendências daqui: o item dele no 📥 é do modulos/irpf-dec.js ("Chegou a sua declaração do IR").
      · 1.6.0 (3.137): subtipo extrato_investimentos (o extrato mensal da corretora): só informação, "extrato de dd/mm/aaaa · total US$ X"
        (ficha.total_carteira); as posições chegam à parte, uma por papel (tipo investimento → modulos/invest-banco.js).
    API (window.Comprovantes)
@@ -353,6 +355,7 @@
         if (x.estado !== 'novo') return false;
         if (x.subtipo === 'compra') return !!(x.gastoId || (x.cands && x.cands.length) || (x.perto && x.perto.length));
         if (x.subtipo === 'boleto' || x.subtipo === 'fatura') return !x.noCartao && !!(x.vencimento || x.data) && dias(x.vencimento || x.data, h) <= 2;
+        if (x.ficha && x.ficha.declaracao) return false;   /* 1.7.1 (3.146): a declaração do IR tem o item dela (modulos/irpf-dec.js) */
         return x.subtipo === 'outro' || x.subtipo === 'nota_fiscal';
       });
     },
@@ -441,7 +444,7 @@
   function achar(el) { return lista().find(function (y) { return y.id === el.dataset.id; }); }
 
   MoneyModulos.registrar({
-    id: 'comprovantes', versao: '1.7.0', colecoes: [COL],
+    id: 'comprovantes', versao: '1.7.1', colecoes: [COL],
     pontos: {
       'lancamentos.topo': function () {
         var n = API.abertos().length; if (!n) return '';
