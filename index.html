@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoneyTRIO">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=3.142">
+<link rel="stylesheet" href="estilo.css?v=3.144">
 <link rel="stylesheet" href="assistone/assistone-visual.css?v=1.2.1">
 </head>
 <body>
@@ -685,8 +685,8 @@ const I18n = {
 const t = (k, v) => I18n.t(k, v);
 
 </script>
-<script src="textos/frases-en.js?v=3.143"></script>
-<script src="textos/frases-es.js?v=3.143"></script>
+<script src="textos/frases-en.js?v=3.144"></script>
+<script src="textos/frases-es.js?v=3.144"></script>
 <script>
 /* =========================================================
    MoneyTRIO — o resto da tradução
@@ -7722,7 +7722,7 @@ const Importador = {
 };
 
 </script>
-<script src="textos/mudancas.js?v=3.143"></script>
+<script src="textos/mudancas.js?v=3.144"></script>
 <script>
 /* =========================================================
    MoneyTrio — versão e histórico de mudanças
@@ -9125,6 +9125,7 @@ const Recorrente = {
     const porSub = new Map();
     doAno.forEach(g => {
       if(/^(estorno|refund)$/i.test(g.sub)) return;
+      if(g.sub === SUB_PAGTO_FATURA || ehPagtoFatura(g.descRobo || g.desc)) return;   /* 3.144: pagar a fatura é transferência, não custo que se repete */
       const k = g.grupo + '|' + norm(g.sub);
       const a = porSub.get(k) || {grupo:g.grupo, sub:g.sub, itens:[]};
       a.itens.push(g); porSub.set(k, a);
@@ -9201,7 +9202,13 @@ const Recorrente = {
 const Pagamento = {
   todos(){ return (ST.pagamentos || []); },
 
-  achar(rid, data){ return this.todos().find(p => p.rid === rid && p.data === data) || null; },
+  /* 3.144 (desempenho): um índice rid|data, refeito quando a lista muda (outra lista ou outro tamanho). Antes, cada ocorrência
+     percorria a lista inteira (duas vezes): com muitas contas e meses, segundos para abrir o 📥. O primeiro de cada par vale, como no find. */
+  achar(rid, data){
+    const t = this.todos();
+    if(this._t !== t || this._n !== t.length){ this._m = new Map(); t.forEach(p => { const k = p.rid + '|' + p.data; if(!this._m.has(k)) this._m.set(k, p); }); this._t = t; this._n = t.length; }
+    return this._m.get(rid + '|' + data) || null;
+  },
 
   marcar(rid, data, estado, extra){
     ST.pagamentos = ST.pagamentos || [];
@@ -9349,6 +9356,7 @@ const FitaBudget = {
         .slice(0, 4).forEach(m => {
           if(m.novo) add('🆕', m.sub + ': ' + fmt(m.valor) +
                    de(' este mês, não teve no mês passado', ' this month, nothing last month'), 'warn');
+          else if(m.pct > 300) add('🔺', m.sub + ': ' + fmt(m.valor) + de(' este mês, bem acima do mês passado (', ' this month, well above last month (') + fmt(m.ant) + ')', 'down');   /* 3.144: mês passado perto de zero dava % absurda */
           else add(m.pct > 0 ? '🔺' : '🔻',
                    m.sub + ': ' + fmt(m.valor) + de(' este mês, ', ' this month, ') +
                    pnum(Math.abs(m.pct),0) + '% ' +
@@ -11955,7 +11963,10 @@ function aplicarPlanilha(){
    verdade (a base real tem dezenas assim) e não pode ser confundido. */
 const RX_PAGTO_FATURA = /(?:\bpag(?:to|amento|\.)?|\bpgto|\bquita\w*)\s*(?:d[aeo]\s+)?(?:fatura|fat\b|cart[aã]o|cart\b)|card\s*payment/i;
 const RX_NAO_PAGTO = /\biof\b|juros|anuidade|encargo|multa|tarifa|estorno|seguro/i;
-const ehPagtoFatura = desc => RX_PAGTO_FATURA.test(desc || '') && !RX_NAO_PAGTO.test(desc || '');
+/* 3.144: "PAGAMENTO DEBITO AUTOMATICO" sozinho (sem loja depois; só número ou final do cartão) é a fatura do cartão paga no débito automático:
+   transferência, não gasto nem conta que se repete. "DEBITO AUTOMATICO ALFASEG" (com o nome de quem cobra) continua sendo conta. */
+const RX_PAGTO_DEB_AUTO = /^\s*pag(?:to|amento|\.)?\s+(?:por\s+|via\s+)?d[eé]b(?:ito|\.)?\s*autom[aá]t\w*[\s\d\/\-*.#]*$/i;
+const ehPagtoFatura = desc => (RX_PAGTO_FATURA.test(desc || '') || RX_PAGTO_DEB_AUTO.test(desc || '')) && !RX_NAO_PAGTO.test(desc || '');
 const SUB_PAGTO_FATURA = 'Pagamento de fatura';
 
 function ofxLancParaGasto(l){
@@ -28325,6 +28336,37 @@ function renderInboxN(){
   if(live && live.textContent !== rotulo) live.textContent = rotulo;
 }
 
+/* 3.144 (desempenho): cada grupo do 📥 mostra os 50 primeiros itens e "Mostrar mais"; desenhar mais de mil de uma vez travava.
+   inboxPartes separa os <li> de fora (os de dentro de um item ficam com ele); InboxMais guarda quantos cada grupo já mostra. */
+const INBOX_PASSO = 50, InboxMais = {}, InboxResto = {};
+function inboxPartes(html){
+  const out = [], rx = /<li[\s>]|<\/li>/gi; let fundo = 0, ini = 0, m;
+  while((m = rx.exec(html))){
+    if(m[0][1] === '/'){ fundo--; if(fundo === 0){ out.push(html.slice(ini, rx.lastIndex)); ini = rx.lastIndex; } }
+    else { if(fundo === 0) ini = m.index; fundo++; }
+  }
+  return out.length ? out : [html];
+}
+function inboxMaisBotao(id, falta){
+  const pt = I18n.atual === 'pt', es = I18n.atual === 'es';
+  return '<li class="inb-mais-li"><button type="button" class="btn sm" data-inbmais="' + esc(id) + '">' +
+    esc((pt ? 'Mostrar mais ' : es ? 'Mostrar ' : 'Show ') + Math.min(INBOX_PASSO, falta) + (pt ? ' (faltam ' + falta + ')' : es ? ' más (faltan ' + falta + ')' : ' more (' + falta + ' left)')) + '</button></li>';
+}
+function inboxListaHtml(g){
+  const partes = inboxPartes(g.html), n = Math.max(INBOX_PASSO, InboxMais[g.id] || 0);
+  if(partes.length <= n){ delete InboxResto[g.id]; return g.html; }
+  InboxResto[g.id] = partes.slice(n);
+  return partes.slice(0, n).join('') + inboxMaisBotao(g.id, partes.length - n);
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-inbmais]'); if(!b) return;
+  const id = b.dataset.inbmais, resto = InboxResto[id] || [], li = b.closest('li');
+  const agora = resto.splice(0, INBOX_PASSO);
+  InboxMais[id] = Math.max(INBOX_PASSO, InboxMais[id] || 0) + agora.length;
+  li.insertAdjacentHTML('beforebegin', Verter.html(agora.join('')));
+  if(resto.length) li.outerHTML = Verter.html(inboxMaisBotao(id, resto.length)); else li.remove();
+});
+
 function abrirInbox(){
   const pt = I18n.atual === 'pt';
   const gs = inboxGrupos();
@@ -28334,7 +28376,7 @@ function abrirInbox(){
                                            : 'Nothing pending. Whatever needs you (confirm a category, an overdue bill, a document) shows up here.') + '</p>';
   }else{
     h += gs.map(g => '<details class="inb-grupo" data-inbgrupo="' + g.id + '" open><summary><span>' + g.ico + ' <b>' + esc(g.titulo) + '</b></span>' +
-      '<span class="inb-n">' + g.n + '</span></summary><p class="tiny muted inb-explica">' + esc(g.explica) + '</p><ul class="inb-lista">' + g.html + '</ul></details>').join('');
+      '<span class="inb-n">' + g.n + '</span></summary><p class="tiny muted inb-explica">' + esc(g.explica) + '</p><ul class="inb-lista">' + inboxListaHtml(g) + '</ul></details>').join('');
   }
   h += '<div class="f-actions" style="margin-top:12px">' +
     '<button class="btn sm" data-irpara="config" data-close="genModal">🔔 ' + esc(pt ? 'Avisos' : 'Alerts') + '</button>' +
@@ -28378,7 +28420,7 @@ function ligarTopoPadrao(){
     document.addEventListener('keydown', ev => { if(ev.key === 'Escape') fecharPerfilMenu(); });
   }
   const bi = $('#btnInbox');
-  if(bi && !bi.dataset.ligado){ bi.dataset.ligado = '1'; bi.addEventListener('click', () => { fecharPerfilMenu(); abrirInbox(); }); }
+  if(bi && !bi.dataset.ligado){ bi.dataset.ligado = '1'; bi.addEventListener('click', () => { fecharPerfilMenu(); Object.keys(InboxMais).forEach(k => delete InboxMais[k]); abrirInbox(); });   /* 3.144: abre de novo com 50 por grupo */ }
   document.addEventListener('mt:entrou', () => { renderPerfilTopo(); renderPerfilMenu(); });
   document.addEventListener('mt:saiu', () => { renderPerfilTopo(); renderPerfilMenu(); });
   renderPerfilTopo();
@@ -30331,21 +30373,21 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/previsto.js?v=1.0.2"></script>
 <script src="modulos/conciliacao.js?v=1.0.0"></script>
 <script src="modulos/calendario-menu.js?v=1.2.1"></script>
-<script src="modulos/pessoas.js?v=1.8.0"></script>
+<script src="modulos/pessoas.js?v=1.9.1"></script>
 <script src="modulos/indicadores.js?v=1.0.0"></script>
-<script src="modulos/saldo-banco.js?v=2.6.0"></script>
+<script src="modulos/saldo-banco.js?v=2.6.1"></script>
 <script src="modulos/espelho.js?v=1.1.2"></script>
 <script src="assistone/assistone-visual.js?v=1.2.1"></script>
 <script src="modulos/tour.js?v=1.1.0"></script>
-<script src="modulos/cartoes.js?v=1.4.0"></script>
+<script src="modulos/cartoes.js?v=1.4.2"></script>
 <script src="modulos/cartao-foto.js?v=1.0.0"></script>
-<script src="modulos/contraparte.js?v=1.0.0"></script>
+<script src="modulos/contraparte.js?v=1.0.1"></script>
 <script src="modulos/declaracao-escolhas.js?v=1.1.1"></script>
-<script src="modulos/origem.js?v=1.1.0"></script>
+<script src="modulos/origem.js?v=1.1.1"></script>
 <script src="modulos/apelido.js?v=1.1.0"></script>
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
 <script src="modulos/categorias.js?v=1.1.0"></script>
-<script src="modulos/visao-casa.js?v=1.5.0"></script>
+<script src="modulos/visao-casa.js?v=1.6.0"></script>
 <script src="modulos/previsao.js?v=1.2.1"></script>
 <script src="modulos/orcamento.js?v=1.2.0"></script>
 <script src="modulos/fluxo-categorias.js?v=1.0.0"></script>
@@ -30357,12 +30399,13 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/parcelados.js?v=1.0.1"></script>
 <script src="modulos/contas-fixas.js?v=1.0.0"></script>
 <script src="modulos/documentos.js?v=1.1.0"></script>
-<script src="modulos/contas-mes.js?v=1.2.1"></script>
+<script src="modulos/contas-mes.js?v=1.4.1"></script>
+<script src="modulos/contas-auto.js?v=1.1.0"></script>
 <script src="modulos/planejados.js?v=1.0.0"></script>
-<script src="modulos/saldo-previsto.js?v=1.3.1"></script>
+<script src="modulos/saldo-previsto.js?v=1.3.2"></script>
 <script src="modulos/debito-auto.js?v=1.0.1"></script>
 <script src="modulos/cofre-empresa.js?v=1.3.0"></script>
-<script src="modulos/a-receber.js?v=1.0.1"></script>
+<script src="modulos/a-receber.js?v=1.1.0"></script>
 <script src="modulos/pre-autorizacao.js?v=1.0.2"></script>
 <script src="modulos/dividir.js?v=1.0.0"></script>
 <script src="modulos/print-colar.js?v=1.5.0"></script>
@@ -30374,7 +30417,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/recebi-dinheiro.js?v=1.0.0"></script>
 <script src="modulos/canhotos.js?v=1.4.1"></script>
 <script src="modulos/rachai.js?v=1.1.1"></script>
-<script src="modulos/comprovantes.js?v=1.6.1"></script>
+<script src="modulos/comprovantes.js?v=1.7.0"></script>
 <script src="modulos/compra-itens.js?v=1.0.0"></script>
 <script src="modulos/conta-servicos.js?v=1.0.0"></script>
 <script src="modulos/consumo.js?v=1.0.0"></script>
@@ -30388,6 +30431,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/assist-hermes.js?v=1.1.1"></script>
 <script src="modulos/abrir-no-chrome.js?v=1.2.0"></script>
 <script src="modulos/toast-fechavel.js?v=1.0.0"></script>
+<script src="modulos/folha-editar.js?v=1.0.1"></script>
 <script src="modulos/viagem.js?v=1.0.3"></script>
 <script src="modulos/compra-parcelada.js?v=1.1.0"></script>
 <script src="modulos/veiculos.js?v=1.0.4"></script>

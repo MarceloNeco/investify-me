@@ -1,6 +1,13 @@
 /* =====================================================================
-   modulos/pessoas.js — pessoas da família, outras pessoas e empresas (3.64)        1.8.0 · 28/Nov/2026 (3.142: o chefe primeiro e travado, "Não é da família" no papel, inquilino para Outras pessoas, formulário com o Tipo no topo; 3.138: data-ajuda; 3.132: família primeiro, Juntar, papéis, Desfazer, editar na ficha, sem CPF no nome)
+   modulos/pessoas.js — pessoas da família, outras pessoas e empresas (3.64)        1.9.1 · 28/Nov/2026 (3.142: o chefe primeiro e travado, "Não é da família" no papel, inquilino para Outras pessoas, formulário com o Tipo no topo; 3.138: data-ajuda; 3.132: família primeiro, Juntar, papéis, Desfazer, editar na ficha, sem CPF no nome)
    ---------------------------------------------------------------------
+     · 1.9.1 (3.144): 3.144: papel e tipo em espanhol na lista (Responsable, Dependiente, Familia)
+     · 1.9.0 (3.144): o titular que o robô manda pelo nome atual (titularVer) e "É a X?"; editar e "+ Adicionar" na folha de edição (modulos/folha-editar.js); campos: Nome (o que aparece no app), "Como aparece no extrato/Pix" em chips com sugestões dos lançamentos, "Mais detalhes" com o nome completo, o e-mail atrás de "Convidar para o MoneyTRIO", nomes antigos guardados sozinhos; migração uma vez sem perder nada (antes3144).
+       Desenho novo: um cartão "👥 Pessoas" com Família (mora com você; toda ela na parte da casa), Pessoas próximas (não moram com você;
+       nunca na parte da casa) e Empresas, cada uma com "+ Adicionar"; o papel como texto, deduzido (papelDe), sem "Confirme"; a relação
+       de quem é próximo em 1 toque (diarista, sogra, inquilino…) e o que costuma acontecer, só no app (regraDe/aplicarRegra: o Pix sem
+       categoria para a diarista vira Habitação › Diarista); as contas no nome dela que chegam no e-mail dentro da ficha; "é Ana (sogra)?".
+       Os registros continuam gravando o código de sempre (codigoDe; 3.68); a tela mostra o Nome.
    O QUE FAZ
      Um cadastro só de "quem": Da casa (responsáveis e dependentes), Outras pessoas (pai, amigo, sócio) e
      Empresas/instituições (CNPJ opcional, dado público). NUNCA CPF (LGPD: o ganho é pequeno, o risco é alto).
@@ -47,10 +54,22 @@
   var COL = 'pessoas';
   var PARES = [['quem', 'quemId'], ['paraQuem', 'paraQuemId'], ['pagador', 'pagadorId'], ['contato', 'contatoId'], ['titular', 'titularId'], ['usa', 'usaId']];
   var PARTICULAS = { de: 1, da: 1, do: 1, das: 1, dos: 1, e: 1 };
-  var TIPOS = { casa: ['Da casa', 'Household'], outra: ['Outras pessoas', 'Other people'], empresa: ['Empresas e instituições', 'Companies and institutions'] };
+  var TIPOS = { casa: ['Família', 'Family', 'Familia'], outra: ['Pessoa próxima', 'Close person', 'Persona cercana'], empresa: ['Empresas e instituições', 'Companies and institutions', 'Empresas e instituciones'] };   /* 1.9.0 (3.144) */
   /* 1.8.0 (3.142): os rótulos do Tipo no formulário (o dono não achava o Tipo) */
-  var TIPOS_FORM = { casa: ['Da casa (família)', 'Household (family)', 'De la casa (familia)'], outra: ['Outras pessoas (não é da família)', 'Other people (not family)', 'Otras personas (no son de la familia)'],
+  var TIPOS_FORM = { casa: ['Família (mora com você)', 'Family (lives with you)', 'Familia (vive contigo)'], outra: ['Pessoa próxima (não mora com você)', 'Close person (does not live with you)', 'Persona cercana (no vive contigo)'],
     empresa: ['Empresas e instituições', 'Companies and institutions', 'Empresas e instituciones'] };
+  /* 1.9.0 (3.144): a relação de quem é próximo (não mora junto), escolhida em 1 toque, e o que costuma acontecer com ela (só no app) */
+  var RELACOES = {
+    diarista: ['Diarista', 'Cleaner', 'Asistenta'], empregada: ['Empregada doméstica', 'Housekeeper', 'Empleada del hogar'], baba: ['Babá', 'Nanny', 'Niñera'],
+    motorista: ['Motorista', 'Driver', 'Chófer'], pai: ['Pai', 'Father', 'Padre'], mae: ['Mãe', 'Mother', 'Madre'], sogro: ['Sogro', 'Father-in-law', 'Suegro'],
+    sogra: ['Sogra', 'Mother-in-law', 'Suegra'], avos: ['Avô ou avó', 'Grandparent', 'Abuelo o abuela'], tios: ['Tio ou tia', 'Uncle or aunt', 'Tío o tía'],
+    irmaos: ['Irmão ou irmã', 'Sibling', 'Hermano o hermana'], inquilino: ['Inquilino(a)', 'Tenant', 'Inquilino(a)'], prestador: ['Prestador(a) de serviço', 'Service provider', 'Proveedor(a)'],
+    outro: ['Outra relação', 'Other', 'Otra relación'] };
+  var PARENTE = { grupo: 'PESSOAL', sub: 'Ajuda a parentes', fluxo: 'saida' };
+  var REGRAS_REL = { diarista: { grupo: 'HABITACAO', sub: 'Diarista', fluxo: 'saida' }, empregada: { grupo: 'HABITACAO', sub: 'Empregada', fluxo: 'saida' },
+    baba: { grupo: 'HABITACAO', sub: 'Babá', fluxo: 'saida' }, motorista: { grupo: 'TRANSPORTE', sub: 'Motorista', fluxo: 'saida' },
+    pai: PARENTE, mae: PARENTE, sogro: PARENTE, sogra: PARENTE, avos: PARENTE, tios: PARENTE, irmaos: PARENTE,
+    inquilino: { grupo: 'RENDA', sub: 'Aluguel recebido', fluxo: 'entrada' } };
   var PAPEIS = { responsavel: ['Responsável', 'Guardian', 'Responsable'], dependente: ['Dependente', 'Dependant', 'Dependiente'], '': ['papel a definir', 'role not set', 'papel por definir'] };
   function pt() { return typeof I18n === 'undefined' || I18n.atual === 'pt'; }
   function tr(a, b, c) { return pt() ? a : (c != null && I18n.atual === 'es' ? c : b); }
@@ -70,6 +89,7 @@
   function chaves(p) {
     var k = {}, add = function (x) { x = N(x); if (x) k[x] = 1; };
     add(API.rotulo(p)); add(p.nome); add([p.nome, p.sobrenome].join(' ')); add(API.nomeCompleto(p)); add(p.apelido);
+    var nc = API.nomeCompleto(p).split(/\s+/).filter(Boolean); if (nc.length > 1) { add(nc[0]); add(nc[0] + ' ' + nc[nc.length - 1]); }   /* 1.9.0 (3.144): o primeiro nome e o primeiro + último do nome completo */
     (p.banco || []).forEach(add); (p.aliases || []).forEach(add);
     if (p.tipo === 'casa') API.nomesDoBanco(p).forEach(add);
     return Object.keys(k);
@@ -97,12 +117,12 @@
     rotulo: function (p) {
       if (!p) return '';
       if (String(p.apelido || '').trim()) return String(p.apelido).trim();
-      if (p.tipo === 'empresa') return String(p.nome || '').trim();
+      if (p.tipo === 'empresa' || p.completo != null) return String(p.nome || '').trim();   /* 1.9.0 (3.144): "Nome" é o que aparece no app, inteiro */
       return String(p.nome || '').trim().split(/\s+/)[0] || '';
     },
     /* como o banco costuma escrever o nome de quem é da casa (sem o apelido) */
     nomesDoBanco: function (p) {
-      var ws = [p.nome, p.meio, p.sobrenome].join(' ').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter(Boolean);
+      var ws = API.nomeCompleto(p).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter(Boolean);
       if (ws.length < 2) return [];
       var ult = ws[ws.length - 1], meio = ws.slice(1, -1), ini = ws.slice(0, -1).filter(function (w) { return !PARTICULAS[w.toLowerCase()]; }).map(function (w) { return w[0]; });
       var out = [];
@@ -118,7 +138,86 @@
       var p = API.achar(t), nome = p && p.tipo === 'casa' ? String(p.nome || '').trim() : '';
       return nome || t;
     },
-    nomeCompleto: function (p) { return p ? [p.nome, p.meio, p.sobrenome].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' ') : ''; },
+    /* 1.9.0 (3.144): o titular que o robô manda (o rótulo da conta no robô, que pode ser antigo: "Zeca", "Gama"…) vira o nome ATUAL da pessoa,
+       pela ficha (nome, apelidos, nomes no banco e os antigos guardados). Sem ficha: nunca o texto cru; se parece alguém, sug = essa pessoa
+       (a tela pergunta "É a X?"); senão, nome vazio. */
+    titularVer: function (texto) {
+      var t = String(texto || '').trim(); if (!t) return { nome: '', p: null, sug: null };
+      var p = API.achar(t);
+      if (p) return { nome: p.tipo === 'casa' ? API.nomeVer(t) : API.rotulo(p), p: p, sug: null };
+      var s = API.parecida(t);
+      return { nome: '', p: null, sug: s && s.p.tipo === 'casa' ? s.p : null };
+    },
+    /* 1.9.0 (3.144): o papel de quem é da Família, deduzido (sem "Confirme"): o que está na ficha; senão você, quem tem conta ou e-mail
+       = responsável; quem está como dependente numa declaração do IR = dependente; senão, nada */
+    papelDe: function (p) {
+      if (!p || p.tipo !== 'casa') return '';
+      if (p.papel) return p.papel;
+      if (p === API.minhaFicha() || p.uid || p.email) return 'responsavel';
+      try { if (typeof Tax !== 'undefined' && (Tax.estado().declaracoes || []).some(function (d) { return (d.dependentesNomes || []).some(function (n) { return API.achar(n) === p; }); })) return 'dependente'; } catch (e) { /* sem IR */ }
+      return '';
+    },
+    relacaoTxt: function (p) { var r = p && RELACOES[p.relacao]; return r ? tr.apply(null, r) : ''; },
+    /* o que costuma acontecer com a pessoa próxima (pela relação): o Pix para ela (ou dela, o inquilino) vira esta categoria — só no app */
+    regraDe: function (p) { return p && p.tipo === 'outra' && !p.regraDesligada && REGRAS_REL[p.relacao] ? REGRAS_REL[p.relacao] : null; },
+    regraTxt: function (r) { if (!r) return ''; var G = (typeof GRUPOS !== 'undefined' && GRUPOS[r.grupo]) || {}; return (G.nome || r.grupo) + ' › ' + r.sub; },
+    /* aplica a regra num lançamento novo ligado à pessoa, se ele veio sem categoria; devolve true se mudou */
+    aplicarRegra: function (g) {
+      if (!g || g.editadoPessoa || g.regraPessoa) return false;
+      var semCat = g.grupo === 'OUTROS' || !g.sub || /^(sem categoria|a identificar|pix|transfer[eê]ncia|extrato banc[aá]rio)$/i.test(String(g.sub || '').trim());
+      if (!semCat) return false;
+      var p = null; PARES.some(function (x) { var q = g[x[1]] && API.porId(g[x[1]]); if (q && API.regraDe(q)) { p = q; return true; } return false; });
+      var r = API.regraDe(p); if (!r) return false;
+      var entra = g.fluxo === 'entrada' || g.grupo === 'RENDA';
+      if ((r.fluxo === 'entrada') !== entra) return false;
+      g.grupo = r.grupo; g.sub = r.sub; g.regraPessoa = p.id; if (typeof GRUPOS !== 'undefined' && GRUPOS[r.grupo]) g.fluxo = GRUPOS[r.grupo].fluxo;
+      return true;
+    },
+    /* as contas no nome da pessoa que chegam no e-mail (modulos/terceiros.js): ignorar ou processar */
+    contasNoNome: function (p) {
+      if (!p || !window.Terceiros || !Terceiros.lista) return [];
+      return Terceiros.lista().filter(function (t) { return t && t.nome && API.achar(t.nome) === p; });
+    },
+    /* a pergunta "É a X?" para um titular sem ficha (botão; ação ps-titular-sim) */
+    titularPergunta: function (texto, sug) {
+      if (!sug) return '';
+      var art = sug.genero === 'f' ? 'a ' : sug.genero === 'm' ? 'o ' : '';   /* sem saber o gênero, sem artigo ("É Beatriz?") */
+      return '<button type="button" class="linkinho ps-titular-sim" data-acao="ps-titular-sim" data-texto="' + esc(texto) + '" data-id="' + esc(sug.id) + '">' +
+        esc(tr('É ' + art, 'Is it ', '¿Es ') + API.rotulo(sug) + '?') + '</button>';
+    },
+    /* 1.9.0 (3.144): o texto que os registros guardam no "quem" (3.68: o código da casa que o robô usa, ex. "Zeca"); a tela mostra o Nome */
+    codigoDe: function (p) { return p ? String(p.codigo || '').trim() || API.rotulo(p) : ''; },
+    nomeCompleto: function (p) { return !p ? '' : String(p.completo || '').trim() || [p.nome, p.meio, p.sobrenome].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' '); },   /* 1.9.0 (3.144): o "Nome completo (opcional)" */
+    /* 1.9.0 (3.144), uma vez, sem perder nada: "Nome" = o nome que o app já mostra — da família, o nome do cadastro (nomeVer, 3.68: o
+       apelido era o código do robô, como "Zeca"); dos outros, o rótulo (apelido ou primeiro nome). O apelido que sai vai para os nomes
+       antigos (aliases: o robô e os registros velhos continuam achando); nome + do meio + sobrenome vão para "Mais detalhes" (completo);
+       o que havia antes fica guardado na ficha (antes3144). */
+    migrar3144: function () {
+      if (!temST() || cfg().pessoasV3144) return 0;
+      var n = 0;
+      lista().forEach(function (p) {
+        if (p.completo != null) return;
+        var mostra = p.tipo === 'casa' && String(p.nome || '').trim() ? String(p.nome).trim() : API.rotulo(p), cheio = [p.nome, p.meio, p.sobrenome].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' ');
+        p.antes3144 = { nome: p.nome || '', meio: p.meio || '', sobrenome: p.sobrenome || '', apelido: p.apelido || '' };
+        var ap = String(p.apelido || '').trim(); if (ap && N(ap) !== N(mostra)) { if ((p.aliases || []).map(N).indexOf(N(ap)) < 0) (p.aliases = p.aliases || []).push(ap); p.codigo = ap; }
+        p.nome = mostra || p.nome || ''; p.completo = N(cheio) !== N(p.nome) ? cheio : ''; p.meio = ''; p.sobrenome = ''; p.apelido = '';
+        n++;
+      });
+      cfg().pessoasV3144 = 1;
+      return n;
+    },
+    /* 1.9.0 (3.144): sugestões para "Como aparece no extrato/Pix": os nomes de quem mandou/recebeu Pix nos lançamentos com o primeiro nome
+       dela (2 palavras ou mais), menos os que já estão na ficha e os que o nome completo já reconhece sozinho (nomesDoBanco) */
+    sugestoesBanco: function (p) {
+      if (!p || p.tipo !== 'casa') return [];
+      var ja = (p.banco || []).map(N), out = [], add = function (t) { t = String(t || '').trim().toUpperCase(); if (t && /\s/.test(t) && ja.indexOf(N(t)) < 0 && out.map(N).indexOf(N(t)) < 0) out.push(t); };
+      API.nomesDoBanco(p).forEach(function (t) { ja.push(N(t)); });
+      var pri = N(API.nomeCompleto(p)).split(' ')[0];
+      if (pri && pri.length >= 3 && typeof Gasto !== 'undefined') Gasto.todos().forEach(function (g) {
+        var c = g.contraparte && g.contraparte.nome; if (c && N(c).split(' ')[0] === pri && !API.pareceEmpresa(c)) add(semDoc(c));
+      });
+      return out.slice(0, 6);
+    },
     achar: function (texto) {
       var k = N(texto); if (!k) return null;
       var achou = null;
@@ -143,7 +242,7 @@
       var txt = String(o[campo] || '').trim();
       var p = txt ? API.achar(txt) : null;
       if (!p && o[campoId] && !txt) p = API.porId(o[campoId]);
-      if (p) { o[campoId] = p.id; o[campo] = API.rotulo(p); }
+      if (p) { o[campoId] = p.id; o[campo] = API.codigoDe(p); }   /* 1.9.0 (3.144): o registro guarda o código de sempre (o do robô) */
       else delete o[campoId];
       return o;
     },
@@ -163,7 +262,7 @@
     },
     propagar: function (id) {
       var p = API.porId(id); if (!p) return 0;
-      var nome = API.rotulo(p), n = 0;
+      var nome = API.codigoDe(p), n = 0;   /* 1.9.0 (3.144): o código de sempre; a tela mostra o Nome (nomeVer) */
       cadaRegistro(function (o) { PARES.forEach(function (x) { if (o[x[1]] === id && o[x[0]] !== nome) { o[x[0]] = nome; n++; } }); });
       if (typeof Gasto !== 'undefined') Gasto._idx = null;
       return n;
@@ -174,13 +273,17 @@
         tipo: TIPOS[d.tipo] ? d.tipo : 'casa',
         papel: d.tipo === 'casa' || !d.tipo ? (d.papel === 'dependente' ? 'dependente' : (d.papel === 'responsavel' ? 'responsavel' : '')) : '',
         nome: semDoc(d.nome).slice(0, 80), meio: semDoc(d.meio).slice(0, 80),
+        completo: d.completo != null ? semDoc(d.completo).slice(0, 160) : (p ? (p.completo != null ? p.completo : undefined) : ''),   /* ficha nova: já no jeito da 3.144 (o Nome inteiro aparece) */
         sobrenome: semDoc(d.sobrenome).slice(0, 120), apelido: semDoc(d.apelido).slice(0, 40),
         banco: (Array.isArray(d.banco) ? d.banco : String(d.banco || '').split(/[,;\n]/)).map(function (x) { return semDoc(x).slice(0, 60); }).filter(Boolean)
           .filter(function (x, i, a) { return a.map(N).indexOf(N(x)) === i; }),
         cnpj: d.tipo === 'empresa' ? String(d.cnpj || '').replace(/[^\d./-]/g, '').slice(0, 18) : ''
       };
+      /* 1.9.0 (3.144): a relação de quem é próximo e se a regra dela vale */
+      if (d.relacao !== undefined) { limpo.relacao = d.tipo === 'outra' && RELACOES[d.relacao] ? d.relacao : ''; limpo.regraDesligada = d.tipo === 'outra' && !!d.regraDesligada; }
       if (d.aliases != null) limpo.aliases = (Array.isArray(d.aliases) ? d.aliases : String(d.aliases).split(/[,;\n]/)).map(function (x) { return semDoc(x).slice(0, 40); }).filter(Boolean);
       if (!limpo.nome) throw new Error(tr('Escreva o nome.', 'Type the name.', 'Escribe el nombre.'));
+      if (limpo.completo === undefined) delete limpo.completo;
       if (d.uid) limpo.uid = String(d.uid); if (d.perfil) limpo.perfil = String(d.perfil);
       /* 1.5.0 (3.125): o e-mail (opcional) de quem entra no app; só da família (tipo casa) */
       var em = String(d.email || '').trim().toLowerCase().slice(0, 120);
@@ -407,69 +510,116 @@
   function euUid() { try { return (window.MoneyNuvem && MoneyNuvem.escopos && MoneyNuvem.escopos.eu && MoneyNuvem.escopos.eu()) || ''; } catch (e) { return ''; } }
   function contaEmail() { try { return (window.MoneyNuvem && MoneyNuvem.email && MoneyNuvem.email()) || ''; } catch (e) { return ''; } }
   function contaNome() { try { return (window.MoneyNuvem && MoneyNuvem.nomePessoa && MoneyNuvem.nomePessoa()) || ''; } catch (e) { return ''; } }
-  var editando = null;   /* id ou 'novo' */
   function formPessoa(p) {
-    p = p || { tipo: 'casa', papel: 'responsavel' };
+    p = p || { tipo: 'casa', papel: 'responsavel' }; if (!p.id) p = Object.assign({}, p);   /* 1.9.0 (3.144): abre na folha de edição (modulos/folha-editar.js): o título e os botões são dela */
     var chefe = !!p.id && p === API.minhaFicha();   /* 1.8.0 (3.142): o chefe é sempre da casa e responsável (travado) */
     var sel = function (id, op, v, trava) { return '<select id="' + id + '"' + (trava ? ' disabled' : '') + '>' + Object.keys(op).map(function (k) { return '<option value="' + k + '"' + (k === (v || '') ? ' selected' : '') + '>' + esc(tr.apply(null, op[k])) + '</option>'; }).join('') + '</select>'; };
     var cp = function (rot, html, dica) { return '<label class="f"><span class="lb">' + esc(rot) + '</span>' + html + (dica ? '<span class="hint">' + esc(dica) + '</span>' : '') + '</label>'; };
     var inp = function (id, v, ph) { return '<input id="' + id + '" value="' + esc(v || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + ' autocomplete="off">'; };
-    return '<div class="card ps-form" data-id="' + esc(p.id || '') + '"><div class="card-head"><h3>' + esc(p.id ? tr('Editar', 'Edit', 'Editar') + ' · ' + API.rotulo(p) : tr('Nova pessoa', 'New person', 'Nueva persona')) + '</h3></div>' +
+    return '<div class="card ps-form" data-id="' + esc(p.id || '') + '">' +
       '<div class="grid g2">' +
         '<div class="ps-tipo-destaque">' + cp(tr('Tipo', 'Type', 'Tipo'), sel('psTipo', TIPOS_FORM, p.tipo, chefe)) +
           (p.tipo === 'casa' && API.pareceDeFora(p) && !p.familiaConfirmada ? '<p class="small ps-fora-aviso">⚠ ' + esc(tr('Parece alguém de fora da família. É isso?', 'Looks like someone outside the family. Is that right?', 'Parece alguien de fuera de la familia. ¿Es así?')) + '</p>' : '') + '</div>' +
-        '<div class="ps-so-casa">' + cp(tr('Papel na casa', 'Role at home', 'Papel en la casa'), sel('psPapel', { responsavel: PAPEIS.responsavel, dependente: PAPEIS.dependente }, chefe ? 'responsavel' : (p.papel || 'responsavel'), chefe)) + '</div>' +
-        cp(tr('Nome', 'First name', 'Nombre'), inp('psNome', p.nome)) +
-        '<div class="ps-nao-empresa">' + cp(tr('Nome do meio (opcional)', 'Middle name (optional)', 'Segundo nombre (opcional)'), inp('psMeio', p.meio)) + '</div>' +
-        '<div class="ps-nao-empresa">' + cp(tr('Sobrenome', 'Last name', 'Apellidos'), inp('psSobrenome', p.sobrenome), tr('O nome completo ajuda o leitor de documentos a saber de quem é um contrato ou exame.', 'The full name helps the document reader know whose contract or exam it is.', 'El nombre completo ayuda al lector de documentos a saber de quién es un contrato o un examen.')) + '</div>' +
-        cp(tr('Apelido (como aparece no app)', 'Nickname (how it shows in the app)', 'Apodo (como aparece en la app)'), inp('psApelido', p.apelido, tr('vazio = o primeiro nome', 'blank = first name', 'vacío = el nombre')),
-          tr('O apelido aparece no lugar do nome em todo o app (deixe vazio para usar o nome).', 'The nickname shows instead of the name everywhere in the app (leave it blank to use the name).', 'El apodo aparece en lugar del nombre en toda la app (déjalo vacío para usar el nombre).')) +
-        cp(tr('Nomes no banco (como aparece no extrato)', 'Names at the bank (as on the statement)', 'Nombres en el banco (como aparece en el extracto)'), inp('psBanco', (p.banco || []).join(', '), tr('ex.: MARIA S LIMA — separe por vírgula', 'e.g. MARIA S LIMA — comma separated', 'ej.: MARIA S LIMA — separa con comas')),
-          p.tipo === 'casa' && API.nomesDoBanco(p).length ? tr('Já reconhecidos pelo nome completo: ', 'Already recognised from the full name: ', 'Ya reconocidos por el nombre completo: ') + API.nomesDoBanco(p).join(' · ') : '') +
-        cp(tr('Também chamado no app', 'Also called in the app', 'También llamado en la app'), inp('psAliases', (p.aliases || []).join(', '), tr('nomes antigos, apelidos do robô', 'old names, robot nicknames', 'nombres antiguos, apodos del robot'))) +
-        '<div class="ps-so-casa">' + cp(tr('E-mail (opcional)', 'E-mail (optional)', 'Correo (opcional)'), '<input id="psEmail" type="email" inputmode="email" value="' + esc(p.email || '') + '" placeholder="' + esc(tr('só de quem entra no app', 'only for who signs in', 'solo de quien entra en la app')) + '" autocomplete="off">',
-          tr('Só para quem vai entrar no MoneyTRIO: liga esta ficha ao convite da família (e à conta da pessoa). Fica no cofre da família.', 'Only for who will sign in to MoneyTRIO: links this card to the family invite (and to the person\'s account). Kept in the family vault.', 'Solo para quien va a entrar en MoneyTRIO: vincula esta ficha a la invitación de la familia (y a su cuenta). Queda en la caja fuerte de la familia.')) + '</div>' +   /* 1.5.0 (3.125) */
+        '<div class="ps-so-casa">' + cp(tr('Papel na casa', 'Role at home', 'Papel en la casa'), sel('psPapel', { responsavel: PAPEIS.responsavel, dependente: PAPEIS.dependente }, chefe ? 'responsavel' : (API.papelDe(p) || 'responsavel'), chefe)) + '</div>' +
+        /* 1.9.0 (3.144): quem é próximo: a relação em 1 toque e o que costuma acontecer (só no app); as contas no nome dela que chegam no e-mail */
+        '<div class="ps-so-outra"><div class="f"><span class="lb">' + esc(tr('Quem é para você', 'Who they are to you', 'Quién es para ti')) + '</span><div class="ps-rel" role="radiogroup">' +
+          Object.keys(RELACOES).map(function (k) { return '<label class="chip ps-rel-op"><input type="radio" name="psRelacao" value="' + k + '"' + (p.relacao === k ? ' checked' : '') + '> ' + esc(tr.apply(null, RELACOES[k])) + '</label>'; }).join('') + '</div></div>' +
+          '<label class="linha-check ps-regra"' + (REGRAS_REL[p.relacao] ? '' : ' hidden') + '><input type="checkbox" id="psRegraUsar"' + (p.regraDesligada ? '' : ' checked') + '> <span id="psRegraTxt">' + esc(regraFrase(p.relacao)) + '</span></label>' +
+          contasHtml(p) + '</div>' +
+        /* 1.9.0 (3.144, dono: "muitos campos de nome"): Nome (o que aparece no app) e "Como aparece no extrato/Pix"; o nome completo em
+           "Mais detalhes"; os nomes antigos ficam guardados sozinhos (aliases); o e-mail virou "Convidar para o MoneyTRIO" */
+        cp(tr('Nome', 'Name', 'Nombre'), inp('psNome', p.id ? API.rotulo(p) : ''), tr('É como aparece no app.', 'It is how it shows in the app.', 'Es como aparece en la app.')) +
+        '<div class="ps-nao-empresa"><div class="f ps-banco-f"><span class="lb">' + esc(tr('Como aparece no extrato/Pix', 'How it shows on the statement/Pix', 'Cómo aparece en el extracto/Pix')) + '</span>' + chipsBanco(p) +   /* div, não label: o toque no rótulo não pode cair no ✕ de um chip */
+          '<span class="hint">' + esc(tr('O app usa para reconhecer a pessoa nos lançamentos do banco.', 'The app uses it to recognise the person in bank entries.', 'La app lo usa para reconocer a la persona en los movimientos del banco.')) + '</span></div></div>' +
+        '<div class="ps-so-casa ps-convite">' + (p.email ? '' : '<button type="button" class="btn sm" data-ps-convidar="1">✉️ ' + esc(tr('Convidar para o MoneyTRIO', 'Invite to MoneyTRIO', 'Invitar a MoneyTRIO')) + '</button>') +
+          '<div class="ps-email"' + (p.email ? '' : ' hidden') + '>' + cp(tr('E-mail de quem vai entrar', 'E-mail of who will sign in', 'Correo de quien va a entrar'), '<input id="psEmail" type="email" inputmode="email" value="' + esc(p.email || '') + '" autocomplete="off">',
+            tr('Liga esta ficha ao convite da família (e à conta da pessoa). Fica no cofre da família.', 'Links this card to the family invite (and to the person\'s account). Kept in the family vault.', 'Vincula esta ficha a la invitación de la familia (y a la cuenta de la persona). Queda en la caja fuerte de la familia.')) + '</div></div>' +
+        '<details class="ps-mais ps-nao-empresa"><summary>' + esc(tr('Mais detalhes', 'More details', 'Más detalles')) + '</summary>' +
+          cp(tr('Nome completo (opcional)', 'Full name (optional)', 'Nombre completo (opcional)'), inp('psCompleto', p.id ? API.nomeCompleto(p) : ''),
+            tr('Ajuda o leitor de documentos a saber de quem é um contrato ou exame.', 'Helps the document reader know whose contract or exam it is.', 'Ayuda al lector de documentos a saber de quién es un contrato o examen.')) + '</details>' +
         '<div class="ps-so-empresa">' + cp(tr('CNPJ (opcional)', 'Company tax ID (optional)', 'CNPJ (opcional)'), inp('psCnpj', p.cnpj, '00.000.000/0000-00'), tr('Dado público. CPF o app não pede.', 'Public data. The app never asks for personal tax IDs.', 'Dato público. La app nunca pide el CPF.')) + '</div>' +
-      '</div>' +
-      '<div class="f-actions"><button class="btn" data-acao="ps-cancelar">' + esc(tr('Cancelar', 'Cancel', 'Cancelar')) + '</button>' +
-      '<button class="btn primary" data-acao="ps-salvar">' + esc(tr('Salvar', 'Save', 'Guardar')) + '</button></div></div>';
+      '</div></div>';
   }
+  function regraFrase(rel) {
+    var r = REGRAS_REL[rel]; if (!r) return '';
+    return (r.fluxo === 'entrada' ? tr('Pix que vem desta pessoa vira ', 'Pix from this person becomes ', 'El Pix de esta persona pasa a ') : tr('Pix para esta pessoa vira ', 'Pix to this person becomes ', 'El Pix a esta persona pasa a ')) +
+      API.regraTxt(r) + tr(' (quando chega sem categoria)', ' (when it arrives without a category)', ' (cuando llega sin categoría)');
+  }
+  function contasHtml(p) {
+    var l = p && p.id ? API.contasNoNome(p) : []; if (!l.length) return '';
+    return '<div class="f ps-contas"><span class="lb">' + esc(tr('Contas no nome desta pessoa que chegam no seu e-mail', 'Bills in this person\'s name that reach your e-mail', 'Facturas a nombre de esta persona que llegan a tu correo')) + '</span><ul class="small">' +
+      l.map(function (t) { return '<li>' + esc((t.marcadores || []).slice(0, 2).join(' · ') || t.nome) + ' — ' + esc(t.acao === 'processar' ? tr('processar', 'process', 'procesar') : tr('ignorar', 'ignore', 'ignorar')) + '</li>'; }).join('') + '</ul></div>';
+  }
+  document.addEventListener('change', function (ev) {
+    var t = ev.target; if (!t || t.name !== 'psRelacao') return;
+    var lb = document.querySelector('.ps-regra'), tx = document.getElementById('psRegraTxt'); if (!lb || !tx) return;
+    tx.textContent = regraFrase(t.value); lb.hidden = !REGRAS_REL[t.value];
+  });
+  /* 1.9.0 (3.144): os nomes do extrato/Pix como chips (✕ tira; "+ NOME" das sugestões põe; escrever e Enter põe); o valor vai no psBanco */
+  function chipsBanco(p) {
+    var l = (p.banco || []).slice(), sg = p.id ? API.sugestoesBanco(p) : [];
+    return '<div class="ps-chips" id="psChips">' + l.map(chip).join('') + '</div><input type="hidden" id="psBanco" value="' + esc(l.join(', ')) + '">' +
+      '<input id="psBancoNovo" placeholder="' + esc(tr('ex.: MARIA S LIMA — escreva e toque Enter', 'e.g. MARIA S LIMA — type and press Enter', 'ej.: MARIA S LIMA — escribe y pulsa Intro')) + '" autocomplete="off">' +
+      (sg.length ? '<div class="ps-sug"><span class="hint">' + esc(tr('Achei nos lançamentos:', 'Found in your entries:', 'Encontrado en los movimientos:')) + '</span> ' +
+        sg.map(function (t) { return '<button type="button" class="chip ps-chip-sug" data-pschip-por="' + esc(t) + '">+ ' + esc(t) + '</button>'; }).join(' ') + '</div>' : '');
+  }
+  function chip(t) { return '<span class="chip ps-chip">' + esc(t) + ' <button type="button" class="ps-chip-x" data-pschip-tirar="' + esc(t) + '" aria-label="' + esc(tr('Tirar ', 'Remove ', 'Quitar ') + t) + '">✕</button></span>'; }
+  function chipsLer() { var e = document.getElementById('psBanco'); return e && e.value ? e.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean) : []; }
+  function chipsPor(l) {
+    var e = document.getElementById('psBanco'), c = document.getElementById('psChips'); if (!e || !c) return;
+    e.value = l.join(', '); c.innerHTML = l.map(chip).join('');
+    e.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-pschip-tirar], [data-pschip-por], [data-ps-convidar]'); if (!t) return;
+    if (t.dataset.psConvidar) { var b = t.closest('.ps-convite'), em = b && b.querySelector('.ps-email'); if (em) { em.hidden = false; t.remove(); var i = em.querySelector('input'); if (i) i.focus(); } return; }
+    var l = chipsLer();
+    if (t.dataset.pschipTirar != null) chipsPor(l.filter(function (x) { return N(x) !== N(t.dataset.pschipTirar); }));
+    else { if (l.map(N).indexOf(N(t.dataset.pschipPor)) < 0) l.push(t.dataset.pschipPor); chipsPor(l); t.remove(); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' || !ev.target || ev.target.id !== 'psBancoNovo') return;
+    ev.preventDefault(); var v = semDoc(ev.target.value).slice(0, 60).trim(); if (!v) return;
+    var l = chipsLer(); if (l.map(N).indexOf(N(v)) < 0) l.push(v); chipsPor(l); ev.target.value = '';
+  });
   function linhaPessoa(p) {
     var usos = API.usos(p.id);
     var eu = p === API.minhaFicha(), fora = p.tipo === 'casa' && API.pareceDeFora(p) && !p.familiaConfirmada;
-    var confirmar = p.tipo === 'casa' && !p.arquivada && papeisPorConfirmar() && !eu;
-    var sub = [p.tipo === 'casa' ? (confirmar ? '' : (p.papel ? PAPEIS[p.papel][pt() ? 0 : 1] : '')) : TIPOS[p.tipo][pt() ? 0 : 1],
+    /* 1.9.0 (3.144): o papel (Família) ou a relação (próxima) como texto, sem seletor; o nome completo e os nomes do extrato embaixo */
+    var papel = API.papelDe(p), rg = API.regraDe(p);
+    var sub = [p.tipo === 'casa' ? (papel ? tr(PAPEIS[papel][0], PAPEIS[papel][1], PAPEIS[papel][2]) + (eu ? ' 🔒' : '') : '') : p.tipo === 'outra' ? API.relacaoTxt(p) : tr(TIPOS[p.tipo][0], TIPOS[p.tipo][1], TIPOS[p.tipo][2]),
       API.nomeCompleto(p) !== API.rotulo(p) ? API.nomeCompleto(p) : '', (p.banco || []).length ? tr('extrato: ', 'statement: ', 'extracto: ') + p.banco.join(', ') : '',
+      rg ? tr('Pix → ', 'Pix → ', 'Pix → ') + API.regraTxt(rg) : '',
       p.cnpj ? 'CNPJ ' + p.cnpj : ((p.cnpjs || [])[0] ? 'CNPJ ' + p.cnpjs[0].replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : '')].filter(Boolean).join(' · ');   /* o idp nunca aparece */
     return '<tr data-ps="' + esc(p.id) + '"' + (p.arquivada ? ' class="muted"' : '') + '><td><span class="t-main">' + esc(docMascara(API.rotulo(p))) +
       (eu ? ' <span class="small muted ps-voce">(' + esc(tr('você · chefe', 'you · head', 'tú · jefe')) + ')</span>' : '') +
       (p.arquivada ? ' <span class="small">(' + esc(tr('arquivada', 'archived', 'archivada')) + ')</span>' : '') + '</span><div class="t-sub">' + esc(docMascara(sub)) + '</div>' +
-      /* 1.8.0 (3.142): 3 opções — Responsável · Dependente · Não é da família; quem parece de fora já vem com a 3ª, com "é isso?" */
-      (confirmar ? '<div class="ps-papel-linha"><select class="ps-papel-sel" data-id="' + esc(p.id) + '" aria-label="' + esc(tr('Papel na casa', 'Role at home', 'Papel en la casa')) + '">' +
-        (fora || p.papel ? '' : '<option value="">' + esc(tr('escolha…', 'choose…', 'elige…')) + '</option>') +
-        ['responsavel', 'dependente'].map(function (k) { return '<option value="' + k + '"' + (!fora && p.papel === k ? ' selected' : '') + '>' + esc(tr.apply(null, PAPEIS[k])) + '</option>'; }).join('') +
-        '<option value="fora"' + (fora ? ' selected' : '') + '>' + esc(tr('Não é da família (de fora)', 'Not family (outside)', 'No es de la familia (de fuera)')) + '</option></select>' +
-        (fora ? ' <span class="small ps-e-isso">' + esc(tr('é isso?', 'is that right?', '¿es así?')) + '</span> <button type="button" class="btn sm" data-acao="ps-fora" data-id="' + esc(p.id) + '">' + esc(tr('Sim', 'Yes', 'Sí')) + '</button>' : '') + '</div>'
-        : (eu && p.tipo === 'casa' && papeisPorConfirmar() ? '<div class="small muted ps-papel-chefe">' + esc(tr('Responsável', 'Guardian', 'Responsable')) + ' 🔒</div>' : '')) + '</td>' +
+      (fora ? '<div class="small ps-fora-linha">⚠ ' + esc(tr('Parece alguém que não mora com você.', 'Looks like someone who does not live with you.', 'Parece alguien que no vive contigo.')) +
+        ' <button type="button" class="btn sm" data-acao="ps-mora" data-id="' + esc(p.id) + '">' + esc(tr('Mora comigo', 'Lives with me', 'Vive conmigo')) + '</button>' +
+        ' <button type="button" class="btn sm" data-acao="ps-fora" data-id="' + esc(p.id) + '">' + esc(tr('Mover para Pessoas próximas', 'Move to Close people', 'Mover a Personas cercanas')) + '</button></div>' : '') + '</td>' +
       '<td class="num small muted">' + usos + '</td><td class="num"><div class="row" style="gap:4px;justify-content:flex-end">' +
       '<button class="btn sm" data-acao="ps-editar" data-id="' + esc(p.id) + '">' + esc(tr('editar', 'edit', 'editar')) + '</button>' +
       (p.arquivada ? '<button class="btn sm" data-acao="ps-desarquivar" data-id="' + esc(p.id) + '">' + esc(tr('voltar', 'restore', 'restaurar')) + '</button>'
         : (usos ? '<button class="btn sm" data-acao="ps-arquivar" data-id="' + esc(p.id) + '">' + esc(tr('arquivar', 'archive', 'archivar')) + '</button>'
           : '<button class="btn sm" data-acao="ps-apagar" data-id="' + esc(p.id) + '">' + esc(tr('apagar', 'delete', 'borrar')) + '</button>')) +
-      '</div></td></tr>' +
-      (editando === p.id ? '<tr class="ps-form-linha"><td colspan="3">' + formPessoa(p) + '</td></tr>' : '');
+      '</div></td></tr>';
   }
-  /* 1.7.0 (3.132): depois de editar/salvar/cancelar, a tela fica onde a pessoa estava (o render mantém a rolagem) e vai até a ficha */
-  /* 1.8.0 (3.142): o formulário abre no TOPO, com o Tipo à vista (antes o foco ia para o Apelido e a tela ficava rolada no meio) */
-  /* foco: o Tipo ao editar; o Apelido quando se abre a pessoa para renomear (tocar no nome no saldo do banco, "editar" do chefe) — sem rolar */
-  function abrirForm(ms, foco) { setTimeout(function () { var f = document.querySelector('.ps-form'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'start' }); var t = document.getElementById(foco || 'psTipo'); if (t && t.focus) t.focus({ preventScroll: true }); }, ms || 30); }
-  function irAte(sel) { setTimeout(function () { var e = document.querySelector(sel); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' }); }, 30); }
+  /* 1.9.0 (3.144): editar e "+ Adicionar" abrem numa folha própria (modulos/folha-editar.js): tela inteira no celular, painel no computador,
+     a lista atrás bloqueada, [Cancelar] [Salvar] fixos embaixo, o Voltar do celular = Cancelar. Ao fechar, a lista volta para o mesmo ponto.
+     foco: o Tipo ao editar; o Nome quando se abre a pessoa para renomear (tocar no nome no saldo do banco). */
+  function abrirFolha(p, foco, tipo) {
+    var salvo = '';
+    var novo = { tipo: TIPOS[tipo] ? tipo : 'casa', papel: tipo === 'outra' || tipo === 'empresa' ? '' : 'responsavel' };
+    Folha.abrir({ titulo: p ? tr('Editar', 'Edit', 'Editar') + ' · ' + API.rotulo(p) : tr('Nova pessoa', 'New person', 'Nueva persona'), html: formPessoa(p || novo), foco: '#' + (foco || (p ? 'psTipo' : 'psNome')),
+      salvar: function () { var q = API.salvar(lerForm()); salvo = q.id; Store.salvar(); render(); toast(tr('Salvo: ', 'Saved: ', 'Guardado: ') + API.rotulo(q)); return true; },
+      /* a lista volta ao mesmo ponto; se a ficha salva mudou de lugar (outro nome, outra parte), vai até ela */
+      depois: function () { setTimeout(function () { var e = salvo && document.querySelector('[data-ps="' + salvo + '"]'), r = e && e.getBoundingClientRect(); if (r && (r.top < 0 || r.bottom > innerHeight)) e.scrollIntoView({ block: 'center' }); }, 80); } });   /* depois do render (que repõe a rolagem) */
+    mostrarCampos();
+  }
   /* apagar e arquivar sem confirm(): faz na hora e mostra "Apagado: X · Desfazer" por 8 s */
   function comDesfazer(msg, desfaz) {
     toast(msg, { tempo: 8000, acao: { rotulo: tr('Desfazer', 'Undo', 'Deshacer'), fn: function () { desfaz(); Store.salvar(); render(); } } });
   }
-  /* 1.7.0 (3.132): enquanto a lista não foi revisada (ou alguém da casa está sem papel), um só "Confirme" com um seletor por linha */
-  function papeisPorConfirmar() { return !!cfg().pessoasRevisar || lista().some(function (p) { return p.tipo === 'casa' && !p.arquivada && !p.papel && p !== API.minhaFicha(); }); }
   /* 1.8.0 (3.142): vai para "Outras pessoas" na hora, com "Desfazer" (o papel "Não é da família" e o "Sim" do "é isso?") */
   function paraFora(p) {
     var antes = { tipo: p.tipo, papel: p.papel, casa: !!(ST.visaoCasa && (ST.visaoCasa.pessoas || []).indexOf(p.id) >= 0) };
@@ -484,26 +634,29 @@
   function tela() {
     if (!cfg().pessoasV) API.migrar();
     API.solverone();
-    var h = '<div class="card-head"><h1>👥 ' + esc(tr('Pessoas da família', 'Family people', 'Personas de la familia')) + '</h1>' +
-      '<div class="row" style="gap:6px">' + (window.MoneyNuvem && MoneyNuvem.iniciado ? '<button class="btn sm" data-acao="ps-familia">' + esc(tr('Trazer da família', 'Bring from the family', 'Traer de la familia')) + '</button>' : '') +
-      '<button class="btn sm primary" data-acao="ps-novo">' + esc(tr('+ Adicionar', '+ Add', '+ Añadir')) + '</button></div></div>' +
+    /* 1.9.0 (3.144): um cartão "👥 Pessoas" com três partes, cada uma com o seu "+ Adicionar": Família (mora com você — toda ela conta na parte
+       da casa), Pessoas próximas (não moram com você — nunca entram nos gastos da casa; servem para reconhecer Pix e as contas no nome delas)
+       e Empresas */
+    var h = '<div class="card-head"><h1>👥 ' + esc(tr('Pessoas', 'People', 'Personas')) + '</h1>' +
+      (window.MoneyNuvem && MoneyNuvem.iniciado ? '<div class="row" style="gap:6px"><button class="btn sm" data-acao="ps-familia">' + esc(tr('Trazer da família', 'Bring from the family', 'Traer de la familia')) + '</button></div>' : '') + '</div>' +
       '<p class="small muted aba-explica">' + esc(tr('Quem aparece nos lançamentos, compromissos e rendas. Mudou o nome aqui, muda em tudo na hora. CPF o app não pede.',
-        'Who shows up in entries, commitments and income. Rename here and it changes everywhere at once. The app never asks for personal tax IDs.')) + '</p>';
-    if (editando === 'novo') h += formPessoa(null);   /* 1.7.0 (3.132): editar abre na própria ficha (linhaPessoa); só o "+ Adicionar" abre aqui */
+        'Who shows up in entries, commitments and income. Rename here and it changes everywhere at once. The app never asks for personal tax IDs.',
+        'Quién aparece en los movimientos, compromisos e ingresos. Si cambias el nombre aquí, cambia en todo al momento. La app no pide el CPF.')) + '</p>';
     /* 1.7.0 (3.132): a ordem — "a mesma pessoa?" no topo, a família, as outras pessoas, as empresas; os nomes soltos no fim, recolhidos */
     var mp = API.mesmaPessoa();
     if (mp) h += '<div class="callout ps-juntar"><b>' + esc(tr(API.rotulo(mp.sai) + ' e ' + API.rotulo(mp.fica) + ' são a mesma pessoa?', 'Are ' + API.rotulo(mp.sai) + ' and ' + API.rotulo(mp.fica) + ' the same person?', '¿' + API.rotulo(mp.sai) + ' y ' + API.rotulo(mp.fica) + ' son la misma persona?')) + '</b> ' +
       esc(tr('Juntar: os lançamentos das duas ficam numa só, e "' + API.rotulo(mp.sai) + '" vai para "Também chamado".', 'Merge: the entries of both stay in one, and "' + API.rotulo(mp.sai) + '" goes to "Also called".', 'Juntar: los movimientos de las dos quedan en una sola, y "' + API.rotulo(mp.sai) + '" pasa a "También llamado".')) +
       ' <button class="btn sm primary" data-acao="ps-juntar" data-fica="' + esc(mp.fica.id) + '" data-sai="' + esc(mp.sai.id) + '">' + esc(tr('Juntar', 'Merge', 'Juntar')) + '</button>' +
       ' <button class="btn sm" data-acao="ps-juntar-nao" data-par="' + esc(mp.sai.id + '|' + mp.fica.id) + '">' + esc(tr('Não são', 'They are not', 'No lo son')) + '</button></div>';
-    var titulos = { casa: [tr('Sua família', 'Your family', 'Tu familia')], outra: [tr('Outras pessoas', 'Other people', 'Otras personas') + tr(' (inquilino, diarista…)', ' (tenant, cleaner…)', ' (inquilino, asistenta…)')], empresa: [tr.apply(null, TIPOS_FORM.empresa)] };
+    var titulos = { casa: [tr('Família', 'Family', 'Familia'), tr('Moram com você. Todos entram na parte da casa.', 'They live with you. All of them go into the household part.', 'Viven contigo. Todos entran en la parte de la casa.')],
+      outra: [tr('Pessoas próximas', 'Close people', 'Personas cercanas'), tr('Não moram com você (pais, sogros, diarista, inquilino…). Não entram nos gastos da casa: servem para reconhecer Pix e as contas no nome delas.', 'They do not live with you (parents, in-laws, cleaner, tenant…). They never go into household spending: they help recognise Pix and bills in their name.', 'No viven contigo (padres, suegros, asistenta, inquilino…). No entran en los gastos de la casa: sirven para reconocer Pix y las facturas a su nombre.')],
+      empresa: [tr.apply(null, TIPOS_FORM.empresa), ''] };
     ['casa', 'outra', 'empresa'].forEach(function (tp) {
       var eu = API.minhaFicha();   /* 1.8.0 (3.142): o chefe (você) sempre primeiro */
       var l = lista().filter(function (p) { return p.tipo === tp; }).sort(function (a, b) { return (b === eu ? 1 : 0) - (a === eu ? 1 : 0) || (a.arquivada ? 1 : 0) - (b.arquivada ? 1 : 0) || API.rotulo(a).localeCompare(API.rotulo(b)); });
-      if (tp === 'empresa' && !l.length) return;
-      h += '<div class="card sem-pad ps-grupo" data-grupo="' + tp + '"><div class="card-head" style="padding:12px 16px 0"><h3>' + esc(titulos[tp][0]) + '</h3></div>' +
-        (tp === 'casa' && papeisPorConfirmar() ? '<div class="callout ps-revise" style="margin:8px 16px"><b>' + esc(tr('Confirme: quem é responsável e quem é dependente', 'Confirm: who is a guardian and who is a dependant', 'Confirma: quién es responsable y quién es dependiente')) + '</b>' +
-          ' <button class="btn sm" data-acao="ps-revisado">' + esc(tr('Está certo', 'Looks right', 'Está bien')) + '</button></div>' : '') +
+      h += '<div class="card sem-pad ps-grupo" data-grupo="' + tp + '"><div class="card-head" style="padding:12px 16px 0"><h3>' + esc(titulos[tp][0]) + '</h3>' +
+        '<button class="btn sm primary" data-acao="ps-novo" data-tipo="' + tp + '">' + esc(tr('+ Adicionar', '+ Add', '+ Añadir')) + '</button></div>' +
+        (titulos[tp][1] ? '<p class="small muted" style="padding:0 16px;margin:4px 0 8px">' + esc(titulos[tp][1]) + '</p>' : '') +
         (l.length ? '<table class="tbl"><thead><tr><th>' + esc(tr('Nome', 'Name', 'Nombre')) + '</th><th class="num">' + esc(tr('usos', 'uses', 'usos')) + '</th><th></th></tr></thead><tbody>' + l.map(linhaPessoa).join('') + '</tbody></table>'
           : '<p class="small muted" style="padding:0 16px 12px;margin:0">' + esc(tr('Ninguém ainda.', 'Nobody yet.', 'Nadie todavía.')) + '</p>') + '</div>';
     });
@@ -512,8 +665,10 @@
       h += '<div class="card"><div class="card-head"><h3>' + esc(tr('É a mesma pessoa?', 'Is it the same person?', '¿Es la misma persona?')) + ' <b>' + q.length + '</b></h3></div>' +
         '<p class="small muted" style="margin:0 0 8px">' + esc(tr('Nomes parecidos, mas sem certeza. Responda uma vez por nome.', 'Similar names, but not certain. Answer once per name.', 'Nombres parecidos, pero sin certeza. Responde una vez por nombre.')) + '</p>';
       q.slice(0, 20).forEach(function (x) {
-        h += '<div class="ps-q"><span>“' + esc(docMascara(x.texto)) + '” (' + x.n + ') — ' + esc(tr('é ', 'is it ', '¿es ')) + '<b>' + esc(API.rotulo(x.sugestao)) + '</b>?</span>' +
-          '<button class="btn sm primary" data-acao="ps-e-sim" data-texto="' + esc(x.texto) + '" data-id="' + esc(x.sugestao.id) + '">' + esc(tr('Sim', 'Yes', 'Sí')) + '</button>' +
+        /* 1.9.0 (3.144): "É a Ana (sogra)? [Sim, é Ana]" — com a relação de quem é próximo */
+        var rel = API.relacaoTxt(x.sugestao), nm = API.rotulo(x.sugestao);
+        h += '<div class="ps-q"><span>“' + esc(docMascara(x.texto)) + '” (' + x.n + ') — ' + esc(tr('é ', 'is it ', '¿es ')) + '<b>' + esc(nm + (rel ? ' (' + rel.toLowerCase() + ')' : '')) + '</b>?</span>' +
+          '<button class="btn sm primary" data-acao="ps-e-sim" data-texto="' + esc(x.texto) + '" data-id="' + esc(x.sugestao.id) + '">' + esc(tr('Sim, é ', 'Yes, it is ', 'Sí, es ') + nm) + '</button>' +
           '<button class="btn sm" data-acao="ps-e-nao" data-texto="' + esc(x.texto) + '">' + esc(tr('Não', 'No', 'No')) + '</button></div>';
       });
       h += '</div>';
@@ -534,8 +689,10 @@
   function lerForm() {
     var v = function (id) { var e = document.getElementById(id); return e ? e.value : ''; };
     var f = document.querySelector('.ps-form');
-    return { id: f ? f.dataset.id : '', tipo: v('psTipo'), papel: v('psPapel'), nome: v('psNome'), meio: v('psMeio'), sobrenome: v('psSobrenome'),
-      apelido: v('psApelido'), banco: v('psBanco'), aliases: v('psAliases'), cnpj: v('psCnpj'), email: v('psEmail') };
+    var novo = semDoc(v('psBancoNovo')).trim(), banco = v('psBanco') + (novo ? ', ' + novo : '');   /* o que ficou escrito sem Enter também entra */
+    var rel = document.querySelector('input[name="psRelacao"]:checked'), ru = document.getElementById('psRegraUsar');
+    return { id: f ? f.dataset.id : '', tipo: v('psTipo'), papel: v('psPapel'), nome: v('psNome'), completo: v('psCompleto'), banco: banco, cnpj: v('psCnpj'), email: v('psEmail'),
+      relacao: rel ? rel.value : '', regraDesligada: !!(ru && !ru.checked) };   /* 1.9.0 (3.144) */
   }
   function salvarERender(msg) { Store.salvar(); render(); if (msg) toast(msg); }
 
@@ -548,29 +705,22 @@
   }
   document.addEventListener('input', function (e) { var t = e.target; if (t && t.matches && t.matches('input[data-pessoa]')) atualizarDica(t); });
   document.addEventListener('change', function (e) { var t = e.target; if (t && t.matches && t.matches('#psTipo')) mostrarCampos(); });
-  /* 1.7.0 (3.132): o papel escolhido na própria linha */
-  document.addEventListener('change', function (e) {
-    var t = e.target; if (!t || !t.matches || !t.matches('.ps-papel-sel')) return;
-    var p = API.porId(t.dataset.id); if (!p) return;
-    if (t.value === 'fora') return paraFora(p);   /* 1.8.0 (3.142) */
-    if (API.pareceDeFora(p)) p.familiaConfirmada = true;   /* escolheu um papel da casa: é da família */
-    p.papel = t.value === 'dependente' ? 'dependente' : (t.value === 'responsavel' ? 'responsavel' : ''); delete p.revisar;
-    if (!lista().some(function (x) { return x.tipo === 'casa' && !x.arquivada && !x.papel; })) delete cfg().pessoasRevisar;
-    Store.salvar(); render();
-  });
   function mostrarCampos() {
     var tp = (document.getElementById('psTipo') || {}).value || 'casa';
     document.querySelectorAll('.ps-so-casa').forEach(function (x) { x.hidden = tp !== 'casa'; });
     document.querySelectorAll('.ps-nao-empresa').forEach(function (x) { x.hidden = tp === 'empresa'; });
     document.querySelectorAll('.ps-so-empresa').forEach(function (x) { x.hidden = tp !== 'empresa'; });
+    document.querySelectorAll('.ps-so-outra').forEach(function (x) { x.hidden = tp !== 'outra'; });   /* 1.9.0 (3.144) */
   }
 
   MoneyModulos.registrar({
     id: 'pessoas',
-    versao: '1.8.0',
+    versao: '1.9.1',
     colecoes: [COL],
+    ouvir: { 'gasto.novo': function (g) { API.aplicarRegra(g); } },   /* 1.9.0 (3.144): o que costuma acontecer com quem é próximo (só no app) */
     iniciar: function () {
       try { if (ST && !cfg().pessoasV && (ST.gastos || []).length + (ST.recorrentes || []).length) { API.migrar(); Store.salvar(); } } catch (e) { console.warn('pessoas', e); }
+      try { if (API.migrar3144()) Store.salvar(); } catch (e) { console.warn('pessoas 3144', e); }   /* 1.9.0 (3.144): Nome + nome completo */
       try {   /* 1.1.0: apelido da casa que tinha ido para "nome no banco" (migração da 3.64) passa para aliases */
         if (temST() && cfg().pessoasV === 1) {
           lista().forEach(function (p) { var fica = [], vai = p.aliases || []; (p.banco || []).forEach(function (b) { (/\s/.test(String(b).trim()) ? fica : vai).push(b); }); p.banco = fica; if (vai.length) p.aliases = vai; });
@@ -587,23 +737,19 @@
         return '<div class="card cfg-sec" data-sec="todos" data-ajuda="pessoas-familia"><div class="card-head"><h3>👥 ' + esc(tr('Pessoas da família', 'Family people', 'Personas de la familia')) + '</h3>' +   /* 3.138: o mapa do AssistONE */
           '<button class="btn sm" data-irpara="cfg-pessoas">' + esc(tr('Abrir', 'Open', 'Abrir')) + ' ›</button></div>' +
           '<p class="small muted" style="margin:0">' + esc(n + tr(' cadastrada(s)', ' registered', ' registrada(s)')) + (q ? ' · ' + esc(q + tr(' nome(s) para conferir', ' name(s) to check', ' nombre(s) para revisar')) : '') +
-          (cfg().pessoasRevisar ? ' · <b>' + esc(tr('revise a lista uma vez', 'review the list once', 'revisa la lista una vez')) + '</b>' : '') + '</p></div>';
+          '</p></div>';
       }
     },
     telas: { 'cfg-pessoas': { app: 'budget', render: function () { var h = tela(); setTimeout(mostrarCampos, 0); return h; },
       ajuda: { pt: { t: 'Pessoas da família', o: 'Quem aparece nos lançamentos; renomear muda em tudo.' }, en: { t: 'Family people', o: 'Who shows up in entries; renaming changes everywhere.' } } } },
     acoes: {
-      'ps-novo': function () { editando = 'novo'; render(); },
+      'ps-novo': function (el) { abrirFolha(null, null, el && el.dataset.tipo); },
+      'ps-titular-sim': function (el) { API.confirmarParecida(el.dataset.texto, el.dataset.id); salvarERender(tr('Guardado: esse nome do banco é dessa pessoa.', 'Saved: that bank name belongs to this person.', 'Guardado: ese nombre del banco es de esta persona.')); },
       'ps-familia': function () { API.trazerDaFamilia().then(function (n) { salvarERender(n ? n + tr(' pessoa(s) trazida(s) da família.', ' person(s) brought from the family.', ' persona(s) traída(s) de la familia.') : tr('Ninguém novo na família.', 'Nobody new in the family.', 'Nadie nuevo en la familia.')); }); },
-      'ps-editar': function (el) { editando = el.dataset.id; render(); abrirForm(); },
+      'ps-editar': function (el) { abrirFolha(API.porId(el.dataset.id)); },
       /* 3.116: de um aviso (ex.: o saldo previsto), tocar no nome da pessoa abre a ficha dela aqui */
-      'ps-abrir': function (el) { editando = el.dataset.id; if (el.closest('#genModal') && typeof fechar === 'function') fechar('genModal'); if (typeof irPara === 'function') irPara('cfg-pessoas'); else render(); abrirForm(80, 'psApelido'); },
+      'ps-abrir': function (el) { var p = API.porId(el.dataset.id); if (el.closest('#genModal') && typeof fechar === 'function') fechar('genModal'); if (typeof irPara === 'function') irPara('cfg-pessoas'); else render(); if (p) abrirFolha(p, 'psNome'); },   /* 3.144: renomear = o Nome */
       'ps-lista': function (el) { if (el.closest('#genModal') && typeof fechar === 'function') fechar('genModal'); if (typeof irPara === 'function') irPara('cfg-pessoas'); else render(); },   /* 1.5.0 (3.125): os atalhos abrem Pessoas da família */
-      'ps-cancelar': function () { var id = editando; editando = null; render(); if (id && id !== 'novo') irAte('[data-ps="' + id + '"]'); },
-      'ps-salvar': function () {
-        try { var p = API.salvar(lerForm()); editando = null; salvarERender(tr('Salvo: ', 'Saved: ', 'Guardado: ') + API.rotulo(p)); irAte('[data-ps="' + p.id + '"]'); }
-        catch (e) { toast(e.message, 'warn'); }
-      },
       'ps-arquivar': function (el) {
         var id = el.dataset.id, p = API.arquivar(id); salvarERender();
         if (p) comDesfazer(tr('Arquivado: ', 'Archived: ', 'Archivado: ') + API.rotulo(p), function () { API.desarquivar(id); });
@@ -617,7 +763,7 @@
       'ps-juntar': function (el) { var n = API.juntar(el.dataset.fica, el.dataset.sai); salvarERender(tr('Juntadas: ', 'Merged: ', 'Juntadas: ') + n + tr(' registro(s).', ' record(s).', ' registro(s).')); },
       'ps-juntar-nao': function (el) { (cfg().psJuntarNao = cfg().psJuntarNao || {})[el.dataset.par] = 1; salvarERender(); },
       'ps-fora': function (el) { var p = API.porId(el.dataset.id); if (p) paraFora(p); },
-      'ps-revisado': function () { delete cfg().pessoasRevisar; lista().forEach(function (p) { delete p.revisar; }); salvarERender(); },
+      'ps-mora': function (el) { var p = API.porId(el.dataset.id); if (p) { p.familiaConfirmada = true; salvarERender(); } },   /* 1.9.0 (3.144) */
       'ps-e-sim': function (el) { var n = API.confirmarParecida(el.dataset.texto, el.dataset.id); salvarERender(n + tr(' registro(s) ligado(s).', ' record(s) linked.', ' registro(s) vinculado(s).')); },
       'ps-e-nao': function (el) { API.naoEhParecida(el.dataset.texto); salvarERender(); },
       'ps-cadastrar-texto': function (el) {
@@ -628,7 +774,7 @@
         var p = API.salvar({ tipo: /\b(LTDA|S\.?A|ME|EIRELI|EPP)\b/i.test(texto) ? 'empresa' : 'outra', nome: titulo(texto), apelido: doBanco ? titulo(texto) : String(texto).trim(), banco: doBanco ? [texto] : [], aliases: doBanco ? [] : [texto] });
         Store.salvar();
         if (inp) { inp.value = API.rotulo(p); atualizarDica(inp); toast(tr('Cadastrado: ', 'Added: ', 'Registrado: ') + API.rotulo(p)); }
-        else { editando = p.id; render(); }
+        else { render(); abrirFolha(p); }
       }
     }
   });
