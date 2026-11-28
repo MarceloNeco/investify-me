@@ -1,10 +1,16 @@
 /* =====================================================================
-   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.147 · 28/Nov/2026
+   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.148 · 28/Nov/2026
    ---------------------------------------------------------------------
    Saiu do index.html na 3.48 (arrumação interna). Cada versão nova acrescenta aqui, no topo, o título e os itens
    das MUDANCAS em inglês e as frases novas da tela. Carregado ANTES do código do app (é uma const global).
    ===================================================================== */
 const FRASES_EN = {
+  /* 3.148 */
+  'Fundo animado e o tema claro Pérola':'Animated background and the Pearl light theme',
+  '✨ Um fundo animado atrás de todo o app, no escuro e no claro: a espiral dourada, setas subindo, a linha do gráfico, a moeda R$, as barras e a engrenagem. O movimento é discreto, e no celular a versão é mais leve.':'✨ An animated background behind the whole app, in dark and light: the golden spiral, rising arrows, the chart line, the R$ coin, the bars and the gear. The motion is subtle, and on the phone it is a lighter version.',
+  '🤍 O tema claro agora é o Pérola: creme e champanhe, com detalhes dourados (👤 → "Tema claro"). As cores do BudgetONE, do InvestifyONE e do FiscalONE ficaram mais escuras no claro, para ler melhor.':'🤍 The light theme is now Pearl: cream and champagne with golden details (👤 → "Light theme"). The BudgetONE, InvestifyONE and FiscalONE colors are darker in light mode, so they are easier to read.',
+  '🔆 Mais fácil de ler nos dois temas: os textos mais claros ficaram mais fortes, o texto sobre os botões verdes e azuis do claro ficou branco, e o que ficava solto sobre o fundo agora fica numa placa.':'🔆 Easier to read in both themes: the lightest texts are stronger, the text on the green and blue buttons in light mode is white, and what used to sit loose on the background now sits on a panel.',
+  '🧘 O fundo fica parado quando o aparelho pede menos movimento ou com 👤 → Configurações → "Reduzir animações", pausa com o app em segundo plano, e "Fundo decorativo: Desligado" tira o fundo.':'🧘 The background stays still when the device asks for less motion or with 👤 → Settings → "Reduce animations", pauses when the app is in the background, and "Decorative background: Off" removes it.',
   /* 3.147 */
   'Desfazer uma importação por 7 dias':'Undo an import for 7 days',
   '↩️ Carteira → Importações: o que entrou de uma vez (a declaração do IR, à mão ou pelo robô) pode ser desfeito por 7 dias. Só o que a importação criou sai, e o que ela mudou volta como era (o valor, o custo e a quantidade de antes). O resto do app fica como está.':'↩️ Portfolio → Imports: what came in all at once (the tax return, by hand or from the robot) can be undone for 7 days. Only what the import created is removed, and what it changed goes back to how it was (the previous value, cost and quantity). Everything else in the app stays as it is.',
