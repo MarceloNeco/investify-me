@@ -7,7 +7,7 @@
    É a mesma tela em todos os apps (MoneyTRIO, OmniLifeONE…), com ou sem o módulo comum.
 
    O QUE A TELA FAZ
-   - "Dados para abrir arquivos com senha": explicação curta, a lista mascarada ("Kadsoft · CNPJ ···11"),
+   - "Dados para abrir arquivos com senha": explicação curta, a lista mascarada ("Empresa Exemplo · CNPJ ···00"),
      "+ Adicionar" (rótulo, tipo em 1 toque, número) e Apagar com Desfazer (6 s; ao fechar a tela, apaga na hora).
    - Adicionar abre numa folha própria: [Cancelar] e [Salvar] fixos embaixo; Esc e o Voltar do celular = Cancelar;
      com algo digitado, pergunta antes de sair.

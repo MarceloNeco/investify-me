@@ -1,11 +1,15 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.144 · 28/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.145 · 28/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.145', d:'2026-11-28', t:'Dados para abrir arquivos com senha numa tela só', itens:[
+    '🔑 Configurações → "Dados para abrir arquivos com senha": [Abrir] leva à tela nova, a mesma em todos os apps da SolverONE. Cadastre CPF, CNPJ, CEP ou data de nascimento uma vez e o robô da família abre sozinho os PDF, Excel e ZIP com senha. Só o responsável da família cadastra; o número inteiro nunca volta para a tela.',
+    '📋 O que você cadastrou antes continua valendo para o robô e aparece embaixo, só para ler, com "Mudou de lugar".'
+  ]},
   {v:'3.144', d:'2026-11-28', t:'Contas fixas sozinhas, Pessoas em três partes e estornos no lugar certo', itens:[
     '🔁 Conta que se repete entra sozinha em Contas fixas, sem pedir confirmação: assinaturas (streaming, tecnologia) e a escola em 2 meses seguidos, já com os meses pagos ligados; um reajuste atualiza o valor da mesma conta. Condomínio e luz, que mudam todo mês, viram uma conta "≈ R$ X (varia)". Parcelas, seguro anual, pagamento único e conta de outra pessoa não entram. Tocando, dá para dizer "Não é conta fixa" ou editar.',
     '↩️ Estorno pedido: o aviso de estorno que chega por e-mail liga à compra certa (mesmo com duas compras iguais) e a compra mostra "⏳ estorno a receber R$ X". Quando o crédito cai, mesmo um pouco menor por câmbio ou IOF, vira "✓ estorno recebido" e a compra e o crédito se anulam.',
