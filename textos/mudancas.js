@@ -1,11 +1,15 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.146 · 28/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.147 · 28/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.147', d:'2026-11-28', t:'Desfazer uma importação por 7 dias', itens:[
+    '↩️ Carteira → Importações: o que entrou de uma vez (a declaração do IR, à mão ou pelo robô) pode ser desfeito por 7 dias. Só o que a importação criou sai, e o que ela mudou volta como era (o valor, o custo e a quantidade de antes). O resto do app fica como está.',
+    '🇪🇸 A conferência da declaração do IR agora também em espanhol.'
+  ]},
   {v:'3.146', d:'2026-11-28', t:'A declaração do IR pelo arquivo da Receita, e o app lembra o que você escolheu', itens:[
     '📄 FiscalONE → Importar declaração agora aceita o arquivo .DEC do programa da Receita (o mesmo que o robô lê quando você manda a declaração por e-mail). Os bens, os pagamentos, os rendimentos e os dependentes vêm certinhos, sem nenhum CPF.',
     '📥 Quando o robô recebe a sua declaração, o 📥 mostra "Chegou a sua declaração do IR": [Ver e confirmar] abre a mesma conferência. Nada entra sozinho.',

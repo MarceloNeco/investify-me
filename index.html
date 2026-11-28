@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoneyTRIO">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=3.146">
+<link rel="stylesheet" href="estilo.css?v=3.147">
 <link rel="stylesheet" href="assistone/assistone-visual.css?v=1.2.1">
 </head>
 <body>
@@ -685,8 +685,8 @@ const I18n = {
 const t = (k, v) => I18n.t(k, v);
 
 </script>
-<script src="textos/frases-en.js?v=3.146"></script>
-<script src="textos/frases-es.js?v=3.146"></script>
+<script src="textos/frases-en.js?v=3.147"></script>
+<script src="textos/frases-es.js?v=3.147"></script>
 <script>
 /* =========================================================
    MoneyTRIO — o resto da tradução
@@ -7722,7 +7722,7 @@ const Importador = {
 };
 
 </script>
-<script src="textos/mudancas.js?v=3.146"></script>
+<script src="textos/mudancas.js?v=3.147"></script>
 <script>
 /* =========================================================
    MoneyTrio — versão e histórico de mudanças
@@ -21897,15 +21897,15 @@ const Tax = {
      (a mais recente entre original e retificadora).
      ========================================================= */
   GRUPOS_BENS: {
-    '01': {pt: 'Imóveis', en: 'Real estate', ico: '🏠'},
-    '02': {pt: 'Veículos e bens móveis', en: 'Vehicles and movables', ico: '🚗'},
-    '03': {pt: 'Participações e ações', en: 'Equity and shares', ico: '📈'},
-    '04': {pt: 'Aplicações e renda fixa', en: 'Fixed income', ico: '🏦'},
-    '05': {pt: 'Créditos a receber', en: 'Receivables', ico: '🧾'},
-    '06': {pt: 'Contas e depósitos', en: 'Bank accounts', ico: '💳'},
-    '07': {pt: 'Fundos', en: 'Funds', ico: '🧺'},
-    '08': {pt: 'Criptoativos', en: 'Crypto', ico: '🪙'},
-    '99': {pt: 'Outros (consórcio, previdência…)', en: 'Other', ico: '📦'}
+    '01': {pt: 'Imóveis', en: 'Real estate', es: 'Inmuebles', ico: '🏠'},
+    '02': {pt: 'Veículos e bens móveis', en: 'Vehicles and movables', es: 'Vehículos y bienes muebles', ico: '🚗'},
+    '03': {pt: 'Participações e ações', en: 'Equity and shares', es: 'Participaciones y acciones', ico: '📈'},
+    '04': {pt: 'Aplicações e renda fixa', en: 'Fixed income', es: 'Inversiones y renta fija', ico: '🏦'},
+    '05': {pt: 'Créditos a receber', en: 'Receivables', es: 'Créditos a cobrar', ico: '🧾'},
+    '06': {pt: 'Contas e depósitos', en: 'Bank accounts', es: 'Cuentas y depósitos', ico: '💳'},
+    '07': {pt: 'Fundos', en: 'Funds', es: 'Fondos', ico: '🧺'},
+    '08': {pt: 'Criptoativos', en: 'Crypto', es: 'Criptoactivos', ico: '🪙'},
+    '99': {pt: 'Outros (consórcio, previdência…)', en: 'Other', es: 'Otros (consorcio, previsión…)', ico: '📦'}
   },
   patrimonio(){
     const decs = this.estado().declaracoes.filter(d => d.anoCalendario && (d.itensBens && d.itensBens.length || d.bens != null));
@@ -22496,42 +22496,51 @@ const CAMPOS_DEC = [
   ['rendIsentos', 'Rendimentos isentos', 'Exempt income'], ['rendExclusivos', 'Tributação exclusiva (13º, aplicações…)', 'Separately taxed'],
   ['bensAnterior', 'Bens e direitos no começo do ano', 'Assets at start of year'], ['bens', 'Bens e direitos no fim do ano', 'Assets at year end']
 ];
+/* 3.147: os rótulos em espanhol (ES rascunho, revisar) */
+const CAMPOS_DEC_ES = {exercicio: 'Ejercicio', anoCalendario: 'Año natural', rendTributaveis: 'Rendimientos tributables (total)', rendPJ: '… de personas jurídicas (salario, pro labore)',
+  rendPFExterior: '… de personas físicas y del exterior (carnê-leão)', inss: 'Cotización previsional oficial (INSS)', dependentes: 'Deducción por dependientes', medicas: 'Gastos médicos',
+  instrucao: 'Gastos de educación', previdencia: 'Previsión complementaria', pensao: 'Pensión alimenticia', descontoSimplificado: 'Descuento simplificado', totalDeducoes: 'Total de deducciones',
+  baseCalculo: 'Base imponible', impostoDevido: 'Impuesto debido', impostoRetido: 'Impuesto retenido en la fuente', carneLeao: 'Carnê-leão', impostoPago: 'Total del impuesto pagado',
+  restituir: 'Impuesto a devolver', pagar: 'Saldo de impuesto a pagar', aliquotaEfetiva: 'Tipo efectivo (%)', decimoTerceiro: 'Paga extra de Navidad (13º, tributación exclusiva)',
+  rendIsentos: 'Rendimientos exentos', rendExclusivos: 'Tributación exclusiva (13º, inversiones…)', bensAnterior: 'Bienes y derechos al inicio del año', bens: 'Bienes y derechos al final del año'};
 let txDec = null;
 
 function abrirDeclaracao(d, nova){
-  const pt = ptT();
+  const pt = ptT(), es = I18n.atual === 'es', T = (p, e, s) => pt ? p : (es ? s : e);   /* 3.147: a tela também em espanhol */
   txDec = Object.assign({fontes: [], pagamentos: []}, d || {});
-  $('#assetModalTitle').textContent = nova ? (pt ? 'Conferir a declaração lida' : 'Check the return') : (pt ? 'Declaração ' + (txDec.exercicio || '') : 'Return ' + (txDec.exercicio || ''));
+  $('#assetModalTitle').textContent = nova ? T('Conferir a declaração lida', 'Check the return', 'Revisar la declaración leída') : T('Declaração ', 'Return ', 'Declaración ') + (txDec.exercicio || '');
   let h = '';
-  if(nova && txDec.origem === 'dec') h += '<div class="aviso-box"><p class="small">' + (pt   /* 3.146: do arquivo .DEC (à mão ou pelo robô) */
-    ? 'Li o arquivo da declaração: ' + (txDec.itensBens || []).length + ' bens' + (txDec.somaConfere ? ' (a soma confere com o total da Receita)' : '') + '. Os números do resumo (imposto, restituição) não vêm deste arquivo: preencha se quiser.'
-    : 'Read the return file: ' + (txDec.itensBens || []).length + ' assets' + (txDec.somaConfere ? ' (the sum matches the official total)' : '') + '. Summary figures (tax, refund) are not in this file: fill them in if you like.') + '</p></div>';
+  if(nova && txDec.origem === 'dec') h += '<div class="aviso-box"><p class="small">' + T(   /* 3.146: do arquivo .DEC (à mão ou pelo robô) */
+    'Li o arquivo da declaração: ' + (txDec.itensBens || []).length + ' bens' + (txDec.somaConfere ? ' (a soma confere com o total da Receita)' : '') + '. Os números do resumo (imposto, restituição) não vêm deste arquivo: preencha se quiser.',
+    'Read the return file: ' + (txDec.itensBens || []).length + ' assets' + (txDec.somaConfere ? ' (the sum matches the official total)' : '') + '. Summary figures (tax, refund) are not in this file: fill them in if you like.',
+    'Leí el archivo de la declaración: ' + (txDec.itensBens || []).length + ' bienes' + (txDec.somaConfere ? ' (la suma cuadra con el total de la Receita)' : '') + '. Los números del resumen (impuesto, devolución) no vienen en este archivo: rellénalos si quieres.') + '</p></div>';
   else if(nova) h += '<div class="aviso-box"><p class="small">' + (txDec.achados
-    ? (pt ? 'Li ' + txDec.achados + ' dos 7 números principais. Confira cada um com o PDF e complete o que ficou em branco antes de salvar.'
-          : 'Read ' + txDec.achados + ' of 7 key figures. Check and complete before saving.')
-    : (pt ? 'Não achei os números neste arquivo — preencha à mão com o PDF ao lado.' : 'Could not read the figures — fill them in.')) + '</p></div>';
+    ? T('Li ' + txDec.achados + ' dos 7 números principais. Confira cada um com o PDF e complete o que ficou em branco antes de salvar.',
+          'Read ' + txDec.achados + ' of 7 key figures. Check and complete before saving.',
+          'Leí ' + txDec.achados + ' de los 7 números principales. Revisa cada uno con el PDF y completa lo que quedó en blanco antes de guardar.')
+    : T('Não achei os números neste arquivo — preencha à mão com o PDF ao lado.', 'Could not read the figures — fill them in.', 'No encontré los números en este archivo: rellénalos a mano con el PDF al lado.')) + '</p></div>';
   if(nova && window.MoneyModulos) h += MoneyModulos.html('declaracao.escolhas', {d: txDec});   /* 3.65: importar com escolhas, logo no topo (modulos/declaracao-escolhas.js) */
-  h += '<div class="grid g2">' + CAMPOS_DEC.map(c => campo(pt ? c[1] : c[2],
+  h += '<div class="grid g2">' + CAMPOS_DEC.map(c => campo(T(c[1], c[2], CAMPOS_DEC_ES[c[0]] || c[2]),
       '<input type="number" ' + (c[3] === 'ano' ? 'step="1" min="2000" max="2100"' : c[3] === 'pct' ? 'step="0.01"' : 'inputmode="decimal" step="0.01"') + ' data-txc="' + c[0] + '" value="' +
       (txDec[c[0]] != null ? txDec[c[0]] : '') + '"' + (txDec[c[0]] == null && nova ? ' class="tx-falta"' : '') + '>')).join('') + '</div>' +
     '<div class="grid g2">' +
-      campo(pt ? 'Número do recibo' : 'Receipt number', '<input data-txc="recibo" value="' + esc(txDec.recibo || '') + '">') +
-      campo(pt ? 'Modelo' : 'Model', '<select data-txc="simplificada"><option value="0"' + (txDec.simplificada ? '' : ' selected') + '>' + (pt ? 'Completa' : 'Itemised') +
-        '</option><option value="1"' + (txDec.simplificada ? ' selected' : '') + '>' + (pt ? 'Simplificada' : 'Standard') + '</option></select>') +
+      campo(T('Número do recibo', 'Receipt number', 'Número del recibo'), '<input data-txc="recibo" value="' + esc(txDec.recibo || '') + '">') +
+      campo(T('Modelo', 'Model', 'Modelo'), '<select data-txc="simplificada"><option value="0"' + (txDec.simplificada ? '' : ' selected') + '>' + T('Completa', 'Itemised', 'Completa') +
+        '</option><option value="1"' + (txDec.simplificada ? ' selected' : '') + '>' + T('Simplificada', 'Standard', 'Simplificada') + '</option></select>') +
     '</div>' +
-    campo(pt ? 'Entregue em' : 'Filed on', '<input type="date" data-txc="dataEntrega" value="' + esc(txDec.dataEntrega || '') + '">') +
-    '<label class="linha-check"><input type="checkbox" data-txc="retificadora"' + (txDec.retificadora ? ' checked' : '') + '> ' + (pt ? 'É retificadora' : 'Amended return') + '</label>' +
+    campo(T('Entregue em', 'Filed on', 'Presentada el'), '<input type="date" data-txc="dataEntrega" value="' + esc(txDec.dataEntrega || '') + '">') +
+    '<label class="linha-check"><input type="checkbox" data-txc="retificadora"' + (txDec.retificadora ? ' checked' : '') + '> ' + T('É retificadora', 'Amended return', 'Es rectificativa') + '</label>' +
     (nova && !txDec.recibo ? '<p class="tiny muted" style="margin:6px 0 0">' + (pt
       ? 'O número do recibo desta declaração vem no <b>recibo de entrega</b> (outro PDF). Dá para importar os dois juntos: escolha os dois arquivos de uma vez.'
       : 'The receipt number is in the delivery receipt PDF — you can import both at once.') + '</p>' : '');
 
-  if(txDec.fontes.length) h += '<h4 class="bl-sub">' + (pt ? 'Fontes pagadoras' : 'Employers') + '</h4><div class="tbl-wrap"><table class="tbl"><tbody>' +
+  if(txDec.fontes.length) h += '<h4 class="bl-sub">' + T('Fontes pagadoras', 'Employers', 'Fuentes pagadoras') + '</h4><div class="tbl-wrap"><table class="tbl"><tbody>' +
     txDec.fontes.map(f => '<tr><td><span class="t-main">' + esc(f.nome || f.cnpj) + '</span><div class="t-sub">' + esc(f.cnpj) + '</div></td>' +
       '<td class="num">' + fmt(f.rendimentos) + '<div class="t-sub">INSS ' + fmt(f.inss) + ' · IR ' + fmt(f.irrf) + '</div></td></tr>').join('') + '</tbody></table></div>';
-  if(txDec.pagamentos.length) h += '<h4 class="bl-sub">' + (pt ? 'Pagamentos efetuados' : 'Payments made') + '</h4><div class="tbl-wrap"><table class="tbl"><tbody>' +
+  if(txDec.pagamentos.length) h += '<h4 class="bl-sub">' + T('Pagamentos efetuados', 'Payments made', 'Pagos efectuados') + '</h4><div class="tbl-wrap"><table class="tbl"><tbody>' +
     txDec.pagamentos.map(p => '<tr><td><span class="t-main">' + esc(p.nome) + '</span><div class="t-sub">' + esc(p.codigo) + ' · ' + esc(p.doc) +
       (p.para && p.para !== 'titular' ? ' · ' + esc(p.para) : '') + (p.desc ? '<br>' + esc(p.desc.slice(0, 120)) : '') + '</div></td>' +
-      '<td class="num">' + fmt(p.valor) + (p.naoDedutivel ? '<div class="t-sub">' + (pt ? 'reembolso ' : 'refunded ') + fmt(p.naoDedutivel) + '</div>' : '') + '</td></tr>').join('') +
+      '<td class="num">' + fmt(p.valor) + (p.naoDedutivel ? '<div class="t-sub">' + T('reembolso ', 'refunded ', 'reembolso ') + fmt(p.naoDedutivel) + '</div>' : '') + '</td></tr>').join('') +
     '</tbody></table></div>';
 
   /* bens e direitos: resumo por grupo, e os itens abertos embaixo */
@@ -22540,41 +22549,41 @@ function abrirDeclaracao(d, nova){
     const A = txDec.anoCalendario || '';
     const g = {};
     bensD.forEach(b => { const k = Tax.GRUPOS_BENS[b.grupo] ? b.grupo : '99'; g[k] = g[k] || {n: 0, antes: 0, depois: 0}; g[k].n++; g[k].antes += b.antes || 0; g[k].depois += b.depois || 0; });
-    h += '<h4 class="bl-sub">' + (pt ? 'Bens e direitos (' + bensD.length + ' itens)' : 'Assets (' + bensD.length + ' items)') + '</h4>' +
+    h += '<h4 class="bl-sub">' + T('Bens e direitos (' + bensD.length + ' itens)', 'Assets (' + bensD.length + ' items)', 'Bienes y derechos (' + bensD.length + ' elementos)') + '</h4>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th class="num">31/12/' + (A ? A - 1 : '') + '</th><th class="num">31/12/' + A + '</th></tr></thead><tbody>' +
-      Object.keys(g).sort().map(k => '<tr><td>' + Tax.GRUPOS_BENS[k].ico + ' ' + esc(Tax.GRUPOS_BENS[k][pt ? 'pt' : 'en']) + ' <span class="t-sub">' + g[k].n + '</span></td>' +
+      Object.keys(g).sort().map(k => '<tr><td>' + Tax.GRUPOS_BENS[k].ico + ' ' + esc(Tax.GRUPOS_BENS[k][pt ? 'pt' : (es ? 'es' : 'en')]) + ' <span class="t-sub">' + g[k].n + '</span></td>' +
         '<td class="num">' + fmt(g[k].antes) + '</td><td class="num">' + fmt(g[k].depois) + '</td></tr>').join('') +
       '</tbody></table></div>' +
-      '<details class="tx-detalhe"><summary class="small">' + (pt ? 'Ver item a item' : 'See each item') + '</summary><div class="tbl-wrap"><table class="tbl"><tbody>' +
+      '<details class="tx-detalhe"><summary class="small">' + T('Ver item a item', 'See each item', 'Ver elemento a elemento') + '</summary><div class="tbl-wrap"><table class="tbl"><tbody>' +
       bensD.map(b => '<tr><td><span class="t-sub">' + esc(b.grupo + '.' + b.codigo) + (b.local && !/^brasil$/i.test(b.local) ? ' · ' + esc(b.local) : '') + '</span><div class="small">' + esc(String(b.desc || '').slice(0, 90)) + '</div></td>' +
         '<td class="num small">' + fmt(b.antes) + '<div class="t-sub">' + fmt(b.depois) + '</div></td></tr>').join('') +
       '</tbody></table></div></details>';
   }
-  if((txDec.dividas || []).length) h += '<h4 class="bl-sub">' + (pt ? 'Dívidas e ônus' : 'Debts') + '</h4>' +
+  if((txDec.dividas || []).length) h += '<h4 class="bl-sub">' + T('Dívidas e ônus', 'Debts', 'Deudas y cargas') + '</h4>' +
     txDec.dividas.map(x => '<div class="mini-linha small"><span>' + esc(String(x.desc).slice(0, 70)) + '</span><span class="mono">' + fmt(x.depois) + '</span></div>').join('');
-  [['isentos', pt ? 'Rendimentos isentos' : 'Exempt income'], ['exclusivos', pt ? 'Tributação exclusiva' : 'Separately taxed']].forEach(par => {
+  [['isentos', T('Rendimentos isentos', 'Exempt income', 'Rendimientos exentos')], ['exclusivos', T('Tributação exclusiva', 'Separately taxed', 'Tributación exclusiva')]].forEach(par => {
     const q = txDec[par[0]] || [];
     if(q.length) h += '<h4 class="bl-sub">' + par[1] + '</h4>' + q.map(x => '<div class="mini-linha small"><span>' + esc(x.codigo + '. ' + x.rotulo) +
-      (x.fontes.length ? ' <span class="t-sub">' + x.fontes.length + (pt ? ' fonte' : ' source') + (x.fontes.length > 1 ? 's' : '') + '</span>' : '') + '</span><span class="mono">' + fmt(x.total) + '</span></div>').join('');
+      (x.fontes.length ? ' <span class="t-sub">' + x.fontes.length + T(' fonte', ' source', ' fuente') + (x.fontes.length > 1 ? 's' : '') + '</span>' : '') + '</span><span class="mono">' + fmt(x.total) + '</span></div>').join('');
   });
 
   /* a declaração contra o BudgetONE daquele ano */
   if(txDec.anoCalendario && (txDec.fontes.length || txDec.pagamentos.length || (txDec.isentos || []).length || (txDec.exclusivos || []).length)){
     const cmp = Tax.comparar(txDec);
     txDec._propostas = cmp.propostas;
-    h += '<h4 class="bl-sub">' + (pt ? 'Levar para o BudgetONE de ' + cmp.ano : 'Bring into BudgetONE ' + cmp.ano) + '</h4>' +
-      '<p class="tiny muted" style="margin:0 0 6px">' + (pt
-        ? 'Totais do ano, lançados em 31/12. Os marcados são os que o BudgetONE ainda não tem; os que ele já tem vêm desmarcados, para não contar duas vezes.'
-        : 'Year totals dated 31/12. Ticked ones are missing in BudgetONE.') + '</p>' +
+    h += '<h4 class="bl-sub">' + T('Levar para o BudgetONE de ', 'Bring into BudgetONE ', 'Llevar al BudgetONE de ') + cmp.ano + '</h4>' +
+      '<p class="tiny muted" style="margin:0 0 6px">' + T('Totais do ano, lançados em 31/12. Os marcados são os que o BudgetONE ainda não tem; os que ele já tem vêm desmarcados, para não contar duas vezes.',
+        'Year totals dated 31/12. Ticked ones are missing in BudgetONE.',
+        'Totales del año, anotados el 31/12. Los marcados son los que el BudgetONE aún no tiene; los que ya tiene vienen desmarcados, para no contar dos veces.') + '</p>' +
       cmp.propostas.map((p, i) => '<label class="linha-check small"><input type="checkbox" data-txprop="' + i + '"' + (p.marcado ? ' checked' : '') + '> ' +
-        esc(p.g.desc) + ' · <b>' + fmt(p.g.valor) + '</b>' + (p.jaTem ? ' <span class="muted">(' + (pt ? 'o BudgetONE já tem ' : 'BudgetONE has ') + p.jaTem +
-        (pt ? ' parecido' + (p.jaTem > 1 ? 's' : '') : ' similar') + ')</span>' : '') + '</label>').join('');
+        esc(p.g.desc) + ' · <b>' + fmt(p.g.valor) + '</b>' + (p.jaTem ? ' <span class="muted">(' + T('o BudgetONE já tem ', 'BudgetONE has ', 'el BudgetONE ya tiene ') + p.jaTem +
+        T(' parecido' + (p.jaTem > 1 ? 's' : ''), ' similar', ' parecido' + (p.jaTem > 1 ? 's' : '')) + ')</span>' : '') + '</label>').join('');
   }
 
   h += '<div class="f-actions">' +
-    (!nova && txDec.id ? '<button class="btn danger" data-acao="tx-dec-excluir">' + (pt ? 'Excluir' : 'Delete') + '</button>' : '') +
-    '<button class="btn" data-close="assetModal">' + (pt ? 'Cancelar' : 'Cancel') + '</button>' +
-    '<button class="btn primary" data-acao="tx-dec-salvar">' + (pt ? 'Salvar' : 'Save') + '</button></div>';
+    (!nova && txDec.id ? '<button class="btn danger" data-acao="tx-dec-excluir">' + T('Excluir', 'Delete', 'Borrar') + '</button>' : '') +
+    '<button class="btn" data-close="assetModal">' + T('Cancelar', 'Cancel', 'Cancelar') + '</button>' +
+    '<button class="btn primary" data-acao="tx-dec-salvar">' + T('Salvar', 'Save', 'Guardar') + '</button></div>';
   $('#assetModalBody').innerHTML = Verter.html(h);
   abrir('assetModal');
 }
@@ -22594,15 +22603,19 @@ function salvarDeclaracaoTela(){
   const escolhidas = $$('#assetModalBody [data-txprop]').filter(c => c.checked).map(c => (d._propostas || [])[Number(c.dataset.txprop)]).filter(Boolean);
   delete d._propostas;
   const escolhasDec = window.DeclEscolhas ? DeclEscolhas.ler() : null;   /* 3.65 */
+  /* 3.147: a importação vira um lote que dá para desfazer por 7 dias (Carteira → Importações, modulos/importacoes.js) */
+  const fotoImp = window.Importacoes ? Importacoes.antes((pt ? 'Declaração do IR ' : 'Tax return ') + d.exercicio) : null;
   Tax.salvarDeclaracao(d);
   const resDec = escolhasDec ? DeclEscolhas.aplicar(d, escolhasDec) : null;
   let n = 0;
   escolhidas.forEach(p => { if(!Gasto.jaExiste(p.g)){ Gasto.add(p.g); n++; } });
   Gasto._idx = null;
+  const lote = fotoImp ? Importacoes.depois(fotoImp) : null;
   Store.salvar(); fechar('assetModal'); render();
   toast((pt ? 'Declaração guardada.' : 'Return saved.') + (n ? (pt ? ' ' + n + ' lançamento' + (n > 1 ? 's' : '') + ' no BudgetONE.' : ' ' + n + ' entries in BudgetONE.') : '') +
     (resDec && (resDec.bens + resDec.novos) ? (pt ? ' Patrimônio: ' : ' Net worth: ') + (resDec.bens + resDec.novos) + (pt ? ' bem(ns).' : ' asset(s).') : '') +
-    (resDec && resDec.rest ? (pt ? ' Restituição prevista.' : ' Refund expected.') : '') + (resDec && resDec.quotas ? (pt ? ' Imposto em ' + resDec.quotas + ' compromisso(s).' : ' Tax as commitments.') : ''));
+    (resDec && resDec.rest ? (pt ? ' Restituição prevista.' : ' Refund expected.') : '') + (resDec && resDec.quotas ? (pt ? ' Imposto em ' + resDec.quotas + ' compromisso(s).' : ' Tax as commitments.') : '') +
+    (lote ? (pt ? ' Dá para desfazer por 7 dias em Carteira → Importações.' : ' You can undo it for 7 days in Portfolio → Imports.') : ''));
   if(resDec && resDec.conf) DeclEscolhas.mostrarConferencia(resDec.conf);
 }
 
@@ -30390,7 +30403,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/cartoes.js?v=1.4.2"></script>
 <script src="modulos/cartao-foto.js?v=1.0.0"></script>
 <script src="modulos/contraparte.js?v=1.0.1"></script>
-<script src="modulos/declaracao-escolhas.js?v=1.2.0"></script>
+<script src="modulos/declaracao-escolhas.js?v=1.2.1"></script>
 <script src="modulos/origem.js?v=1.1.1"></script>
 <script src="modulos/apelido.js?v=1.1.0"></script>
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
@@ -30427,6 +30440,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/rachai.js?v=1.1.1"></script>
 <script src="modulos/comprovantes.js?v=1.7.1"></script>
 <script src="modulos/irpf-dec.js?v=1.0.0"></script>
+<script src="modulos/importacoes.js?v=1.0.0"></script>
 <script src="modulos/compra-itens.js?v=1.0.0"></script>
 <script src="modulos/conta-servicos.js?v=1.0.0"></script>
 <script src="modulos/consumo.js?v=1.0.0"></script>

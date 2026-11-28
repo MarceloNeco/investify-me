@@ -1,10 +1,14 @@
 /* =====================================================================
-   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.146 · 28/Nov/2026
+   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.147 · 28/Nov/2026
    ---------------------------------------------------------------------
    Saiu do index.html na 3.48 (arrumação interna). Cada versão nova acrescenta aqui, no topo, o título e os itens
    das MUDANCAS em inglês e as frases novas da tela. Carregado ANTES do código do app (é uma const global).
    ===================================================================== */
 const FRASES_EN = {
+  /* 3.147 */
+  'Desfazer uma importação por 7 dias':'Undo an import for 7 days',
+  '↩️ Carteira → Importações: o que entrou de uma vez (a declaração do IR, à mão ou pelo robô) pode ser desfeito por 7 dias. Só o que a importação criou sai, e o que ela mudou volta como era (o valor, o custo e a quantidade de antes). O resto do app fica como está.':'↩️ Portfolio → Imports: what came in all at once (the tax return, by hand or from the robot) can be undone for 7 days. Only what the import created is removed, and what it changed goes back to how it was (the previous value, cost and quantity). Everything else in the app stays as it is.',
+  '🇪🇸 A conferência da declaração do IR agora também em espanhol.':'🇪🇸 The tax return check is now also in Spanish.',
   /* 3.146 */
   'A declaração do IR pelo arquivo da Receita, e o app lembra o que você escolheu':'Your tax return from the official file, and the app remembers your choices',
   '📄 FiscalONE → Importar declaração agora aceita o arquivo .DEC do programa da Receita (o mesmo que o robô lê quando você manda a declaração por e-mail). Os bens, os pagamentos, os rendimentos e os dependentes vêm certinhos, sem nenhum CPF.':'📄 FiscalONE → Import return now accepts the .DEC file from the Receita program (the same one the robot reads when you e-mail your return). Assets, payments, income and dependants come in exactly, with no CPF at all.',

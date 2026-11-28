@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.2.0 · 28/Nov/2026
+   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.2.1 · 28/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (leitura por texto, como já era; nada de IA)
      Ao importar a declaração (FiscalONE → Declarações), antes de salvar, uma lista de escolhas, cada uma com uma frase:
@@ -40,6 +40,7 @@
        ticker ou grupo + descrição normalizada: marcado = "entra"; desmarcado quando vinha marcado (ou já tinha decisão) = "não
        quero no patrimônio". No ano seguinte a decisão guardada manda; os recusados aparecem juntos em "Você não quis no
        patrimônio" (fechado, dá para marcar de novo).
+     1.2.1 (3.147): a tela inteira em espanhol (antes só PT/EN; ES rascunho, revisar).
    API (window.DeclEscolhas)
      html(d) · ler() · aplicar(d, escolhas) → resumo · conferir(d) → {saude:{dec, app, so*}, educacao:{…}}
      posicoes(d) → {lista (a do ImportarPosicoes, com bem e dono), conferir: [bens sem tipo]} · budget(d) · baseProxima(d)
@@ -91,8 +92,8 @@
   function posicaoDe(b, d, usd) {
     var desc = String(b.desc || '').replace(/\s+/g, ' ').trim(), ex = fora(b), cod = b.grupo + '.' + b.codigo, v = b.depois;
     var exe = d.exercicio || (d.anoCalendario + 1), data = (d.anoCalendario || exe - 1) + '-12-31';
-    var nota = tr('da declaração ', 'from the return ') + exe, emUsd = function (x) { return usd ? Math.round(x / usd * 100) / 100 : 0; };
-    var notaUsd = nota + tr(' · custo em R$ da declaração: ', ' · cost in R$ on the return: ') + fmt(v) + (usd ? tr(' (dólar de 31/12: ', ' (dollar on 31/12: ') + String(usd).replace('.', ',') + ')' : '');
+    var nota = tr('da declaração ', 'from the return ', 'de la declaración ') + exe, emUsd = function (x) { return usd ? Math.round(x / usd * 100) / 100 : 0; };
+    var notaUsd = nota + tr(' · custo em R$ da declaração: ', ' · cost in R$ on the return: ', ' · coste en R$ en la declaración: ') + fmt(v) + (usd ? tr(' (dólar de 31/12: ', ' (dollar on 31/12: ', ' (dólar del 31/12: ') + String(usd).replace('.', ',') + ')' : '');
     var primeira = desc.split(' ')[0] || '', q = b.qtd > 0 ? b.qtd : qtdDe(desc);
     if (cod === '03.01' || cod === '07.99') {
       var m = b.ticker ? [b.ticker, b.ticker] : cod === '07.99' ? (/\(ETF\s+([A-Z0-9.]{1,8})\)/i.exec(desc) || /\bETF\s+([A-Z][A-Z0-9.]{1,7})\b/.exec(desc)) : /^\S+\s+([A-Z][A-Z0-9.]{0,7})\s+-\s+/.exec(desc);
@@ -153,7 +154,7 @@
     if (x.length > 50) { x = x.slice(0, 51); x = x.slice(0, x.lastIndexOf(' ') > 20 ? x.lastIndexOf(' ') : 50); }
     return x.replace(/[\s,;.:/-]+$/, '');
   }
-  function nomeBem(b) { return nomeCurto(b.desc) || (tr('Bem ', 'Asset ') + b.grupo + '.' + b.codigo); }
+  function nomeBem(b) { return nomeCurto(b.desc) || (tr('Bem ', 'Asset ', 'Bien ') + b.grupo + '.' + b.codigo); }
   /* pagamentos da declaração: códigos de saúde (09–26) e educação (01–02) */
   function classe(cod) { var c = Number(cod); return c >= 1 && c <= 2 ? 'educacao' : (c >= 9 && c <= 26 ? 'saude' : ''); }
   function casaOpcoes() { return window.Pessoas ? Pessoas.ativas().filter(function (p) { return p.tipo === 'casa'; }) : []; }
@@ -162,9 +163,9 @@
   function listaPos(ps, casa) {
     return '<ul class="dec-bens dec-pos">' + separar(ps.lista, function (x, k) {
             var it = x.item || {}, nome = it.tipo !== 'caixa' && it.ticker && it.nome && it.ticker !== it.nome ? it.ticker + ' · ' + it.nome : (it.nome || it.ticker || '');
-            var qt = it.qtd && it.tipo !== 'caixa' && it.qtd !== 1 ? ' · ' + String(it.qtd).replace('.', ',') + tr(' un.', ' units') : '';
-            var aviso = x.problema ? ' <span style="color:var(--down)">' + esc(x.problema) + '</span>' : x.jaExiste ? ' <span style="color:var(--warn)">' + esc(tr('já existe: ', 'already there: ') + x.jaExiste + tr(' — atualizar?', ' — update?')) + '</span>' : '';
-            var donos = '<select class="de-pos-dono" data-k="' + k + '" aria-label="' + esc(tr('De quem é', 'Whose')) + '"><option value="">' + esc(tr('de quem é: titular', 'whose: holder')) + '</option>' + casa.map(function (p) { return '<option value="' + esc(p.id) + '"' + (x.dono === p.id ? ' selected' : '') + '>' + esc(tr('de quem é: ', 'whose: ') + Pessoas.rotulo(p)) + '</option>'; }).join('') + '</select>';
+            var qt = it.qtd && it.tipo !== 'caixa' && it.qtd !== 1 ? ' · ' + String(it.qtd).replace('.', ',') + tr(' un.', ' units', ' uds.') : '';
+            var aviso = x.problema ? ' <span style="color:var(--down)">' + esc(x.problema) + '</span>' : x.jaExiste ? ' <span style="color:var(--warn)">' + esc(tr('já existe: ', 'already there: ', 'ya existe: ') + x.jaExiste + tr(' — atualizar?', ' — update?', ' — ¿actualizar?')) + '</span>' : '';
+            var donos = '<select class="de-pos-dono" data-k="' + k + '" aria-label="' + esc(tr('De quem é', 'Whose', 'De quién es')) + '"><option value="">' + esc(tr('de quem é: titular', 'whose: holder', 'de quién es: titular')) + '</option>' + casa.map(function (p) { return '<option value="' + esc(p.id) + '"' + (x.dono === p.id ? ' selected' : '') + '>' + esc(tr('de quem é: ', 'whose: ', 'de quién es: ') + Pessoas.rotulo(p)) + '</option>'; }).join('') + '</select>';
             return '<li><label class="linha-check small"><input type="checkbox" class="de-pos" data-k="' + k + '"' + (x.marcado ? ' checked' : '') + (x.problema ? ' disabled' : '') + '> <span>' + esc(nome) +
               ' <span class="muted">' + esc(((TIPOS[it.tipo] || {}).curto || it.tipo || '') + qt) + '</span> · <b>' + fmt(x.bem.depois) + '</b>' + aviso + '</span></label>' + donos + '</li>';
           }, function (x) { return x.bem; }) + '</ul>';
@@ -188,7 +189,7 @@
       var r = ImportarPosicoes.preparar({ tipo: 'moneytrio-posicoes', versao: 1, itens: itens });
       var lista = (r.lista || []).map(function (x, k) {
         var b = bensDe[k];
-        if (fora(b) && !(usd > 0)) x.problema = tr('falta o dólar de 31/12 (o campo acima)', 'the 31/12 dollar rate is missing (field above)');
+        if (fora(b) && !(usd > 0)) x.problema = tr('falta o dólar de 31/12 (o campo acima)', 'the 31/12 dollar rate is missing (field above)', 'falta el dólar del 31/12 (el campo de arriba)');
         var ja = x.item && !x.problema ? jaNaCarteira(x.item, b) : null;
         if (ja && !x.jaExiste) x.jaExiste = (ja.ticker || ja.nome) + (ja.inst ? ' · ' + ja.inst : '');
         x.padrao = !x.problema && !x.jaExiste;   /* 1.2.0: o que viria marcado sem decisão guardada */
@@ -225,13 +226,13 @@
       if (!d) return '';
       var bens = API.bens(d), liq = API.liquidos(d), div = d.dividas || [], casa = casaOpcoes();
       var exe = d.exercicio || (d.anoCalendario ? d.anoCalendario + 1 : new Date().getFullYear());
-      var h = '<div class="card dec-esc"><div class="card-head"><h3>' + esc(tr('O que fazer com esta declaração', 'What to do with this return')) + '</h3></div>';
-      h += '<label class="linha-check"><input type="checkbox" id="deBens"' + (bens.length ? ' checked' : ' disabled') + '> <span><b>' + esc(tr('Atualizar o patrimônio com os Bens e Direitos de 31/12', 'Update net worth with the assets at 31/12')) + '</b><br><span class="small muted">' +
+      var h = '<div class="card dec-esc"><div class="card-head"><h3>' + esc(tr('O que fazer com esta declaração', 'What to do with this return', 'Qué hacer con esta declaración')) + '</h3></div>';
+      h += '<label class="linha-check"><input type="checkbox" id="deBens"' + (bens.length ? ' checked' : ' disabled') + '> <span><b>' + esc(tr('Atualizar o patrimônio com os Bens e Direitos de 31/12', 'Update net worth with the assets at 31/12', 'Actualizar el patrimonio con los Bienes y Derechos del 31/12')) + '</b><br><span class="small muted">' +
         esc(tr('Imóvel e veículo entram como patrimônio sem liquidez. Os novos já vêm marcados e os que já existem são atualizados: desmarque o que não quer no patrimônio (o app lembra no ano que vem).', 'Property and vehicles go in as non-liquid assets. New ones come ticked and existing ones are updated: untick what you do not want in net worth (the app remembers next year).', 'Inmuebles y vehículos entran como patrimonio sin liquidez. Los nuevos ya vienen marcados y los que ya existen se actualizan: desmarca lo que no quieras en el patrimonio (la app lo recuerda el año que viene).')) + '</span></span></label>';
       if (bens.length) {
         h += '<ul class="dec-bens">' + separar(bens, function (x) {
-          var donos = '<select class="de-dono" data-i="' + x.i + '"><option value="">' + esc(tr('de quem é', 'whose')) + '</option>' + casa.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(Pessoas.rotulo(p)) + '</option>'; }).join('') + '</select>';
-          var dv = div.length && x.tipo === 'imovel' ? '<select class="de-div" data-i="' + x.i + '"><option value="">' + esc(tr('sem dívida', 'no debt')) + '</option>' + div.map(function (v, k) {
+          var donos = '<select class="de-dono" data-i="' + x.i + '"><option value="">' + esc(tr('de quem é', 'whose', 'de quién es')) + '</option>' + casa.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(Pessoas.rotulo(p)) + '</option>'; }).join('') + '</select>';
+          var dv = div.length && x.tipo === 'imovel' ? '<select class="de-div" data-i="' + x.i + '"><option value="">' + esc(tr('sem dívida', 'no debt', 'sin deuda')) + '</option>' + div.map(function (v, k) {
             var auto = /financ|caixa|habita/i.test(v.desc) && /financ|caixa|habita|minha casa/i.test(x.b.desc);
             return '<option value="' + k + '"' + (auto ? ' selected' : '') + '>' + esc(String(v.desc).slice(0, 40) + ' · ' + fmt(v.depois)) + '</option>'; }).join('') + '</select>' : '';
           return '<li><label class="linha-check small"><input type="checkbox" class="de-bem" data-i="' + x.i + '"' + (x.marcado ? ' checked' : '') + '> ' + esc(x.nome) + ' · <b>' + fmt(x.b.depois) + '</b> ' +
@@ -242,38 +243,39 @@
       var ps = API.posicoes(d, dolar()), ano = d.anoCalendario || (exe - 1);
       if (ps.lista.length) {
         var nPos = ps.lista.filter(function (x) { return x.marcado; }).length;
-        h += '<label class="linha-check"><input type="checkbox" id="dePos"' + (nPos ? ' checked' : '') + '> <span><b>' + esc(tr('Montar ou atualizar a carteira com os investimentos de 31/12/', 'Build or update the portfolio with the investments of 31/12/') + ano) + '</b><br><span class="small muted">' +
-          esc(tr('No InvestifyONE. O que já existe vem desmarcado. Ação e ETF no exterior: o preço médio vai em dólar (o R$ da declaração fica na nota).', 'In InvestifyONE. What already exists comes unticked. Foreign shares and ETFs: the average price goes in dollars (the R$ on the return stays in the note).')) + '</span></span></label>';
+        h += '<label class="linha-check"><input type="checkbox" id="dePos"' + (nPos ? ' checked' : '') + '> <span><b>' + esc(tr('Montar ou atualizar a carteira com os investimentos de 31/12/', 'Build or update the portfolio with the investments of 31/12/', 'Montar o actualizar la cartera con las inversiones del 31/12/') + ano) + '</b><br><span class="small muted">' +
+          esc(tr('No InvestifyONE. O que já existe vem desmarcado. Ação e ETF no exterior: o preço médio vai em dólar (o R$ da declaração fica na nota).', 'In InvestifyONE. What already exists comes unticked. Foreign shares and ETFs: the average price goes in dollars (the R$ on the return stays in the note).', 'En InvestifyONE. Lo que ya existe viene desmarcado. Acciones y ETF en el exterior: el precio medio va en dólares (el R$ de la declaración queda en la nota).')) + '</span></span></label>';
         var temFora = ps.lista.some(function (x) { return fora(x.bem); }), hoje = dolar();
-        if (temFora) h += '<div class="dec-sub"><label class="small"><b>' + esc(tr('Dólar de 31/12/' + ano + ' (PTAX)', 'Dollar on 31/12/' + ano + ' (PTAX)')) + '</b> ' +
+        if (temFora) h += '<div class="dec-sub"><label class="small"><b>' + esc(tr('Dólar de 31/12/' + ano + ' (PTAX)', 'Dollar on 31/12/' + ano + ' (PTAX)', 'Dólar del 31/12/' + ano + ' (PTAX)')) + '</b> ' +
           '<input id="deDolar" type="text" inputmode="decimal" required style="max-width:120px" value="' + (hoje ? String(Math.round(hoje * 10000) / 10000).replace('.', ',') : '') + '"></label>' +
           '<span class="tiny muted">' + esc(tr('Use a PTAX de 31/12; o custo em R$ da declaração fica na nota.' + (hoje ? ' Veio preenchido com o dólar de hoje.' : ' Sem internet o app não sabe o dólar: preencha para liberar as posições em moeda estrangeira.'),
-            'Use the PTAX rate of 31/12; the R$ cost on the return stays in the note.')) + '</span></div>';
+            'Use the PTAX rate of 31/12; the R$ cost on the return stays in the note.', 'Usa la PTAX del 31/12; el coste en R$ de la declaración queda en la nota.' + (hoje ? ' Viene rellenado con el dólar de hoy.' : ' Sin internet la app no sabe el dólar: rellénalo para liberar las posiciones en moneda extranjera.'))) + '</span></div>';
         h += '<div id="dePosLista">' + listaPos(ps, casa) + '</div>';
       }
-      if (ps.conferir.length) h += '<p class="tiny muted" style="margin:2px 0 8px">' + esc(tr('Para conferir à mão (' + ps.conferir.length + '): ', 'To check by hand (' + ps.conferir.length + '): ') +
+      if (ps.conferir.length) h += '<p class="tiny muted" style="margin:2px 0 8px">' + esc(tr('Para conferir à mão (' + ps.conferir.length + '): ', 'To check by hand (' + ps.conferir.length + '): ', 'Para revisar a mano (' + ps.conferir.length + '): ') +
         ps.conferir.slice(0, 6).map(function (b) { return nomeBem(b) + ' ' + fmt(b.depois); }).join(' · ')) + '</p>';
       /* 3.70: BudgetONE — dependentes, fontes e contas fixas */
       var bg = API.budget(d), dNovos = bg.deps.filter(function (x) { return !x.ja; });
-      if (bg.deps.length) h += '<label class="linha-check"><input type="checkbox" id="deDeps"' + (dNovos.length ? ' checked' : ' disabled') + '> <span><b>' + esc(tr('Dependentes → Pessoas', 'Dependants → People')) + '</b> <span class="small muted">' +
-        esc(dNovos.length ? tr('cadastrar ' + dNovos.map(function (x) { return x.nome; }).join(', ') + ' (da casa, dependente no IR)', 'add ' + dNovos.map(function (x) { return x.nome; }).join(', ')) : tr('todos já estão no cadastro', 'all already registered')) + '</span></span></label>';
-      if (bg.fontes.length) h += '<div class="dec-sub"><b class="small">' + esc(tr('Fontes pagadoras → Rendas', 'Paying sources → Income')) + '</b>' + bg.fontes.map(function (f, k) {
-        return '<label class="linha-check small"><input type="checkbox" class="de-fonte" data-k="' + k + '"' + (f.ja ? '' : ' checked') + '> ' + esc(f.nome) + ' · ' + fmt(f.valor) + tr(' no ano', ' in the year') +
-          (f.ja ? ' <span class="muted">' + esc(tr('(já existe)', '(already there)')) + '</span>' : '') + '</label>'; }).join('') + '</div>';
-      if (bg.compromissos.length) h += '<div class="dec-sub"><b class="small">' + esc(tr('Contas fixas → Custos (sugestão)', 'Fixed bills → Costs (suggestion)')) + '</b>' + bg.compromissos.map(function (c, k) {
-        return '<label class="linha-check small"><input type="checkbox" class="de-comp" data-k="' + k + '"> ' + esc(c.nome) + ' · ' + fmt(c.mes) + tr('/mês (o ano ÷ 12)', '/month (year ÷ 12)') +
-          (c.ja ? ' <span class="muted">' + esc(tr('(parece já existir)', '(seems to exist)')) + '</span>' : '') + '</label>'; }).join('') + '</div>';
+      if (bg.deps.length) h += '<label class="linha-check"><input type="checkbox" id="deDeps"' + (dNovos.length ? ' checked' : ' disabled') + '> <span><b>' + esc(tr('Dependentes → Pessoas', 'Dependants → People', 'Dependientes → Personas')) + '</b> <span class="small muted">' +
+        esc(dNovos.length ? tr('cadastrar ' + dNovos.map(function (x) { return x.nome; }).join(', ') + ' (da casa, dependente no IR)', 'add ' + dNovos.map(function (x) { return x.nome; }).join(', '), 'registrar ' + dNovos.map(function (x) { return x.nome; }).join(', ') + ' (de la casa, dependiente en la renta)') : tr('todos já estão no cadastro', 'all already registered', 'todos ya están registrados')) + '</span></span></label>';
+      if (bg.fontes.length) h += '<div class="dec-sub"><b class="small">' + esc(tr('Fontes pagadoras → Rendas', 'Paying sources → Income', 'Fuentes pagadoras → Ingresos')) + '</b>' + bg.fontes.map(function (f, k) {
+        return '<label class="linha-check small"><input type="checkbox" class="de-fonte" data-k="' + k + '"' + (f.ja ? '' : ' checked') + '> ' + esc(f.nome) + ' · ' + fmt(f.valor) + tr(' no ano', ' in the year', ' en el año') +
+          (f.ja ? ' <span class="muted">' + esc(tr('(já existe)', '(already there)', '(ya existe)')) + '</span>' : '') + '</label>'; }).join('') + '</div>';
+      if (bg.compromissos.length) h += '<div class="dec-sub"><b class="small">' + esc(tr('Contas fixas → Custos (sugestão)', 'Fixed bills → Costs (suggestion)', 'Cuentas fijas → Gastos (sugerencia)')) + '</b>' + bg.compromissos.map(function (c, k) {
+        return '<label class="linha-check small"><input type="checkbox" class="de-comp" data-k="' + k + '"> ' + esc(c.nome) + ' · ' + fmt(c.mes) + tr('/mês (o ano ÷ 12)', '/month (year ÷ 12)', '/mes (el año ÷ 12)') +
+          (c.ja ? ' <span class="muted">' + esc(tr('(parece já existir)', '(seems to exist)', '(parece que ya existe)')) + '</span>' : '') + '</label>'; }).join('') + '</div>';
       var bp = API.baseProxima(d);
       h += '<p class="tiny muted dec-base">' + esc(tr('A declaração de ' + bp.ano + ' já começa com ' + bp.bens + ' bens, ' + bp.dependentes + ' dependentes e ' + bp.fontes + ' fontes desta.',
-        'The ' + bp.ano + ' return already starts with ' + bp.bens + ' assets, ' + bp.dependentes + ' dependants and ' + bp.fontes + ' sources from this one.')) + '</p>';
-      h += '<label class="linha-check"><input type="checkbox" id="deRest"' + (d.restituir > 0 ? '' : ' disabled') + '> <span><b>' + esc(tr('Lançar a restituição como renda prevista', 'Add the refund as expected income')) + (d.restituir > 0 ? ' · ' + fmt(d.restituir) : '') + '</b><br><span class="small muted">' +
-        esc(tr('Desmarcado de propósito: pode cair na malha, atrasar ou vir diferente. Marcando, entra na data do lote, a confirmar quando cair.', 'Off on purpose: it may be held, delayed or differ. If ticked, it goes in on the batch date, to confirm when it lands.')) + '</span>' +
-        ' <input type="date" id="deRestData" value="' + exe + '-07-31" aria-label="' + esc(tr('data do lote', 'batch date')) + '"></span></label>';
-      h += '<label class="linha-check"><input type="checkbox" id="dePagar"' + (d.pagar > 0 ? '' : ' disabled') + '> <span><b>' + esc(tr('Imposto a pagar / quotas → compromissos', 'Tax due / instalments → commitments')) + (d.pagar > 0 ? ' · ' + fmt(d.pagar) : '') + '</b><br><span class="small muted">' +
-        esc(tr('No último dia útil de cada mês, a partir de maio.', 'On the last business day of each month, from May.')) + '</span> <select id="deQuotas">' +
-        [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<option value="' + n + '">' + (n === 1 ? tr('cota única', 'single payment') : n + tr(' quotas', ' instalments')) + '</option>'; }).join('') + '</select></span></label>';
-      h += '<label class="linha-check"><input type="checkbox" id="deConf" checked> <span><b>' + esc(tr('Conferir as deduções com o app', 'Check deductions against the app')) + '</b><br><span class="small muted">' +
-        esc(tr('Saúde e educação da declaração × os lançamentos marcados para IR: o que falta de um lado ou do outro.', 'Health and education in the return × entries marked for tax: what is missing on either side.')) + '</span></span></label>';
+        'The ' + bp.ano + ' return already starts with ' + bp.bens + ' assets, ' + bp.dependentes + ' dependants and ' + bp.fontes + ' sources from this one.',
+        'La declaración de ' + bp.ano + ' ya empieza con ' + bp.bens + ' bienes, ' + bp.dependentes + ' dependientes y ' + bp.fontes + ' fuentes de esta.')) + '</p>';
+      h += '<label class="linha-check"><input type="checkbox" id="deRest"' + (d.restituir > 0 ? '' : ' disabled') + '> <span><b>' + esc(tr('Lançar a restituição como renda prevista', 'Add the refund as expected income', 'Añadir la devolución como ingreso previsto')) + (d.restituir > 0 ? ' · ' + fmt(d.restituir) : '') + '</b><br><span class="small muted">' +
+        esc(tr('Desmarcado de propósito: pode cair na malha, atrasar ou vir diferente. Marcando, entra na data do lote, a confirmar quando cair.', 'Off on purpose: it may be held, delayed or differ. If ticked, it goes in on the batch date, to confirm when it lands.', 'Desmarcado a propósito: puede quedar retenida, retrasarse o venir distinta. Si lo marcas, entra en la fecha del lote, a confirmar cuando llegue.')) + '</span>' +
+        ' <input type="date" id="deRestData" value="' + exe + '-07-31" aria-label="' + esc(tr('data do lote', 'batch date', 'fecha del lote')) + '"></span></label>';
+      h += '<label class="linha-check"><input type="checkbox" id="dePagar"' + (d.pagar > 0 ? '' : ' disabled') + '> <span><b>' + esc(tr('Imposto a pagar / quotas → compromissos', 'Tax due / instalments → commitments', 'Impuesto a pagar / cuotas → compromisos')) + (d.pagar > 0 ? ' · ' + fmt(d.pagar) : '') + '</b><br><span class="small muted">' +
+        esc(tr('No último dia útil de cada mês, a partir de maio.', 'On the last business day of each month, from May.', 'El último día hábil de cada mes, desde mayo.')) + '</span> <select id="deQuotas">' +
+        [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<option value="' + n + '">' + (n === 1 ? tr('cota única', 'single payment', 'pago único') : n + tr(' quotas', ' instalments', ' cuotas')) + '</option>'; }).join('') + '</select></span></label>';
+      h += '<label class="linha-check"><input type="checkbox" id="deConf" checked> <span><b>' + esc(tr('Conferir as deduções com o app', 'Check deductions against the app', 'Comparar las deducciones con la app')) + '</b><br><span class="small muted">' +
+        esc(tr('Saúde e educação da declaração × os lançamentos marcados para IR: o que falta de um lado ou do outro.', 'Health and education in the return × entries marked for tax: what is missing on either side.', 'Salud y educación de la declaración × los movimientos marcados para la renta: lo que falta de un lado o del otro.')) + '</span></span></label>';
       return h + '</div>';
     },
     ler: function () {
@@ -304,7 +306,7 @@
       e.bens.forEach(function (sel) {
         var x = todos.find(function (t) { return t.i === sel.i; }); if (!x || !window.PatrimonioIliquido) return;
         var p = sel.dono && window.Pessoas ? Pessoas.porId(sel.dono) : null, dv = sel.divida != null ? (d.dividas || [])[sel.divida] : null;
-        var obs = [p ? tr('De ', 'Owner: ') + Pessoas.rotulo(p) : '', dv ? tr('Dívida: ', 'Debt: ') + String(dv.desc).slice(0, 60) + ' · ' + fmt(dv.depois) : ''].filter(Boolean).join(' · ');
+        var obs = [p ? tr('De ', 'Owner: ', 'De ') + Pessoas.rotulo(p) : '', dv ? tr('Dívida: ', 'Debt: ', 'Deuda: ') + String(dv.desc).slice(0, 60) + ' · ' + fmt(dv.depois) : ''].filter(Boolean).join(' · ');
         var data = (d.anoCalendario || (d.exercicio - 1)) + '-12-31', o = x.ja;
         if (o) { o.valor = Math.round(x.b.depois * 100) / 100; o.data = data; if (obs) o.obs = obs; r.bens++; }
         else { o = PatrimonioIliquido.adicionar({ nome: x.nome, tipo: x.tipo, inst: '', valor: x.b.depois, data: data, obs: obs }); r.novos++; }
@@ -315,13 +317,13 @@
       var exe = d.exercicio || (d.anoCalendario + 1);
       if (e.rest && d.restituir > 0 && typeof Recorrente !== 'undefined') {
         var dt = /^\d{4}-\d{2}-\d{2}$/.test(e.restData) ? e.restData : exe + '-07-31';
-        Recorrente.add({ nome: tr('Restituição do IR ', 'Tax refund ') + exe, valor: d.restituir, grupo: 'RENDA', sub: tr('Restituição IR', 'Tax refund'), regra: 'dia', dia: Number(dt.slice(8, 10)),
-          desde: dt.slice(0, 8) + '01', ate: dt, estadoPadrao: 'pendente', obs: tr('a confirmar quando cair (malha, atraso)', 'to confirm when it lands') });
+        Recorrente.add({ nome: tr('Restituição do IR ', 'Tax refund ', 'Devolución de la renta ') + exe, valor: d.restituir, grupo: 'RENDA', sub: tr('Restituição IR', 'Tax refund', 'Devolución de la renta'), regra: 'dia', dia: Number(dt.slice(8, 10)),
+          desde: dt.slice(0, 8) + '01', ate: dt, estadoPadrao: 'pendente', obs: tr('a confirmar quando cair (malha, atraso)', 'to confirm when it lands', 'a confirmar cuando llegue') });
         r.rest = true;
       }
       if (e.pagar && d.pagar > 0 && typeof Recorrente !== 'undefined') {
         var n = Math.max(1, Math.min(8, e.quotas)), ate = new Date(Date.UTC(exe, 4 + n - 1, 28)).toISOString().slice(0, 10);
-        Recorrente.add({ nome: tr('IR ', 'Income tax ') + exe + (n > 1 ? tr(' — quotas', ' — instalments') : tr(' — cota única', ' — single payment')), valor: Math.round(d.pagar / n * 100) / 100, grupo: 'BANCARIOS', sub: tr('Imposto de renda', 'Income tax'),
+        Recorrente.add({ nome: tr('IR ', 'Income tax ', 'Renta ') + exe + (n > 1 ? tr(' — quotas', ' — instalments', ' — cuotas') : tr(' — cota única', ' — single payment', ' — pago único')), valor: Math.round(d.pagar / n * 100) / 100, grupo: 'BANCARIOS', sub: tr('Imposto de renda', 'Income tax', 'Impuesto sobre la renta'),
           regra: 'dia', dia: -1, desde: exe + '-05-01', ate: ate, estadoPadrao: 'pendente' });
         r.quotas = n;
       }
@@ -343,12 +345,12 @@
       if (e.deps && window.Pessoas) bg.deps.forEach(function (x) { if (x.ja || achaPessoa(x.nome)) return; Pessoas.salvar({ tipo: 'casa', papel: 'dependente', nome: x.nome }).irDependente = true; r.deps++; });
       if (typeof Recorrente !== 'undefined') {
         (e.fontes || []).forEach(function (k) { var f = bg.fontes[k]; if (!f || !(f.valor > 0)) return;
-          Recorrente.add({ nome: f.nome, valor: Math.round(f.valor / 12 * 100) / 100, grupo: 'RENDA', sub: tr('Renda', 'Income'), regra: 'dia', dia: 5, desde: exe + '-01-01',
-            renda: { tipo: 'outro' }, escopo: 'reservado', obs: tr('da declaração ', 'from the return ') + exe + tr(': ', ': ') + fmt(f.valor) + tr(' em ', ' in ') + ano });
+          Recorrente.add({ nome: f.nome, valor: Math.round(f.valor / 12 * 100) / 100, grupo: 'RENDA', sub: tr('Renda', 'Income', 'Ingreso'), regra: 'dia', dia: 5, desde: exe + '-01-01',
+            renda: { tipo: 'outro' }, escopo: 'reservado', obs: tr('da declaração ', 'from the return ', 'de la declaración ') + exe + tr(': ', ': ', ': ') + fmt(f.valor) + tr(' em ', ' in ', ' en ') + ano });
           r.fontes++; });
         (e.comps || []).forEach(function (k) { var c = bg.compromissos[k]; if (!c) return;
-          Recorrente.add({ nome: c.nome, valor: c.mes, grupo: c.educacao ? 'DEPENDENTES' : 'SAUDE', sub: c.educacao ? tr('Escola', 'School') : tr('Plano de saúde', 'Health plan'), regra: 'dia', dia: 10,
-            desde: exe + '-01-01', irpf: true, varia: true, escopo: 'reservado', obs: tr('valor de referência: o ano de ', 'reference: ') + ano + tr(' na declaração ÷ 12', ' on the return ÷ 12') });
+          Recorrente.add({ nome: c.nome, valor: c.mes, grupo: c.educacao ? 'DEPENDENTES' : 'SAUDE', sub: c.educacao ? tr('Escola', 'School', 'Colegio') : tr('Plano de saúde', 'Health plan', 'Seguro de salud'), regra: 'dia', dia: 10,
+            desde: exe + '-01-01', irpf: true, varia: true, escopo: 'reservado', obs: tr('valor de referência: o ano de ', 'reference: ', 'valor de referencia: el año ') + ano + tr(' na declaração ÷ 12', ' on the return ÷ 12', ' en la declaración ÷ 12') });
           r.comps++; });
       }
       return r;
@@ -373,14 +375,14 @@
       if (!c) return;
       var bloco = function (k, rot) {
         var x = c[k], dif = Math.round((x.dec - x.app) * 100) / 100;
-        return '<h4 class="bl-sub">' + esc(rot) + '</h4><p class="small">' + esc(tr('Declaração ', 'Return ') + fmt(x.dec) + tr(' · app (marcados IR) ', ' · app (marked for tax) ') + fmt(x.app)) +
-          (Math.abs(dif) > 1 ? ' · <b class="down">' + esc(tr('diferença ', 'difference ') + fmt(dif)) + '</b>' : ' · <b class="up">✓</b>') + '</p>' +
-          (x.soDec.length ? '<p class="tiny muted" style="margin:0">' + esc(tr('Só na declaração: ', 'Only in the return: ') + x.soDec.slice(0, 8).map(function (y) { return y.nome + ' ' + fmt(y.valor); }).join(' · ')) + '</p>' : '') +
-          (x.soApp.length ? '<p class="tiny muted" style="margin:0">' + esc(tr('Só no app: ', 'Only in the app: ') + x.soApp.slice(0, 8).map(function (y) { return y.desc + ' ' + fmt(y.valor); }).join(' · ')) + '</p>' : '');
+        return '<h4 class="bl-sub">' + esc(rot) + '</h4><p class="small">' + esc(tr('Declaração ', 'Return ', 'Declaración ') + fmt(x.dec) + tr(' · app (marcados IR) ', ' · app (marked for tax) ', ' · app (marcados para la renta) ') + fmt(x.app)) +
+          (Math.abs(dif) > 1 ? ' · <b class="down">' + esc(tr('diferença ', 'difference ', 'diferencia ') + fmt(dif)) + '</b>' : ' · <b class="up">✓</b>') + '</p>' +
+          (x.soDec.length ? '<p class="tiny muted" style="margin:0">' + esc(tr('Só na declaração: ', 'Only in the return: ', 'Solo en la declaración: ') + x.soDec.slice(0, 8).map(function (y) { return y.nome + ' ' + fmt(y.valor); }).join(' · ')) + '</p>' : '') +
+          (x.soApp.length ? '<p class="tiny muted" style="margin:0">' + esc(tr('Só no app: ', 'Only in the app: ', 'Solo en la app: ') + x.soApp.slice(0, 8).map(function (y) { return y.desc + ' ' + fmt(y.valor); }).join(' · ')) + '</p>' : '');
       };
-      document.getElementById('genTitle').textContent = tr('Deduções: declaração × app', 'Deductions: return × app');
-      document.getElementById('genBody').innerHTML = Verter.html(bloco('saude', tr('Saúde', 'Health')) + bloco('educacao', tr('Educação', 'Education')) +
-        '<div class="f-actions"><button class="btn primary" data-close="genModal">' + esc(tr('Fechar', 'Close')) + '</button></div>');
+      document.getElementById('genTitle').textContent = tr('Deduções: declaração × app', 'Deductions: return × app', 'Deducciones: declaración × app');
+      document.getElementById('genBody').innerHTML = Verter.html(bloco('saude', tr('Saúde', 'Health', 'Salud')) + bloco('educacao', tr('Educação', 'Education', 'Educación')) +
+        '<div class="f-actions"><button class="btn primary" data-close="genModal">' + esc(tr('Fechar', 'Close', 'Cerrar')) + '</button></div>');
       abrir('genModal');
     }
   };
@@ -393,6 +395,6 @@
     var c = document.getElementById('dePos'); if (c && ps.lista.some(function (x) { return x.marcado; })) c.checked = true;
   });
 
-  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.2.0', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); } } });
+  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.2.1', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); } } });
   window.DeclEscolhas = API;
 })();

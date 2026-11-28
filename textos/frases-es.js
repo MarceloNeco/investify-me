@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.146 · 28/Nov/2026
+   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.147 · 28/Nov/2026
    ---------------------------------------------------------------------
    Mesmo esquema do textos/frases-en.js: a chave é a frase em português, o valor é a frase em espanhol. O que não estiver
    aqui aparece em INGLÊS (FRASES_EN). O espanhol ainda é ESCONDIDO: só o interruptor de teste ?lang=es liga, e ele
@@ -8,6 +8,10 @@
    Carregado ANTES do código do app (é uma const global).
    ===================================================================== */
 const FRASES_ES = {
+  /* 3.147 */
+  'Desfazer uma importação por 7 dias':'Deshacer una importación durante 7 días',
+  '↩️ Carteira → Importações: o que entrou de uma vez (a declaração do IR, à mão ou pelo robô) pode ser desfeito por 7 dias. Só o que a importação criou sai, e o que ela mudou volta como era (o valor, o custo e a quantidade de antes). O resto do app fica como está.':'↩️ Cartera → Importaciones: lo que entró de una vez (la declaración de la renta, a mano o desde el robot) se puede deshacer durante 7 días. Solo se quita lo que la importación creó, y lo que cambió vuelve a como estaba (el valor, el coste y la cantidad de antes). Lo demás de la app queda igual.',
+  '🇪🇸 A conferência da declaração do IR agora também em espanhol.':'🇪🇸 La revisión de la declaración de la renta ahora también en español.',
   /* 3.146 */
   'A declaração do IR pelo arquivo da Receita, e o app lembra o que você escolheu':'La declaración de la renta desde el archivo oficial, y la app recuerda lo que elegiste',
   '📄 FiscalONE → Importar declaração agora aceita o arquivo .DEC do programa da Receita (o mesmo que o robô lê quando você manda a declaração por e-mail). Os bens, os pagamentos, os rendimentos e os dependentes vêm certinhos, sem nenhum CPF.':'📄 FiscalONE → Importar declaración ahora acepta el archivo .DEC del programa de la Receita (el mismo que lee el robot cuando envías la declaración por correo). Los bienes, los pagos, los ingresos y los dependientes llegan exactos, sin ningún CPF.',
