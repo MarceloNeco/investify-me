@@ -139,7 +139,7 @@ const LOCAL = { v: 1, config: {}, posicoes: [], gastos: [], recorrentes: [], pes
   await p.evaluate((d) => { abrirApp('tax'); Gasto.add({ data: '2025-05-05', valor: 900, grupo: 'SAUDE', sub: 'Consultas', desc: 'CLINICA EXEMPLO SAUDE', irpf: true }); abrirDeclaracao(d, true); }, dec);
   await p.waitForTimeout(200);
   const tela = await p.evaluate(() => ({ bens: [...document.querySelectorAll('.de-bem')].map((c) => c.checked).join(','), rest: document.getElementById('deRest').checked, conf: document.getElementById('deConf').checked, liq: /CONTA CORRENTE/.test(document.querySelector('.dec-esc').textContent), div: (document.querySelector('.de-div') || {}).value }));
-  ok(tela.bens === 'false,false' && !tela.rest && tela.conf && tela.liq && tela.div === '0', 'escolhas: bens novos desmarcados (confirmar um a um), restituição DESMARCADA, conferir deduções marcado; conta aparece para conferir; a dívida da Caixa já ao lado da casa');
+  ok(tela.bens === 'true,true' && !tela.rest && tela.conf && tela.liq && tela.div === '0', 'escolhas (regra da 3.146): bens novos marcados, restituição DESMARCADA, conferir deduções marcado; conta aparece para conferir; a dívida da Caixa já ao lado da casa');
   await p.screenshot({ path: '/tmp/declaracao-escolhas.png', fullPage: false });
   await p.evaluate(() => { document.querySelectorAll('.de-bem').forEach((c) => { c.checked = true; }); const d = document.querySelector('.de-dono[data-i="0"]'); d.value = 'psB'; document.getElementById('deRest').checked = true; });
   await p.click('[data-acao="tx-dec-salvar"]'); await p.waitForTimeout(300);
