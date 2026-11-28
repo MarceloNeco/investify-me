@@ -8,6 +8,11 @@
    Carregado ANTES do código do app (é uma const global).
    ===================================================================== */
 const FRASES_ES = {
+  /* 3.148 */
+  'O cartão de senhas mostra o que você cadastrou':'La tarjeta de contraseñas muestra lo que registraste',
+  '🔑 Configurações → "Dados para abrir arquivos com senha": o cartão aberto mostra a lista nova, mascarada (ex.: "Empresa Exemplo · CNPJ ···00"), com [Abrir] para adicionar ou apagar. Sem nada: "Nada cadastrado ainda".':'🔑 Configuración → "Datos para abrir archivos con contraseña": la tarjeta abierta muestra la lista nueva, enmascarada (ej.: "Empresa Exemplo · CNPJ ···00"), con [Abrir] para añadir o borrar. Sin nada: "Nada registrado todavía".',
+  '🧹 Quando a lista nova já tem itens, o bloco "Mudou de lugar" some: a lista antiga é apagada do app e do robô (o robô já usa a nova).':'🧹 Cuando la lista nueva ya tiene elementos, el bloque "Cambió de lugar" desaparece: la lista antigua se borra de la app y del robot (el robot ya usa la nueva).',
+  '👪 Quem vê "Só a casa" vê só a quantidade ("7 cadastrados pelo responsável"), sem a lista.':'👪 Quien ve "Solo la casa" ve solo la cantidad ("7 registrados por el responsable"), sin la lista.',
   /* 3.147 */
   'Desfazer uma importação por 7 dias':'Deshacer una importación durante 7 días',
   '↩️ Carteira → Importações: o que entrou de uma vez (a declaração do IR, à mão ou pelo robô) pode ser desfeito por 7 dias. Só o que a importação criou sai, e o que ela mudou volta como era (o valor, o custo e a quantidade de antes). O resto do app fica como está.':'↩️ Cartera → Importaciones: lo que entró de una vez (la declaración de la renta, a mano o desde el robot) se puede deshacer durante 7 días. Solo se quita lo que la importación creó, y lo que cambió vuelve a como estaba (el valor, el coste y la cantidad de antes). Lo demás de la app queda igual.',

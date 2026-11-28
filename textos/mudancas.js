@@ -1,11 +1,16 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.147 · 28/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.148 · 28/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.148', d:'2026-11-28', t:'O cartão de senhas mostra o que você cadastrou', itens:[
+    '🔑 Configurações → "Dados para abrir arquivos com senha": o cartão aberto mostra a lista nova, mascarada (ex.: "Empresa Exemplo · CNPJ ···00"), com [Abrir] para adicionar ou apagar. Sem nada: "Nada cadastrado ainda".',
+    '🧹 Quando a lista nova já tem itens, o bloco "Mudou de lugar" some: a lista antiga é apagada do app e do robô (o robô já usa a nova).',
+    '👪 Quem vê "Só a casa" vê só a quantidade ("7 cadastrados pelo responsável"), sem a lista.'
+  ]},
   {v:'3.147', d:'2026-11-28', t:'Desfazer uma importação por 7 dias', itens:[
     '↩️ Carteira → Importações: o que entrou de uma vez (a declaração do IR, à mão ou pelo robô) pode ser desfeito por 7 dias. Só o que a importação criou sai, e o que ela mudou volta como era (o valor, o custo e a quantidade de antes). O resto do app fica como está.',
     '🇪🇸 A conferência da declaração do IR agora também em espanhol.'

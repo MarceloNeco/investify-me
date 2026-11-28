@@ -5,6 +5,11 @@
    das MUDANCAS em inglês e as frases novas da tela. Carregado ANTES do código do app (é uma const global).
    ===================================================================== */
 const FRASES_EN = {
+  /* 3.148 */
+  'O cartão de senhas mostra o que você cadastrou':'Your password card shows what you added',
+  '🔑 Configurações → "Dados para abrir arquivos com senha": o cartão aberto mostra a lista nova, mascarada (ex.: "Empresa Exemplo · CNPJ ···00"), com [Abrir] para adicionar ou apagar. Sem nada: "Nada cadastrado ainda".':'🔑 Settings → "Details to open password-protected files": the open card now shows the new list, masked (e.g. "Empresa Exemplo · CNPJ ···00"), with [Open] to add or delete. With nothing: "Nothing added yet".',
+  '🧹 Quando a lista nova já tem itens, o bloco "Mudou de lugar" some: a lista antiga é apagada do app e do robô (o robô já usa a nova).':'🧹 Once the new list has items, the "Moved" block disappears: the old list is deleted from the app and from the robot (the robot already uses the new one).',
+  '👪 Quem vê "Só a casa" vê só a quantidade ("7 cadastrados pelo responsável"), sem a lista.':'👪 Anyone with the "Household only" view sees just the count ("7 added by the guardian"), not the list.',
   /* 3.147 */
   'Desfazer uma importação por 7 dias':'Undo an import for 7 days',
   '↩️ Carteira → Importações: o que entrou de uma vez (a declaração do IR, à mão ou pelo robô) pode ser desfeito por 7 dias. Só o que a importação criou sai, e o que ela mudou volta como era (o valor, o custo e a quantidade de antes). O resto do app fica como está.':'↩️ Portfolio → Imports: what came in all at once (the tax return, by hand or from the robot) can be undone for 7 days. Only what the import created is removed, and what it changed goes back to how it was (the previous value, cost and quantity). Everything else in the app stays as it is.',
