@@ -6,6 +6,7 @@
    2) Carteira → "Importações": o lote com [Desfazer importação] e "dá para desfazer até <data>"; o aviso depois de salvar fala disso;
    3) Desfazer (com confirmação): some o que a importação criou (o carro, a declaração guardada), o imóvel volta a R$ 100.000 com a data
       de antes; a posição que já existia não muda; o cartão some;
+   3b) com a carteira vazia (a importação só mexeu no patrimônio sem liquidez) o cartão aparece do mesmo jeito;
    4) depois de 7 dias o lote não aparece mais (e não dá para desfazer);
    5) a coleção importacoes é reservada (quem vê "Só a casa" não recebe a cópia);
    6) ES: a tela "Revisar la declaración leída" com os rótulos, a prévia e os grupos em espanhol; o cartão "Importaciones"; 390 px.
@@ -66,6 +67,10 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     ok(s2.dec === 0 && s2.pos.length === 1 && s2.pos[0].id === 'pos1' && s2.pos[0].qtd === 10, 'a declaração guardada saiu; a posição que já existia ficou como estava');
     ok(!s2.card && /Importação desfeita: \d+ itens saíram, 1 voltou como era\./.test(await toasts()), 'o cartão some e o aviso diz quantos saíram e quantos voltaram');
 
+    console.log('3b) carteira vazia');
+    const vazia = await p.evaluate(() => { const pos = ST.posicoes; ST.posicoes = []; ST.importacoes.push({ id: 'so-il', em: new Date().toISOString(), rotulo: 'Só patrimônio', criados: { patrimonio_iliquido: ['x'] }, alterados: {} });
+      render(); const r = !!document.querySelector('.imp-cartao [data-id="so-il"]'); ST.importacoes = ST.importacoes.filter((x) => x.id !== 'so-il'); ST.posicoes = pos; render(); return r; });
+    ok(vazia, 'com a carteira vazia o cartão "Importações" aparece do mesmo jeito (no topo)');
     console.log('4) só por 7 dias');
     const sete = await p.evaluate(() => { const l = { id: 'velho', em: new Date(Date.now() - 8 * 86400000).toISOString(), rotulo: 'Velha', criados: { posicoes: ['pos1'] }, alterados: {} };
       ST.importacoes.push(l); const vis = Importacoes.lista().some((x) => x.id === 'velho'); const r = Importacoes.desfazer('velho'); return { vis, r, pos: ST.posicoes.length }; });

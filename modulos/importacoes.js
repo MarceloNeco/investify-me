@@ -9,13 +9,13 @@
                      cópia de ANTES.
      · [Desfazer importação] desfaz só o que esse lote criou ou mudou: apaga os criados (se ainda existem) e volta os alterados
        para como estavam antes (o custo e a quantidade anteriores). O resto do app fica como está.
-     · Fica disponível por 7 dias, no cartão "Importações" no fim da Carteira; depois disso o lote some (e a cópia é apagada).
+     · Fica disponível por 7 dias, no cartão "Importações" no topo da Carteira; depois disso o lote some (e a cópia é apagada).
      · ST.importacoes = [{id, em, rotulo, criados: {col: [id]}, alterados: {col: [item antes]}, desfeitoEm?}], coleção reservada
        (a cópia de antes é do cofre do chefe: quem vê "Só a casa" nem recebe).
    API (window.Importacoes)
      antes(rotulo) → foto · depois(foto) → lote | null · lista() (os de 7 dias) · desfazer(id) → {apagados, voltaram}
    PONTOS QUE USA
-     investify.carteira.fim · ações imp-desfazer
+     investify.carteira.topo · ações imp-desfazer
    ===================================================================== */
 (function () {
   'use strict';
@@ -99,7 +99,7 @@
 
   MoneyModulos.registrar({
     id: 'importacoes', versao: '1.0.0', colecoes: [COL],
-    pontos: { 'investify.carteira.fim': cartao },
+    pontos: { 'investify.carteira.topo': cartao },   /* no topo: aparece também com a carteira vazia (a importação pode ter mexido só no patrimônio sem liquidez) */
     acoes: {
       'imp-desfazer': function (el) {
         var x = lista0().find(function (l) { return l.id === el.dataset.id; }); if (!x) return;
