@@ -1,5 +1,5 @@
 /* =====================================================================
-   nuvem.js — MoneyTRIO na nuvem (usada pelo index.html desde a 3.30)       1.18.1 · 27/Nov/2026
+   nuvem.js — MoneyTRIO na nuvem (usada pelo index.html desde a 3.30)       1.19.0 · 28/Nov/2026
    ---------------------------------------------------------------------
    O que faz, na ordem (igual ao OmniLifeONE — ARQUITETURA.md dele, "Conta", "Cofre", "CloudDriver"):
    1. Conta SolverONE (a mesma de todos os apps): e-mail e senha ou Google, por REST, sem biblioteca.
@@ -86,6 +86,9 @@
       "Falta só um passo" (pinAntigo): com L.prf, a digital é o botão principal ("uma vez só") e o PIN antigo vem depois; Portao.migrarPin:
       o PIN da conta nasceu em outro aparelho e este, aberto com a chave do aparelho, ainda está no PIN antigo (sem L.srv) → pede uma vez
       o PIN da conta (conferirPin, no foco ou no evento 'pin') e grava (Pin.gravar); novoPin avisa que os outros aparelhos confirmam uma vez.
+  29. 1.19.0 (senhas-arquivos) — Nuvem.intake: a porta da tela comum "Dados para abrir arquivos com senha" (só intake_file_password_
+      list/add/delete, nunca _values); o erro do Conta.rest leva o hint do servidor; o robô da família vira leitor do motor-intake
+      (Leitor: intake_reader_add ao autorizar, intake_reader_remove ao remover; os antigos entram ao abrir a lista).
   28. 1.18.0 (3.140) — Nuvem.cotacoes: as cotações dos papéis dos EUA pela função "cotacoes" do servidor (functions/v1/cotacoes, com o
       token da pessoa e a chave pública); só os tickers saem do app (modulos/cotacoes-eua.js). Conta.funcao chama uma função do servidor.
   27. 1.17.0 (3.133) — Nuvem.emails: os e-mails que podem mandar para o MoneyTRIO (Comms Router do solverone-app: comm_inbox_*),
@@ -320,7 +323,7 @@
       if (prefer) cab.Prefer = prefer;
       var r = await fetch(SB + '/rest/v1/' + caminho, { method: metodo, headers: cab, body: corpo === undefined ? undefined : JSON.stringify(corpo) });
       var txt = await r.text(), j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
-      if (!r.ok) { var e = new Error((j && (j.message || j.msg)) || 'HTTP ' + r.status); e.status = r.status; e.code = j && j.code; throw e; }
+      if (!r.ok) { var e = new Error((j && (j.message || j.msg)) || 'HTTP ' + r.status); e.status = r.status; e.code = j && j.code; e.hint = j && j.hint; throw e; }
       return j;
     },
     rpc: function (nome, args) { return this.rest('POST', 'rpc/' + nome, args || {}); },
@@ -2487,6 +2490,7 @@
               self._rascunho = '';
               await self.robos(true);
               var r = (self._robos || []).find(function (x) { return !x.desligado_em && String(x.nome || '').toLowerCase() === em.slice(0, 60); });
+              if (r) await Leitor.ligar(r.user_id, r.nome);
               self.mensagem('ok', '✅ <b>' + esc(em) + '</b>' + tt(' autorizado em ', ' authorized on ') + esc(dataHora(r ? r.criado_em : new Date().toISOString())) + '.<br>' + tt('Próximo passo: nada para você fazer. Os lançamentos dos bancos chegam sozinhos todo dia às 7h15.', 'Next step: nothing for you to do. Bank entries arrive by themselves every day at 7:15 am.'));
               avisoAlto('✓ ' + tt('Robô autorizado.', 'Robot authorized.'));
             } catch (e) {
@@ -2502,7 +2506,7 @@
         self._conf = { sim: tt('Sim, remover', 'Yes, remove'),
           html: tt('Remover o acesso de <b>', 'Remove access for <b>') + esc(nome) + tt('</b>? Ele para de entregar lançamentos. O que já chegou continua guardado.', '</b>? It stops delivering entries. What already arrived stays stored.'),
           acao: async function () {
-            try { await Conta.rpc('money_robo_desligar', { p_grupo: Sinc.gid, p_user: r.user_id }); await self.robos(true); self.mensagem('ok', '✅ ' + tt('Acesso removido: ', 'Access removed: ') + '<b>' + esc(nome) + '</b>.'); avisoAlto('✓ ' + tt('Acesso removido.', 'Access removed.')); }
+            try { await Conta.rpc('money_robo_desligar', { p_grupo: Sinc.gid, p_user: r.user_id }); await Leitor.desligar(r.user_id); await self.robos(true); self.mensagem('ok', '✅ ' + tt('Acesso removido: ', 'Access removed: ') + '<b>' + esc(nome) + '</b>.'); avisoAlto('✓ ' + tt('Acesso removido.', 'Access removed.')); }
             catch (e) { self.mensagem('erro', '❌ ' + esc(Conta.explicar(e))); }
           } };
         self.desenhar();
@@ -2510,6 +2514,7 @@
     },
     robos: async function (quieto) {
       try { this._robos = (await Conta.rest('GET', 'money_robos?grupo_id=eq.' + Sinc.gid + '&select=user_id,nome,criado_em,desligado_em&order=criado_em.asc')) || []; } catch (e) { this._robos = this._robos || []; }
+      Leitor.conferir(this._robos);
       if (quieto) return;
       this._pediuRobos = false; if (this.aberto) { this._pediuRobos = true; this.desenhar(); }
     }
@@ -3256,6 +3261,32 @@
   };
 
   var INBOX_APP = 'moneytrio';   /* 1.17.0 (3.133): o app do MoneyTRIO no Comms Router (comm_inbox_apps) */
+  /* 1.19.0 (senhas-arquivos): o robô da família também é "leitor" no motor-intake, para usar os dados de abrir arquivos com senha
+     (tela comum senhas-arquivos.js). Ao autorizar: intake_reader_add. Ao remover: intake_reader_add devolve o id do leitor ativo
+     (o mesmo id, se já está ativo) e intake_reader_remove(id) desliga. Robôs autorizados antes disto entram na primeira vez que o
+     responsável abre a lista (uma vez por sessão). Falha aqui não impede autorizar nem remover o robô (só avisa no console). */
+  var Leitor = {
+    vistos: {},
+    add: function (uid, nome) { return Conta.rpc('intake_reader_add', { p_group: Sinc.gid, p_app: APP, p_user: uid, p_name: String(nome || '').slice(0, 60) }); },
+    ligar: async function (uid, nome) { try { await this.add(uid, nome); this.vistos[uid] = 1; } catch (e) { console.warn('nuvem: intake_reader_add', e.hint || e.message); } },
+    desligar: async function (uid) {
+      try { var id = await this.add(uid, ''); id = Array.isArray(id) ? (id[0] && (id[0].id || id[0].intake_reader_add)) : (id && id.id) || id; if (id) await Conta.rpc('intake_reader_remove', { p_id: id }); delete this.vistos[uid]; }
+      catch (e) { console.warn('nuvem: intake_reader_remove', e.hint || e.message); }
+    },
+    conferir: function (robos) {
+      var self = this;
+      (robos || []).forEach(function (r) { if (!r.desligado_em && r.user_id && !self.vistos[r.user_id]) { self.vistos[r.user_id] = 1; self.ligar(r.user_id, r.nome); } });
+    }
+  };
+  /* a porta da tela comum "Dados para abrir arquivos com senha" (modulos/pistas-pdf.js → senhas-arquivos.js): só estas 3 chamadas */
+  var Intake = {
+    grupo: function () { return Sinc.gid || ''; },
+    rpc: function (nome, args) {
+      if (!/^intake_file_password_(list|add|delete)$/.test(nome)) return Promise.reject(new Error('intake: ' + nome));
+      return Conta.rpc(nome, args);
+    }
+  };
+
   var Nuvem = {
     ponte: { marcarLido: function (id) { return Ponte.marcarLido(id); } },
     /* 1.14.0 (3.66): os dois cofres — para a tela "Família no MoneyTRIO" (modulos/visao-casa.js) */
@@ -3279,6 +3310,7 @@
       try { return (await Conta.rest('GET', 'sol_grupo_membros?grupo_id=eq.' + Sinc.gid + '&status=eq.ativo&select=id,user_id,perfil_id,apelido,papel')) || []; } catch (e) { return []; }
     },
     arquivos: Arquivos,
+    intake: Intake,
     ajudaPin: function () { return Portao.ajudaPin(); },   /* 3.106: o tópico "PIN da conta e aparelho novo" (AssistONE) */
     /* 1.15.8 (3.107): AssistONE com Hermes (piloto) — fila assist_perguntas no Supabase da plataforma; modulos/assist-hermes.js */
     assist: {

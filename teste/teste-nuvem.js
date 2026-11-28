@@ -81,6 +81,7 @@ function escolher(linhas, params) {
   return out;
 }
 const chamadas = [];
+const leitores = []; leitores.ativos = [];   /* intake_reader_add/remove (motor-intake) */
 const storage = { ligado: false, objs: {} };   /* Storage de mentira: bucket money-arquivos (3.42) */
 async function supabase(route) {
   const req = route.request(), url = new URL(req.url()), metodo = req.method();
@@ -119,6 +120,10 @@ async function supabase(route) {
       if (ja) Object.assign(ja, novo); else db.money_robos.push(novo);
       return json(200, novo.user_id);
     }
+    /* motor-intake (nuvem.js 1.19.0): o robô vira leitor; e a porta da tela comum de senhas de arquivos */
+    if (n === 'intake_reader_add') { leitores.push(['add', corpo]); let r = leitores.ativos.find((x) => x.user === corpo.p_user && x.app === corpo.p_app); if (!r) { r = { id: 'leitor-' + (leitores.ativos.length + 1), user: corpo.p_user, app: corpo.p_app }; leitores.ativos.push(r); } return json(200, r.id); }
+    if (n === 'intake_reader_remove') { leitores.push(['remove', corpo]); leitores.ativos = leitores.ativos.filter((x) => x.id !== corpo.p_id); return json(200, true); }
+    if (n === 'intake_file_password_list') return json(400, { code: 'P0001', message: 'sem permissão', hint: 'intake.fp.not_manager' });
     if (n === 'money_robo_desligar') { const r = db.money_robos.find((x) => x.user_id === corpo.p_user && !x.desligado_em); if (r) r.desligado_em = agora(); return json(200, !!r); }
     return json(404, { code: 'PGRST202', message: 'função ' + n + ' não existe no teste' });
   }
@@ -531,6 +536,8 @@ let BASE = '';
     db.money_robos.push({ grupo_id: GID, user_id: '44444444-4444-4444-4444-444444444444', nome: 'robô', criado_em: '2026-11-03T12:55:00Z', desligado_em: null });
     await A.click('#nvSelo'); await A.waitForSelector('#nvRoboEmail', { state: 'attached' });
     await A.waitForFunction(() => /Robô da família/.test(document.querySelector('#nvRobo').textContent));
+    await esperar(300);
+    ok(leitores.ativos.some((x) => x.user === '44444444-4444-4444-4444-444444444444' && x.app === 'moneytrio') && leitores.filter((x) => x[0] === 'add' && x[1].p_group === GID).length === 1, 'A: o robô já autorizado vira leitor do motor-intake ao abrir a lista (intake_reader_add, uma vez)');
     ok(/Robô da família, autorizado em 03\/Nov\/2026/.test(await A.textContent('#nvRobo')) && !/não registrado/.test(await A.textContent('#nvRobo')), 'A: robô antigo aparece como "Robô da família, autorizado em 03/Nov/2026" (sem "e-mail não registrado")');
     ok(await A.evaluate(() => !document.querySelector('#nvRoboAv').open), 'A: com robô autorizado, o e-mail e "autorizar" ficam no Avançado, fechado');
     await A.click('#nvRoboAv summary'); await A.waitForSelector('#nvRoboEmail');
@@ -548,6 +555,7 @@ let BASE = '';
     const txtOk = await A.textContent('.nv-nota.fixa');
     ok(/robo-financas@solverone\.com\.br autorizado em \d\d\/\w{3}\/2026 \d\d:\d\d/.test(txtOk) && /7h15/.test(txtOk), 'A: sucesso → mensagem fixa com e-mail, data e próximo passo');
     ok((await A.inputValue('#nvRoboEmail')) === '' && /robo-financas@solverone\.com\.br/.test(await A.textContent('#nvRobo')), 'A: campo limpo depois do sucesso; a lista mostra o e-mail');
+    ok(leitores.ativos.some((x) => x.user === '33333333-3333-3333-3333-333333333333' && x.app === 'moneytrio') && leitores.some((x) => x[0] === 'add' && x[1].p_user === '33333333-3333-3333-3333-333333333333' && x[1].p_name === 'robo-financas@solverone.com.br'), 'A: autorizar o robô também o liga como leitor (intake_reader_add com o grupo, o app e o nome)');
     ok(await A.evaluate(() => { const a = document.getElementById('nvAviso'), p = document.querySelector('.nv-painel'); return a.classList.contains('on') && +getComputedStyle(a).zIndex > +getComputedStyle(p).zIndex; }), 'A: aviso de sucesso aparece por cima do painel');
     await esperar(2500);
     ok(await A.$('.nv-nota.fixa.ok') !== null, 'A: a mensagem fixa não some sozinha');
@@ -560,6 +568,10 @@ let BASE = '';
     ok(/O que já chegou continua guardado/.test(await A.textContent('#nvRobo')), 'A: pede confirmação antes de remover o acesso');
     await A.click('#nvConfSim'); await A.waitForSelector('.nv-nota.fixa.ok');
     ok(db.money_robos.filter((r) => !r.desligado_em).length === n0 - 1 && !/nv-tiny">robo-financas@solverone\.com\.br/.test(await A.innerHTML('#nvRobo')), 'A: remover acesso desliga o robô e tira da lista');
+    ok(!leitores.ativos.some((x) => x.user === '33333333-3333-3333-3333-333333333333') && leitores.some((x) => x[0] === 'remove'), 'A: remover o robô também o tira de leitor (intake_reader_remove)');
+    const porta = await A.evaluate(async () => { const r = {}; try { await MoneyNuvem.intake.rpc('intake_file_password_list', { p_group: MoneyNuvem.intake.grupo() }); } catch (e) { r.hint = e.hint; r.status = e.status; }
+      try { await MoneyNuvem.intake.rpc('intake_file_password_values', {}); r.values = 'chamou'; } catch (e) { r.values = 'recusou'; } r.grupo = MoneyNuvem.intake.grupo(); return r; });
+    ok(porta.hint === 'intake.fp.not_manager' && porta.status === 400 && porta.values === 'recusou' && porta.grupo === GID, 'A: a porta MoneyNuvem.intake leva o hint do servidor no erro, usa o grupo da família e recusa intake_file_password_values ' + JSON.stringify(porta));
     await A.screenshot({ path: path.join(SAIDA, 'A-robo.png') });
     await A.click('#nvFechar');
 

@@ -1,10 +1,14 @@
 /* =====================================================================
-   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.144 · 28/Nov/2026
+   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.145 · 28/Nov/2026
    ---------------------------------------------------------------------
    Saiu do index.html na 3.48 (arrumação interna). Cada versão nova acrescenta aqui, no topo, o título e os itens
    das MUDANCAS em inglês e as frases novas da tela. Carregado ANTES do código do app (é uma const global).
    ===================================================================== */
 const FRASES_EN = {
+  /* 3.145 */
+  'Dados para abrir arquivos com senha numa tela só':'Details to open password-protected files on one screen',
+  '🔑 Configurações → "Dados para abrir arquivos com senha": [Abrir] leva à tela nova, a mesma em todos os apps da SolverONE. Cadastre CPF, CNPJ, CEP ou data de nascimento uma vez e o robô da família abre sozinho os PDF, Excel e ZIP com senha. Só o responsável da família cadastra; o número inteiro nunca volta para a tela.':'🔑 Settings → "Details to open password-protected files": [Open] takes you to the new screen, the same in every SolverONE app. Add a CPF, CNPJ, postcode (CEP) or date of birth once and the family robot opens password-protected PDF, Excel and ZIP files by itself. Only the family guardian can add them; the full number never comes back to the screen.',
+  '📋 O que você cadastrou antes continua valendo para o robô e aparece embaixo, só para ler, com "Mudou de lugar".':'📋 What you added before still works for the robot and is shown below, read-only, under "Moved".',
   /* 3.144 */
   '🔁 Conta que se repete entra sozinha em Contas fixas, sem pedir confirmação: assinaturas (streaming, tecnologia) e a escola em 2 meses seguidos, já com os meses pagos ligados; um reajuste atualiza o valor da mesma conta. Condomínio e luz, que mudam todo mês, viram uma conta "≈ R$ X (varia)". Parcelas, seguro anual, pagamento único e conta de outra pessoa não entram. Tocando, dá para dizer "Não é conta fixa" ou editar.':'🔁 A bill that repeats goes into Fixed bills by itself, with no confirmation: subscriptions (streaming, tech) and school in 2 months in a row, with the paid months already linked; a price increase updates the same bill. Condo fees and power, which change every month, become one "≈ R$ X (varies)" bill. Instalments, yearly insurance, one-off payments and someone else\'s bills stay out. Tap it to say "Not a fixed bill" or edit it.',
   'Contas fixas sozinhas, Pessoas em três partes e estornos no lugar certo':'Fixed bills on their own, People in three parts and refunds in the right place',

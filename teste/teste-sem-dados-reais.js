@@ -22,7 +22,8 @@ const PROIBIDAS = {
   '64469c596b2d8211': 'empregador 2',
   'e8522fd87f748c38': 'empregador 3',
   '2ec9e89385846f3c': 'saldo 1', '156b26beb53892fd': 'saldo 1',
-  '1500e5738cf089c9': 'saldo 2', '90ba987cf7383b30': 'saldo 2'
+  '1500e5738cf089c9': 'saldo 2', '90ba987cf7383b30': 'saldo 2',
+  'ea0ec0fae956f0ce': 'empresa ligada à família (3.145)'
 };
 const hash = (t) => crypto.createHash('sha256').update(t).digest('hex').slice(0, 16);
 const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -34,7 +35,7 @@ function arquivos() {
     else if (/\.(js|md|json|py|html|txt|sql)$/.test(e.name)) out.push(p);
   });
   ['teste', 'modulos', 'textos', 'supabase'].forEach((d) => { if (fs.existsSync(path.join(RAIZ, d))) andar(path.join(RAIZ, d)); });
-  fs.readdirSync(RAIZ).filter((f) => /\.(md|html|txt)$/.test(f)).forEach((f) => out.push(path.join(RAIZ, f)));
+  fs.readdirSync(RAIZ).filter((f) => /\.(md|html|txt|js|json)$/.test(f))   /* 3.145: também os .js e .json da raiz (cópias de master, nuvem.js…) */.forEach((f) => out.push(path.join(RAIZ, f)));
   return out;
 }
 let achados = 0;

@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.144 · 28/Nov/2026
+   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.145 · 28/Nov/2026
    ---------------------------------------------------------------------
    Mesmo esquema do textos/frases-en.js: a chave é a frase em português, o valor é a frase em espanhol. O que não estiver
    aqui aparece em INGLÊS (FRASES_EN). O espanhol ainda é ESCONDIDO: só o interruptor de teste ?lang=es liga, e ele
@@ -8,6 +8,10 @@
    Carregado ANTES do código do app (é uma const global).
    ===================================================================== */
 const FRASES_ES = {
+  /* 3.145 */
+  'Dados para abrir arquivos com senha numa tela só':'Datos para abrir archivos con contraseña en una sola pantalla',
+  '🔑 Configurações → "Dados para abrir arquivos com senha": [Abrir] leva à tela nova, a mesma em todos os apps da SolverONE. Cadastre CPF, CNPJ, CEP ou data de nascimento uma vez e o robô da família abre sozinho os PDF, Excel e ZIP com senha. Só o responsável da família cadastra; o número inteiro nunca volta para a tela.':'🔑 Ajustes → "Datos para abrir archivos con contraseña": [Abrir] lleva a la pantalla nueva, la misma en todas las apps de SolverONE. Registra una vez el CPF, CNPJ, CEP o la fecha de nacimiento y el robot de la familia abre solo los PDF, Excel y ZIP con contraseña. Solo el responsable de la familia los registra; el número entero nunca vuelve a la pantalla.',
+  '📋 O que você cadastrou antes continua valendo para o robô e aparece embaixo, só para ler, com "Mudou de lugar".':'📋 Lo que registraste antes sigue valiendo para el robot y aparece abajo, solo para leer, con "Cambió de lugar".',
   /* 3.144 — rascunho, revisar */
   '🔁 Conta que se repete entra sozinha em Contas fixas, sem pedir confirmação: assinaturas (streaming, tecnologia) e a escola em 2 meses seguidos, já com os meses pagos ligados; um reajuste atualiza o valor da mesma conta. Condomínio e luz, que mudam todo mês, viram uma conta "≈ R$ X (varia)". Parcelas, seguro anual, pagamento único e conta de outra pessoa não entram. Tocando, dá para dizer "Não é conta fixa" ou editar.':'🔁 La cuenta que se repite entra sola en Cuentas fijas, sin pedir confirmación: suscripciones (streaming, tecnología) y el colegio en 2 meses seguidos, con los meses pagados ya vinculados; una subida de precio actualiza la misma cuenta. La comunidad y la luz, que cambian cada mes, pasan a una cuenta "≈ R$ X (varía)". Las cuotas, el seguro anual, el pago único y la cuenta de otra persona quedan fuera. Al tocarla, puedes decir "No es una cuenta fija" o editarla.',
   'Contas fixas sozinhas, Pessoas em três partes e estornos no lugar certo':'Cuentas fijas solas, Personas en tres partes y reembolsos en su sitio',
