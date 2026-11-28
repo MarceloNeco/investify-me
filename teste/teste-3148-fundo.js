@@ -1,7 +1,7 @@
 /* =====================================================================
    teste/teste-3148-fundo.js — 3.148: o fundo animado (modulos/fundo-animado.js) e o tema claro Pérola. Dados FICTÍCIOS.
    1) Uma cena só na página: a do tema (Joia/Pérola) e do tamanho (até 700 px = a leve do celular); troca com o tema e com o
-      tamanho; aria-hidden, sem toque, atrás de tudo; "Fundo decorativo: Desligado" tira a cena.
+      tamanho; aria-hidden, sem toque, atrás de tudo; "Tema animado: Desligado" tira a cena.
    2) Só transform e opacity mexem (nada que redesenhe a tela a cada quadro).
    3) Parada com "menos movimento" do aparelho e com "Reduzir animações"; pausada com a aba escondida.
    4) Contraste AA medido nos pixels (o texto contra o que está de verdade atrás dele, com a cena parada) em Início, Lançamentos,
@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
 const RAIZ = path.join(__dirname, '..');
 let falhas = 0, oks = 0;
 const ok = (c, m) => { if (c) { oks++; console.log('  ✓ ' + m); } else { falhas++; console.log('  ✗ FALHOU: ' + m); } };
-const LOCAL = { v: 1, config: { fitaLigada: false }, recorrentes: [], cartoes: [], gastos: [],
+const LOCAL = { v: 1, config: { fitaLigada: false, temaEscolhido: true }, recorrentes: [], cartoes: [], gastos: [],
   posicoes: [{ id: 'pos1', ticker: 'TESTE11', nome: 'Fundo Exemplo', tipo: 'fii', qtd: 10, pm: 100, data: '2025-01-10' }] };
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const TELAS = [['Início', () => { abrirApp('budget'); mostrarHub(); }], ['Lançamentos', () => { abrirApp('budget'); irPara('b-lanc'); }],
@@ -113,7 +113,7 @@ async function medir(ctx, png, itens, dpr) {
     const cobre = await p.evaluate(() => { const r = document.querySelector('.mt-stage').getBoundingClientRect(); return r.left <= 1 && r.top <= 1 && r.right >= innerWidth - 1 && r.bottom >= innerHeight - 1; });
     ok(cobre, 'a cena cobre a tela toda');
     await p.evaluate(() => { ST.fundo = false; aplicarTema(); });
-    ok((await p.evaluate(() => document.querySelectorAll('.mt-bg').length + '|' + FundoAnimado.cena())) === '0|', '"Fundo decorativo: Desligado": a cena sai da página');
+    ok((await p.evaluate(() => document.querySelectorAll('.mt-bg').length + '|' + FundoAnimado.cena())) === '0|', '"Tema animado: Desligado": a cena sai da página');
     await p.evaluate(() => { ST.fundo = true; aplicarTema(); });
     ok((await p.evaluate(() => document.querySelectorAll('.mt-bg').length)) === 1, 'ligado de novo: a cena volta');
 

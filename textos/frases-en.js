@@ -6,11 +6,18 @@
    ===================================================================== */
 const FRASES_EN = {
   /* 3.148 */
+  '🌗 Quem nunca escolheu o tema começa pelo do aparelho: aparelho claro → Pérola, escuro → escuro. A sua escolha (👤 → "Tema claro" ou Configurações → Tema) continua valendo acima disso.':'🌗 If you never picked a theme, the app follows your device: light device → Pearl, dark → dark. Your own choice (👤 → "Light theme" or Settings → Theme) still comes first.',
+  '📄 A declaração do IR que o robô mandou e que ficou escondida (quem mexeu nela numa versão antiga do app) volta ao 📥 como "Chegou a sua declaração do IR", até ser salva.':'📄 The tax return the robot sent that got hidden (if it was touched in an older app version) is back in 📥 as "Your tax return arrived", until it is saved.',
+  'Tema animado':'Animated theme',
+  'Ligado':'On',
+  'Desligado':'Off',
+  'O desenho que se mexe atrás das telas, também na de entrar. Desligado, o fundo fica liso.':'The moving drawing behind the screens, including the sign-in one. Off, the background is plain.',
+  'Tema':'Theme',
   'Fundo animado e o tema claro Pérola':'Animated background and the Pearl light theme',
   '✨ Um fundo animado atrás de todo o app, no escuro e no claro, também nas telas de entrar, digital e PIN: a espiral dourada, setas subindo, a linha do gráfico, a moeda R$, as barras e a engrenagem. O movimento é discreto, e no celular a versão é mais leve.':'✨ An animated background behind the whole app, in dark and light, also on the sign-in, fingerprint and PIN screens: the golden spiral, rising arrows, the chart line, the R$ coin, the bars and the gear. The motion is subtle, and on the phone it is a lighter version.',
   '🤍 O tema claro agora é o Pérola: creme e champanhe, com detalhes dourados (👤 → "Tema claro"). As cores do BudgetONE, do InvestifyONE e do FiscalONE ficaram mais escuras no claro, para ler melhor.':'🤍 The light theme is now Pearl: cream and champagne with golden details (👤 → "Light theme"). The BudgetONE, InvestifyONE and FiscalONE colors are darker in light mode, so they are easier to read.',
   '🔆 Mais fácil de ler nos dois temas: os textos mais claros ficaram mais fortes, o texto sobre os botões verdes e azuis do claro ficou branco, e o que ficava solto sobre o fundo agora fica numa placa.':'🔆 Easier to read in both themes: the lightest texts are stronger, the text on the green and blue buttons in light mode is white, and what used to sit loose on the background now sits on a panel.',
-  '🧘 O fundo fica parado quando o aparelho pede menos movimento ou com 👤 → Configurações → "Reduzir animações", pausa com o app em segundo plano, e "Fundo decorativo: Desligado" tira o fundo.':'🧘 The background stays still when the device asks for less motion or with 👤 → Settings → "Reduce animations", pauses when the app is in the background, and "Decorative background: Off" removes it.',
+  '🧘 O fundo fica parado quando o aparelho pede menos movimento ou com 👤 → Configurações → "Reduzir animações", pausa com o app em segundo plano, e Configurações → Tema → "Tema animado: Desligado" tira o fundo.':'🧘 The background stays still when the device asks for less motion or with 👤 → Settings → "Reduce animations", pauses when the app is in the background, and Settings → Theme → "Animated theme: Off" removes it.',
   /* 3.147 */
   'Desfazer uma importação por 7 dias':'Undo an import for 7 days',
   '↩️ Carteira → Importações: o que entrou de uma vez (a declaração do IR, à mão ou pelo robô) pode ser desfeito por 7 dias. Só o que a importação criou sai, e o que ela mudou volta como era (o valor, o custo e a quantidade de antes). O resto do app fica como está.':'↩️ Portfolio → Imports: what came in all at once (the tax return, by hand or from the robot) can be undone for 7 days. Only what the import created is removed, and what it changed goes back to how it was (the previous value, cost and quantity). Everything else in the app stays as it is.',
@@ -742,7 +749,6 @@ const FRASES_EN = {
   '8 de 3000 consultas hoje':'8 of 3000 requests today',
   '8 de 3000 consultas hoje · 30 por minuto':'8 of 3000 requests today · 30 per minute',
   '8 por minuto':'8 per minute',
-  'A arte de gráficos atrás das telas.':'The chart engine behind the screens.',
   'A barra de baixo no celular':'The bottom bar on your phone',
   'A barra de baixo no celular — BudgetONE':'The bottom bar on your phone — BudgetONE',
   'A barra de baixo no celular — InvestifyONE':'The bottom bar on your phone — InvestifyONE',

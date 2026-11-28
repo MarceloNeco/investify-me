@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/irpf-dec.js — o arquivo .DEC da declaração do IR, lido no app (3.146)        1.0.0 · 28/Nov/2026
+   modulos/irpf-dec.js — o arquivo .DEC da declaração do IR, lido no app (3.146)        1.0.1 · 28/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono e do chat principal, 28/Nov/2026)
      · Porta para JS do leitor do robô (financas-robo, leitores/irpf.py): AS MESMAS posições e A MESMA saída
@@ -15,6 +15,8 @@
      · Os dois caminhos caem na MESMA prévia (abrirDeclaracao): o arquivo escolhido à mão em FiscalONE → "Importar
        declaração" (importarDeclaracao, index.html) e o comprovante do robô com ficha.declaracao (modulos/comprovantes.js
        guarda a ficha; aqui: o item do 📥 "Chegou a sua declaração do IR <exercício>").
+     · 1.0.1 (3.148): o item do 📥 aparece enquanto a declaração do robô não foi salva (pelo robô ou pelo .DEC à mão do mesmo
+       exercício), em qualquer estado: o pacote que chegou numa versão antiga e foi tocado lá ("Guardar só", "Não é meu") volta.
    API (window.IrpfDec)
      eh(texto) · ler(texto) → declaracao · paraApp(declaracao) → d · resumo(declaracao) · doRobo() → comprovantes com declaração
    PONTOS QUE USA
@@ -175,13 +177,16 @@
   /* ---------- o comprovante do robô (subtipo convertido para 'outro'; a ficha guarda a declaração) ---------- */
   function doRobo() {
     var l = window.Comprovantes ? Comprovantes.lista() : [];
-    return l.filter(function (x) { return x.ficha && x.ficha.declaracao && x.estado !== 'dispensado'; });
+    /* 1.0.1 (3.148): qualquer estado. Versões até a 3.145 não conheciam a declaração e mostravam o pacote no 📥 como um
+       comprovante "Outro · Receita Federal" com [Guardar só] / [Não é meu]: um toque ali deixava 'ok' ou 'dispensado' e o item
+       sumia para sempre. O que vale é a declaração ainda não ter sido salva (jaGuardada) */
+    return l.filter(function (x) { return x.ficha && x.ficha.declaracao; });
   }
   function jaGuardada(x) {
     var exe = Number(x.ficha.declaracao.exercicio);
     return typeof ST !== 'undefined' && ST && ST.tax && (ST.tax.declaracoes || []).some(function (d) { return d.robo === x.id || (d.origem === 'dec' && Number(d.exercicio) === exe); });
   }
-  function abertosDoRobo() { return doRobo().filter(function (x) { return x.estado === 'novo' && !jaGuardada(x); }); }
+  function abertosDoRobo() { return doRobo().filter(function (x) { return !jaGuardada(x); }); }
   function ver(id) {
     var x = doRobo().find(function (c) { return c.id === id; }); if (!x) return;
     var d = paraApp(x.ficha.declaracao); d.robo = x.id;
@@ -192,7 +197,7 @@
 
   var API = { eh: eh, ler: ler, paraApp: paraApp, resumo: resumo, doRobo: doRobo, abertosDoRobo: abertosDoRobo, ver: ver };
   MoneyModulos.registrar({
-    id: 'irpf-dec', versao: '1.0.0',
+    id: 'irpf-dec', versao: '1.0.1',
     pontos: {
       /* no grupo "Comprovantes a conferir" do 📥 (o comprovantes.js deixa este de fora da lista dele) */
       'inbox.grupos': function () {

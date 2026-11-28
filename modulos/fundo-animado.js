@@ -10,7 +10,7 @@
        versão leve do celular). Troca de tema ou de tamanho → troca a cena.
      · A cena fica atrás de tudo (.mt-bg, position:fixed, z-index:-1), aria-hidden e sem toque (pointer-events:none).
      · Parada: aparelho com "menos movimento" (prefers-reduced-motion) ou 👤 → Configurações → "Reduzir animações".
-       Pausada: aba escondida. Sem fundo: Configurações → "Fundo decorativo: Desligado" (html.sem-fundo) → a cena sai da página.
+       Pausada: aba escondida. Sem fundo: Configurações → Tema → "Tema animado: Desligado" (html.sem-fundo) → a cena sai da página.
      · Nas telas de entrar, digital e PIN (#nvPortao, #lockScreen), que ficam por cima do app, a mesma cena muda para dentro delas
        (pedido do dono na ficha, 28/Nov/2026), com as mesmas regras.
      · As peças só entram depois da primeira pintura da página (PerformanceObserver 'paint') e de um momento livre

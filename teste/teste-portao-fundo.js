@@ -2,7 +2,7 @@
    teste/teste-portao-fundo.js — as telas do portão (nuvem: entrar, digital, PIN, bloqueado…; e a tela de senha antiga #lockScreen)
    3.72: mostravam a mesma imagem de fundo do app. 3.148 (pedido do dono na ficha docs/specs/fundo-animado.md, RN-14): mostram o
    FUNDO ANIMADO, a mesma cena do app (modulos/fundo-animado.js), que muda para dentro delas enquanto estão abertas, com as mesmas
-   regras: Joia/Pérola, versão leve até 700 px, parada com menos movimento, sem cena com "Fundo decorativo: Desligado"; o cartão
+   regras: Joia/Pérola, versão leve até 700 px, parada com menos movimento, sem cena com "Tema animado: Desligado"; o cartão
    continua quase opaco e recebe o toque; as peças só entram depois que a primeira tela já apareceu. Fotos em /tmp/portao-fundo-*.png.
    Uso: node teste/teste-portao-fundo.js
    ===================================================================== */
@@ -57,7 +57,7 @@ const ok = (c, m) => { if (c) { oks++; console.log('  ✓ ' + m); } else { falha
       ok(parado, nome + ': aparelho com "menos movimento": no portão a cena fica parada');
       await p.emulateMedia({ reducedMotion: 'no-preference' });
       const sf = await p.evaluate(() => { document.documentElement.classList.add('sem-fundo'); return new Promise((ok) => setTimeout(() => ok(document.querySelectorAll('.mt-bg').length), 50)); });
-      ok(sf === 0, nome + ': com "Fundo decorativo: Desligado", a tela do portão fica sem cena');
+      ok(sf === 0, nome + ': com "Tema animado: Desligado", a tela do portão fica sem cena');
       ok(erros.length === 0, nome + ': sem erro de página' + (erros.length ? ': ' + erros[0] : ''));
       await ctx.close();
     }

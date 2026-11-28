@@ -516,13 +516,13 @@ html[data-theme="light"] mark{background:rgba(14,163,113,.22)}
 .res-t{font-weight:650; font-size:.93rem; display:flex; align-items:center; gap:7px; flex-wrap:wrap}
 .res-x{font-size:.84rem; color:var(--txt2); margin-top:3px}
 
-/* ---------- fundo decorativo ---------- */
+/* ---------- fundo (o "Tema animado") ---------- */
 html{background:var(--bg)}
 body{background:transparent}
 /* 3.148: o FUNDO ANIMADO (modulos/fundo-animado.js) entra no lugar da imagem de fundo (a imagem saiu: 31 KB a menos neste arquivo).
    A cena fica atrás de tudo, não recebe toque e é ignorada pelo leitor de tela. Só mexe com transform e opacity.
    Parada com "menos movimento" (aparelho) ou "Reduzir animações" (Configurações); pausada com a aba escondida;
-   "Fundo decorativo: Desligado" tira a cena (html.sem-fundo). Nas telas do portão (nuvem, PIN, entrar), que ficam por cima
+   "Tema animado: Desligado" tira a cena (html.sem-fundo). Nas telas do portão (nuvem, PIN, entrar), que ficam por cima
    do app, o módulo muda a mesma cena para dentro delas (entre o fundo e o cartão). */
 :root{
   --mt-fundo:linear-gradient(180deg,#0B0F16,#080A10);

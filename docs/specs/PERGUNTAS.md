@@ -2,9 +2,9 @@
 
 Respondida → sai daqui e a regra vira 🟢 (ou 🟡, se a resposta vier com dúvida).
 
-| # | Ficha | Pergunta | Por quê |
-|---|---|---|---|
-| 1 | `fundo-animado.md` RN-15 | O fundo animado vira interruptor do RootifyONE (desligar por app, plano ou família), ou fica só na escolha de cada pessoa em Configurações? | Hoje só a pessoa desliga; virar interruptor muda o `recursos-do-app.json` e a linha do RootifyONE. |
-| 3 | `tema.md` RN-10 | Quem nunca escolheu o tema: começa sempre escuro (como hoje) ou segue o claro/escuro do aparelho? | Hoje sempre começa escuro. |
+Nenhuma aberta.
 
-Respondidas: #2 (28/Nov/2026, o dono: "tinha que ser animado sim o fundo na tela de login, de digital, de PIN, principalmente no desktop") → `fundo-animado.md` RN-14.
+Respondidas (28/Nov/2026):
+- #1 → `fundo-animado.md` RN-15: só cada pessoa desliga o fundo ("Tema animado"); não vira interruptor do RootifyONE.
+- #2 → `fundo-animado.md` RN-14: animado também nas telas de entrar, digital e PIN ("tinha que ser animado sim … principalmente na versão de desktop").
+- #3 → `tema.md` RN-1: quem nunca escolheu segue o tema do aparelho; se o aparelho não informa, escuro; a escolha da pessoa vale acima.
