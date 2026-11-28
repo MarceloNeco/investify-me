@@ -89,7 +89,7 @@ async function medir(ctx, png, itens, dpr) {
     await ctx.addInitScript((t) => { localStorage.setItem('investifyme.dados.v1', t); localStorage.setItem('moneytrio.soNesteAparelho', '1'); localStorage.setItem('moneytrio.tutorial.v1', 'visto'); }, JSON.stringify(Object.assign({}, LOCAL, { tema })));
     const p = await ctx.newPage(); p.__erros = []; p.on('pageerror', (e) => p.__erros.push(String(e)));
     await p.clock.setFixedTime(new Date('2026-11-28T12:00:00-03:00'));
-    await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && window.FundoAnimado);
+    await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && window.FundoAnimado && FundoAnimado.pronto());
     await p.evaluate(() => { ST.config.assistOne = false; AssistOne.aplicar(); });
     return { ctx, p };
   };

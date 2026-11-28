@@ -11,5 +11,6 @@
 | `index.html` → `liga('cFundo')`, `aplicarTema()`; `fundo-animado.js` → `qual()` | fundo-animado RN-10 | `teste/teste-3148-fundo.js` ("Fundo decorativo: Desligado …", "ligado de novo …") |
 | `estilo.css` → placas (`html:not(.sem-fundo) …`) e cores do Pérola/Joia | fundo-animado RN-11, RN-12; tema RN-4, RN-5, RN-6, RN-8 | `teste/teste-3148-fundo.js` seção 4 (contraste AA nos pixels, 20 casos) |
 | (medição à mão, `ARQUITETURA.md` 3.148) | fundo-animado RN-13 | **sem teste** |
-| `estilo.css` → `.nv-portao::before, .lock-wrap::before` | fundo-animado RN-14 | **sem teste** |
+| `modulos/fundo-animado.js` → `porta()`, `lugar()` | fundo-animado RN-14 | `teste/teste-portao-fundo.js` (CA-13, CA-14) |
+| `modulos/fundo-animado.js` → `soltar()`, espera da primeira pintura | fundo-animado RN-16 | `teste/teste-portao-fundo.js` (CA-15); tempo da tela de entrar **sem teste** (CA-16) |
 | `index.html` → estado inicial `tema: 'dark'`, `case 'tema'`, `liga('cTema')` | tema RN-1, RN-2 | **sem teste** (CA-4) |

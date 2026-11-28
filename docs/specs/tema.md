@@ -1,6 +1,6 @@
 # Ficha: Tema (Joia e Pérola)
 
-App: MoneyTRIO · Unidade: `tema` · Versão base da extração: 3.148 (28/Nov/2026) · Estado: extraída (aguarda o "pode" do dono)
+App: MoneyTRIO · Unidade: `tema` · Versão base da extração: 3.148 (28/Nov/2026) · Estado: aprovada pelo dono (28/Nov/2026)
 Arquivos: `index.html` (`aplicarTema()`, Configurações → Preferências `cTema`, menu 👤 → "Tema claro" `case 'tema'`), `estilo.css` (`html[data-theme="light"]`, seção "3.148: TEMA CLARO = PÉROLA") · Testes: `teste/teste-3148-fundo.js`
 
 ## 1. Para que serve
@@ -47,3 +47,4 @@ Nenhum dado pessoal; nada sai do aparelho.
 | Data | Versão | O que mudou na regra | Quem pediu |
 |---|---|---|---|
 | 28/Nov/2026 | 3.148 | Ficha nasce: o tema claro passa a ser o Pérola (RN-4, RN-5); o escuro só ganha 3 tons mais legíveis (RN-6) | dono, pelo chat principal |
+| 28/Nov/2026 | 3.148 | "Pode" do dono; pergunta 3 sem resposta: continua começando no escuro | dono |

@@ -11,8 +11,13 @@
      · A cena fica atrás de tudo (.mt-bg, position:fixed, z-index:-1), aria-hidden e sem toque (pointer-events:none).
      · Parada: aparelho com "menos movimento" (prefers-reduced-motion) ou 👤 → Configurações → "Reduzir animações".
        Pausada: aba escondida. Sem fundo: Configurações → "Fundo decorativo: Desligado" (html.sem-fundo) → a cena sai da página.
+     · Nas telas de entrar, digital e PIN (#nvPortao, #lockScreen), que ficam por cima do app, a mesma cena muda para dentro delas
+       (pedido do dono na ficha, 28/Nov/2026), com as mesmas regras.
+     · As peças só entram depois da primeira pintura da página (PerformanceObserver 'paint') e de um momento livre
+       (requestIdleCallback, até 1,5 s; sem o aviso, 3 s); ao mudar para a tela de entrar ou de PIN, de novo só depois que ela
+       foi pintada. Antes disso, só o degradê parado.
      · O estilo (posição, movimentos, cores --mt-*) está no estilo.css, seção "fundo animado".
-   API (window.FundoAnimado): aplicar() · cena() → 'dark-desk' | 'dark-mob' | 'pearl-desk' | 'pearl-mob' | ''
+   API (window.FundoAnimado): aplicar() · cena() → 'dark-desk' | 'dark-mob' | 'pearl-desk' | 'pearl-mob' | '' · pronto() → as peças já entraram · prontoEm (ms desde o início da página)
    ===================================================================== */
 (function () {
   'use strict';
@@ -36,16 +41,30 @@
     var st = caixa.querySelector('.mt-stage');
     if (st) st.style.transform = 'translate(' + (mob ? (vw - w * s) / 2 : vw - w * s).toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ')';
   }
+  /* onde a cena mora: na tela de entrar ou de PIN quando ela está aberta (ela fica por cima do app; lá dentro, a cena fica entre
+     o fundo e o cartão dela), senão no <body> */
+  function porta() {
+    var n = document.getElementById('nvPortao'); if (n) return n;
+    var l = document.getElementById('lockScreen'); return l && !l.classList.contains('hidden') ? l : null;
+  }
+  function lugar() {
+    if (!caixa) return;
+    var alvo = porta() || document.body;
+    if (caixa.parentNode === alvo) return;
+    var mudou = !!caixa.parentNode;
+    alvo.insertBefore(caixa, alvo.firstChild);
+    /* mudou de tela (ex.: abriu a de entrar ou a de PIN): as peças saem e só voltam depois que essa tela já foi pintada */
+    if (mudou && pronto) { pronto = false; atual = ''; caixa.innerHTML = ''; soltar(); }
+  }
+  /* a primeira tela (o app ou a de entrar) aparece e responde primeiro; as peças da cena entram depois (ver o fim do arquivo).
+     Antes disso fica só o degradê da cena, parado */
+  var pronto = false;
   function aplicar() {
     var q = qual();
-    if (q !== atual) {
-      atual = q;
-      if (!q) { if (caixa) { caixa.remove(); caixa = null; } }
-      else {
-        if (!caixa) { caixa = document.createElement('div'); caixa.className = 'mt-bg'; caixa.setAttribute('aria-hidden', 'true'); document.body.insertBefore(caixa, document.body.firstChild); }
-        caixa.innerHTML = CENAS[q];
-      }
-    }
+    if (!q) { if (caixa) { caixa.remove(); caixa = null; } atual = ''; return; }
+    if (!caixa) { caixa = document.createElement('div'); caixa.className = 'mt-bg'; caixa.setAttribute('aria-hidden', 'true'); }
+    lugar();
+    if (pronto && q !== atual) { atual = q; caixa.innerHTML = CENAS[q]; }
     encaixar();
   }
   function pausa() { if (caixa) caixa.classList.toggle('mt-pausa', document.hidden); }
@@ -53,7 +72,28 @@
   window.addEventListener('resize', function () { clearTimeout(espera); espera = setTimeout(aplicar, 120); });
   document.addEventListener('visibilitychange', pausa);
   new MutationObserver(aplicar).observe(raiz, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  new MutationObserver(lugar).observe(document.body, { childList: true });   /* a tela da nuvem entra e sai do <body> */
+  var tranca = document.getElementById('lockScreen');
+  if (tranca) new MutationObserver(lugar).observe(tranca, { attributes: true, attributeFilter: ['class'] });
   aplicar(); pausa();
+  /* solta as peças: depois de 2 quadros (a tela de agora já foi pintada) e de um momento livre do navegador (até 1,5 s) */
+  var vez = 0;
+  function soltar() {
+    var minha = ++vez;
+    var vai = function () { if (minha !== vez) return; pronto = true; window.FundoAnimado.prontoEm = Math.round(performance.now()); aplicar(); };
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      if (window.requestIdleCallback) requestIdleCallback(vai, { timeout: 1500 }); else setTimeout(vai, 200);
+    }); });
+  }
+  /* na abertura do app: espera a primeira pintura da página (o navegador avisa) */
+  (function () {
+    var foi = false;
+    function depois() { if (foi) return; foi = true; soltar(); }
+    var pintou = function () { return performance.getEntriesByName && performance.getEntriesByName('first-contentful-paint').length > 0; };
+    if (pintou()) return depois();
+    try { new PerformanceObserver(function (l, o) { if (pintou()) { o.disconnect(); depois(); } }).observe({ type: 'paint', buffered: true }); } catch (e) {}
+    setTimeout(depois, 3000);   /* navegador sem esse aviso: no máximo 3 s */
+  })();
   if (typeof MoneyModulos !== 'undefined') MoneyModulos.registrar({ id: 'fundo-animado', versao: '1.0.0' });
-  window.FundoAnimado = { aplicar: aplicar, cena: function () { return atual; } };
+  window.FundoAnimado = { aplicar: aplicar, cena: function () { return atual; }, pronto: function () { return pronto; } };
 })();

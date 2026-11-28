@@ -7,7 +7,7 @@
    ===================================================================== */
 const MUDANCAS = [
   {v:'3.148', d:'2026-11-28', t:'Fundo animado e o tema claro Pérola', itens:[
-    '✨ Um fundo animado atrás de todo o app, no escuro e no claro: a espiral dourada, setas subindo, a linha do gráfico, a moeda R$, as barras e a engrenagem. O movimento é discreto, e no celular a versão é mais leve.',
+    '✨ Um fundo animado atrás de todo o app, no escuro e no claro, também nas telas de entrar, digital e PIN: a espiral dourada, setas subindo, a linha do gráfico, a moeda R$, as barras e a engrenagem. O movimento é discreto, e no celular a versão é mais leve.',
     '🤍 O tema claro agora é o Pérola: creme e champanhe, com detalhes dourados (👤 → "Tema claro"). As cores do BudgetONE, do InvestifyONE e do FiscalONE ficaram mais escuras no claro, para ler melhor.',
     '🔆 Mais fácil de ler nos dois temas: os textos mais claros ficaram mais fortes, o texto sobre os botões verdes e azuis do claro ficou branco, e o que ficava solto sobre o fundo agora fica numa placa.',
     '🧘 O fundo fica parado quando o aparelho pede menos movimento ou com 👤 → Configurações → "Reduzir animações", pausa com o app em segundo plano, e "Fundo decorativo: Desligado" tira o fundo.'

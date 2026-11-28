@@ -7,8 +7,8 @@ inteiro: entram aqui só as unidades mexidas desde a diretriz (28/Nov/2026).
 ## Unidades
 | Unidade | Ficha | Estado | Versão base | Data |
 |---|---|---|---|---|
-| Fundo animado (`modulos/fundo-animado.js`) | [fundo-animado.md](fundo-animado.md) | extraída (aguarda o "pode") | 3.148 | 28/Nov/2026 |
-| Tema Joia/Pérola (`index.html` `aplicarTema()`, `estilo.css`) | [tema.md](tema.md) | extraída (aguarda o "pode") | 3.148 | 28/Nov/2026 |
+| Fundo animado (`modulos/fundo-animado.js`) | [fundo-animado.md](fundo-animado.md) | aprovada pelo dono (28/Nov/2026) | 3.148 | 28/Nov/2026 |
+| Tema Joia/Pérola (`index.html` `aplicarTema()`, `estilo.css`) | [tema.md](tema.md) | aprovada pelo dono (28/Nov/2026) | 3.148 | 28/Nov/2026 |
 | AssistONE (`assistone/`, `modulos/assist-hermes.js`, objeto `AssistOne`) | — | unidade de outra conversa (ASSISTONE): sem ficha aqui | — | — |
 
 Também: [PERGUNTAS.md](PERGUNTAS.md) (lacunas para o dono) e [RASTREABILIDADE.md](RASTREABILIDADE.md) (arquivo → regra → teste).
