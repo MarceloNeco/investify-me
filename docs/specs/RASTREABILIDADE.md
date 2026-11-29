@@ -26,7 +26,7 @@
 | (proposta 3.149) | inbox RN-8 a RN-13 | `teste/teste-3149-inbox.js` **a escrever** (CA-1 a CA-6) |
 | `modulos/saldo-previsto.js` → `contas()`, `linha()`, `eventos()`, `alerta()`, `frase()` | saldo-previsto RN-1 a RN-7 | `teste/teste-saldo-previsto.js`, `teste/teste-saldo-dono.js` |
 | `modulos/saldo-previsto.js` → `porque()`, `dados()` | saldo-previsto RN-8, RN-10 | `teste/teste-saldo-dono.js` |
-| (proposta 3.149) | saldo-previsto RN-12 a RN-17 | `teste/teste-3149-saldo-previsto.js` **a escrever** (CA-1 a CA-7) |
+| (proposta, depois da 3.150) | saldo-previsto RN-12 a RN-17 e RN-13a | `teste/teste-saldo-previsto-futuros.js` **a escrever** (CA-1 a CA-7 e CA-9) |
 | `index.html` → `viewBLanc()`, `barraFiltros()`, `Gasto.filtrar()` | lancamentos RN-1 a RN-5 | `teste/teste-quem-nome.js`, `teste/teste-desktop.js`, `teste/teste-painel-mes.js` |
 | `index.html` → `Gasto.formas()`, `FORMAS_PGTO`, `Banco.formaDoTextoAntigo()`; `nuvem.js` (conversor) | lancamentos RN-6, RN-7 | `teste/teste-origem.js` (o "Debito" do robô vira Pix/Débito em conta); o filtro "Como pagou" **sem teste** |
 | (proposta 3.149) | lancamentos RN-9 a RN-15 | `teste/teste-3149-lancamentos.js` **a escrever** (CA-1 a CA-7) |
