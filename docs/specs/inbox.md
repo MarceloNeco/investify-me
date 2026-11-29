@@ -28,6 +28,7 @@ Tudo o que precisa da pessoa, num lugar só: confirmar um lançamento, uma conta
 | RN-10 | **Busca**: um campo "Buscar no 📥" filtra todos os grupos pelo texto (loja, pessoa, descrição) e pelo valor ("150" acha R$ 150,00). Os grupos sem resultado somem; a contagem mostra "N de M". Limpar a busca volta tudo. A busca não muda o número do sino. | 🟢 pedido direto | `abrirInbox()` |
 | RN-11 | **O mesmo comprovante uma vez só**: dois comprovantes do robô são o mesmo documento quando têm a mesma linha digitável (boleto), ou o mesmo número + CNPJ (nota), ou o mesmo arquivo (nome + valor + data). Ficam um item só, com "chegou 2 vezes"; a decisão vale para os dois. | 🟡 (as chaves dependem do que o robô manda; RN-13) | `comprovantes.js` → `receber()`/`pendencias()` |
 | RN-12 | **Um documento, uma linha**: a pergunta "serviço novo na fatura" passa a ser um botão dentro da linha do comprovante, não uma segunda linha. O boleto que já está em atrasadas não se repete em comprovantes. | 🟡 (as outras repetições da RN-7 ficam como estão: são grupos diferentes, de propósito) | `conta-servicos.js`, `comprovantes.js` |
+| RN-14 | **Data curta com o mês escrito** em todo o 📥: "28/Nov 08:40" (com hora), "28/Nov" (sem), e o ano quando não é o ano corrente ("desde 13/Fev/2026"); nunca "28/11". EN "Nov/28 08:40", ES "28/Nov 08:40" (o mês do idioma). Hoje aparece "28/11 08:40" em "dados de …" do aviso de conta negativa (`saldo-previsto.js` → `dados()`) e "DD/MM" em outros itens. | 🟢 pedido direto (dono, 29/Nov/2026) | `saldo-previsto.js` → `dados()`, `frase()`; os itens do 📥 que montam data à mão (a 3.149 confere todos) |
 | RN-13 | O robô passa a mandar a "impressão digital" do arquivo (o md5 que ele já tem do Drive) no comprovante, para a RN-11 valer também quando o texto lido muda. | 🟡 muda o robô: ficha à parte no `financas-robo` | `evidencias.py` (o md5 já existe na planilha de controle, mas não vai no item) |
 
 ## 3. Critérios de aceite (proposta 3.149; teste a escrever, nomes e valores inventados)
@@ -39,6 +40,7 @@ Tudo o que precisa da pessoa, num lugar só: confirmar um lançamento, uma conta
 | CA-4 | 📥 com 130 itens | busco "Loja Ficticia" e depois "150" | só os itens dela, com "N de M" / só os de R$ 150,00; o sino não muda | idem |
 | CA-5 | O mesmo boleto fictício chega em dois e-mails (dois `id`) | abro o 📥 | um item só, "chegou 2 vezes"; "Já paguei" fecha os dois | idem |
 | CA-6 | Fatura com serviço novo | abro | uma linha só, com o botão "Você contratou?" | idem |
+| CA-8 | Aviso de conta negativa com dados de 28/11 às 08:40, e um item de 13/02 do ano passado | abro o 📥 em PT / EN | "dados de 28/Nov 08:40" e "13/Fev/2025" / "data from Nov/28 08:40"; nenhum "DD/MM" só com números | idem |
 | CA-7 | Os testes de hoje | rodo `teste-inbox.js` e `teste-3144-inbox.js` | continuam passando (a ordem nova só muda dentro do grupo) | os de hoje |
 
 ## 4. Telas e fluxo
@@ -59,4 +61,5 @@ Ver `PERGUNTAS.md` #9 e #10.
 ## 9. Histórico
 | Data | Versão | O que mudou na regra | Quem pediu |
 |---|---|---|---|
-| 29/Nov/2026 | 3.148 | Ficha nasce: extração das regras de hoje (RN-1 a RN-7) e proposta da 3.149 (RN-8 a RN-13) | dono, pelo chat principal |
+| 29/Nov/2026 | 3.148 | RN-14 (data curta com o mês escrito) e CA-8; o dono reforçou a RN-9 (hoje a ordem sai embaralhada: julho, janeiro, novembro) | dono, pelo chat principal |
+| 29/Nov/2026 | 3.148 | Ficha nasce: extração das regras de hoje (RN-1 a RN-7) e proposta da 3.149 (RN-8 a RN-14) | dono, pelo chat principal |
