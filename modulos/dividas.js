@@ -66,6 +66,14 @@
   function chave(g, c) { var z = function (t) { return N(t).replace(/\s+/g, '').replace(/^0+(?=\d)/, ''); }; return g ? z(g) + '/' + z(c) : ''; }
   function dataIsoBr(t) { var m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(t || '')); return m ? m[3] + '-' + m[2] + '-' + m[1] : (/^\d{4}-\d{2}-\d{2}/.test(String(t || '')) ? String(t).slice(0, 10) : ''); }
 
+  /* 1.3.0 (3.152): as dívidas com saldo (guardadas por um instante: o previsto pergunta isto para cada lançamento) */
+  var cacheA = null;
+  function ativas() {
+    var k = lista().length + '|' + (ST.gastos || []).length + '|' + hoje();
+    if (cacheA && cacheA.k === k && Date.now() - cacheA.t < 1500) return cacheA.l;
+    var l = lista().filter(function (d) { return API.estado(d).saldo > 0; });
+    cacheA = { k: k, t: Date.now(), l: l }; return l;
+  }
   /* ---------- o saldo de hoje: a última atualização menos as parcelas reconhecidas depois dela ---------- */
   function base(d) {
     var h = (d.historico || []).slice().sort(function (a, b) { return a.data < b.data ? -1 : 1; });
@@ -116,6 +124,72 @@
       }, 0));
     },
     doBem: function (id) { return lista().filter(function (d) { return d.bemRef === id; }); },
+    /* ---------- 1.3.0 (3.152, ficha carteira RN-7, RN-7a, RN-7e): as parcelas na projeção ---------- */
+    /* o pagamento é parcela de alguma dívida? (sai da média do grupo dele na projeção, porque entra na linha das dívidas) */
+    ehParcelaDeAlguma: function (g) { return !casa() && ativas().some(function (d) { return ehParcela(d, g); }); },
+    /* RN-7b: a parcela de cada dívida como CONTA CERTA no previsto do mês (Painel do BudgetONE: Projeção do mês e Próximos meses),
+       até o mês em que acaba; a que já chegou pelo valor real. Se já existe conta fixa para a dívida (ligada, ou do mesmo tipo com a
+       parcela a ±3%), vale a conta fixa: uma vez só. → [{grupo, sub, nome, data, valor, real}] (o formato do Previsao) */
+    doMes: function (mes) {
+      if (casa()) return [];
+      var fixas = typeof Recorrente !== 'undefined' && Recorrente.todos ? Recorrente.todos() : [], out = [];
+      ativas().forEach(function (d) {
+        var e = API.estado(d), parc = Number(d.parcela) || 0; if (!(parc > 0) || !e.quitaEm || mes > e.quitaEm || mes < hoje().slice(0, 7)) return;
+        var temFixa = fixas.some(function (r) { return r.ativo !== false && (r.dividaId === d.id || (Math.abs((Number(r.valor) || 0) - parc) <= parc * 0.03 && ehParcela(d, { valor: parc, desc: [r.nome, r.sub].join(' '), fluxo: 'saida' }))); });
+        if (temFixa) return;
+        var gs = (ST.gastos || []).filter(function (g) { return ehParcela(d, g); }).sort(function (a, b) { return String(a.data).localeCompare(String(b.data)); });
+        var ult = gs[gs.length - 1] || null, noMes = gs.filter(function (g) { return String(g.data).slice(0, 7) === mes; })[0];
+        var dia = Number(d.diaVenc) || (ult ? Number(String(ult.data).slice(8, 10)) : 10), fimMes = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0).getDate();
+        out.push({ grupo: ult ? ult.grupo : 'OUTROS', sub: ult ? ult.sub : tr('Parcelas de dívidas', 'Debt instalments', 'Cuotas de deudas'), nome: '💳 ' + d.nome,
+          data: noMes ? noMes.data : mes + '-' + ('0' + Math.min(dia, fimMes)).slice(-2), valor: n2(parc), real: noMes ? n2(noMes.valor) : null, divida: d.id });
+      });
+      return out;
+    },
+    /* as parcelas vistas de uma dívida, mês a mês: a fatura Porto, o extrato do consórcio e os lançamentos reconhecidos */
+    parcelasVistas: function (d) {
+      var por = {};
+      (d.pagas || []).forEach(function (p) { if (p.mes && Number(p.valor) > 0) por[p.mes] = { mes: p.mes, valor: Number(p.valor), fonte: 'fatura' }; });
+      if (d.tipo === 'consorcio' && window.Consorcio && Consorcio.cotas) Consorcio.cotas().forEach(function (c) {
+        if (chave(c.grupo, c.cota) !== chave(d.grupo, d.cota)) return;
+        (c.parcelas || []).forEach(function (p) { var m = String(p.data || '').slice(0, 7); if (m && Number(p.valor) > 0) por[m] = { mes: m, valor: Number(p.valor), fonte: 'extrato' }; });
+      });
+      (ST.gastos || []).forEach(function (g) { var m = String(g.data || '').slice(0, 7); if (m && !por[m] && ehParcela(d, g)) por[m] = { mes: m, valor: Number(g.valor) || 0, fonte: 'lancamento' }; });
+      return Object.keys(por).sort().map(function (k) { return por[k]; });
+    },
+    /* RN-7e: a correção anual da parcela → {taxa (fração ao ano), fonte: 'pessoa'|'historico'|'ipca'|'fixa'}.
+       1) a que a pessoa escreveu; 2) consórcio: o reajuste visto na própria cota (12 meses ou mais entre a primeira e a última parcela vista);
+       3) consórcio sem histórico: o IPCA cheio da projeção; 4) financiamento e outras: fixa no contrato. */
+    reajuste: function (d, ipca) {
+      if (d.reajusteAno != null && isFinite(Number(d.reajusteAno))) return { taxa: Number(d.reajusteAno) / 100, fonte: 'pessoa' };
+      if (d.tipo !== 'consorcio') return { taxa: 0, fonte: 'fixa' };
+      var v = API.parcelasVistas(d), a = v[0], b = v[v.length - 1];
+      var meses = a && b ? (Number(b.mes.slice(0, 4)) - Number(a.mes.slice(0, 4))) * 12 + Number(b.mes.slice(5, 7)) - Number(a.mes.slice(5, 7)) : 0;
+      if (meses >= 12 && a.valor > 0 && b.valor > 0) return { taxa: Math.pow(b.valor / a.valor, 12 / meses) - 1, fonte: 'historico' };
+      return { taxa: Number(ipca) || 0, fonte: 'ipca' };
+    },
+    /* RN-7: a média por mês das parcelas em cada ano: k = 0 é o ano de hoje (o que já foi pago este ano + as que faltam até dezembro),
+       k ≥ 1 é o ano de hoje + k; só até o mês em que a dívida acaba (quitaEm); a correção anual a partir do ano que vem.
+       → {hoje (por mês), ano: [k → por mês], itens: [{id, nome, parcela, quitaEm, taxa, fonte}]} */
+    projecao: function (anos, ipca) {
+      var h = hoje(), ano0 = Number(h.slice(0, 4)), mes0 = Number(h.slice(5, 7)), out = { hoje: 0, ano: [], itens: [] };
+      for (var k = 0; k <= anos; k++) out.ano.push(0);
+      if (casa()) return out;
+      lista().forEach(function (d) {
+        var e = API.estado(d), parc = Number(d.parcela) || 0; if (!(parc > 0) || !(e.saldo > 0) || !e.quitaEm) return;
+        var rj = API.reajuste(d, ipca), qa = Number(e.quitaEm.slice(0, 4)), qm = Number(e.quitaEm.slice(5, 7));
+        out.hoje += parc;
+        out.itens.push({ id: d.id, nome: d.nome, parcela: parc, quitaEm: e.quitaEm, taxa: rj.taxa, fonte: rj.fonte });
+        var vistas = API.parcelasVistas(d), pagaEsteMes = vistas.some(function (p) { return p.mes === h.slice(0, 7); });
+        var jaEsteAno = vistas.filter(function (p) { return p.mes.slice(0, 4) === String(ano0) && p.mes <= h.slice(0, 7); }).reduce(function (s, p) { return s + p.valor; }, 0);
+        for (var k = 0; k <= anos; k++) {
+          /* este ano: o que já foi pago + a do mês de hoje (se ainda não veio) e as seguintes até dezembro */
+          var Y = ano0 + k, de = k === 0 ? (pagaEsteMes ? mes0 + 1 : mes0) : 1, ate = Y < qa ? 12 : (Y === qa ? qm : 0), n = Math.max(0, ate - de + 1);
+          out.ano[k] += ((k === 0 ? jaEsteAno : 0) + n * parc * Math.pow(1 + rj.taxa, k)) / 12;
+        }
+      });
+      out.hoje = n2(out.hoje); out.ano = out.ano.map(n2);
+      return out;
+    },
     /* 1.2.0: a dívida de uma cota (grupo+cota), venha de onde vier */
     porCota: function (g, c) { var k = chave(g, c); return k ? lista().filter(function (d) { return chave(d.grupo, d.cota) === k; })[0] || null : null; },
     /* 1.2.0: o extrato do consórcio → a dívida (uma por cota). A data é a do último pagamento do extrato (ou a do e-mail);
@@ -146,6 +220,8 @@
         formaPgto: String(x.formaPgto || '').trim().slice(0, 40), contemplada: !!x.contemplada,
         seguro: x.seguro === 'sim' || x.seguro === 'nao' ? x.seguro : '',   /* 1.1.0 (3.150, #18 do dono): seguro que quita no falecimento (só informação) */
         atualizadoEm: /^\d{4}-\d{2}-\d{2}$/.test(String(x.atualizadoEm || '')) ? x.atualizadoEm : hoje() };
+      /* 1.3.0 (3.152, RN-7e): a correção anual da parcela que a pessoa escreveu (vazio = o app estima); só quando vem do formulário */
+      if (Object.prototype.hasOwnProperty.call(x, 'reajusteAno')) { var rj = String(x.reajusteAno).trim() === '' ? null : num(x.reajusteAno); o.reajusteAno = rj == null ? null : Math.max(-50, Math.min(100, rj)); }
       if (!o.nome) o.nome = o.tipo === 'consorcio' && grupoCota(o) ? tr('Consórcio ', 'Consortium ') + grupoCota(o) : '';
       if (!o.nome) throw new Error(tr('falta o nome', 'missing name'));
       return o;
@@ -297,6 +373,8 @@
         campoTxt(tr('% já pago', '% paid'), 'dvPct', d.pctPago ? String(d.pctPago).replace('.', ',') : '', ' inputmode="decimal"') +
         campoTxt(tr('Parcela (R$)', 'Instalment (R$)'), 'dvParcela', d.parcela ? String(d.parcela).replace('.', ',') : '', ' inputmode="decimal"') +
         campoTxt(tr('Dia do vencimento', 'Due day'), 'dvDia', d.diaVenc, ' inputmode="numeric"') +
+        campoTxt(tr('Correção anual da parcela (%)', 'Yearly instalment adjustment (%)', 'Corrección anual de la cuota (%)'), 'dvReajuste', d.reajusteAno == null ? '' : String(d.reajusteAno).replace('.', ','),
+          ' inputmode="decimal" placeholder="' + esc(tr('vazio: o app estima', 'empty: the app estimates', 'vacío: la app estima')) + '"') +
         campoTxt(tr('Como paga', 'How it is paid'), 'dvForma', d.formaPgto, ' placeholder="' + esc(tr('cartão Porto, débito…', 'Porto card, debit…')) + '"') +
         campo(tr('De qual bem', 'Which asset'), '<select id="dvBem"><option value="">' + esc(tr('— nenhum —', '— none —')) + '</option>' +
           bs.map(function (b) { return '<option value="' + esc(b.id) + '"' + (d.bemRef === b.id ? ' selected' : '') + '>' + esc(b.nome) + '</option>'; }).join('') + '</select>') +
@@ -454,7 +532,7 @@
         var v = function (id) { var e = document.getElementById(id); return e ? e.value : ''; };
         try {
           API.salvar({ nome: v('dvNome'), tipo: v('dvTipo'), instituicao: v('dvInst'), contrato: v('dvContrato'), grupo: v('dvGrupo'), cota: v('dvCota'),
-            saldo: v('dvSaldo'), pctPago: v('dvPct'), parcela: v('dvParcela'), diaVenc: v('dvDia'), formaPgto: v('dvForma'), bemRef: v('dvBem'),
+            saldo: v('dvSaldo'), pctPago: v('dvPct'), parcela: v('dvParcela'), reajusteAno: v('dvReajuste'), diaVenc: v('dvDia'), formaPgto: v('dvForma'), bemRef: v('dvBem'),
             atualizadoEm: v('dvData'), contemplada: !!(document.getElementById('dvContemplada') || {}).checked }, v('dvId'));
         } catch (e) { toast(e.message, 'err'); return; }
         editando = null; Store.salvar(); render(); toast(tr('Guardado.', 'Saved.'));

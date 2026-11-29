@@ -7,6 +7,10 @@
    Parte B (RN-6, RN-6a): CA-4 o patrimônio mês a mês é o bruto (igual ao "Patrimônio de hoje"); "Líquido" tira a dívida de cada mês;
    o remontado das contas não desconta mais a dívida; também no "Evolução do patrimônio" do Painel do InvestifyONE; CA-5 sem dívida,
    sem o botão.
+   Parte C (RN-7, RN-7a, RN-7b, RN-7e): CA-6 a linha "💳 Parcelas de dívidas" na Projeção (este ano 1.000/mês, ano que vem 8 meses =
+   666,67/mês, depois 0) e a média do grupo sem essas parcelas; CA-7 em EN e ES; CA-9 a correção anual de cada cota (a observada
+   no histórico, o IPCA sem histórico, a fixa do financiamento, a que a pessoa escreveu); RN-7b a parcela como conta certa no
+   previsto do mês, uma vez só quando já existe conta fixa ligada.
    Uso: node teste/teste-3152-carteira.js
    ===================================================================== */
 'use strict';
@@ -90,6 +94,68 @@ async function parteB(b, BASE) {
   }
 }
 
+function localC() {
+  const ano0 = Number(HOJE.slice(0, 4)), mes0 = Number(HOJE.slice(5, 7)), n = (12 - mes0) + 8, gastos = [];
+  for (let k = 1; k <= 12; k++) {
+    const m = mesMais(HOJE, -k);
+    gastos.push({ id: 'cs' + k, data: m + '-10', valor: 1000, grupo: 'VEICULO', sub: 'Consórcio', desc: 'CONSORCIO FICTICIO', fluxo: 'saida' });
+    gastos.push({ id: 'mk' + k, data: m + '-12', valor: 2000, grupo: 'ALIMENTACAO', sub: 'Mercado', desc: 'MERCADO FICTICIO', fluxo: 'saida' });
+  }
+  const dv = (id, nome, tipo, parcela, saldo, extra) => Object.assign({ id, nome, tipo, instituicao: 'Fictícia', grupo: tipo === 'consorcio' ? id : '', cota: tipo === 'consorcio' ? '1' : '', parcela, saldo, pctPago: 10,
+    atualizadoEm: HOJE, historico: [{ data: HOJE, saldo, pctPago: 10, fonte: 'manual' }], pagas: [] }, extra || {});
+  return { ano0, mes0, n, local: { v: 1, config: { fitaLigada: false }, recorrentes: [], gastos, posicoes: [],
+    dividas: [
+      dv('dC', 'Consórcio Exemplo', 'consorcio', 1000, n * 1000, { reajusteAno: 0 }),                              /* CA-6: a pessoa escreveu 0% */
+      dv('dH', 'Consórcio Reajustado', 'consorcio', 880, 50 * 880, { pagas: [{ mes: mesMais(HOJE, -14), valor: 800 }, { mes: mesMais(HOJE, -1), valor: 880 }] }),   /* CA-9: 13 meses de histórico */
+      dv('dI', 'Consórcio Novo', 'consorcio', 1500, 40 * 1500),                                                     /* CA-9: sem histórico → IPCA */
+      dv('dF', 'Financiamento Exemplo', 'financiamento', 2000, 30 * 2000)] } };                                     /* CA-9: fixa */
+}
+async function parteC(b, BASE) {
+  console.log('\n=== Parcelas das dívidas na Projeção e no previsto do mês');
+  const C = localC();
+  const ctx = await b.newContext({ viewport: { width: 1366, height: 900 }, serviceWorkers: 'block' });
+  await ctx.route('**/*', (r) => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
+  await ctx.addInitScript((t) => { if (!sessionStorage.getItem('s')) { localStorage.setItem('investifyme.dados.v1', t); localStorage.setItem('moneytrio.soNesteAparelho', '1'); localStorage.setItem('moneytrio.tutorial.v1', 'visto'); sessionStorage.setItem('s', '1'); } }, JSON.stringify(C.local));
+  const p = await ctx.newPage(); p.erros = []; p.on('pageerror', (e) => p.erros.push(String(e)));
+  await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && window.Dividas && window.Previsao);
+  const proj = (lg) => p.evaluate((l) => {
+    I18n.atual = l; ST.config.assistOne = false; AssistOne.aplicar();
+    const sc = { 433: { ano: 4.5 } }; bProj = Orcamento.projetar(5, sc); bProj.series = sc; abrirApp('budget'); irPara('b-futuro'); render();
+    const tr = document.querySelector('#view-b-futuro tr.proj-dividas'), cels = tr ? [...tr.querySelectorAll('td.num')].map((x) => x.textContent.replace(/\s/g, ' ')) : [];
+    return { d: bProj.dividas, linhas: bProj.linhas.map((x) => [x.grupo, Math.round(x.anual)]), rot: tr ? tr.querySelector('th').textContent.replace(/\s+/g, ' ') : '', cels };
+  }, lg);
+  const r = await proj('pt'), it = {}; (r.d ? r.d.itens : []).forEach((x) => { it[x.id] = x; });
+  const um = await p.evaluate(() => { const s = Dividas.lista().filter((d) => d.id !== 'dC'); ST.dividas = Dividas.lista().filter((d) => d.id === 'dC'); const x = Dividas.projecao(5, 0.045); ST.dividas = ST.dividas.concat(s); return x; });
+  ok(Math.abs(um.ano[0] - 1000) < 0.01 && Math.abs(um.ano[1] - 666.67) < 0.01 && um.ano[2] === 0 && um.ano[5] === 0,
+    'CA-6: o consórcio de 1.000 que acaba em ago do ano que vem: este ano 1.000/mês, ano que vem 8 meses (666,67/mês), depois 0: ' + um.ano.join(' · '));
+  ok(/💳 Parcelas de dívidas/.test(r.rot) && r.cels.length >= 4, 'CA-6: a Projeção tem a linha "💳 Parcelas de dívidas": ' + r.rot.slice(0, 160));
+  ok(!r.linhas.some((x) => x[0] === 'VEICULO') && r.linhas.some((x) => x[0] === 'ALIMENTACAO' && x[1] === 24000), 'RN-7a: a média do grupo não tem mais as 12 parcelas do consórcio (sem o grupo do consórcio; Mercado 24.000/ano): ' + JSON.stringify(r.linhas));
+  const ipcaOk = it.dI && Math.abs(it.dI.taxa - 0.045) < 1e-9 && it.dI.fonte === 'ipca';
+  const hist = it.dH && it.dH.fonte === 'historico' && Math.abs(it.dH.taxa - (Math.pow(880 / 800, 12 / 13) - 1)) < 1e-9;
+  ok(hist, 'CA-9: a cota com reajuste visto (800 → 880 em 13 meses) é corrigida por ele: ~' + (it.dH ? (it.dH.taxa * 100).toFixed(2) : '?') + '% ao ano');
+  ok(ipcaOk, 'CA-9: a cota sem histórico é corrigida pelo IPCA da projeção (4,5%)');
+  ok(it.dF && it.dF.fonte === 'fixa' && it.dF.taxa === 0 && it.dC && it.dC.fonte === 'pessoa' && it.dC.taxa === 0, 'CA-9: o financiamento é fixo; o que a pessoa escreveu (0%) vale');
+  ok(/parcela corrigida ~4,5% ao ano \(estimativa\)/.test(r.rot) && /parcela fixa/.test(r.rot) && /\(você escreveu\)/.test(r.rot), 'CA-9: a tela diz "parcela corrigida ~Z% ao ano (estimativa)", "parcela fixa" e "(você escreveu)"');
+  for (const [lg, re] of [['en', /Debt instalments/], ['es', /Cuotas de deudas/]]) { const x = await proj(lg); ok(re.test(x.rot), 'CA-7 ' + lg.toUpperCase() + ': ' + x.rot.slice(0, 90)); }
+  /* RN-7b: a parcela no previsto do mês (Painel do BudgetONE) */
+  const pv = await p.evaluate((m) => {
+    I18n.atual = 'pt'; const antes = ST.recorrentes; const auto = Dividas.doMes(m).map((x) => x.nome);
+    const fixaAuto = (antes || []).filter((r) => /CONSORCIO/i.test(r.nome)).map((r) => r.nome);
+    ST.recorrentes = []; const c = Dividas.doMes(m);
+    ST.recorrentes = [{ id: 'rf1', nome: 'Financiamento do apê', grupo: 'HABITACAO', sub: 'Financiamento', valor: 2000, dia: 5, freq: 'mensal', inicio: m + '-01', dividaId: 'dF', ativo: true }];
+    const c2 = Dividas.doMes(m); ST.recorrentes = antes; return { a: c.map((x) => x.nome + '=' + x.valor), b: c2.map((x) => x.nome), auto, fixaAuto };
+  }, mesMais(HOJE, 1));
+  ok(pv.fixaAuto.length >= 1 && pv.auto.indexOf('💳 Consórcio Exemplo') < 0 && pv.auto.length === 3, 'RN-7b: o app já criou a conta fixa do consórcio (pelos pagamentos de todo mês): ele entra uma vez só, pela conta fixa: ' + pv.fixaAuto.join(', '));
+  ok(pv.a.length === 4 && pv.a.indexOf('💳 Consórcio Exemplo=1000') >= 0, 'RN-7b: no mês que vem, as 4 parcelas como conta certa: ' + pv.a.join(' · '));
+  ok(pv.b.length === 3 && pv.b.indexOf('💳 Financiamento Exemplo') < 0, 'RN-7b: com a conta fixa ligada ao financiamento, ele entra uma vez só (pela conta fixa)');
+  const pf = await p.evaluate((m) => { const n = mesMais0(m); function mesMais0(x) { return x; } const fim = Dividas.doMes(Dividas.estado(Dividas.lista()[0]).quitaEm.replace(/^(\d{4})-(\d{2})$/, (a, y, mm) => mm === '12' ? (+y + 1) + '-01' : y + '-' + ('0' + (+mm + 1)).slice(-2))); return fim.map((x) => x.nome); }, HOJE);
+  ok(pf.indexOf('💳 Consórcio Exemplo') < 0, 'RN-7b: depois do mês em que acaba, a parcela não entra mais');
+  const tm = await p.evaluate(() => { abrirApp('budget'); irPara('b-painel'); render(); return (document.querySelector('#view-b-painel .orc-proj') || {}).textContent || ''; });
+  ok(/Projeção do mês/.test(tm) && /Próximos meses/.test(tm), 'o cartão "Projeção do mês" continua aparecendo');
+  ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros.join(' | ') : ''));
+  await ctx.close();
+}
+
 (async () => {
   const srv = http.createServer((q, r) => { const p = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
     if (!p.startsWith(RAIZ) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
@@ -131,6 +197,7 @@ async function parteB(b, BASE) {
       await ctx.close();
     }
     await parteB(b, BASE);
+    await parteC(b, BASE);
   } finally { await b.close(); srv.close(); }
   console.log('\n' + oks + ' ok, ' + falhas + ' falha(s)');
   process.exit(falhas ? 1 : 0);

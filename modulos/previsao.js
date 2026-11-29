@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/previsao.js — previsto × realizado por categoria (3.69)        1.2.1 · 13/Nov/2026
+   modulos/previsao.js — previsto × realizado por categoria (3.69)        1.3.0 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (regra aprovada pelo dono, 13/Nov/2026)
      Para cada grupo › categoria de saída, o PREVISTO do mês M é a soma de três partes:
@@ -26,6 +26,8 @@
      c2) 1.2.0 (3.76): as viagens longas de Gastos planejados (modulos/planejados.js) entram no combustível como provisão
         mensal (custo do ano ÷ 12, sem as que já têm data); o km delas vale para "Foi viagem?" e para a viagem com data.
         O cartão "Viagens e eventos" saiu do Futuro (agora Projeção) para Contas fixas → Gastos planejados.
+     a3) 1.3.0 (3.152, ficha carteira RN-7b): a parcela de cada dívida (modulos/dividas.js, Dividas.doMes) é conta certa até o mês em
+        que acaba; a que já chegou pelo valor real; fora da média dos variáveis. Com conta fixa para a dívida, vale a conta fixa (uma vez só).
      e) O limite digitado à mão (orçamento 3.67) continua como META; o previsto é a estimativa. O cartão mostra os dois.
      Visão da casa: só o que ela já vê (os lançamentos e compromissos dela); sem renda e sem "sobra"; não pergunta de viagem.
    API (window.Previsao)
@@ -93,7 +95,8 @@
     return Recorrente.ocorrencias(mes + '-01', mes + '-' + diasNoMes(mes)).filter(function (o) {
       return (GRUPOS[o.r.grupo] || {}).fluxo === 'saida' && o.estado !== 'cancelado';
     }).map(function (o) { var real = pagoReal(o); return { o: o, grupo: o.r.grupo, sub: o.r.sub, nome: o.r.nome, data: o.data, valor: n2(o.valor), real: real }; })
-      .concat(window.Parcelados ? Parcelados.doMes(mes) : []);   /* 1.1.0: as parcelas do cartão (modulos/parcelados.js) */
+      .concat(window.Parcelados ? Parcelados.doMes(mes) : [])   /* 1.1.0: as parcelas do cartão (modulos/parcelados.js) */
+      .concat(window.Dividas && Dividas.doMes ? Dividas.doMes(mes) : []);   /* 1.3.0 (3.152, ficha carteira RN-7b): a parcela de cada dívida até acabar */
   }
 
   /* ---- b) variáveis ---- */
@@ -104,6 +107,7 @@
       var m = mesDe(g.data); if (!primeiro || m < primeiro) primeiro = m;
       if (g.evento) { evMes[m] = 1; return; }
       if (g.recorrenteId || Gasto.parcela(g.desc, g)) return;   /* 1.1.0: parcela do cartão é conta certa, não média */
+      if (window.Dividas && Dividas.doMes && Dividas.ehParcelaDeAlguma(g)) return;   /* 1.3.0 (3.152): a parcela da dívida também */
       meses[m] = (meses[m] || 0) + (Number(g.valor) || 0);
     });
     return { meses: meses, evMes: evMes, primeiro: primeiro };
@@ -304,7 +308,7 @@
   }
 
   MoneyModulos.registrar({
-    id: 'previsao', versao: '1.2.1', colecoes: [COL],
+    id: 'previsao', versao: '1.3.0', colecoes: [COL],
     pontos: {
       'planejados.viagens': cartaoEventos, 'budget.atencao': cartaoAtencao,
       'inbox.grupos': function () { var s = suspeitas(); return s.length ? [{ id: 'viagem', n: s.length, html: itensViagem(s, true) }] : []; },   /* 1.2.0 (3.76) */   /* 1.2.0 (3.76): as viagens saíram do Futuro para Contas fixas → Gastos planejados */
