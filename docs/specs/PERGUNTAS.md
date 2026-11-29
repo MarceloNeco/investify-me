@@ -2,7 +2,7 @@
 
 Respondida → sai daqui e a regra vira 🟢 (ou 🟡, se a resposta vier com dúvida).
 
-Abertas (fichas da 3.149, 29/Nov/2026):
+Abertas: nenhuma (29/Nov/2026).
 
 Respondidas (28/Nov/2026):
 - #1 → `fundo-animado.md` RN-15: só cada pessoa desliga o fundo ("Tema animado"); não vira interruptor do RootifyONE.
