@@ -1699,6 +1699,12 @@ const Store = {
         if(!g.formaId && g.forma) g.formaId = Banco.formaDoTextoAntigo(g.forma);
       });
     }
+    /* 3.151 (dono, #13): a lista nova de "Como pagou" — cada lançamento ganha o código pelo texto e pela descrição (Banco.meioDe), uma
+       vez; o texto antigo fica em g.forma. "Débito em conta" e o "Debito" do robô deixam de existir como meio. */
+    if(!st.config.meios3151 && typeof Banco !== 'undefined' && Banco.meioDe){
+      st.config.meios3151 = true;
+      st.gastos.forEach(g => { const m = Banco.meioDe(g); if(m) g.formaId = m; });
+    }
     /* v3.10 — "Salário Zeca (liquido)" era categoria. Salário é UMA
        categoria só: "Salário". Quem recebeu vai para o campo Quem, e
        líquido/bruto vira a marca salBase. Vale para os lançamentos, as
@@ -3494,18 +3500,22 @@ const BANDEIRAS = [
 /* ---------------------------------------------------------
    Formas de pagamento — quais pedem banco, quais pedem cartão
    --------------------------------------------------------- */
-const FORMAS_PGTO = [
-  {id:'pix',      nome:{pt:'Pix',              en:'Pix'},            ico:'⚡',  pede:'banco'},
-  {id:'credito',  nome:{pt:'Cartão de crédito',en:'Credit card'},    ico:'💳',  pede:'cartao'},
-  {id:'debito',   nome:{pt:'Cartão de débito', en:'Debit card'},     ico:'🏧',  pede:'cartao'},
-  {id:'boleto',   nome:{pt:'Boleto',           en:'Bank slip'},      ico:'🧾',  pede:'banco'},
-  {id:'transf',   nome:{pt:'Transferência',    en:'Transfer'},       ico:'↔️',  pede:'banco'},
-  {id:'debaut',   nome:{pt:'Débito automático',en:'Direct debit'},   ico:'🔁',  pede:'banco'},
-  {id:'debconta', nome:{pt:'Débito em conta',  en:'Account debit'},  ico:'🏦',  pede:'banco'},   /* 3.65: Pix, boleto, encargos tirados da conta */
-  {id:'especie',  nome:{pt:'Espécie',          en:'Cash'},           ico:'💵',  pede:''},
-  {id:'vale',     nome:{pt:'Vale / benefício', en:'Meal voucher'},   ico:'🎟️', pede:''},
-  {id:'outra',    nome:{pt:'Outra',            en:'Other'},          ico:'•',   pede:''}
+const FORMAS_PGTO = [   /* 3.151 (dono, #13): a lista nova de "Como pagou"; o banco fica à parte (coluna Conta). Não existe "Conta corrente" como meio. */
+  {id:'credito',  nome:{pt:'Cartão de crédito', en:'Credit card',             es:'Tarjeta de crédito'},          ico:'💳',  pede:'cartao'},
+  {id:'debito',   nome:{pt:'Cartão de débito (na maquininha)', en:'Debit card (card machine)', es:'Tarjeta de débito (en el datáfono)'}, ico:'🏧', pede:'cartao'},
+  {id:'pix',      nome:{pt:'Pix',               en:'Pix',                     es:'Pix'},                         ico:'⚡',  pede:'banco'},
+  {id:'transf',   nome:{pt:'Transferência (TED/DOC)', en:'Transfer (TED/DOC)', es:'Transferencia (TED/DOC)'},    ico:'↔️',  pede:'banco'},
+  {id:'boleto',   nome:{pt:'Boleto',            en:'Bank slip',               es:'Boleto'},                      ico:'🧾',  pede:'banco'},
+  {id:'boletoag', nome:{pt:'Boleto agendado',   en:'Scheduled bank slip',     es:'Boleto programado'},           ico:'🗓️',  pede:'banco'},
+  {id:'debaut',   nome:{pt:'Débito automático', en:'Direct debit',            es:'Domiciliación'},               ico:'🔁',  pede:'banco'},
+  {id:'tarifa',   nome:{pt:'Tarifa do banco',   en:'Bank fee',                es:'Comisión del banco'},          ico:'🏦',  pede:'banco'},
+  {id:'resgate',  nome:{pt:'Resgate/aplicação', en:'Redemption/investment',   es:'Rescate/inversión'},           ico:'📈',  pede:'banco'},
+  {id:'especie',  nome:{pt:'Dinheiro',          en:'Cash',                    es:'Efectivo'},                    ico:'💵',  pede:''},
+  {id:'vale',     nome:{pt:'Vale',              en:'Voucher',                 es:'Vale'},                        ico:'🎟️', pede:''},
+  {id:'outra',    nome:{pt:'Outro',             en:'Other',                   es:'Otro'},                        ico:'•',   pede:''}
 ];
+/* 3.151: o nome do meio no idioma de quem olha */
+function nomeForma(id){ const f = FORMA_POR_ID[id]; return f ? (f.nome[I18n.atual] || f.nome.pt) : ''; }
 
 const FORMA_POR_ID = {};
 FORMAS_PGTO.forEach(f => FORMA_POR_ID[f.id] = f);
@@ -3807,6 +3817,31 @@ const Banco = {
       'ticket restaurante':'vale', 'vale alimentacao':'vale', 'vale refeicao':'vale', 'vale':'vale'
     };
     return mapa[s] || '';
+  },
+  /* 3.151 (dono, #13; ficha lancamentos RN-13/RN-14): o código do meio de um lançamento. O que já tem um código da lista nova fica;
+     o resto sai do texto antigo e da descrição. O "Debito" do robô quer dizer "saiu da conta corrente" (RN-8), então ele NÃO é
+     cartão de débito: o meio sai da descrição (Pix, TED, boleto, débito automático, tarifa, resgate, saque), e a compra no débito
+     ("COMPRA CARTAO DEB"…) é Cartão de débito. O texto original continua em g.forma (o robô e o espelho usam). */
+  meioDe(g){
+    if(!g) return '';
+    if(g.formaId && FORMA_POR_ID[g.formaId] && !(g.formaId === 'debito' && /^debito$/i.test(String(g.forma || '').trim()) && !g.cartaoId)) return g.formaId;
+    const t = String(g.forma || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    const d = ' ' + String((g.descRobo || '') + ' ' + (g.desc || '')).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ') + ' ';
+    if(g.cartaoId || /^(credito|cred|cartao de credito)$/.test(t)) return t === 'debito' ? 'debito' : 'credito';
+    const ant = this.formaDoTextoAntigo(t);
+    if(ant && ant !== 'debito') return ant;
+    if(/^(dinheiro|especie)$/.test(t)) return 'especie';
+    /* "Debito", "Débito em conta" e as origens antigas ("manual (canhoto)"…): pela descrição */
+    if(/\bPIX\b/.test(d)) return 'pix';
+    if(/D[EÉ]B(ITO)?\.? ?AUT|DEBITO AUTOMATICO|\bDA \b/.test(d)) return 'debaut';
+    if(/\b(TED|DOC|TEF)\b|TRANSF/.test(d)) return 'transf';
+    if(/AGENDAD/.test(d) && /BOLETO|TITULO|PAG TIT/.test(d)) return 'boletoag';
+    if(/BOLETO|PAG(TO)? ?TIT|PAGAMENTO DE TITULO|COBRANCA/.test(d)) return 'boleto';
+    if(/TARIFA|\bTAR\b|CESTA|\bIOF\b|JUROS|ENCARGO|MENSALIDADE PACOTE|ANUIDADE/.test(d)) return 'tarifa';
+    if(/RESGATE|APLICA[CÇ]|\bAPLIC\b|\bCDB\b|POUPANCA/.test(d)) return 'resgate';
+    if(/SAQUE/.test(d)) return 'especie';
+    if(/COMPRA.{0,20}(DEB|CARTAO)|CARTAO DEB|DEB (VISA|MASTER|ELO)|ELO DEB|MAESTRO|VISA ELECTRON/.test(d) || /cartao de debito/.test(t)) return 'debito';
+    return t || g.formaId ? 'outra' : '';
   }
 };
 
@@ -7938,7 +7973,7 @@ const Gasto = {
       if(f.grupos && f.grupos.length && f.grupos.indexOf(g.grupo) < 0) return false;
       if(f.subs   && f.subs.length   && f.subs.indexOf(g.sub) < 0) return false;
       if(f.quem   && f.quem.length   && f.quem.indexOf(g.quem) < 0) return false;
-      if(f.formas && f.formas.length && f.formas.indexOf(g.forma) < 0) return false;
+      if(f.formas && f.formas.length && f.formas.indexOf(Banco.meioDe(g)) < 0) return false;   /* 3.151: pelo código do meio */
       if(f.fluxo  && g.fluxo !== f.fluxo) return false;
       if(f.irpf   && !g.irpf) return false;
       if(f.favoritos && !g.favorito) return false;
@@ -8132,8 +8167,9 @@ const Gasto = {
 
   /* ---------- quem é quem ---------- */
   pessoas(){ return this.porChave(this.todos(), 'quem').filter(x => x.chave && x.chave !== '—'); },
-  formas(){  return this.porChave(this.todos().filter(g => g.fluxo === 'saida'), 'forma')
-                        .filter(x => x.chave && x.chave !== '—'); },
+  /* 3.151: pelo código do meio (a lista nova), não pelo texto cru */
+  formas(){  const c = {}; this.todos().forEach(g => { const m = Banco.meioDe(g); if(m) c[m] = (c[m] || 0) + 1; });
+             return FORMAS_PGTO.filter(f => c[f.id]).map(f => ({chave: f.id, n: c[f.id]})); },
 
   /* subcategorias que existem, por grupo — alimenta os campos de cadastro */
   arvore(){
@@ -10349,7 +10385,7 @@ function viewBLanc(){
       '<td class="desc-cel"><span class="desc-txt" title="' + esc(g.desc || '') + '">' + esc(window.Apelido ? Apelido.texto(g) : (g.desc || '')) + '</span>' +
         (g.grupo === 'RENDA' && Transferencia.daRenda(g.id).length ? '<div class="t-sub tf-cinza">↪ ' + esc((I18n.atual === 'pt' ? 'passou para outra conta em ' : 'moved to another account on ') +
           Transferencia.daRenda(g.id).map(t => I18n.data(t.data) + (t.banco ? ' (' + t.banco + ')' : '')).join(', ') + (I18n.atual === 'pt' ? ' — transferência, não conta de novo' : ' — transfer, not counted again')) + '</div>' : '') +
-        (g.quem || g.paraQuem || g.forma ? '<div class="t-sub">' + esc([g.paraQuem && g.paraQuem !== g.quem ? (g.quem ? quemVer(g.quem) + ' → ' : '→ ') + quemVer(g.paraQuem) : quemVer(g.quem), g.forma].filter(Boolean).join(' · ')) +
+        (g.quem || g.paraQuem || g.forma || g.formaId || g.conta ? '<div class="t-sub">' + esc([g.paraQuem && g.paraQuem !== g.quem ? (g.quem ? quemVer(g.quem) + ' → ' : '→ ') + quemVer(g.paraQuem) : quemVer(g.quem), nomeForma(Banco.meioDe(g)), g.conta].filter(Boolean).join(' · ')) +   /* 3.151: o nome do meio (lista nova) e a conta, à parte */
           (g.irpf ? ' · <span class="badge-irpf">IRPF</span>' : '') + '</div>' : '') +
         (window.MoneyModulos ? MoneyModulos.html('lancamento.linha', {g: g}) : '') + '</td>' +
       '<td class="num ' + sinal + '">' + (g.fluxo === 'entrada' ? '+' : '') + fmt(g.valor) + Abat.marca(g) + '</td></tr>';
@@ -11302,7 +11338,7 @@ function abrirLancamento(id){
         '<option value="">—</option>' +
         FORMAS_PGTO.map(f => '<option value="' + f.id + '"' +
           (g && g.formaId === f.id ? ' selected' : '') + '>' + f.ico + ' ' +
-          esc(f.nome[I18n.atual !== 'pt' ? 'en' : 'pt']) + '</option>').join('') + '</select>') +
+          esc(nomeForma(f.id)) + '</option>').join('') + '</select>') +
     '</div>' +
     '<div id="glOnde">' + campoOndePagou(g) + '</div>' +
     '<div id="glFixo"></div>' +
@@ -12277,7 +12313,7 @@ function barraFiltros(op){
       h += '<div class="bf-bloco"><span class="bf-tit">Como pagou</span><div class="chips">' +
         formas.map(f => '<button class="chip click' + (bFiltro.formas.indexOf(f.chave) >= 0 ? ' on' : '') +
           '" data-bforma="' + esc(f.chave) + '">' +
-          ((FORMAS[f.chave] || {}).ico || '') + ' ' + esc(f.chave) + '</button>').join('') + '</div></div>';
+          ((FORMA_POR_ID[f.chave] || {}).ico || '') + ' ' + esc(nomeForma(f.chave)) + '</button>').join('') + '</div></div>';   /* 3.151 */
 
     h += '<div class="bf-bloco"><span class="bf-tit">' +
       (I18n.atual === 'pt' ? 'Marcados' : 'Flagged') + '</span><div class="chips">' +
@@ -13544,7 +13580,7 @@ function htmlCupom(r, i, n){
       (r.formaId || (r.pagamento && r.pagamento.fim)
         ? linhaEsc(de('Como foi pago', 'Paid with'),
             (r.formaId && FORMA_POR_ID[r.formaId]
-              ? FORMA_POR_ID[r.formaId].ico + ' ' + esc(FORMA_POR_ID[r.formaId].nome[L === 'en' ? 'en' : 'pt'])
+              ? FORMA_POR_ID[r.formaId].ico + ' ' + esc(nomeForma(r.formaId))
               : '<span class="muted">—</span>') +
             (r.cartaoId ? ' · ' + esc(Banco.rotuloCartao(r.cartaoId))
               : (r.pagamento && r.pagamento.fim ? ' · ••' + esc(r.pagamento.fim) +
