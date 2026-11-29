@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.7.1 · 28/Nov/2026
+   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.7.2 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, "adiante tudo do e-mail"; sem IA)
      · A caixa do robô (nuvem.js, money_entrada) traz um tipo novo de item, tipo "comprovante", tirado dos e-mails lidos
@@ -333,7 +333,10 @@
       if (l.aviso_envio === true) d.avisoEnvio = true;
       var x = lista().find(function (y) { return y.id === id; });
       if (x) Object.assign(x, d);
-      else { x = Object.assign({ id: id, escopo: escopo === 'casa' ? 'casa' : 'reservado', recebidoEm: new Date().toISOString(), estado: 'novo' }, d); lista().push(x); }
+      /* 1.7.2 (3.149): a declaração do IR é sempre reservada (só o chefe vê), venha da caixa que vier */
+      var dec = !!(l.declaracao || String(l.subtipo || '').toLowerCase() === 'declaracao_ir');
+      if (x && dec) x.escopo = 'reservado';
+      else if (!x) { x = Object.assign({ id: id, escopo: dec || escopo !== 'casa' ? 'reservado' : 'casa', recebidoEm: new Date().toISOString(), estado: 'novo' }, d); lista().push(x); }
       processar(x);
       return true;
     },
@@ -444,7 +447,7 @@
   function achar(el) { return lista().find(function (y) { return y.id === el.dataset.id; }); }
 
   MoneyModulos.registrar({
-    id: 'comprovantes', versao: '1.7.1', colecoes: [COL],
+    id: 'comprovantes', versao: '1.7.2', colecoes: [COL],
     pontos: {
       'lancamentos.topo': function () {
         var n = API.abertos().length; if (!n) return '';

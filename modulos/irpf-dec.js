@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/irpf-dec.js — o arquivo .DEC da declaração do IR, lido no app (3.146)        1.0.1 · 28/Nov/2026
+   modulos/irpf-dec.js — o arquivo .DEC da declaração do IR, lido no app (3.146)        1.0.2 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono e do chat principal, 28/Nov/2026)
      · Porta para JS do leitor do robô (financas-robo, leitores/irpf.py): AS MESMAS posições e A MESMA saída
@@ -180,7 +180,13 @@
     /* 1.0.1 (3.148): qualquer estado. Versões até a 3.145 não conheciam a declaração e mostravam o pacote no 📥 como um
        comprovante "Outro · Receita Federal" com [Guardar só] / [Não é meu]: um toque ali deixava 'ok' ou 'dispensado' e o item
        sumia para sempre. O que vale é a declaração ainda não ter sido salva (jaGuardada) */
-    return l.filter(function (x) { return x.ficha && x.ficha.declaracao; });
+    /* 1.0.2 (3.149): a declaração é sempre reservada. Quem vê só a casa não recebe nada; no aparelho do chefe, a que chegou como
+       "casa" (o pacote do robô veio na caixa da casa) volta para reservada uma vez, e a cópia da casa sai da nuvem */
+    if (window.Escopo && Escopo.soCasa && Escopo.soCasa()) return [];
+    var d = l.filter(function (x) { return x.ficha && x.ficha.declaracao; }), mudou = false;
+    d.forEach(function (x) { if (x.escopo === 'casa') { x.escopo = 'reservado'; mudou = true; } });
+    if (mudou && typeof Store !== 'undefined' && Store.salvar) Store.salvar();
+    return d;
   }
   function jaGuardada(x) {
     var exe = Number(x.ficha.declaracao.exercicio);
@@ -197,7 +203,7 @@
 
   var API = { eh: eh, ler: ler, paraApp: paraApp, resumo: resumo, doRobo: doRobo, abertosDoRobo: abertosDoRobo, ver: ver };
   MoneyModulos.registrar({
-    id: 'irpf-dec', versao: '1.0.1',
+    id: 'irpf-dec', versao: '1.0.2',
     pontos: {
       /* no grupo "Comprovantes a conferir" do 📥 (o comprovantes.js deixa este de fora da lista dele) */
       'inbox.grupos': function () {
