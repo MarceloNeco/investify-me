@@ -11160,6 +11160,7 @@ function viewBRenda(){
    BudgetONE — Futuro (projeção pelo IPCA de cada grupo)
    ========================================================= */
 let bProj = null, bAnos = 5;
+let projDivInfo = false;   /* 3.152: o ⓘ das parcelas de dívidas na Projeção */
 
 /* 3.76: "Futuro" virou "Projeção" (id b-futuro mantido) e ficou só a projeção de longo prazo.
    · IPCA automático: a tela projeta na hora com o que está guardado; se o guardado tiver mais de 7 dias (ou faltar um grupo)
@@ -11212,8 +11213,11 @@ function viewBFuturo(){
   const cel = v => '<td class="num">' + fmt(v * fator) + '</td>';
   const linha = (rot, sub, taxa, mensal, grupo, cls, attrs) => '<tr class="' + (cls || '') + '"' + (attrs || '') + '><th scope="row" class="proj-col1">' + rot + (sub ? '<div class="t-sub">' + esc(sub) + '</div>' : '') + '</th>' +
     (mostraIpca ? '<td class="num">' + (taxa == null ? '<span class="muted">—</span>' : pnum(taxa * 100, 2) + '%') + '</td>' : '') +
-    cel(mensal) + (mostraParcial ? cel(grupo === '__total' ? p.linhas.reduce((s2, l) => s2 + parcial(l.grupo, l.mensal), 0) + (pd ? pd.ano[0] : 0) : grupo === '__dividas' ? pd.ano[0] : (cls === 'proj-sub' ? mensal : parcial(grupo, mensal))) : '') +
-    anos.map(k => cel(grupo === '__total' ? p.linhas.reduce((s2, l) => s2 + projValor(l.mensal, l.taxa, k), 0) + (pd ? pd.ano[k] : 0) : grupo === '__dividas' ? pd.ano[k] : projValor(mensal, taxa, k))).join('') + '</tr>';
+    cel(mensal) + (mostraParcial ? cel(grupo === '__total' ? p.linhas.reduce((s2, l) => s2 + parcial(l.grupo, l.mensal), 0) + (pd ? divParcial(pd) : 0) : divDe(grupo) ? divParcial(divDe(grupo)) : (cls === 'proj-sub' ? mensal : parcial(grupo, mensal))) : '') +
+    anos.map(k => cel(grupo === '__total' ? p.linhas.reduce((s2, l) => s2 + projValor(l.mensal, l.taxa, k), 0) + (pd ? pd.ano[k] : 0) : divDe(grupo) ? divDe(grupo).ano[k] : projValor(mensal, taxa, k))).join('') + '</tr>';
+  /* 3.152 (chat principal): a dívida (ou todas) daquela linha; o "parcial" POR MÊS é a parcela do mês (fixa), POR ANO é o que já foi pago este ano + o que falta até dezembro */
+  function divDe(g){ return !pd || !g || String(g).indexOf('__div') !== 0 ? null : g === '__dividas' ? pd : pd.itens.find(x => '__div:' + x.id === g) || null; }
+  function divParcial(x){ return projModo === 'ano' ? x.ano[0] : x.hoje; }
   let tb = '<div class="tbl-wrap proj-wrap"><table class="tbl proj-tbl"><thead><tr><th class="proj-col1">' + esc(pt ? 'Grupo' : 'Group') + '</th>' +
     (mostraIpca ? '<th class="num">' + esc(pt ? 'IPCA 12m' : 'IPCA 12m') + '</th>' : '') + '<th class="num">' + esc(pt ? 'Hoje' : 'Today') + '</th>' +
     (mostraParcial ? '<th class="num">' + anoAtual + '<div class="t-sub">' + esc(pt ? 'parcial' : 'partial') + '</div></th>' : '') +
@@ -11227,15 +11231,28 @@ function viewBFuturo(){
       tb += linha('<span class="proj-cat">' + esc(c.chave) + '</span>', '', l.taxa, c.valor / 12, l.grupo, 'proj-sub'));
   });
   if(pd){
-    /* 3.152 (RN-7e): cada dívida diz a correção que entra (estimativa) e onde mudar */
-    const sub = pd.itens.map(x => x.nome + ' — ' + (x.fonte === 'fixa' ? I18n.tr('parcela fixa', 'fixed instalment', 'cuota fija')
-      : I18n.tr('parcela corrigida ~', 'instalment adjusted ~', 'cuota corregida ~') + pnum(x.taxa * 100, 1) + I18n.tr('% ao ano', '% a year', '% al año') +
-        (x.fonte === 'pessoa' ? I18n.tr(' (você escreveu)', ' (you wrote it)', ' (lo escribiste tú)') : I18n.tr(' (estimativa)', ' (estimate)', ' (estimación)'))) +
-      ', ' + I18n.tr('até ', 'until ', 'hasta ') + I18n.mesAno(x.quitaEm)).join('; ');
-    tb += linha('💳 ' + esc(I18n.tr('Parcelas de dívidas', 'Debt instalments', 'Cuotas de deudas')), sub + ' — ' + I18n.tr('mude a correção na dívida (Carteira → Dívidas)', 'change the adjustment on the debt (Portfolio → Debts)', 'cambia la corrección en la deuda (Cartera → Deudas)'),
-      null, pd.hoje, '__dividas', 'proj-grupo proj-dividas');
+    /* 3.152 (RN-7e; chat principal): um agrupamento como os outros: fechado, o resumo e o ⓘ; ▸ abre uma linha por dívida */
+    const aberto = !!projAbertos.__dividas, fixas = pd.itens.every(x => x.fonte === 'fixa'), tx = pd.itens.filter(x => x.fonte !== 'fixa').map(x => Math.round(x.taxa * 1000) / 10);
+    const est = pd.itens.some(x => x.fonte === 'historico' || x.fonte === 'ipca'), mesma = tx.length && tx.every(v => v === tx[0]);
+    const resumo = pd.itens.length + I18n.tr(pd.itens.length === 1 ? ' dívida' : ' dívidas', pd.itens.length === 1 ? ' debt' : ' debts', pd.itens.length === 1 ? ' deuda' : ' deudas') + ' · ' +
+      (fixas ? I18n.tr('parcelas fixas', 'fixed instalments', 'cuotas fijas')
+        : (mesma ? I18n.tr('corrigidas ~', 'adjusted ~', 'corregidas ~') + pnum(tx[0], 1) + I18n.tr('%/ano', '%/year', '%/año')
+          : I18n.tr('corrigidas de ~', 'adjusted from ~', 'corregidas de ~') + pnum(Math.min.apply(null, tx), 1) + I18n.tr('% a ~', '% to ~', '% a ~') + pnum(Math.max.apply(null, tx), 1) + I18n.tr('%/ano', '%/year', '%/año')) +
+          (est ? ' ' + I18n.tr('(estimativa)', '(estimate)', '(estimación)') : ''));
+    tb += linha('<button type="button" class="linkinho proj-g" data-acao="proj-grupo" data-g="__dividas" aria-expanded="' + aberto + '">' + (aberto ? '▾ ' : '▸ ') + '💳 ' + esc(I18n.tr('Parcelas de dívidas', 'Debt instalments', 'Cuotas de deudas')) + '</button>' +
+      ' <button type="button" class="info-dot proj-div-i" data-acao="proj-div-info" aria-expanded="' + !!projDivInfo + '" aria-label="' + esc(I18n.tr('Como a parcela é corrigida', 'How the instalment is adjusted', 'Cómo se corrige la cuota')) + '">i</button>',
+      resumo, null, pd.hoje, '__dividas', 'proj-grupo proj-dividas');
+    if(aberto) pd.itens.forEach(x => {
+      tb += linha('<span class="proj-cat">' + esc(x.nome + ' · ' + I18n.tr('até ', 'until ', 'hasta ') + I18n.mesAno(x.quitaEm)) + '</span>', '', x.fonte === 'fixa' ? null : x.taxa, x.hoje, '__div:' + x.id, 'proj-sub proj-div-item');
+    });
   }
   tb += '</tbody><tfoot>' + linha('<b>' + esc(pt ? 'Total' : 'Total') + '</b>', '', null, p.hojeMensal, '__total', 'proj-total') + '</tfoot></table></div>';
+  if(pd && projDivInfo) tb += '<div class="card2-box proj-div-exp" style="margin:8px 14px 0"><p class="small" style="margin:0">' + pd.itens.map(x => esc(x.nome + ': ' + (x.fonte === 'fixa' ? I18n.tr('parcela fixa no contrato', 'fixed in the contract', 'cuota fija en el contrato')
+      : I18n.tr('parcela corrigida ~', 'instalment adjusted ~', 'cuota corregida ~') + pnum(x.taxa * 100, 1) + I18n.tr('% ao ano', '% a year', '% al año') + ' ' +
+        ({pessoa: I18n.tr('(você escreveu)', '(you wrote it)', '(lo escribiste tú)'), historico: I18n.tr('(estimativa: o reajuste visto na cota)', '(estimate: the increase seen on the quota)', '(estimación: el reajuste visto en la cuota)'),
+          ipca: I18n.tr('(estimativa: o IPCA, até ter histórico)', '(estimate: IPCA, until there is history)', '(estimación: el IPCA, hasta tener historial)')}[x.fonte] || '')))).join('<br>') + '</p>' +
+      '<p class="small" style="margin:6px 0 0"><button type="button" class="linkinho" data-acao="proj-ir-dividas">' + esc(I18n.tr('Mudar a correção em Carteira → Dívidas', 'Change the adjustment in Portfolio → Debts', 'Cambiar la corrección en Cartera → Deudas')) + '</button></p></div>';
+  if(pd && projModo === 'ano' && mostraParcial) tb += '<p class="tiny muted proj-div-nota" style="margin:6px 14px 0">' + esc(I18n.tr('Parcelas de dívidas, parcial: o que já foi pago este ano + o que falta até dezembro.', 'Debt instalments, partial: what was already paid this year + what is left until December.', 'Cuotas de deudas, parcial: lo que ya se pagó este año + lo que falta hasta diciembre.')) + '</p>';
   h += '<div class="card sem-pad proj-card"><div class="card-head" style="padding:12px 14px 0">' + segModo +
     '<span class="small muted">' + esc(mesIpca) + (Orcamento._buscando ? ' · ' + esc(pt ? 'atualizando…' : 'updating…') : '') + '</span></div>' + tb +
     '<div class="row" style="gap:8px;padding:8px 14px 12px;flex-wrap:wrap">' +
@@ -28666,6 +28683,7 @@ const INBOX_GRUPOS = [
   ['docs', '📄', 'Documentos que o app pede', 'Documents the app asks for', 'Cada item diz qual documento: os que o app pede de tempos em tempos e os que faltam para os números ficarem certos.', 'Files the app asks for from time to time to keep the numbers right.', 'Documentos por subir', 'Archivos que la app pide de vez en cuando para mantener los números correctos.'],
   ['viagem', '🧳', 'Foi viagem?', 'Was it a trip?', 'Combustível acima do normal em poucos dias. Se foi viagem, sai da média.', 'Fuel above normal in a few days. If it was a trip, it leaves the average.', '¿Fue un viaje?', 'Combustible por encima de lo normal en pocos días. Si fue un viaje, sale del promedio.'],
   ['familia', '👪', 'Família e segurança', 'Family and security', 'Os passos, na ordem, para a família usar o app com segurança.', 'The steps, in order, for the family to use the app safely.', 'Familia y seguridad', 'Los pasos, en orden, para que la familia use la app con seguridad.'],
+  ['dividas', '💳', 'Dívidas e parcelas', 'Debts and instalments', 'Precisa de você: a parcela de uma dívida mudou ou faz tempo que não chega dado novo. Responda para a previsão ficar certa.', 'Needs you: a debt instalment changed or no new data has arrived for a while. Answer so the forecast stays right.', 'Deudas y cuotas', 'Te necesita: la cuota de una deuda cambió o hace tiempo que no llegan datos nuevos. Responde para que la previsión sea correcta.'],   /* 3.152 (RN-7d) */
   ['avisos', '🔔', 'Avisos do app', 'App notices', 'Só informação: contas que vencem logo, o que entra hoje.', 'Information only: bills due soon, what lands today.', 'Avisos de la app', 'Solo información: pagos que vencen pronto, lo que entra hoy.']
 ];
 function inboxVistos(){ ST.config = ST.config || {}; return (ST.config.inboxVistos = ST.config.inboxVistos || {}); }
@@ -29750,6 +29768,8 @@ function ligarEventos(){
       case 'esc-valor': { const r = escaneados[d.idx]; if(r){ r.valor = Number(d.v); r.confiavel = true; r.escolhido = true; r.confianca = Math.max(r.confianca || 0, 7); mostrarLidos(escaneados); } break; }
       case 'proj-modo': projModo = d.v === 'ano' ? 'ano' : 'mes'; render(); break;   /* 3.76: Projeção */
       case 'proj-grupo': projAbertos[d.g] = !projAbertos[d.g]; render(); break;
+      case 'proj-div-info': projDivInfo = !projDivInfo; render(); break;   /* 3.152 */
+      case 'proj-ir-dividas': try { localStorage.setItem('moneytrio.carteira.parte', 'dividas'); } catch(e) {} abrirApp('investify'); irPara('carteira'); render(); break;
       case 'proj-todos': projTodosAnos = !projTodosAnos; render(); break;
       case 'proj-mais': projMaisCol = !projMaisCol; render(); break;
       case 'b-novo-preco': fechar('genModal'); abrirPreco(d.item || ''); break;

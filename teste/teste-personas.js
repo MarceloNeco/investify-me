@@ -124,6 +124,15 @@ async function rodar(b, BASE, fam) {
       const l = DeclEscolhas.dividas(d), x = l.find((y) => y.grupo === '1234'); return x ? { selo: x.selo, ja: !!x.ja } : null; }, fam);
     ok(dd && dd.ja && dd.selo === 'pula', 'a declaração com a mesma cota (1234/56, sem zeros) acha a dívida do extrato e PULA (o extrato é mais novo): ' + JSON.stringify(dd));
   }
+  /* 3.152 (chat principal, nas fotos): na Projeção POR MÊS a coluna "parcial" das dívidas é a parcela do mês (igual a "Hoje");
+     POR ANO, o pago este ano + o que falta até dezembro, com a nota. Antes: R$ 1.089,58 contra R$ 2.600,00 por mês, confuso. */
+  const pj = await p.evaluate(() => {
+    const sc = { 433: { ano: 4.5 } }; bProj = Orcamento.projetar(5, sc); bProj.series = sc; projModo = 'mes'; abrirApp('budget'); irPara('b-futuro'); render();
+    const cel = () => [...document.querySelectorAll('#view-b-futuro tr.proj-dividas td.num')].map((x) => x.textContent.replace(/\s/g, ' '));
+    const mes = cel(); projModo = 'ano'; render(); const ano = cel(), nota = !!document.querySelector('#view-b-futuro .proj-div-nota'); projModo = 'mes'; render();
+    return { mes, ano, nota, hoje: bProj.dividas ? bProj.dividas.hoje : null };
+  });
+  ok(pj.hoje > 0 && pj.mes[1] === pj.mes[2] && pj.ano[2] !== pj.mes[2] && pj.nota, 'Projeção: POR MÊS o parcial das dívidas é a parcela do mês (' + pj.mes[1] + ' = ' + pj.mes[2] + '); POR ANO é o pago + o que falta (' + pj.ano[2] + '), com a nota');
 
   if (fam.nome === 'Família Exemplo') {
     console.log('8) revisão: desfazer a migração, a conta pelo histórico vivo, duas escolas da mesma declaração');

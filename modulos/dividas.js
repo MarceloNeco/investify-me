@@ -207,13 +207,15 @@
         var e = API.estado(d), parc = Number(d.parcela) || 0; if (!(parc > 0) || !(e.saldo > 0) || !e.quitaEm) return;
         var rj = API.reajuste(d, ipca), qa = Number(e.quitaEm.slice(0, 4)), qm = Number(e.quitaEm.slice(5, 7));
         out.hoje += parc;
-        out.itens.push({ id: d.id, nome: d.nome, parcela: parc, quitaEm: e.quitaEm, taxa: rj.taxa, fonte: rj.fonte });
+        var it = { id: d.id, nome: d.nome, parcela: parc, hoje: parc, quitaEm: e.quitaEm, taxa: rj.taxa, fonte: rj.fonte, ano: [] };   /* 3.152: cada dívida com os seus anos (a linha abre) */
+        out.itens.push(it);
         var vistas = API.parcelasVistas(d), pagaEsteMes = vistas.some(function (p) { return p.mes === h.slice(0, 7); });
         var jaEsteAno = vistas.filter(function (p) { return p.mes.slice(0, 4) === String(ano0) && p.mes <= h.slice(0, 7); }).reduce(function (s, p) { return s + p.valor; }, 0);
         for (var k = 0; k <= anos; k++) {
           /* este ano: o que já foi pago + a do mês de hoje (se ainda não veio) e as seguintes até dezembro */
           var Y = ano0 + k, de = k === 0 ? (pagaEsteMes ? mes0 + 1 : mes0) : 1, ate = Y < qa ? 12 : (Y === qa ? qm : 0), n = Math.max(0, ate - de + 1);
-          out.ano[k] += ((k === 0 ? jaEsteAno : 0) + n * parc * Math.pow(1 + rj.taxa, k)) / 12;
+          var vk = ((k === 0 ? jaEsteAno : 0) + n * parc * Math.pow(1 + rj.taxa, k)) / 12;
+          out.ano[k] += vk; it.ano.push(n2(vk));
         }
       });
       out.hoje = n2(out.hoje); out.ano = out.ano.map(n2);
@@ -565,7 +567,7 @@
         var dv = ds.reduce(function (s, d) { return s + API.estado(d).saldo; }, 0), v = Number(x.valor) || 0;
         return [{ valor: v, nota: fmt(v) + ' − ' + fmt(dv) + tr(' de dívida = ', ' of debt = ') + fmt(v - dv) + tr(' parte sua', ' your share') }];
       },
-      'inbox.grupos': function () { var h = itensParcela(); return h ? [{ id: 'avisos', n: API.perguntasParcela().length, html: h }] : []; },   /* 1.3.0 (3.152, RN-7d) */
+      'inbox.grupos': function () { var h = itensParcela(); return h ? [{ id: 'dividas', n: API.perguntasParcela().length, html: h }] : []; },   /* 1.3.0 (3.152, RN-7d): grupo de ação "💳 Dívidas e parcelas" (nunca o "Só informação") */
       'lancamento.linha': function (ctx) {
         var g = ctx.g; if (!g || !g.faturaId || casa()) return '';
         var f = faturas().filter(function (x) { return x.id === g.faturaId; })[0]; if (!f) return '';

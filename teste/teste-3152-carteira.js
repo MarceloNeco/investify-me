@@ -139,7 +139,24 @@ async function parteC(b, BASE) {
   ok(hist, 'CA-9: a cota com reajuste visto (800 → 880 em 13 meses) é corrigida por ele: ~' + (it.dH ? (it.dH.taxa * 100).toFixed(2) : '?') + '% ao ano');
   ok(ipcaOk, 'CA-9: a cota sem histórico é corrigida pelo IPCA da projeção (4,5%)');
   ok(it.dF && it.dF.fonte === 'fixa' && it.dF.taxa === 0 && it.dC && it.dC.fonte === 'pessoa' && it.dC.taxa === 0, 'CA-9: o financiamento é fixo; o que a pessoa escreveu (0%) vale');
-  ok(/parcela corrigida ~4,5% ao ano \(estimativa\)/.test(r.rot) && /parcela fixa/.test(r.rot) && /\(você escreveu\)/.test(r.rot), 'CA-9: a tela diz "parcela corrigida ~Z% ao ano (estimativa)", "parcela fixa" e "(você escreveu)"');
+  ok(/4 dívidas · corrigidas de ~0,0% a ~9,2%\/ano \(estimativa\)/.test(r.rot) && !/mude a correção/.test(r.rot), 'a linha fechada é um agrupamento: só o resumo (' + r.rot.slice(0, 120) + ')');
+  /* ⓘ: a explicação de cada uma e o link para Carteira → Dívidas; ▸: uma linha por dívida; o parcial por mês e por ano */
+  const ab = await p.evaluate(() => {
+    const q = (s) => document.querySelector(s), linha = () => q('#view-b-futuro tr.proj-dividas');
+    const parcialMes = [...linha().querySelectorAll('td.num')].map((x) => x.textContent)[2];
+    q('#view-b-futuro [data-acao="proj-div-info"]').click();
+    const exp = (q('#view-b-futuro .proj-div-exp') || {}).textContent || '', link = !!q('#view-b-futuro .proj-div-exp [data-acao="proj-ir-dividas"]');
+    q('#view-b-futuro [data-acao="proj-grupo"][data-g="__dividas"]').click();
+    const filhos = [...document.querySelectorAll('#view-b-futuro tr.proj-div-item')].map((tr) => tr.querySelector('th').textContent.trim());
+    document.querySelector('#view-b-futuro [data-acao="proj-modo"][data-v="ano"]').click();
+    const parcialAno = [...linha().querySelectorAll('td.num')].map((x) => x.textContent)[2], nota = (q('#view-b-futuro .proj-div-nota') || {}).textContent || '';
+    document.querySelector('#view-b-futuro [data-acao="proj-modo"][data-v="mes"]').click();
+    return { parcialMes: parcialMes.replace(/\s/g, ' '), parcialAno: parcialAno.replace(/\s/g, ' '), exp, link, filhos, nota, hoje: bProj.dividas.hoje, ano0: bProj.dividas.ano[0] };
+  });
+  ok(/parcela corrigida ~4,5% ao ano \(estimativa: o IPCA/.test(ab.exp) && /parcela fixa no contrato/.test(ab.exp) && /\(você escreveu\)/.test(ab.exp) && ab.link, 'CA-9: o ⓘ explica a correção de cada uma e tem o link "Mudar a correção em Carteira → Dívidas"');
+  ok(ab.filhos.length === 4 && ab.filhos.some((x) => /^Consórcio Exemplo · até Ago\/\d{4}$/.test(x)), '▸ abre uma linha por dívida, com o "até": ' + ab.filhos.join(' | '));
+  ok(ab.parcialMes === 'R$ ' + ab.hoje.toLocaleString('pt-BR', { minimumFractionDigits: 2 }), 'POR MÊS, a coluna parcial é a parcela do mês (' + ab.parcialMes + ' = Hoje)');
+  ok(/parcial: o que já foi pago este ano \+ o que falta até dezembro/.test(ab.nota) && ab.parcialAno !== ab.parcialMes, 'POR ANO, o parcial é o pago + o que falta, com a nota: ' + ab.parcialAno);
   for (const [lg, re] of [['en', /Debt instalments/], ['es', /Cuotas de deudas/]]) { const x = await proj(lg); ok(re.test(x.rot), 'CA-7 ' + lg.toUpperCase() + ': ' + x.rot.slice(0, 90)); }
   /* RN-7b: a parcela no previsto do mês (Painel do BudgetONE) */
   const pv = await p.evaluate((m) => {
@@ -183,6 +200,7 @@ async function parteD(b, BASE) {
     'CA-10: ' + (a.find((x) => /1111/.test(x)) || '(nada)'));
   ok(a.some((x) => /A parcela de 3333\/7 continua R\$\s700,00\?/.test(x) && /Sim, continua/.test(x) && /Mudou/.test(x)), 'CA-11: ' + (a.find((x) => /3333/.test(x)) || '(nada)'));
   ok(a.length === 2, 'só as duas perguntas (a de 2% não pergunta)');
+  ok(await p.evaluate(() => { const g = document.querySelector('#genBody [data-inbgrupo="dividas"]'); return !!g && /Dívidas e parcelas/.test(g.textContent) && !/Só informação/.test(g.textContent) && g.querySelectorAll('.dv-pq').length === 2; }), 'as perguntas ficam no grupo de ação "💳 Dívidas e parcelas", não no "Só informação"');
   await p.click('#genBody [data-acao="dv-p-usar"][data-id="dP"]');
   ok(/dP=1050/.test(await st()) && !(await inb()).some((x) => /1111/.test(x)), '"Usar": a previsão passa a usar 1.050 e a pergunta some');
   await p.click('#genBody [data-acao="dv-p-continua"][data-id="dS"]');
