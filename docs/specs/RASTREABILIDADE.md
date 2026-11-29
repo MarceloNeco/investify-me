@@ -31,3 +31,7 @@
 | `index.html` → `Gasto.formas()`, `FORMAS_PGTO`, `Banco.formaDoTextoAntigo()`; `nuvem.js` (conversor) | lancamentos RN-6, RN-7 | `teste/teste-origem.js` (o "Debito" do robô vira Pix/Débito em conta); o filtro "Como pagou" **sem teste** |
 | (proposta 3.149) | lancamentos RN-9 a RN-15 | `teste/teste-3149-lancamentos.js` **a escrever** (CA-1 a CA-7) |
 | `modulos/comprovantes.js` → `receber()`; `modulos/irpf-dec.js` → `doRobo()` | declaracao RN-1 (3.149: sempre reservada) | `teste/teste-3149-irpf-escopo.js` |
+| `index.html` → `viewBCustos()`; `modulos/consorcio.js`, `modulos/dividas.js` | custos-e-categorias RN-1 a RN-4 | `teste/teste-custos.js`, `teste/teste-consorcio.js`, `teste/teste-dividas.js`, `teste/assistone-indice.js` |
+| `modulos/categorias.js` → `renomear()` | custos-e-categorias RN-5 | `teste/teste-tag-pedagio.js`, `teste/teste-origem.js`; o robô saber do nome novo **sem teste** (não existe) |
+| `index.html` → `Pagamento.conciliarAutomatico()`; `ContasMes.item()`; `inb-pago` | custos-e-categorias RN-8 | `teste/teste-contas-auto.js`, `teste/teste-conta-atraso.js`, `teste/teste-inbox.js` |
+| (proposta 3.150) | custos-e-categorias RN-9 a RN-19 | `teste/teste-3150-custos.js` **a escrever** (CA-1 a CA-8) |

@@ -13,6 +13,10 @@ Abertas (fichas da 3.149, 29/Nov/2026):
 - #11 (`saldo-previsto.md` RN-13) O mesmo pagamento: valor em ±1% e data em ±3 dias. Pode ser essa folga?
 - #13 (`lancamentos.md` RN-13) A lista de "Como pagou": Cartão de crédito · Cartão de débito · Conta corrente · Pix · Transferência · Boleto · Débito automático · Dinheiro · Vale / benefício · Outra. "Espécie" vira "Dinheiro". Está bom assim?
 - #14 (`lancamentos.md` RN-9) No computador, os períodos prontos (Mês atual… Tudo) continuam numa linha em cima da tabela, ou vão para o filtro da coluna Data?
+- #15 (`custos-e-categorias.md` RN-10) As abas de Custos: Contas fixas · Gastos recorrentes (mercado, posto: o que se repete sem cadastro) · Planejados · Pontuais · Consórcios · Por categoria. "Gastos recorrentes" é isso mesmo?
+- #16 (`custos-e-categorias.md` RN-14, RN-15) O robô passa a receber o pacote "categorias" e a classificar as cartas de imóvel como Consórcio imobiliário: mudança no robô, com ficha própria no `financas-robo`. Pode?
+- #17 (`custos-e-categorias.md` RN-17) Conta fixa que varia: faixa de −30% a +60% da média e janela de −10 a +15 dias do vencimento, com qualquer meio. Está bom?
+- #18 (`custos-e-categorias.md` RN-11) No InvestifyONE, o cartão "Dívidas e consórcios" abrindo a lista de Consórcios basta, ou quer também uma aba lá?
 - #12 (`saldo-previsto.md` RN-14) Se só com o que é estimado a conta fica negativa: aviso mais brando ("pode ficar negativa …") ou nenhum aviso?
 
 Respondidas (28/Nov/2026):

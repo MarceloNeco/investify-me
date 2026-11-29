@@ -1,0 +1,69 @@
+# Ficha: Custos e categorias (BudgetONE)
+
+App: MoneyTRIO · Unidade: `custos-e-categorias` · Versão base da extração: 3.148 (29/Nov/2026) · Estado: **extraída** (proposta para a 3.150, esperando o "pode" do dono)
+Arquivos: `index.html` (`ABAS.budget`, `TEXTOS nav.*`, `montarNav()`, `viewBCustos()`, `custosSecao`, `custosAba`, `blocoRecorrentes()`, `blocoPontuais()`, `blocoCalendario()`, `Pagamento.conciliarAutomatico()`, `Recorrente.ocorrencia()`, `abrirOcorrencia()`, ação `inb-pago`), `modulos/consorcio.js`, `modulos/dividas.js`, `modulos/categorias.js`, `modulos/planejados.js`, `modulos/contas-mes.js`, `modulos/contas-auto.js`, `modulos/conciliacao.js`, `modulos/debito-nao-caiu.js`, `modulos/apelido.js`, `modulos/espelho.js`, `nuvem.js` (`espelho.enfileirar`); no robô: `classificar.py` (regras de consórcio), `planilha.py` (`renomear_categorias`), `espelho.py` (`aprender`)
+Testes: `teste/teste-consorcio.js`, `teste/teste-dividas.js`, `teste/teste-tag-pedagio.js`, `teste/teste-origem.js`, `teste/teste-contas-auto.js`, `teste/teste-3144-contas.js`, `teste/teste-conta-atraso.js`, `teste/teste-inbox.js`, `teste/teste-custos.js`, `teste/teste-planejados.js`, `teste/teste-contas-mes.js`, `teste/teste-debito-nao-caiu.js`, `teste/assistone-indice.js`
+
+## 1. Para que serve
+Mostrar para onde vai o dinheiro que sai todo mês (contas fixas, gastos que se repetem, planejados, pontuais, consórcios), com nomes de categoria que a pessoa entende e outras formas de juntar os custos.
+
+## 2. Regras de negócio
+
+### 2.1 Como é hoje (3.148)
+| # | Regra | Confiança | Fonte |
+|---|---|---|---|
+| RN-1 | Menu do BudgetONE (lista simples, sem grupos): Painel · Lançamentos · **Contas fixas** ("e gastos recorrentes" embaixo) · Renda · Fluxo · Projeção · Preços · Viagens · Carro · Material escolar · RachAI · Configurações. | 🟢 | `ABAS.budget`, `montarNav()` |
+| RN-2 | A página Contas fixas tem duas partes (Contas · Planejados) e, em Contas, as abas: Todas as contas fixas · Pontuais · Calendário. "Por categoria" só existe em Fluxo. | 🟢 | `viewBCustos()`, `custosSecao`, `custosAba`; `modulos/fluxo-categorias.js` |
+| RN-3 | **Consórcios em dois lugares**: (a) `consorcio.js`, as cotas lidas dos extratos do robô (grupo, cota, bem, tipo auto/imóvel, crédito, prazo, pagas, a pagar, % pago, parcelas), sem administradora e **sem "contemplada"**; a tela "Todos os consórcios" só abre a partir de um lançamento ou das parcelas de uma conta fixa; (b) `dividas.js`, as dívidas e consórcios (CSV, fatura Porto ou à mão), **com "contemplada"**, no cartão "💳 Dívidas e consórcios" do Painel e do InvestifyONE. | 🟢 | `Consorcio.todos()` (`cs-todos`), `telas: {}`; `ST.dividas` |
+| RN-4 | A busca do AssistONE acha uma tela quando ela está no menu, tem ajuda própria (`AJUDA_TELAS` ou `info.ajuda` do módulo) ou é um cartão de Configurações. Consórcios não é nenhum dos três. | 🟢 | `modulos/assistone-indice.js` → `telas()` |
+| RN-5 | **Renomear categoria** (Configurações → 🏷️): só dentro do mesmo grupo; muda lançamentos, contas fixas, regras aprendidas, sugestões do robô, orçamento, resumo e guarda o nome antigo como apelido (o que chega com o nome antigo entra com o novo). **O robô não é avisado**: continua classificando com o nome antigo (o app corrige na chegada) e a planilha do robô só renomeia uma lista fixa no código. | 🟢 | `Categorias.renomear()`, `ST.config.subAlias`; robô `planilha.renomear_categorias()` (lista `RENOMEAR` fixa) |
+| RN-6 | Categorias de consórcio hoje: carro → Veículo › "Prestação Auto"; cartas de imóvel → Habitação › "Amortização Apartamento" (a mesma do financiamento). | 🟢 | robô `classificar.py` (regras de consórcio, `CONSORCIOS_PORTO`, `dividir_fatura_porto`), `leitores/regras.py` |
+| RN-7 | Nada junta categorias de grupos diferentes (só grupo → categoria). | 🟢 | `GRUPOS`, `orcamento.js`, `fluxo-categorias.js` |
+| RN-8 | **Conta fixa × pagamento**: o app liga o lançamento à conta pela mesma categoria (ou uma palavra do nome) + data ±6 dias + valor ±12% (±30% se o valor varia), e pega o primeiro que achar, não o mais perto. Não olha quem recebeu nem o meio. A conta sem pagamento ligado depois do vencimento fica "Atrasada". "Já paguei" marca paga sem dizer qual lançamento pagou; ligar à mão não ensina nada para a próxima vez. | 🟢 | `Pagamento.conciliarAutomatico()`, `conciliacao.js`, `ContasMes.item()`, `inb-pago`, `Apelido.ligarConta` |
+
+### 2.2 Proposta 3.150 (pedidos do dono, pelo chat principal, 29/Nov/2026)
+| # | Regra proposta | Confiança | Muda o quê |
+|---|---|---|---|
+| RN-9 | **Menu**: "Contas fixas" vira **Custos** (sem a linha "e gastos recorrentes"). Fica Painel · Lançamentos · Custos · Renda · … | 🟢 pedido direto | `TEXTOS nav.custos` (PT/EN/ES) |
+| RN-10 | **Página Custos** com abas: Contas fixas · Gastos recorrentes (o que se repete sem cadastro: mercado, posto, farmácia — hoje "Frequente" dentro de Pontuais) · Planejados · Pontuais · Consórcios · Por categoria (e os agrupamentos, RN-15). O Calendário fica dentro de Contas fixas. A aba escolhida fica guardada. | 🟡 a divisão Gastos recorrentes × Pontuais é proposta | `viewBCustos()` (junta `custosSecao` e `custosAba` numa fila só de abas) |
+| RN-11 | **Achar os consórcios**: (a) a aba Consórcios em Custos, com "Consórcios (N)" e cada cota; (b) no InvestifyONE, o cartão "Dívidas e consórcios" abre a mesma lista; (c) Consórcios vira uma tela do módulo com ajuda própria, para a busca do AssistONE achar "consórcio" (o índice é da ASSISTONE; o app só expõe `telas` + `info.ajuda`, que o índice já lê). Nenhum item novo no menu. | 🟢 pedido direto | `consorcio.js` (`telas`), `dividas.js` (cartão) |
+| RN-12 | **Uma lista só de cotas**: a cota lida do extrato (`consorcio.js`) e a cadastrada em Dívidas (`dividas.js`) são a mesma quando têm o mesmo grupo e cota; aparecem uma vez, juntando os dados dos dois. | 🟡 | `consorcio.js`, `dividas.js` |
+| RN-13 | **Contemplada**: cada cota mostra "não contemplada" ou "contemplada em DD/Mmm/AAAA", e a pessoa troca (sim/não e a data). Se o extrato trouxer a informação, o robô lê e o app usa; o que a pessoa marcou vale acima. | 🟢 pedido direto; 🟡 o robô ler depende do extrato (ficha do robô) | cota (`contemplada`, `contempladaEm`, `contempladaFonte: pessoa|robo`) |
+| RN-14 | **Renomear categoria em lote, e o robô fica sabendo**: (a) renomear continua mudando tudo no app (RN-5); (b) o app manda ao robô um pacote "categorias" (pelo mesmo canal do espelho que já leva "terceiros" e "pistas", fechado como os outros) com a lista {grupo, de, para}; (c) o robô aplica na memória de regras e na planilha (o `renomear_categorias` passa a usar também essa lista) e, dali para a frente, manda o nome novo. Sem integração nova: é um tipo novo de pacote num canal que já existe. | 🟡 o lado do robô pede ficha própria no `financas-robo` | `categorias.js` → `renomear()` chama `espelho.enfileirar`; robô `espelho.py` → `aprender()` |
+| RN-15 | **Separar consórcio de financiamento**: (a) "Prestação Auto" → **Consórcio automotivo** (Veículo), renomear simples; (b) só as parcelas que são de consórcio (ligadas a uma cota pela RN-12, ou com "consórcio"/grupo-cota na descrição) saem de "Amortização Apartamento" para **Consórcio imobiliário** (Habitação); o que é financiamento de verdade fica onde está. A pessoa vê a lista antes de confirmar. O robô passa a classificar as cartas de imóvel como Consórcio imobiliário (regra no `classificar.py`, ficha do robô). | 🟢 pedido direto | `categorias.js` (mover só os marcados), robô `classificar.py` |
+| RN-16 | **Agrupamentos**: além de grupo → categoria, a pessoa cria agrupamentos com categorias de grupos diferentes (ex.: "Cartas de consórcio" = Consórcio automotivo + Consórcio imobiliário). É uma visão a mais em Custos → Por categoria, com o total por mês; não muda o grupo de nada. Já vem pronto o exemplo "Cartas de consórcio" (vazio se a pessoa não tiver essas categorias). Renomear uma categoria atualiza os agrupamentos. | 🟢 pedido direto | novo `modulos/agrupamentos.js` (`ST.agrupamentos`) |
+| RN-17 | **Conta fixa que varia (luz, água, gás)**: casa com o pagamento pela categoria **ou** por quem recebeu (o CNPJ/nome que o banco mostra), numa faixa de valor larga (−30% a +60% da média dos últimos meses) e numa janela de −10 a +15 dias do vencimento, **com qualquer meio** (débito, Pix, boleto, cartão). Quando há mais de um, pega o mais perto em data e valor. | 🟡 as faixas são proposta | `Pagamento.conciliarAutomatico()` (para `varia`) |
+| RN-18 | **"Já paguei" com o lançamento**: abre a lista dos lançamentos que podem ser o pagamento (mesma janela, qualquer meio, os mais parecidos em cima) e a pessoa toca no certo; ou "paguei de outro jeito" (marca paga sem lançamento, como hoje). | 🟢 pedido direto | `inb-pago`, `abrirOcorrencia()` |
+| RN-19 | **Aprende com a ligação à mão**: ao ligar um lançamento a uma conta fixa (pela RN-18 ou pelo lançamento), o app guarda quem recebeu (a origem do lançamento) na conta fixa; da próxima vez, pagamento para a mesma origem liga sozinho. | 🟢 pedido direto | conta fixa (`origens[]`), `Origem.origemDe`, `conciliarAutomatico()` |
+
+## 3. Critérios de aceite (proposta; teste a escrever, nomes e valores inventados)
+| # | Dado | Quando | Então | Teste |
+|---|---|---|---|---|
+| CA-1 | BudgetONE em PT/EN/ES | abro o menu | "Custos" no lugar de "Contas fixas", sem item novo | `teste/teste-3150-custos.js` (a escrever) |
+| CA-2 | 3 cotas (2 de imóvel, 1 de carro), uma também em Dívidas | Custos → Consórcios / InvestifyONE → Dívidas e consórcios / busca "consórcio" no AssistONE | "Consórcios (3)" com as 3, sem repetir / a mesma lista / a tela aparece na busca | idem |
+| CA-3 | Cota não contemplada | marco "contemplada em 10/Mar/2027" | aparece "contemplada em 10/Mar/2027"; o robô mandando "não contemplada" depois não desfaz | idem |
+| CA-4 | "Prestação Auto" com 12 lançamentos, 1 conta fixa e 1 regra aprendida | renomeio para "Consórcio automotivo" | todos mudam; o pacote "categorias" vai para o robô com {Veículo, Prestação Auto → Consórcio automotivo} | idem + vetor do contrato em `teste/espelho/` |
+| CA-5 | "Amortização Apartamento" com 6 cotas de consórcio e 1 financiamento | separo | as parcelas das 6 cotas vão para "Consórcio imobiliário"; o financiamento fica | idem |
+| CA-6 | Agrupamento "Cartas de consórcio" | abro Custos → Por categoria | o total por mês das duas categorias juntas; os grupos continuam iguais | idem |
+| CA-7 | Conta fixa de luz (média R$ 300, dia 10, varia) e um Pix de R$ 350 para "Distribuidora Ficticia" no dia 20 | o app concilia | liga sozinho (mesma categoria, dentro da faixa, outro meio) e a conta sai de "Atrasada" | idem |
+| CA-8 | A mesma conta, com o pagamento fora da faixa | toco "Já paguei" e escolho o lançamento | fica paga e ligada; no mês seguinte, o Pix para a mesma origem liga sozinho | idem |
+
+## 4. Telas e fluxo
+Menu → Custos → abas. InvestifyONE → Painel → cartão "Dívidas e consórcios". Configurações → 🏷️ Renomear categoria (e "Separar consórcio"). EN "Costs"; ES "Gastos" (rascunho, revisar).
+
+## 5. Dados
+Cota: `contemplada`, `contempladaEm`, `contempladaFonte`. Conta fixa: `origens[]`. Novo: `ST.agrupamentos` [{id, nome, cats: [{grupo, sub}]}]. Pacote ao robô: `{acao: 'categorias', lista: [{grupo, de, para}]}` pelo espelho. Nenhuma tabela nova.
+
+## 6. Segurança e LGPD
+O pacote ao robô vai fechado como os do espelho de hoje; só nomes de categoria. Consórcios e dívidas continuam reservados.
+
+## 7. Diretrizes da plataforma que valem aqui
+Menu enxuto (nada novo no menu), busca (a tela de Consórcios entra no índice do AssistONE pelo que o app já expõe), PT/EN/ES, (9) retrocompatibilidade (renomear guarda o nome antigo como apelido; a separação mostra a lista antes), (11) teste por critério. Integração: nenhuma nova (o espelho já existe); o robô muda com ficha própria. A diretriz pede o menu ☰ em grupos, que este app ainda não tem: fica anotado, fora desta ficha.
+
+## 8. Lacunas e perguntas
+Ver `PERGUNTAS.md` #15 a #18.
+
+## 9. Histórico
+| Data | Versão | O que mudou na regra | Quem pediu |
+|---|---|---|---|
+| 29/Nov/2026 | 3.148 | Ficha nasce: regras de hoje (RN-1 a RN-8) e proposta da 3.150 (RN-9 a RN-19) | dono, pelo chat principal |
