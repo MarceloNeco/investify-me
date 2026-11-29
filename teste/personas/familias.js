@@ -13,6 +13,8 @@
      · recibos: um com o nome do serviço, outro sem (só o arquivo)                                        (📥: recibos sem nome)
      · a declaração do IR no formato do robô, com titular_primeiro_nome "CARLOS" e um bem de Bia          (declaração: "titular")
      · TEM os lançamentos do ano passado (12 meses)                                                       (declaração: Levar/Deduções)
+     · dois extratos de consórcio da Porto: imóvel CONTEMPLADO 001234/056 e auto NÃO contemplado 7788/9;
+       a declaração traz a mesma cota imobiliária (grupo 1234, cota 56) com o saldo de 31/12                (dívidas: o extrato não virava dívida)
    Família Smith — chefe John Doe Smith; Mary (responsável); Tom (dependente)
      · bancos diferentes: Banco Alfa do John ···3333 e Banco Beta da Mary ···4444
      · conta fixa SEM histórico que leva a conta a negativo (academia)                                    (saldo: resgate sem base)
@@ -20,6 +22,7 @@
      · pedido de reembolso em aberto; recibo sem nome do serviço
      · declaração do IR no formato do robô, titular_primeiro_nome "JOHN", um bem de Tom
      · NÃO tem os lançamentos do ano passado                                                              (declaração: Levar/Deduções)
+     · um extrato de consórcio NÃO contemplado (imóvel 5555/10)                                           (dívidas)
    ===================================================================== */
 'use strict';
 function mais(h, k) { const x = new Date(h + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); }
@@ -33,6 +36,13 @@ function b27(o) { let l = '27' + '00000000000' + (o.cod || '01') + '0105' + pad(
 function p26(nome, v) { return pad('26' + '00000000000' + '10' + '00000' + '11222333000181' + nome + '   ' + n13(v) + '0'.repeat(26) + '0' + 'T' + 'CONSULTAS FICTICIAS', 700); }
 function dec(exe, bens, pags) { return [pad('IRPF    ' + exe + (exe - 1) + '3300' + '0', 220)].concat(bens.map(b27), (pags || []).map((x) => p26(x[0], x[1]))).join('\r\n'); }
 
+/* o extrato do consórcio como o robô manda (uma ficha por cota) */
+function consorcio(h, o) {
+  const parcelas = []; for (let k = 1; k <= 3; k++) { const d = diaDoMes(h, 15, -k); parcelas.push({ parcela: o.pagas - k + 1, data_pagamento: d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4), valor: o.parcela }); }
+  return { id: 'consorcio-' + o.grupo + '-' + o.cota, subtipo: 'outro', loja: 'Porto Seguro Consórcio', data: diaDoMes(h, 15, -1), ficha: { consorcio: { grupo: o.grupo, cota: o.cota, bem: o.bem, tipo: o.tipo,
+    valor_credito: o.credito, prazo_meses: o.prazo, parcelas_pagas: o.pagas, parcelas_a_pagar: o.prazo - o.pagas, parcela_atual: o.parcela, total_pago: o.pagas * o.parcela, total_a_pagar: o.falta,
+    percentual_pago: Math.round(o.pagas / o.prazo * 1000) / 10, situacao: o.contemplada ? 'Contemplada' : 'Não contemplada', parcelas } } };
+}
 function pagamentos(h, id, valor, dia, conta, contaRobo, desc, meses) {
   const out = []; for (let k = 1; k <= (meses || 6); k++) { const d = diaDoMes(h, dia, -k); out.push({ id: id + '-p' + k, data: d, valor, grupo: 'OUTROS', sub: 'Outros', desc, fluxo: 'saida', origem: 'robo', conta, contaRobo, recorrenteId: id }); }
   return out;
@@ -67,6 +77,9 @@ function exemplo(h) {
     recibos: [
       { id: 'evid-ex-r1', tipo: 'comprovante', subtipo: 'recibo_exterior', loja: 'Serviço Exemplo de Música', remetente: 'recibos@exemplo.invalid', valor: 9.99, moeda: 'USD', data: mais(h, -4) },
       { id: 'evid-ex-r2', tipo: 'comprovante', subtipo: 'recibo_exterior', loja: '', remetente: 'alguem.exemplo@gmail.com', arquivo: 'recibo-ficticio-exemplo.pdf', valor: 41.5, moeda: 'BRL', data: mais(h, -6) }],
+    consorcios: [consorcio(h, { grupo: '001234', cota: '056', bem: 'Imóvel', tipo: 'imovel', credito: 300000, prazo: 200, pagas: 45, parcela: 1500, falta: 232500, contemplada: true }),
+      consorcio(h, { grupo: '7788', cota: '9', bem: 'Automóvel', tipo: 'auto', credito: 80000, prazo: 80, pagas: 20, parcela: 1100, falta: 66000, contemplada: false })],
+    dividaTotal: 232500 + 66000,
     dec: dec(exe, [
       { cod: '11', desc: 'APARTAMENTO EXEMPLO RUA FICTICIA 100', v1: 20000000, v2: 21000000, grupo: '01' },
       { cod: '12', desc: 'TERRENO EXEMPLO EM NOME DE BIA', v1: 5000000, v2: 5000000, grupo: '01' }], [['CLINICA EXEMPLO', 450000]]),
@@ -98,6 +111,8 @@ function smith(h) {
       gastos
     },
     recibos: [{ id: 'evid-sm-r1', tipo: 'comprovante', subtipo: 'recibo_exterior', loja: '', remetente: '', arquivo: 'invoice-ficticio.pdf', valor: 12, moeda: 'USD', data: mais(h, -2) }],
+    consorcios: [consorcio(h, { grupo: '5555', cota: '10', bem: 'Imóvel', tipo: 'imovel', credito: 200000, prazo: 150, pagas: 10, parcela: 1400, falta: 196000, contemplada: false })],
+    dividaTotal: 196000,
     dec: dec(exe, [
       { cod: '11', desc: 'CASA FICTICIA AVENIDA EXEMPLO 200', v1: 30000000, v2: 30000000, grupo: '01' },
       { cod: '01', desc: 'CARRO FICTICIO EM NOME DE TOM', v1: 4000000, v2: 3800000, grupo: '02' }], [['CLINICA FICTICIA', 120000]]),

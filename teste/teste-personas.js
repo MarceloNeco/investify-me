@@ -85,6 +85,21 @@ async function rodar(b, BASE, fam) {
   ok(semAno === !fam.temAnoPassado, '"Levar para o BudgetONE": ' + (fam.temAnoPassado ? 'a família tem o ano passado, sem o aviso' : 'a família não tem o ano passado, com o aviso'));
   await p.evaluate(() => fechar('assetModal'));
 
+  console.log('6) consórcio: o extrato vira dívida (grupo+cota), contemplado ou não');
+  const cs = await p.evaluate((fm) => { fm.consorcios.forEach((x) => Comprovantes.receber(x)); abrirApp('investify'); irPara('i-painel'); render();
+    const dv = Dividas.lista().filter((d) => d.tipo === 'consorcio'), card = [...document.querySelectorAll('.dv-linha')].map((x) => x.textContent.replace(/\s+/g, ' '));
+    const ex = dv.map((d) => ({ gc: d.grupo + '/' + d.cota, saldo: Dividas.estado(d).saldo, fonte: (d.historico || []).slice(-1)[0].fonte, cont: d.contemplada }));
+    Dividas.doExtrato(); const n2 = Dividas.lista().filter((d) => d.tipo === 'consorcio').length;
+    return { n: dv.length, n2, total: Dividas.total(), ex, card }; }, fam);
+  ok(cs.n === fam.consorcios.length && cs.n2 === cs.n, 'uma dívida por cota do extrato, sem repetir ao sincronizar de novo: ' + JSON.stringify(cs.ex));
+  ok(Math.abs(cs.total - fam.dividaTotal) < 0.01 && cs.ex.every((x) => x.fonte === 'extrato'), 'contemplado e não contemplado somam na dívida (' + cs.total + ' = ' + fam.dividaTotal + '), fonte "extrato"');
+  ok(cs.card.some((t) => /não contemplada/.test(t)) && (fam.nome !== 'Família Exemplo' || cs.card.some((t) => /· contemplada/.test(t))), 'a etiqueta "contemplada"/"não contemplada" aparece só como informação no Painel');
+  if (fam.nome === 'Família Exemplo') {
+    const dd = await p.evaluate((fm) => { const d = IrpfDec.paraApp(IrpfDec.ler(fm.dec)); d.itensBens.push({ grupo: '01', codigo: '99', desc: 'CONSORCIO PORTO GRUPO 1234 COTA 56', antes: 0, depois: 60000, saldoDevedor: 250000, grupoConsorcio: '1234', cota: '56' });
+      const l = DeclEscolhas.dividas(d), x = l.find((y) => y.grupo === '1234'); return x ? { selo: x.selo, ja: !!x.ja } : null; }, fam);
+    ok(dd && dd.ja && dd.selo === 'pula', 'a declaração com a mesma cota (1234/56, sem zeros) acha a dívida do extrato e PULA (o extrato é mais novo): ' + JSON.stringify(dd));
+  }
+
   console.log('5) recibos');
   const rc = await p.evaluate((fm) => { fm.recibos.forEach((x) => Comprovantes.receber(x)); return ReciboExterior.lista().map((x) => x.servico); }, fam);
   ok(rc.length === fam.recibos.length && rc.every((n) => n && String(n).trim()), 'todo recibo tem nome: ' + JSON.stringify(rc));

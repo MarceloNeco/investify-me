@@ -315,7 +315,7 @@
           tipo: cons ? 'consorcio' : 'financiamento', valor: b.saldoDevedor, bemI: i, grupo: b.grupoConsorcio || '', cota: b.cota || '' });
       });
       return out.map(function (x, n) {
-        var ja = existentes.find(function (e) { return (x.grupo && x.cota && e.grupo === x.grupo && e.cota === x.cota) || N(e.nome) === N(x.nome); }) || null;
+        var ja = (x.grupo && x.cota && window.Dividas && Dividas.porCota ? Dividas.porCota(x.grupo, x.cota) : null) || existentes.find(function (e) { return (x.grupo && x.cota && e.grupo === x.grupo && e.cota === x.cota) || N(e.nome) === N(x.nome); }) || null;   /* 1.5.1: a mesma chave do extrato */
         x.n = n; x.ja = ja; x.selo = !ja ? 'novo' : ja.atualizadoEm && ja.atualizadoEm > fim ? 'pula' : 'atualiza';
         x.motivo = x.selo === 'pula' ? tr('o app tem um valor mais novo (', 'the app has a newer value (', 'la app tiene un valor más nuevo (') + dataBr(ja.atualizadoEm) + ')' : '';
         x.marcado = x.selo !== 'pula'; x.seguro = ja && ja.seguro || '';
