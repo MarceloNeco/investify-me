@@ -67,6 +67,8 @@ Ver `PERGUNTAS.md` #13 e #14.
 ## 9. Histórico
 | Data | Versão | O que mudou na regra | Quem pediu |
 |---|---|---|---|
+| 29/Nov/2026 | 3.151 | Ajuste: "Outro" também pergunta o banco (o "Debito" do robô sem pista guarda a Conta); o formulário usa o meio deduzido (`Banco.meioDe`) para o que chega do robô depois de abrir; a linha só mostra o meio quando ele é conhecido | suíte da 3.151 |
+| 29/Nov/2026 | 3.151 | RN-13 e RN-14 feitas: `FORMAS_PGTO` com a lista nova (PT/EN/ES), `Banco.meioDe(g)` (o "Debito" do robô pela descrição; "Débito em conta" e as origens antigas também), migração uma vez (`config.meios3151`), filtro e linha pelo código com a conta à parte. Teste `teste-3151-como-pagou.js`. | dono, pelo chat principal |
 | 29/Nov/2026 | 3.151 | Resposta do dono à #13: a lista nova de "Como pagou" (sem "Conta corrente"; banco na coluna "Conta"; antigos migram pelo código) | dono, pelo chat principal |
 | 29/Nov/2026 | 3.149 | Resposta do dono: os períodos prontos numa linha em cima da tabela; o resto dos filtros no cabeçalho das colunas (RN-9 vira 🟢). A lista de "Como pagou" (RN-13) volta para o dono: "Conta corrente" não é meio (Pix e débito automático também saem da conta corrente) — nova proposta virá pelo chat principal | dono, pelo chat principal |
 | 29/Nov/2026 | 3.149 | RN-17 ampliada (robô × robô: genérico de boleto × com recebedor) e feita como correção; RN-18 (possíveis repetidos) e RN-19 (o banco apagou) — caso Condomínio em dobro | dono, pelo chat principal |

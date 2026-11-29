@@ -53,8 +53,8 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos: [], posicoes: [{ id
     const bts = await p.evaluate(() => [...document.querySelectorAll('.cd-acoes button')].map((x) => x.textContent.trim()));
     await p.click('[data-acao="cd-abrir"]');
     const jan = await p.evaluate(() => [...document.querySelectorAll('#genBody button')].map((x) => x.textContent.trim()));
-    ok(bts.length === 2 && /Carregar documento/.test(bts[0]) && /Imóveis, carro e outros bens/.test(bts[1]) && jan.some((x) => /Colar texto/.test(x)) && jan.some((x) => /Foto ou print/.test(x)), 'o topo da Carteira: "📎 Carregar documento" (com 📋 Colar texto e 📷 Foto ou print dentro) e "🏠 Imóveis…"');
-    await p.click('#genBody [data-acao="cd-colar"]'); await p.waitForSelector('#ptTexto');
+    ok(bts.length === 3 && /Carregar arquivos e fotos/.test(bts[0]) && /Imóveis, carro e outros bens/.test(bts[2]) && jan.some((x) => /Colar/.test(x)) && jan.some((x) => /Tirar foto/.test(x)), 'o topo da Carteira (3.151): "📎 Carregar arquivos e fotos" (com 📋 Colar e 📷 Tirar foto dentro) e "🏠 Imóveis…"');
+    await p.evaluate(() => { fechar('genModal'); MoneyModulos.acao('pt-colar', document.body); }); await p.waitForSelector('#ptTexto');   /* o colar de texto das posições continua (o 📋 Colar novo lê a área de transferência) */
     await p.fill('#ptTexto', TAB_US);
     await p.click('[data-acao="pt-ler"]'); await p.waitForTimeout(150);
     ok(await p.evaluate(() => document.getElementById('ptInst').value === 'Avenue' && /Achei 3 posição/.test(document.getElementById('genBody').textContent)), 'pergunta a corretora uma vez, já com o palpite "Avenue"');

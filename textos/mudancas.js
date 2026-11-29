@@ -1,11 +1,20 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.150.2 · 29/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.151 · 29/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.151', d:'2026-11-29', t:'Um botão só para carregar, Como pagou novo e filtros no computador', itens:[
+    '📎 Um botão só, "Carregar arquivos e fotos", igual no BudgetONE, no InvestifyONE e no FiscalONE. Escolha arquivos, tire uma foto, cole (Ctrl+V no computador) ou arraste: o app diz o que parece ser (nota, boleto, extrato, declaração, apólice…) e leva ao lugar certo. O "?" ao lado explica em uma frase.',
+    '🙋 Se ainda não houver leitor para um tipo de documento, o app diz isso com clareza, mostra o arquivo e não grava nem apaga nada.',
+    '💳 "Como pagou" com a lista nova: Cartão de crédito, Cartão de débito (na maquininha), Pix, Transferência, Boleto, Boleto agendado, Débito automático, Tarifa do banco, Resgate/aplicação, Dinheiro, Vale e Outro. O banco aparece à parte, na Conta. Os lançamentos antigos já foram arrumados.',
+    '🔎 Lançamentos no computador: os filtros ficam no título das colunas (Data de/até e ↑↓, Categoria, Valor ↑↓), com a coluna Conta, e uma busca que acha tudo, até o valor ("150" acha R$ 150,00). Quem pagou, Como pagou e Marcados ficam em menus compactos. No celular, tudo como antes.',
+    '📥 O 📥 ganhou busca (texto ou valor), a ordem "mais novos" ou "mais antigos" primeiro e, no computador, uma janela larga. O mesmo documento que chega duas vezes vira um item só ("chegou 2 vezes").',
+    '🙂 No tema claro, o AssistONE continua com a bolinha escura, e o rosto fica bem visível.',
+    '👉 O "Me mostra" do AssistONE leva ao botão certo da tela em que você está.'
+  ]},
   {v:'3.150.2', d:'2026-11-29', t:'Declarações antigas só no histórico, e o PDF igual ao arquivo', itens:[
     '📄 Carregar uma declaração mais antiga que a última já salva (ex.: as de 2024 e 2025 depois da de 2026) não muda mais nada: ela entra só no histórico, com o aviso na tela. E a mesma declaração não fica repetida em Declarações.',
     '🧾 O PDF da declaração agora traz o mesmo que o arquivo do programa da Receita: o saldo devedor e o grupo e a cota do consórcio (que viram dívida para conferir), a matrícula, o IPTU e o RENAVAM (que evitam bem repetido).'

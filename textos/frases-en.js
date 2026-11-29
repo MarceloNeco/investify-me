@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.150.2 · 29/Nov/2026
+   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.151 · 29/Nov/2026
    ---------------------------------------------------------------------
    Saiu do index.html na 3.48 (arrumação interna). Cada versão nova acrescenta aqui, no topo, o título e os itens
    das MUDANCAS em inglês e as frases novas da tela. Carregado ANTES do código do app (é uma const global).
@@ -56,6 +56,15 @@ const FRASES_EN = {
   'minutos':'minutes',
   'hora':'hour',
   'horas':'hours',
+  /* 3.151 */
+  '🙂 No tema claro, o AssistONE continua com a bolinha escura, e o rosto fica bem visível.':'🙂 In the light theme, AssistONE keeps its dark bubble, so its face stays easy to see.',
+  '👉 O "Me mostra" do AssistONE leva ao botão certo da tela em que você está.':'👉 AssistONE\'s "Show me" takes you to the right button on the screen you\'re on.',
+  'Um botão só para carregar, Como pagou novo e filtros no computador':'One upload button, new "How paid" and filters on the computer',
+  '📎 Um botão só, "Carregar arquivos e fotos", igual no BudgetONE, no InvestifyONE e no FiscalONE. Escolha arquivos, tire uma foto, cole (Ctrl+V no computador) ou arraste: o app diz o que parece ser (nota, boleto, extrato, declaração, apólice…) e leva ao lugar certo. O "?" ao lado explica em uma frase.':'📎 One button, "Upload files and photos", the same in BudgetONE, InvestifyONE and FiscalONE. Choose files, take a photo, paste (Ctrl+V on a computer) or drag: the app says what it looks like (invoice, bank slip, statement, tax return, insurance policy…) and takes it to the right place. The "?" next to it explains in one sentence.',
+  '🙋 Se ainda não houver leitor para um tipo de documento, o app diz isso com clareza, mostra o arquivo e não grava nem apaga nada.':'🙋 If there is no reader yet for a kind of document, the app says so clearly, shows the file and does not save or delete anything.',
+  '💳 "Como pagou" com a lista nova: Cartão de crédito, Cartão de débito (na maquininha), Pix, Transferência, Boleto, Boleto agendado, Débito automático, Tarifa do banco, Resgate/aplicação, Dinheiro, Vale e Outro. O banco aparece à parte, na Conta. Os lançamentos antigos já foram arrumados.':'💳 "How paid" with the new list: Credit card, Debit card (card machine), Pix, Transfer, Bank slip, Scheduled bank slip, Direct debit, Bank fee, Redemption/investment, Cash, Voucher and Other. The bank shows separately, under Account. Older entries have already been sorted out.',
+  '🔎 Lançamentos no computador: os filtros ficam no título das colunas (Data de/até e ↑↓, Categoria, Valor ↑↓), com a coluna Conta, e uma busca que acha tudo, até o valor ("150" acha R$ 150,00). Quem pagou, Como pagou e Marcados ficam em menus compactos. No celular, tudo como antes.':'🔎 Entries on a computer: filters sit in the column titles (Date from/to and ↑↓, Category, Amount ↑↓), with the Account column, and a search that finds everything, even the amount ("150" finds R$ 150.00). Who paid, How paid and Flagged are in compact menus. On a phone, everything as before.',
+  '📥 O 📥 ganhou busca (texto ou valor), a ordem "mais novos" ou "mais antigos" primeiro e, no computador, uma janela larga. O mesmo documento que chega duas vezes vira um item só ("chegou 2 vezes").':'📥 The 📥 now has search (text or amount), "newest" or "oldest" first and, on a computer, a wide window. The same document arriving twice becomes one item ("arrived 2 times").',
   /* 3.150.2 */
   'Declarações antigas só no histórico, e o PDF igual ao arquivo':'Older returns only in the history, and the PDF like the file',
   '📄 Carregar uma declaração mais antiga que a última já salva (ex.: as de 2024 e 2025 depois da de 2026) não muda mais nada: ela entra só no histórico, com o aviso na tela. E a mesma declaração não fica repetida em Declarações.':'📄 Loading a return older than the last one saved (e.g. 2024 and 2025 after 2026) no longer changes anything: it only goes into the history, with a notice on screen. And the same return is no longer repeated in Returns.',

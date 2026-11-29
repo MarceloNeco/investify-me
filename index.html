@@ -16,8 +16,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoneyTRIO">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=3.150">
-<link rel="stylesheet" href="assistone/assistone-visual.css?v=1.2.1">
+<link rel="stylesheet" href="estilo.css?v=3.151">
+<link rel="stylesheet" href="assistone/assistone-visual.css?v=1.2.3">
 </head>
 <body>
 
@@ -685,8 +685,8 @@ const I18n = {
 const t = (k, v) => I18n.t(k, v);
 
 </script>
-<script src="textos/frases-en.js?v=3.150.2"></script>
-<script src="textos/frases-es.js?v=3.150.2"></script>
+<script src="textos/frases-en.js?v=3.151"></script>
+<script src="textos/frases-es.js?v=3.151"></script>
 <script>
 /* =========================================================
    MoneyTRIO — o resto da tradução
@@ -1698,6 +1698,12 @@ const Store = {
       st.gastos.forEach(g => {
         if(!g.formaId && g.forma) g.formaId = Banco.formaDoTextoAntigo(g.forma);
       });
+    }
+    /* 3.151 (dono, #13): a lista nova de "Como pagou" — cada lançamento ganha o código pelo texto e pela descrição (Banco.meioDe), uma
+       vez; o texto antigo fica em g.forma. "Débito em conta" e o "Debito" do robô deixam de existir como meio. */
+    if(!st.config.meios3151 && typeof Banco !== 'undefined' && Banco.meioDe){
+      st.config.meios3151 = true;
+      st.gastos.forEach(g => { const m = Banco.meioDe(g); if(m) g.formaId = m; });
     }
     /* v3.10 — "Salário Zeca (liquido)" era categoria. Salário é UMA
        categoria só: "Salário". Quem recebeu vai para o campo Quem, e
@@ -3494,18 +3500,22 @@ const BANDEIRAS = [
 /* ---------------------------------------------------------
    Formas de pagamento — quais pedem banco, quais pedem cartão
    --------------------------------------------------------- */
-const FORMAS_PGTO = [
-  {id:'pix',      nome:{pt:'Pix',              en:'Pix'},            ico:'⚡',  pede:'banco'},
-  {id:'credito',  nome:{pt:'Cartão de crédito',en:'Credit card'},    ico:'💳',  pede:'cartao'},
-  {id:'debito',   nome:{pt:'Cartão de débito', en:'Debit card'},     ico:'🏧',  pede:'cartao'},
-  {id:'boleto',   nome:{pt:'Boleto',           en:'Bank slip'},      ico:'🧾',  pede:'banco'},
-  {id:'transf',   nome:{pt:'Transferência',    en:'Transfer'},       ico:'↔️',  pede:'banco'},
-  {id:'debaut',   nome:{pt:'Débito automático',en:'Direct debit'},   ico:'🔁',  pede:'banco'},
-  {id:'debconta', nome:{pt:'Débito em conta',  en:'Account debit'},  ico:'🏦',  pede:'banco'},   /* 3.65: Pix, boleto, encargos tirados da conta */
-  {id:'especie',  nome:{pt:'Espécie',          en:'Cash'},           ico:'💵',  pede:''},
-  {id:'vale',     nome:{pt:'Vale / benefício', en:'Meal voucher'},   ico:'🎟️', pede:''},
-  {id:'outra',    nome:{pt:'Outra',            en:'Other'},          ico:'•',   pede:''}
+const FORMAS_PGTO = [   /* 3.151 (dono, #13): a lista nova de "Como pagou"; o banco fica à parte (coluna Conta). Não existe "Conta corrente" como meio. */
+  {id:'credito',  nome:{pt:'Cartão de crédito', en:'Credit card',             es:'Tarjeta de crédito'},          ico:'💳',  pede:'cartao'},
+  {id:'debito',   nome:{pt:'Cartão de débito (na maquininha)', en:'Debit card (card machine)', es:'Tarjeta de débito (en el datáfono)'}, ico:'🏧', pede:'cartao'},
+  {id:'pix',      nome:{pt:'Pix',               en:'Pix',                     es:'Pix'},                         ico:'⚡',  pede:'banco'},
+  {id:'transf',   nome:{pt:'Transferência (TED/DOC)', en:'Transfer (TED/DOC)', es:'Transferencia (TED/DOC)'},    ico:'↔️',  pede:'banco'},
+  {id:'boleto',   nome:{pt:'Boleto',            en:'Bank slip',               es:'Boleto'},                      ico:'🧾',  pede:'banco'},
+  {id:'boletoag', nome:{pt:'Boleto agendado',   en:'Scheduled bank slip',     es:'Boleto programado'},           ico:'🗓️',  pede:'banco'},
+  {id:'debaut',   nome:{pt:'Débito automático', en:'Direct debit',            es:'Domiciliación'},               ico:'🔁',  pede:'banco'},
+  {id:'tarifa',   nome:{pt:'Tarifa do banco',   en:'Bank fee',                es:'Comisión del banco'},          ico:'🏦',  pede:'banco'},
+  {id:'resgate',  nome:{pt:'Resgate/aplicação', en:'Redemption/investment',   es:'Rescate/inversión'},           ico:'📈',  pede:'banco'},
+  {id:'especie',  nome:{pt:'Dinheiro',          en:'Cash',                    es:'Efectivo'},                    ico:'💵',  pede:''},
+  {id:'vale',     nome:{pt:'Vale',              en:'Voucher',                 es:'Vale'},                        ico:'🎟️', pede:''},
+  {id:'outra',    nome:{pt:'Outro',             en:'Other',                   es:'Otro'},                        ico:'•',   pede:'banco'}   /* o "Debito" do robô sem pista continua com o banco (a Conta) */
 ];
+/* 3.151: o nome do meio no idioma de quem olha */
+function nomeForma(id){ const f = FORMA_POR_ID[id]; return f ? (f.nome[I18n.atual] || f.nome.pt) : ''; }
 
 const FORMA_POR_ID = {};
 FORMAS_PGTO.forEach(f => FORMA_POR_ID[f.id] = f);
@@ -3807,6 +3817,31 @@ const Banco = {
       'ticket restaurante':'vale', 'vale alimentacao':'vale', 'vale refeicao':'vale', 'vale':'vale'
     };
     return mapa[s] || '';
+  },
+  /* 3.151 (dono, #13; ficha lancamentos RN-13/RN-14): o código do meio de um lançamento. O que já tem um código da lista nova fica;
+     o resto sai do texto antigo e da descrição. O "Debito" do robô quer dizer "saiu da conta corrente" (RN-8), então ele NÃO é
+     cartão de débito: o meio sai da descrição (Pix, TED, boleto, débito automático, tarifa, resgate, saque), e a compra no débito
+     ("COMPRA CARTAO DEB"…) é Cartão de débito. O texto original continua em g.forma (o robô e o espelho usam). */
+  meioDe(g){
+    if(!g) return '';
+    if(g.formaId && FORMA_POR_ID[g.formaId] && !(g.formaId === 'debito' && /^debito$/i.test(String(g.forma || '').trim()) && !g.cartaoId)) return g.formaId;
+    const t = String(g.forma || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    const d = ' ' + String((g.descRobo || '') + ' ' + (g.desc || '')).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ') + ' ';
+    if(g.cartaoId || /^(credito|cred|cartao de credito)$/.test(t)) return t === 'debito' ? 'debito' : 'credito';
+    const ant = this.formaDoTextoAntigo(t);
+    if(ant && ant !== 'debito') return ant;
+    if(/^(dinheiro|especie)$/.test(t)) return 'especie';
+    /* "Debito", "Débito em conta" e as origens antigas ("manual (canhoto)"…): pela descrição */
+    if(/\bPIX\b/.test(d)) return 'pix';
+    if(/D[EÉ]B(ITO)?\.? ?AUT|DEBITO AUTOMATICO|\bDA \b/.test(d)) return 'debaut';
+    if(/\b(TED|DOC|TEF)\b|TRANSF/.test(d)) return 'transf';
+    if(/AGENDAD/.test(d) && /BOLETO|TITULO|PAG TIT/.test(d)) return 'boletoag';
+    if(/BOLETO|PAG(TO)? ?TIT|PAGAMENTO DE TITULO|COBRANCA/.test(d)) return 'boleto';
+    if(/TARIFA|\bTAR\b|CESTA|\bIOF\b|JUROS|ENCARGO|MENSALIDADE PACOTE|ANUIDADE/.test(d)) return 'tarifa';
+    if(/RESGATE|APLICA[CÇ]|\bAPLIC\b|\bCDB\b|POUPANCA/.test(d)) return 'resgate';
+    if(/SAQUE/.test(d)) return 'especie';
+    if(/COMPRA.{0,20}(DEB|CARTAO)|CARTAO DEB|DEB (VISA|MASTER|ELO)|ELO DEB|MAESTRO|VISA ELECTRON/.test(d) || /cartao de debito/.test(t)) return 'debito';
+    return t || g.formaId ? 'outra' : '';
   }
 };
 
@@ -7728,7 +7763,7 @@ const Importador = {
 };
 
 </script>
-<script src="textos/mudancas.js?v=3.150.2"></script>
+<script src="textos/mudancas.js?v=3.151"></script>
 <script>
 /* =========================================================
    MoneyTrio — versão e histórico de mudanças
@@ -7938,7 +7973,7 @@ const Gasto = {
       if(f.grupos && f.grupos.length && f.grupos.indexOf(g.grupo) < 0) return false;
       if(f.subs   && f.subs.length   && f.subs.indexOf(g.sub) < 0) return false;
       if(f.quem   && f.quem.length   && f.quem.indexOf(g.quem) < 0) return false;
-      if(f.formas && f.formas.length && f.formas.indexOf(g.forma) < 0) return false;
+      if(f.formas && f.formas.length && f.formas.indexOf(Banco.meioDe(g)) < 0) return false;   /* 3.151: pelo código do meio */
       if(f.fluxo  && g.fluxo !== f.fluxo) return false;
       if(f.irpf   && !g.irpf) return false;
       if(f.favoritos && !g.favorito) return false;
@@ -7946,8 +7981,11 @@ const Gasto = {
       if(f.aconfirmar  && !(window.Origem && Origem.status(g) === 'confirmar')) return false;     /* 3.65 */
       if(f.aidentificar && !(window.Origem && Origem.status(g) === 'identificar')) return false;
       if(f.busca){
+        /* 3.151 (ficha lancamentos RN-10): também como pagou, a conta e o valor ("150" acha R$ 150,00; "150,5" acha R$ 150,50) */
+        const v = Math.abs(Number(g.valor) || 0), vTxt = v.toFixed(2).replace('.', ',');
         const alvo = (g.desc + ' ' + g.sub + ' ' + g.grupo + (window.Apelido ? ' ' + Apelido.de(g) : '') +
-          ' ' + [g.quem, quemVer(g.quem), g.paraQuem, quemVer(g.paraQuem)].filter(Boolean).join(' ')).toLowerCase();   /* 3.68: o apelido e o nome original; o quem pelo código e pelo nome */
+          ' ' + [g.quem, quemVer(g.quem), g.paraQuem, quemVer(g.paraQuem), nomeForma(Banco.meioDe(g)), g.conta].filter(Boolean).join(' ') +
+          ' ' + vTxt + ' ' + v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})).toLowerCase();   /* 3.68: o apelido e o nome original; o quem pelo código e pelo nome */
         if(alvo.indexOf(f.busca.toLowerCase()) < 0) return false;
       }
       return true;
@@ -8132,8 +8170,9 @@ const Gasto = {
 
   /* ---------- quem é quem ---------- */
   pessoas(){ return this.porChave(this.todos(), 'quem').filter(x => x.chave && x.chave !== '—'); },
-  formas(){  return this.porChave(this.todos().filter(g => g.fluxo === 'saida'), 'forma')
-                        .filter(x => x.chave && x.chave !== '—'); },
+  /* 3.151: pelo código do meio (a lista nova), não pelo texto cru */
+  formas(){  const c = {}; this.todos().forEach(g => { const m = Banco.meioDe(g); if(m) c[m] = (c[m] || 0) + 1; });
+             return FORMAS_PGTO.filter(f => c[f.id]).map(f => ({chave: f.id, n: c[f.id]})); },
 
   /* subcategorias que existem, por grupo — alimenta os campos de cadastro */
   arvore(){
@@ -10248,7 +10287,7 @@ const B_VAZIO = {
                p:'Cada compra, conta ou recebimento vira uma linha nesta lista. Comece por uma foto, pela planilha ou na mão.'},
   'b-custos': {h:'Contas fixas', ico:'📌', t:'Nenhum custo fixo ainda',
                p:'Aluguel, luz, internet, escola: o que se repete todo mês entra aqui e vira aviso antes de vencer.',
-               acoes:[['rec-novo','📌 Novo compromisso',true],['rec-importar','⬆ Importar compromissos'],['cdl-contrato','📄 Compromisso de um contrato (PDF)'],['b-escanear','📷 Ler comprovante'],['b-novo','+ Novo lançamento']]},
+               acoes:[['rec-novo','📌 Novo compromisso',true],['rec-importar','⬆ Importar compromissos'],['cdl-contrato','📄 Compromisso de um contrato (PDF)'],['cd-abrir','📎 Carregar arquivos e fotos'],['b-novo','+ Novo lançamento']]},
   'b-fluxo':  {h:'Fluxo',       ico:'📈', t:'O fluxo aparece com o primeiro lançamento',
                p:'Entradas e saídas mês a mês, e quanto sobra. Precisa de pelo menos um gasto ou uma renda.'},
   'b-renda':  {h:'Renda',       ico:'💰', t:'Cadastre o que entra',
@@ -10258,10 +10297,10 @@ const B_VAZIO = {
                p:'Com alguns meses de lançamentos o app projeta os próximos. Comece por uma foto, pela planilha ou na mão.'}
 };
 /* 3.138: os lugares do mapa do AssistONE ("Me mostra onde fica", assistone-mapa.json) nas telas vazias */
-const AJUDA_ACAO = {'b-lanc': {'b-novo':'lanc-novo', 'b-escanear':'ler-comprovante', 'b-importar':'importar-extrato'}, 'b-custos': {'rec-novo':'conta-fixa-nova'},
+const AJUDA_ACAO = {'b-lanc': {'b-novo':'lanc-novo', 'cd-abrir':'ler-comprovante', 'cd-abrir-caixa':'importar-extrato'}, 'b-custos': {'rec-novo':'conta-fixa-nova'},
   'b-renda': {'sal-cad-novo':'renda-salario', 'renda-nova':'renda-nova'}};   /* só na tela do lugar: as outras telas ficam na página, escondidas */
 const AJUDA_TELA = {'b-fluxo':'fluxo', 'b-futuro':'projecao'};
-const B_VAZIO_ACOES = [['b-escanear','📷 Ler comprovante',true],['wz-abrir','✨ Começar pelo básico'],['b-importar','📄 Importar arquivo'],['b-novo','+ Novo lançamento']];
+const B_VAZIO_ACOES = [['cd-abrir','📎 Carregar arquivos e fotos',true],['wz-abrir','✨ Começar pelo básico'],['b-novo','+ Novo lançamento']];   /* 3.151: um botão só para carregar */
 function bVazio(tela){
   const v = B_VAZIO[tela || viewAtual] || B_VAZIO['b-painel'];
   return '<div class="card-head"><h1' + (AJUDA_TELA[tela || viewAtual] ? ' data-ajuda="' + AJUDA_TELA[tela || viewAtual] + '"' : '') + '>' + v.h + '</h1></div>' +
@@ -10270,7 +10309,7 @@ function bVazio(tela){
       '<h3>' + v.t + '</h3>' +
       '<p>' + v.p + '</p>' +
       '<div class="f-actions vazio-acoes">' +
-        (v.acoes || B_VAZIO_ACOES).map(a => '<button class="btn' + (a[2] ? ' primary' : '') + '" data-acao="' + a[0] + '"' + ((AJUDA_ACAO[tela || viewAtual] || {})[a[0]] ? ' data-ajuda="' + AJUDA_ACAO[tela || viewAtual][a[0]] + '"' : '') + '>' + a[1] + '</button>').join('') +
+        (v.acoes || B_VAZIO_ACOES).map(a => a[0] === 'cd-abrir' && window.CarregarDoc && (AJUDA_ACAO[tela || viewAtual] || {})['cd-abrir'] ? CarregarDoc.botao(a[2] ? 'primary' : '', (AJUDA_ACAO[tela || viewAtual] || {})['cd-abrir'], (AJUDA_ACAO[tela || viewAtual] || {})['cd-abrir-caixa']) : '<button class="btn' + (a[2] ? ' primary' : '') + '" data-acao="' + a[0] + '"' + ((AJUDA_ACAO[tela || viewAtual] || {})[a[0]] ? ' data-ajuda="' + AJUDA_ACAO[tela || viewAtual][a[0]] + '"' : '') + '>' + a[1] + '</button>').join('') +
       '</div>' +
     '</div></div>';
 }
@@ -10300,19 +10339,23 @@ function viewBLanc(){
   const todos = Gasto.todos();
   if(!todos.length) return bVazio('b-lanc');
 
-  const lista = bLista().sort((a,b) => (b.data || '').localeCompare(a.data || ''));
+  /* 3.151 (ficha lancamentos RN-9): a ordem escolhida nas setas da Data e do Valor (padrão: mais novo primeiro) */
+  const ord = bFiltro.ordem || 'data-desc';
+  const lista = bLista().sort((a,b) => ord === 'data-asc' ? (a.data || '').localeCompare(b.data || '') :
+    ord === 'valor-desc' ? (Number(b.valor) || 0) - (Number(a.valor) || 0) : ord === 'valor-asc' ? (Number(a.valor) || 0) - (Number(b.valor) || 0) :
+    (b.data || '').localeCompare(a.data || ''));
   const c = Gasto.caixa(lista);
+  const colunas = bColunas();
   const per = Gasto.periodo();
 
   let h = '<div class="card-head"><h1>Lançamentos</h1>' +
     '<div class="head-acoes">' +
-      '<button class="btn sm" data-acao="b-escanear" data-ajuda="ler-comprovante">📷 Escanear</button>' +
-      '<button class="btn sm" data-acao="b-importar" data-ajuda="importar-extrato">📄 Importar arquivo</button>' +
+      (window.CarregarDoc ? CarregarDoc.botao('', 'ler-comprovante', 'importar-extrato') : '') +   /* 3.151 (dono): um botão só para carregar (modulos/carregar-doc.js) */
       '<button class="btn primary sm" data-acao="b-novo" data-ajuda="lanc-novo">+ Novo</button>' +
     '</div></div>';
 
   h += (window.MoneyModulos ? MoneyModulos.html('lancamentos.topo', {}) : '');
-  h += barraFiltros();
+  h += barraFiltros({colunas: colunas});
 
   /* o que o recorte soma */
   h += '<div class="kpis kpis-4">' +
@@ -10331,8 +10374,8 @@ function viewBLanc(){
   if(bPagina >= totalPag) bPagina = 0;
   const pag = lista.slice(bPagina * B_POR_PAGINA, (bPagina + 1) * B_POR_PAGINA);
 
-  h += '<div class="card sem-pad"><table class="tbl tbl-lanc"><thead><tr>' +
-       '<th>Data</th><th>Categoria</th><th>Descrição</th><th class="num" data-principal>Valor</th></tr></thead><tbody>';
+  h += '<div class="card sem-pad"><table class="tbl tbl-lanc' + (colunas ? ' tbl-lanc-col' : '') + '"><thead><tr>' +
+       (colunas ? bCabecalhoColunas() : '<th>Data</th><th>Categoria</th><th>Descrição</th><th class="num" data-principal>Valor</th>') + '</tr></thead><tbody>';
   pag.forEach(g => {
     const G = GRUPOS[g.grupo] || {};
     const sinal = g.fluxo === 'entrada' ? 'up' : (g.fluxo === 'aplicacao' ? '' : 'down');
@@ -10350,9 +10393,10 @@ function viewBLanc(){
       '<td class="desc-cel"><span class="desc-txt" title="' + esc(g.desc || '') + '">' + esc(window.Apelido ? Apelido.texto(g) : (g.desc || '')) + '</span>' +
         (g.grupo === 'RENDA' && Transferencia.daRenda(g.id).length ? '<div class="t-sub tf-cinza">↪ ' + esc((I18n.atual === 'pt' ? 'passou para outra conta em ' : 'moved to another account on ') +
           Transferencia.daRenda(g.id).map(t => I18n.data(t.data) + (t.banco ? ' (' + t.banco + ')' : '')).join(', ') + (I18n.atual === 'pt' ? ' — transferência, não conta de novo' : ' — transfer, not counted again')) + '</div>' : '') +
-        (g.quem || g.paraQuem || g.forma ? '<div class="t-sub">' + esc([g.paraQuem && g.paraQuem !== g.quem ? (g.quem ? quemVer(g.quem) + ' → ' : '→ ') + quemVer(g.paraQuem) : quemVer(g.quem), g.forma].filter(Boolean).join(' · ')) +
+        (g.quem || g.paraQuem || g.forma || g.formaId || g.conta ? '<div class="t-sub">' + esc([g.paraQuem && g.paraQuem !== g.quem ? (g.quem ? quemVer(g.quem) + ' → ' : '→ ') + quemVer(g.paraQuem) : quemVer(g.quem), g.forma || g.formaId ? nomeForma(Banco.meioDe(g)) : '', colunas ? '' : g.conta].filter(Boolean).join(' · ')) +   /* 3.151: o nome do meio (lista nova) e a conta, à parte */
           (g.irpf ? ' · <span class="badge-irpf">IRPF</span>' : '') + '</div>' : '') +
         (window.MoneyModulos ? MoneyModulos.html('lancamento.linha', {g: g}) : '') + '</td>' +
+      (colunas ? '<td class="small lanc-conta">' + esc(g.conta || '—') + '</td>' : '') +   /* 3.151: a conta numa coluna, à parte do meio */
       '<td class="num ' + sinal + '">' + (g.fluxo === 'entrada' ? '+' : '') + fmt(g.valor) + Abat.marca(g) + '</td></tr>';
   });
   h += '</tbody></table></div>';
@@ -11302,8 +11346,8 @@ function abrirLancamento(id){
         '<select id="glForma">' +
         '<option value="">—</option>' +
         FORMAS_PGTO.map(f => '<option value="' + f.id + '"' +
-          (g && g.formaId === f.id ? ' selected' : '') + '>' + f.ico + ' ' +
-          esc(f.nome[I18n.atual !== 'pt' ? 'en' : 'pt']) + '</option>').join('') + '</select>') +
+          (g && Banco.meioDe(g) === f.id ? ' selected' : '') + '>' + f.ico + ' ' +
+          esc(nomeForma(f.id)) + '</option>').join('') + '</select>') +
     '</div>' +
     '<div id="glOnde">' + campoOndePagou(g) + '</div>' +
     '<div id="glFixo"></div>' +
@@ -11395,7 +11439,7 @@ function abrirLancamento(id){
 /* o campo que vem depois de "Como pagou": banco, cartão ou nada.
    Fica num bloco próprio para poder ser redesenhado sozinho. */
 function campoOndePagou(g){
-  const pede = ((FORMA_POR_ID[(g && g.formaId) || ''] || {}).pede) || '';
+  const pede = ((FORMA_POR_ID[(g && Banco.meioDe(g)) || ''] || {}).pede) || '';   /* 3.151: o que chega do robô depois de abrir ainda não tem formaId */
   const pt = I18n.atual === 'pt';
 
   if(pede === 'cartao'){
@@ -12207,6 +12251,52 @@ function bTemFiltro(){
             (bFiltro.periodo !== 'tudo' && bFiltro.periodo !== '12m'));
 }
 
+/* 3.151 (ficha lancamentos RN-9 a RN-12): no computador (≥ 1024 px), os filtros ficam no cabeçalho das colunas e numa linha compacta;
+   no celular, tudo como estava */
+function bColunas(){ return window.innerWidth >= 1024; }
+let bMenuAberto = '';
+function bMenu(id, rotulo, n, corpo){
+  return '<details class="bf-menu" data-bmenu="' + id + '"' + (bMenuAberto === id ? ' open' : '') + '><summary>' + esc(rotulo) + (n ? ' <b class="bf-n">' + n + '</b>' : '') + ' ▾</summary>' +
+    '<div class="bf-menu-corpo">' + corpo + '</div></details>';
+}
+function bSeta(chave, simbolo, titulo){
+  return '<button type="button" class="bf-seta' + (((bFiltro.ordem || 'data-desc') === chave) ? ' on' : '') + '" data-bord="' + chave + '" title="' + esc(titulo) + '" aria-label="' + esc(titulo) + '">' + simbolo + '</button>';
+}
+function bCabecalhoColunas(){
+  const T = (p, e, es) => I18n.tr(p, e, es), todos = Gasto.todos(), arv = Gasto.arvore();
+  const grupos = ORDEM_GRUPOS.filter(g => todos.some(x => x.grupo === g));
+  const subs = (bFiltro.grupos.length ? bFiltro.grupos : []).flatMap(g => (arv[g] || []).map(sb => ({g, s: sb})));
+  return '<th class="th-filtro">' + esc(T('Data', 'Date', 'Fecha')) + ' ' + bSeta('data-desc', '↓', T('Mais novo primeiro', 'Newest first', 'Más reciente primero')) + bSeta('data-asc', '↑', T('Mais antigo primeiro', 'Oldest first', 'Más antiguo primero')) +
+      bMenu('datas', T('de / até', 'from / to', 'desde / hasta'), (bFiltro.de ? 1 : 0) + (bFiltro.ate ? 1 : 0),
+        '<label>' + esc(t('ft.de')) + ' <input type="date" id="bDe" value="' + esc(bFiltro.de || '') + '"></label><label>' + esc(t('ft.ate')) + ' <input type="date" id="bAte" value="' + esc(bFiltro.ate || '') + '"></label>') + '</th>' +
+    '<th class="th-filtro">' + esc(T('Categoria', 'Category', 'Categoría')) + ' ' +
+      bMenu('grupos', T('grupo', 'group', 'grupo'), bFiltro.grupos.length, '<div class="chips">' + grupos.map(g => '<button class="chip click' + (bFiltro.grupos.indexOf(g) >= 0 ? ' on' : '') + '" data-bgrupo="' + g + '">' + GRUPOS[g].ico + ' ' + esc(GRUPOS[g].nome) + '</button>').join('') + '</div>') +
+      bMenu('subs', T('categoria', 'category', 'categoría'), bFiltro.subs.length, subs.length
+        ? '<div class="chips chips-rolagem">' + subs.map(({s: sb}) => '<button class="chip click' + (bFiltro.subs.indexOf(sb) >= 0 ? ' on' : '') + '" data-bsub="' + esc(sb) + '">' + esc(sb) + '</button>').join('') + '</div>'
+        : '<p class="tiny muted">' + esc(T('Escolha um ou mais grupos para ver as categorias deles.', 'Pick one or more groups to see their categories.', 'Elige uno o más grupos para ver sus categorías.')) + '</p>') + '</th>' +
+    '<th>' + esc(T('Descrição', 'Description', 'Descripción')) + '</th>' +
+    '<th>' + esc(T('Conta', 'Account', 'Cuenta')) + '</th>' +
+    '<th class="num th-filtro" data-principal>' + esc(T('Valor', 'Amount', 'Importe')) + ' ' + bSeta('valor-desc', '↓', T('Maior primeiro', 'Largest first', 'Mayor primero')) + bSeta('valor-asc', '↑', T('Menor primeiro', 'Smallest first', 'Menor primero')) + '</th>';
+}
+/* a linha compacta: a busca geral e os três filtros gerais (Quem, Como pagou, Marcados), cada um num menu */
+function bLinhaCompacta(){
+  const T = (p, e, es) => I18n.tr(p, e, es), pessoas = Gasto.pessoas(), formas = Gasto.formas();
+  const nMarc = ['favoritos', 'revisar', 'irpf', 'aconfirmar', 'aidentificar'].filter(k => bFiltro[k]).length;
+  return '<div class="bf-compacto">' +
+    '<input type="search" id="bBusca" placeholder="' + esc(T('Buscar em tudo: descrição, categoria, quem, como pagou, conta, valor…', 'Search everything: description, category, who, how paid, account, amount…', 'Buscar en todo: descripción, categoría, quién, cómo pagó, cuenta, importe…')) + '" value="' + esc(bFiltro.busca) + '">' +
+    bMenu('quem', T('Quem pagou', 'Who paid', 'Quién pagó'), bFiltro.quem.length, '<div class="chips">' + pessoas.map(p => '<button class="chip click' + (bFiltro.quem.indexOf(p.chave) >= 0 ? ' on' : '') + '" data-bquem="' + esc(p.chave) + '">' + esc(quemVer(p.chave)) + '</button>').join('') + '</div>') +
+    bMenu('formas', T('Como pagou', 'How paid', 'Cómo pagó'), bFiltro.formas.length, '<div class="chips">' + formas.map(f => '<button class="chip click' + (bFiltro.formas.indexOf(f.chave) >= 0 ? ' on' : '') + '" data-bforma="' + esc(f.chave) + '">' + ((FORMA_POR_ID[f.chave] || {}).ico || '') + ' ' + esc(nomeForma(f.chave)) + '</button>').join('') + '</div>') +
+    bMenu('marca', T('Marcados', 'Flagged', 'Marcados'), nMarc, '<div class="chips">' +
+      '<button class="chip click' + (bFiltro.favoritos ? ' on' : '') + '" data-bmarca="favoritos">★ ' + esc(T('Favoritos', 'Favourites', 'Favoritos')) + '</button>' +
+      '<button class="chip click' + (bFiltro.revisar ? ' on' : '') + '" data-bmarca="revisar">🚩 ' + esc(T('Para revisar', 'To review', 'Para revisar')) + '</button>' +
+      '<button class="chip click' + (bFiltro.irpf ? ' on' : '') + '" data-bmarca="irpf">🧾 IRPF</button>' +
+      '<button class="chip click' + (bFiltro.aconfirmar ? ' on' : '') + '" data-bmarca="aconfirmar">' + esc(T('A confirmar', 'To confirm', 'Por confirmar')) + '</button>' +
+      '<button class="chip click' + (bFiltro.aidentificar ? ' on' : '') + '" data-bmarca="aidentificar">' + esc(T('A identificar', 'To identify', 'Por identificar')) + '</button></div>') +
+    (bTemFiltro() ? '<button class="linkinho" data-acao="b-limpar-filtro">' + esc(T('limpar tudo', 'clear all', 'limpiar todo')) + '</button>' : '') +
+  '</div>';
+}
+document.addEventListener('toggle', ev => { const d = ev.target; if(d && d.dataset && d.dataset.bmenu){ if(d.open) bMenuAberto = d.dataset.bmenu; else if(bMenuAberto === d.dataset.bmenu) bMenuAberto = ''; } }, true);
+
 function barraFiltros(op){
   op = op || {};
   const todos = Gasto.todos();
@@ -12245,12 +12335,13 @@ function barraFiltros(op){
             esc(p.nome) + '</option>').join('') + '</select>'
         : '') +
     '</div>' +
-    '<button class="btn sm bf-mais" data-acao="b-filtros">' +
+    (op.colunas ? '' : '<button class="btn sm bf-mais" data-acao="b-filtros">' +
       (bFiltroAberto ? '▴ ' + t('ft.menosfiltros') : '▾ ' + t('ft.maisfiltros')) +
       (bFiltro.grupos.length + bFiltro.subs.length + bFiltro.quem.length + bFiltro.formas.length
         ? ' (' + (bFiltro.grupos.length + bFiltro.subs.length + bFiltro.quem.length + bFiltro.formas.length) + ')' : '') +
-    '</button>' +
+    '</button>') +
   '</div>';
+  if(op.colunas) return h + bLinhaCompacta() + '</div>';   /* 3.151: no computador, o resto dos filtros fica nas colunas da tabela */
 
   if(bFiltroAberto){
     h += '<div class="bf-corpo">';
@@ -12278,7 +12369,7 @@ function barraFiltros(op){
       h += '<div class="bf-bloco"><span class="bf-tit">Como pagou</span><div class="chips">' +
         formas.map(f => '<button class="chip click' + (bFiltro.formas.indexOf(f.chave) >= 0 ? ' on' : '') +
           '" data-bforma="' + esc(f.chave) + '">' +
-          ((FORMAS[f.chave] || {}).ico || '') + ' ' + esc(f.chave) + '</button>').join('') + '</div></div>';
+          ((FORMA_POR_ID[f.chave] || {}).ico || '') + ' ' + esc(nomeForma(f.chave)) + '</button>').join('') + '</div></div>';   /* 3.151 */
 
     h += '<div class="bf-bloco"><span class="bf-tit">' +
       (I18n.atual === 'pt' ? 'Marcados' : 'Flagged') + '</span><div class="chips">' +
@@ -13545,7 +13636,7 @@ function htmlCupom(r, i, n){
       (r.formaId || (r.pagamento && r.pagamento.fim)
         ? linhaEsc(de('Como foi pago', 'Paid with'),
             (r.formaId && FORMA_POR_ID[r.formaId]
-              ? FORMA_POR_ID[r.formaId].ico + ' ' + esc(FORMA_POR_ID[r.formaId].nome[L === 'en' ? 'en' : 'pt'])
+              ? FORMA_POR_ID[r.formaId].ico + ' ' + esc(nomeForma(r.formaId))
               : '<span class="muted">—</span>') +
             (r.cartaoId ? ' · ' + esc(Banco.rotuloCartao(r.cartaoId))
               : (r.pagamento && r.pagamento.fim ? ' · ••' + esc(r.pagamento.fim) +
@@ -22279,7 +22370,7 @@ function viewTPainel(){
          : '<p class="small muted" style="margin:0">' + (pt
             ? 'Importe o PDF da sua última declaração (o que o programa da Receita gera em "Imprimir → Declaração"). O app guarda o resumo, compara com o BudgetONE daquele ano e cria o acompanhamento da restituição.'
             : 'Import the PDF of your last return. The app keeps the summary and tracks the refund.') + '</p>' +
-           '<button class="btn primary sm" data-acao="tx-importar" style="margin-top:10px">📄 ' + (pt ? 'Importar declaração' : 'Import return') + '</button>') +
+           '<div style="margin-top:10px">' + (window.CarregarDoc ? CarregarDoc.botao('primary') : '') + '</div>') +
     '</div>';
   return h + avisoEstimativa();
 }
@@ -22472,7 +22563,7 @@ function viewTDeclaracoes(){
   const l = Tax.estado().declaracoes;
   let h = '<div class="card-head"><h1>' + (pt ? 'Declarações' : 'Tax returns') + '</h1>' +
     '<div class="f-actions" style="margin:0"><button class="btn sm" data-acao="tx-dec-manual">' + (pt ? 'Digitar' : 'Type in') + '</button>' +
-    '<button class="btn primary sm" data-acao="tx-importar" data-ajuda="declaracao-importar">📄 ' + (pt ? 'Importar PDF' : 'Import PDF') + '</button></div></div>' +
+    (window.CarregarDoc ? CarregarDoc.botao('primary', 'declaracao-importar') : '') + '</div></div>' +   /* 3.151: um botão só para carregar */
     '<input type="file" id="txArquivo" accept=".pdf,.dec,.DEC,image/*" multiple class="hidden">';
   if(!l.length){
     h += '<div class="card"><p class="small" style="margin-top:0">' + (pt
@@ -24031,8 +24122,7 @@ function viewTDocs(){
   const A = anoDocs();
   const anos = Array.from(new Set([Number(hojeISO().slice(0, 4)) - 1, Number(hojeISO().slice(0, 4)) - 2].concat(DocIR.anos()))).sort((x, y) => y - x).slice(0, 5);
   let h = '<div class="card-head"><h1>' + (pt ? 'Documentos do IR' : 'Tax documents') + '</h1>' +
-    '<div class="f-actions" style="margin:0"><button class="btn sm" data-acao="as-camera">📷 ' + (pt ? 'Ler comprovante' : 'Read receipt') + '</button>' +
-    '<button class="btn primary sm" data-acao="doc-ler" data-ajuda="documentos-ir">📎 ' + (pt ? 'Ler documentos' : 'Read documents') + '</button></div></div>' +
+    '<div class="f-actions" style="margin:0">' + (window.CarregarDoc ? CarregarDoc.botao('primary', 'documentos-ir') : '') + '</div></div>' +   /* 3.151: um botão só para carregar */
     '<input type="file" id="docArquivo" accept=".pdf,image/*" multiple class="hidden">' +
     '<div class="chips tx-anos">' + anos.map(a => '<button class="chip' + (a === A ? ' on' : '') + '" data-acao="doc-ano" data-ano="' + a + '">' +
       (pt ? 'Ano ' : 'Year ') + a + '</button>').join('') + '</div>';
@@ -26450,8 +26540,7 @@ function nomeDoAtivo(id){
 function viewMovimentos(){
   const movs = Mov.ordenados();
   let h = '<div class="card-head"><h1>Movimentações</h1><div class="spacer"></div>' +
-    '<button class="btn sm" data-acao="as-camera">📷 Ler comprovante</button>' +
-    '<button class="btn sm" data-acao="importar-extrato">📄 Importar extrato</button>' +
+    (window.CarregarDoc ? CarregarDoc.botao('') : '') +   /* 3.151: um botão só para carregar */
     '<button class="btn primary sm" data-acao="novo-mov">+ Novo lançamento</button></div>';
 
   if(!movs.length){
@@ -28401,6 +28490,10 @@ function renderInboxN(){
 /* 3.144 (desempenho): cada grupo do 📥 mostra os 50 primeiros itens e "Mostrar mais"; desenhar mais de mil de uma vez travava.
    inboxPartes separa os <li> de fora (os de dentro de um item ficam com ele); InboxMais guarda quantos cada grupo já mostra. */
 const INBOX_PASSO = 50, InboxMais = {}, InboxResto = {}, InboxAbertos = new Set();   /* 3.149: os grupos que a pessoa abriu (o resto fica fechado) */
+/* 3.151 (ficha inbox RN-9, RN-10): a busca no 📥 (texto ou valor) e a ordem (fica guardada no aparelho) */
+let InboxBusca = '';
+function inboxOrdem(){ try{ return localStorage.getItem('moneytrio.inboxOrdem') === 'antigos' ? 'antigos' : 'novos'; }catch(e){ return 'novos'; } }
+function inboxNorm(t){ return String(t || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' '); }
 document.addEventListener('toggle', ev => { const d = ev.target; if(!d || !d.matches || !d.matches('#genBody details.inb-grupo')) return; if(d.open) InboxAbertos.add(d.dataset.inbgrupo); else InboxAbertos.delete(d.dataset.inbgrupo); }, true);
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-inbir]'); if(!b) return;
@@ -28438,12 +28531,28 @@ document.addEventListener('click', ev => {
 
 function abrirInbox(){
   const pt = I18n.atual === 'pt';
-  const gs = inboxGrupos();
+  const gs0 = inboxGrupos();
+  /* 3.151: a ordem (os grupos já vêm do mais novo para o mais antigo) e a busca valem dentro de cada grupo; os grupos sem resultado somem */
+  const q = inboxNorm(InboxBusca).trim(), antigos = inboxOrdem() === 'antigos';
+  const total = gs0.reduce((t, g) => t + (g.id === 'declaracao' ? 0 : g.n), 0);
+  const gs = gs0.map(g => {
+    if(g.id === 'declaracao') return q && inboxNorm(g.html).indexOf(q) < 0 ? null : g;
+    let partes = inboxPartes(g.html);
+    if(antigos) partes = partes.slice().reverse();
+    if(q) partes = partes.filter(x => inboxNorm(x).indexOf(q) >= 0);
+    return partes.length ? Object.assign({}, g, {html: partes.join(''), n: q ? partes.length : g.n}) : null;
+  }).filter(Boolean);
+  const achados = gs.reduce((t, g) => t + (g.id === 'declaracao' ? 0 : g.n), 0);
   let h = window.MoneyModulos ? MoneyModulos.html('inbox.topo', {}) : '';   /* 3.87: "📋 Colar print" (modulos/print-colar.js) */
-  if(!gs.length){
+  if(gs0.length) h += '<div class="inb-ferramentas"><input type="search" id="inbBusca" placeholder="' + esc(I18n.tr('Buscar no 📥 (texto ou valor)', 'Search the 📥 (text or amount)', 'Buscar en el 📥 (texto o importe)')) + '" value="' + esc(InboxBusca) + '">' +
+    '<select id="inbOrdem" aria-label="' + esc(I18n.tr('Ordem', 'Order', 'Orden')) + '"><option value="novos"' + (antigos ? '' : ' selected') + '>' + esc(I18n.tr('Mais novos primeiro', 'Newest first', 'Más recientes primero')) + '</option>' +
+    '<option value="antigos"' + (antigos ? ' selected' : '') + '>' + esc(I18n.tr('Mais antigos primeiro', 'Oldest first', 'Más antiguos primero')) + '</option></select>' +
+    (q ? '<span class="small muted inb-contagem">' + esc(achados + I18n.tr(' de ', ' of ', ' de ') + total) + '</span>' : '') + '</div>';
+  if(q && !gs.length) h += '<p class="small muted">' + esc(I18n.tr('Nada no 📥 com "', 'Nothing in the 📥 with "', 'Nada en el 📥 con "') + InboxBusca + '".') + '</p>';
+  if(!gs0.length){
     h += '<p class="small muted">' + esc(pt ? 'Nada pendente. O que precisar de você (confirmar uma categoria, uma conta atrasada, um documento) aparece aqui.'
                                            : 'Nothing pending. Whatever needs you (confirm a category, an overdue bill, a document) shows up here.') + '</p>';
-  }else{
+  }else if(gs.length){
     /* 3.149 (dono: "o 📥 é uma lista gigante"): o índice dos grupos no topo (tocar leva ao grupo), os grupos FECHADOS (título e
        contagem; abre ao tocar) e a declaração do IR como cartão próprio, sempre à vista */
     const poucos = gs.reduce((t, g) => t + (g.id === 'declaracao' ? 0 : g.n), 0) <= 10;   /* com até 10 itens, tudo aberto; mais que isso, fechado */
@@ -28451,7 +28560,7 @@ function abrirInbox(){
       '<button type="button" class="chip inb-ir" data-inbir="' + g.id + '">' + g.ico + ' ' + esc(g.titulo) + ' <b>(' + g.n + ')</b></button>').join('') + '</nav>';
     h += gs.map(g => g.id === 'declaracao'
       ? '<div class="card inb-dec" data-inbgrupo="declaracao"><ul class="inb-lista">' + g.html + '</ul></div>'
-      : '<details class="inb-grupo" data-inbgrupo="' + g.id + '"' + (InboxAbertos.has(g.id) || poucos ? ' open' : '') + '><summary><span>' + g.ico + ' <b>' + esc(g.titulo) + '</b></span>' +
+      : '<details class="inb-grupo" data-inbgrupo="' + g.id + '"' + (InboxAbertos.has(g.id) || poucos || q ? ' open' : '') + '><summary><span>' + g.ico + ' <b>' + esc(g.titulo) + '</b></span>' +
       '<span class="inb-n">' + g.n + '</span></summary><p class="tiny muted inb-explica">' + esc(g.explica) + '</p><ul class="inb-lista">' + inboxListaHtml(g) + '</ul></details>').join('');
   }
   h += '<div class="f-actions" style="margin-top:12px">' +
@@ -28461,7 +28570,19 @@ function abrirInbox(){
   $('#genBody').innerHTML = Verter.html(h);
   abrir('genModal');
   $('#genBody').dataset.inbox = '1';
+  if(window.innerWidth >= 1024) $('#genModal').classList.add('larga');   /* 3.151 (ficha inbox RN-8): no computador, a janela larga */
 }
+/* 3.151: a busca e a ordem do 📥 */
+document.addEventListener('input', ev => {
+  if(!ev.target || ev.target.id !== 'inbBusca') return;
+  InboxBusca = ev.target.value; const pos = ev.target.selectionStart;
+  abrirInbox(); const n = document.getElementById('inbBusca'); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} }
+});
+document.addEventListener('change', ev => {
+  if(!ev.target || ev.target.id !== 'inbOrdem') return;
+  try{ localStorage.setItem('moneytrio.inboxOrdem', ev.target.value); }catch(e){}
+  abrirInbox();
+});
 /* 3.76: a ação feita dentro do 📥 resolve ali mesmo: a lista e o contador se refazem (o grupo aberto continua aberto) */
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('#genBody[data-inbox="1"] [data-acao], #genBody[data-inbox="1"] [data-grev], #genBody[data-inbox="1"] [data-ocestado], #genBody[data-inbox="1"] [data-pgest]');
@@ -28494,7 +28615,7 @@ function ligarTopoPadrao(){
     document.addEventListener('keydown', ev => { if(ev.key === 'Escape') fecharPerfilMenu(); });
   }
   const bi = $('#btnInbox');
-  if(bi && !bi.dataset.ligado){ bi.dataset.ligado = '1'; bi.addEventListener('click', () => { fecharPerfilMenu(); Object.keys(InboxMais).forEach(k => delete InboxMais[k]); InboxAbertos.clear(); abrirInbox(); });   /* 3.144: abre de novo com 50 por grupo */ }
+  if(bi && !bi.dataset.ligado){ bi.dataset.ligado = '1'; bi.addEventListener('click', () => { fecharPerfilMenu(); Object.keys(InboxMais).forEach(k => delete InboxMais[k]); InboxAbertos.clear(); InboxBusca = ''; abrirInbox(); });   /* 3.144: abre de novo com 50 por grupo */ }
   document.addEventListener('mt:entrou', () => { renderPerfilTopo(); renderPerfilMenu(); });
   document.addEventListener('mt:saiu', () => { renderPerfilTopo(); renderPerfilMenu(); });
   renderPerfilTopo();
@@ -29003,7 +29124,7 @@ function ligarEventos(){
 
   /* cliques gerais (delegação) */
   document.addEventListener('click', async (e) => {
-    const el = e.target.closest('[data-olho],[data-assunto],[data-mk-serie],[data-mk-per],[data-mk-ativo],[data-comp-per],[data-mov],[data-fmov],[data-resp],[data-graf-per],[data-grafico],[data-acoes-ativo],[data-info],[data-acao],[data-fonte],[data-fonte-toggle],[data-editar],[data-aporte],[data-excluir],[data-valor],[data-coach],[data-coach-busca],[data-coach-feito],[data-letra],[data-filtro-tipo],[data-filtro-inst],[data-perfil],[data-cotar],[data-meta-del],[data-app],[data-bgrupo],[data-bsub],[data-bquem],[data-bforma],[data-bper],[data-bid],[data-bpag],[data-banos],[data-bpreco],[data-item],[data-recedit],[data-recoff],[data-recsug],[data-abatinfo],[data-servfalta],[data-rcmes],[data-recclone],[data-recrolar],[data-cfgsec],[data-avisof],[data-bamove],[data-basai],[data-baentra],[data-app2],[data-custaba],[data-caldia],[data-calandar],[data-calhoje],[data-cdtabre],[data-calpular],[data-calmesir],[data-calanoir],[data-cdtatalho],[data-ocor],[data-ocestado],[data-pgest],[data-recfav],[data-gfav],[data-grev],[data-rcregra],[data-para],[data-idioma],[data-bmarca],[data-contaba],[data-porta],[data-avtipo],[data-campon],[data-campdel],[data-servmes],[data-servaj],[data-ajtipo],[data-rjpct],[data-servir],[data-reaj],[data-visitas],[data-asaba],[data-vercomo],[data-nivelconta],[data-bkdel],[data-ctedit],[data-ctdel],[data-salaba],[data-trocaapp],[data-irpara],[data-pngrupo],[data-pnsub]');
+    const el = e.target.closest('[data-olho],[data-assunto],[data-mk-serie],[data-mk-per],[data-mk-ativo],[data-comp-per],[data-mov],[data-fmov],[data-resp],[data-graf-per],[data-grafico],[data-acoes-ativo],[data-info],[data-acao],[data-fonte],[data-fonte-toggle],[data-editar],[data-aporte],[data-excluir],[data-valor],[data-coach],[data-coach-busca],[data-coach-feito],[data-letra],[data-filtro-tipo],[data-filtro-inst],[data-perfil],[data-cotar],[data-meta-del],[data-app],[data-bgrupo],[data-bsub],[data-bquem],[data-bforma],[data-bper],[data-bord],[data-bid],[data-bpag],[data-banos],[data-bpreco],[data-item],[data-recedit],[data-recoff],[data-recsug],[data-abatinfo],[data-servfalta],[data-rcmes],[data-recclone],[data-recrolar],[data-cfgsec],[data-avisof],[data-bamove],[data-basai],[data-baentra],[data-app2],[data-custaba],[data-caldia],[data-calandar],[data-calhoje],[data-cdtabre],[data-calpular],[data-calmesir],[data-calanoir],[data-cdtatalho],[data-ocor],[data-ocestado],[data-pgest],[data-recfav],[data-gfav],[data-grev],[data-rcregra],[data-para],[data-idioma],[data-bmarca],[data-contaba],[data-porta],[data-avtipo],[data-campon],[data-campdel],[data-servmes],[data-servaj],[data-ajtipo],[data-rjpct],[data-servir],[data-reaj],[data-visitas],[data-asaba],[data-vercomo],[data-nivelconta],[data-bkdel],[data-ctedit],[data-ctdel],[data-salaba],[data-trocaapp],[data-irpara],[data-pngrupo],[data-pnsub]');
     if(!el) return;
     const d = el.dataset;
 
@@ -29024,6 +29145,7 @@ function ligarEventos(){
     if(d.bquem){  alterna(bFiltro.quem, d.bquem);    bPagina = 0; bProj = null; render(); return; }
     if(d.bforma){ alterna(bFiltro.formas, d.bforma); bPagina = 0; bProj = null; render(); return; }
     if(d.bper){   bAplicarPeriodo(d.bper); render(); return; }
+    if(d.bord){   bFiltro.ordem = d.bord; bPagina = 0; render(); return; }   /* 3.151: as setas da Data e do Valor */
     if(d.bmarca){ bFiltro[d.bmarca] = !bFiltro[d.bmarca]; bPagina = 0; bProj = null; render(); return; }
     if(d.bpag != null && d.bpag !== ''){ bPagina = Number(d.bpag); render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
     if(d.banos){ bAnos = Number(d.banos); if(bProj && bProj.series) bProj = Orcamento.projetar(bAnos, bProj.series); render(); return; }
@@ -30449,7 +30571,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/profissionais.js?v=1.2.2"></script>
 <script src="modulos/saude.js?v=1.1.0"></script>
 <script src="modulos/ponte-omnilife.js?v=1.0.0"></script>
-<script src="modulos/carregar-doc.js?v=1.0.0"></script>
+<script src="modulos/carregar-doc.js?v=1.1.1"></script>
 <script src="modulos/bens.js?v=1.1.0"></script>
 <script src="modulos/fipe.js?v=1.0.0"></script>
 <script src="modulos/cotacoes-eua.js?v=1.0.0"></script>
@@ -30466,12 +30588,12 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/indicadores.js?v=1.0.0"></script>
 <script src="modulos/saldo-banco.js?v=2.6.2"></script>
 <script src="modulos/espelho.js?v=1.1.2"></script>
-<script src="assistone/assistone-visual.js?v=1.2.1"></script>
+<script src="assistone/assistone-visual.js?v=1.2.3"></script>
 <script src="modulos/tour.js?v=1.1.0"></script>
 <script src="modulos/cartoes.js?v=1.4.2"></script>
 <script src="modulos/cartao-foto.js?v=1.0.0"></script>
 <script src="modulos/contraparte.js?v=1.0.1"></script>
-<script src="modulos/declaracao-escolhas.js?v=1.3.1"></script>
+<script src="modulos/declaracao-escolhas.js?v=1.3.2"></script>
 <script src="modulos/origem.js?v=1.1.1"></script>
 <script src="modulos/apelido.js?v=1.1.1"></script>
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
@@ -30483,7 +30605,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/invest-banco.js?v=1.3.0"></script>
 <script src="modulos/patrimonio-mes.js?v=1.1.1"></script>
 <script src="modulos/dividas.js?v=1.1.1"></script>
-<script src="modulos/seguros.js?v=1.0.2"></script>
+<script src="modulos/seguros.js?v=1.0.3"></script>
 <script src="modulos/mes-a-mes.js?v=1.0.2"></script>
 <script src="modulos/parcelados.js?v=1.0.1"></script>
 <script src="modulos/contas-fixas.js?v=1.0.0"></script>
@@ -30497,16 +30619,16 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/a-receber.js?v=1.1.0"></script>
 <script src="modulos/pre-autorizacao.js?v=1.0.2"></script>
 <script src="modulos/dividir.js?v=1.0.0"></script>
-<script src="modulos/print-colar.js?v=1.5.0"></script>
-<script src="modulos/partilha.js?v=1.1.0"></script>
+<script src="modulos/print-colar.js?v=1.6.0"></script>
+<script src="modulos/partilha.js?v=1.2.0"></script>
 <script src="modulos/loja-nova.js?v=1.0.1"></script>
 <script src="modulos/transf-agendada.js?v=1.0.1"></script>
 <script src="modulos/salto-preco.js?v=1.0.0"></script>
 <script src="modulos/recibo-exterior.js?v=1.0.2"></script>
 <script src="modulos/recebi-dinheiro.js?v=1.0.0"></script>
-<script src="modulos/canhotos.js?v=1.4.1"></script>
+<script src="modulos/canhotos.js?v=1.4.2"></script>
 <script src="modulos/rachai.js?v=1.1.1"></script>
-<script src="modulos/comprovantes.js?v=1.9.0"></script>
+<script src="modulos/comprovantes.js?v=1.10.0"></script>
 <script src="modulos/irpf-dec.js?v=1.1.0"></script>
 <script src="modulos/repetidos.js?v=1.0.0"></script>
 <script src="modulos/importacoes.js?v=1.0.0"></script>

@@ -1,5 +1,5 @@
 /* =====================================================================
-   assistone-visual.js — o visual novo do AssistONE (personagem + painel)       1.2.1 · 27/Nov/2026
+   assistone-visual.js — o visual novo do AssistONE (personagem + painel)       1.2.3 · 29/Nov/2026
    MASTER no repositório privado MarceloNeco/assist-one (balao/visual/). Nos apps, a pasta
    assistone/ é uma CÓPIA IDÊNTICA: nunca editar a cópia; mudar aqui, testar e copiar.
    Desenho aprovado pelo dono (Claude Design, 26/Nov/2026, decisões D-A15 e de 26/11):
@@ -127,7 +127,7 @@
      var v = AssistOneVisual.montar(document.getElementById('assistOne'), {
        idioma: function () { return 'pt' },                 // 'pt' | 'en' | 'es'
        corpoId: 'assistBalao',                              // id do miolo do painel (o app escreve nele, se quiser)
-       tela:   function () { return { titulo: 'Início', frase: 'O mesmo dinheiro visto de três jeitos.' } },
+       tela:   function () { return { titulo: 'Início', frase: 'O mesmo dinheiro visto de três jeitos.', tela: 'hub', modulo: null } },  // 1.2.3: tela e modulo desempatam o "Me mostra"
        itens:  function () { return { perguntar: true } },  // o "Perguntar ao assistente" só aparece com a IA liberada
        acao:   function (id) { … },                          // perguntar | comecar | tour | procurar | ajuda_tela | agora_nao | desligar
        aoAbrir: function () {}, aoFechar: function () {},
@@ -289,19 +289,26 @@
   function tx3(v, l) { if (!v) return ''; if (typeof v === 'string') return v; return v[l] || v.pt || v.en || ''; }
   function lista3(v, l) { if (!v) return []; if (Array.isArray(v)) return v; return [].concat(v[l] || [], l !== 'pt' ? v.pt || [] : []); }
   var MARCA = /\[\[\s*mostrar\s*:\s*([a-z0-9][a-z0-9_-]{0,59})\s*\]\]/gi;
-  function escolherLugar(pergunta, resposta, lugares, l) {
-    lugares = lugares || [];
+  /* 1.2.3: empate (ex.: o mesmo botão "Carregar arquivos e fotos" em várias telas) → vale o lugar da TELA em que a pessoa
+     está; depois, o do MÓDULO dela (atual = { tela, modulo }, do op.tela() do app); ainda empatado → nenhum */
+  function escolherLugar(pergunta, resposta, lugares, l, atual) {
+    lugares = lugares || []; atual = atual || {};
     var porId = {}; lugares.forEach(function (g) { if (g && g.id) porId[g.id] = g; });
     var m, achado = null; MARCA.lastIndex = 0;
     while ((m = MARCA.exec(resposta || ''))) { if (porId[m[1].toLowerCase()]) { achado = porId[m[1].toLowerCase()]; break; } }
     if (achado) return achado;
-    var q = ' ' + semAcento(pergunta).replace(/[^a-z0-9]+/g, ' ') + ' ', melhor = null, pts = 0, segundo = 0;
+    var q = ' ' + semAcento(pergunta).replace(/[^a-z0-9]+/g, ' ') + ' ', pts = 0, topo = [];
     lugares.forEach(function (g) {
       var termos = lista3(g.palavras, l).concat([tx3(g.nome, l)]), n = 0;
       termos.forEach(function (t) { var tt = semAcento(t).replace(/[^a-z0-9]+/g, ' ').trim(); if (tt.length > 2 && q.indexOf(' ' + tt + ' ') >= 0) n += tt.split(' ').length; });
-      if (n > pts) { segundo = pts; pts = n; melhor = g; } else if (n > segundo) segundo = n;
+      if (n > pts) { pts = n; topo = [g]; } else if (n && n === pts) topo.push(g);
     });
-    return pts > 0 && pts > segundo ? melhor : null;
+    if (!pts) return null;
+    if (topo.length === 1) return topo[0];
+    var naTela = topo.filter(function (g) { return atual.tela && g.tela === atual.tela; });
+    if (naTela.length === 1) return naTela[0];
+    var noModulo = topo.filter(function (g) { return atual.modulo && g.modulo === atual.modulo; });
+    return noModulo.length === 1 ? noModulo[0] : null;
   }
   function tirarMarcas(t) { return String(t || '').replace(MARCA, '').replace(/[ \t]+\n/g, '\n').trim(); }
 
@@ -418,6 +425,7 @@
 
     /* "Me mostra onde fica": o app leva até a tela (op.ir), o AssistONE espera o lugar aparecer (até 4 s), fecha o painel e
        destaca. Se não achar, avisa na conversa. Devolve uma Promise<boolean>. */
+    function telaAgora() { try { var x = op.tela && op.tela(); return { tela: x && x.tela, modulo: x && x.modulo }; } catch (e) { return {}; } }
     function lugares() { var m = op.mapa; try { m = typeof m === 'function' ? m() : m; } catch (e) { m = null; } return Array.isArray(m) ? m : (m && m.lugares) || []; }
     function mostrarLugar(g) {
       if (typeof g === 'string') g = lugares().filter(function (x) { return x.id === g; })[0];
@@ -504,7 +512,7 @@
       };
       Promise.resolve().then(function () { return op2.enviar(txt); }).then(function (r) {
         r = r || {};
-        if (r.erro) item.erro = String(r.erro); else { item.id = r.id; item.resposta = r.resposta; item.lugar = escolherLugar(item.pergunta, r.resposta, lugares(), lingua()); }
+        if (r.erro) item.erro = String(r.erro); else { item.id = r.id; item.resposta = r.resposta; item.lugar = escolherLugar(item.pergunta, r.resposta, lugares(), lingua(), telaAgora()); }
       }, function (e) { item.erro = (op2.erroPadrao && op2.erroPadrao(e)) || (e && e.message) || '…'; }).then(fim);
     }
     function ajustarAltura(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 132) + 'px'; }
@@ -628,7 +636,7 @@
       conteudo: conteudo,
       conversa: conversa,
       mostrarLugar: mostrarLugar,
-      escolherLugar: function (pergunta, resposta) { return escolherLugar(pergunta, resposta, lugares(), lingua()); },
+      escolherLugar: function (pergunta, resposta) { return escolherLugar(pergunta, resposta, lugares(), lingua(), telaAgora()); },
       atualizar: atualizar,
       corpo: corpo,
       painel: painel,
@@ -641,5 +649,5 @@
     };
   }
 
-  global.AssistOneVisual = { VERSAO: '1.2.1', montar: montar, TEXTOS: TX, icone: icone, destacar: destacar };
+  global.AssistOneVisual = { VERSAO: '1.2.3', montar: montar, TEXTOS: TX, icone: icone, destacar: destacar };
 })(window);

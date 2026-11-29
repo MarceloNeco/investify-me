@@ -33,11 +33,11 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos: [], recorrentes: []
     console.log('1) o topo da Carteira');
     const topo = await p.evaluate(() => [...document.querySelectorAll('#view-carteira .cd-acoes button')].map((x) => x.textContent.trim()));
     const velhos = await p.evaluate(() => ['iliq-novo', 'fgts-ler', 'pt-colar', 'pt-foto', 'posimp-escolher'].filter((a) => [...document.querySelectorAll('#view-carteira [data-acao="' + a + '"]')].some((e) => e.offsetParent)));
-    ok(topo.length === 2 && /📎 Carregar documento/.test(topo[0]) && /🏠 Imóveis, carro e outros bens/.test(topo[1]) && !velhos.length, 'dois botões: "📎 Carregar documento" e "🏠 Imóveis, carro e outros bens"; os 5 de antes saíram ' + JSON.stringify(velhos));
+    ok(topo.length === 3 && /📎 Carregar arquivos e fotos/.test(topo[0]) && topo[1] === '?' && /🏠 Imóveis, carro e outros bens/.test(topo[2]) && !velhos.length, '3.151: "📎 Carregar arquivos e fotos" com o "?" e "🏠 Imóveis, carro e outros bens"; os 5 de antes saíram ' + JSON.stringify(topo) + JSON.stringify(velhos));
     await p.click('#view-carteira [data-acao="cd-abrir"]');
-    const jan = await p.evaluate(() => ({ b: [...document.querySelectorAll('#genBody button')].map((x) => x.textContent.trim()).join(' | '), i: [...document.querySelectorAll('#genBody .cd-entende li')].map((x) => x.textContent) }));
-    ok(/Escolher arquivo/.test(jan.b) && /Foto ou print/.test(jan.b) && /Colar texto/.test(jan.b), 'a janela: 📁 Escolher arquivo · 📷 Foto ou print · 📋 Colar texto');
-    ok(jan.i.length === 6 && /Extrato da corretora/.test(jan.i[0]) && /Informe de rendimentos/.test(jan.i[1]) && /Declaração do IR/.test(jan.i[2]) && /Extrato do FGTS/.test(jan.i[3]) && /Extrato bancário/.test(jan.i[4]) && /Contrato ou escritura de imóvel/.test(jan.i[5]), 'o ⓘ "O que o app entende": corretora, informe, declaração, FGTS, extrato bancário, contrato/escritura');
+    const jan = await p.evaluate(() => ({ b: [...document.querySelectorAll('#genBody button')].map((x) => x.textContent.trim()).join(' | '), i: [], t: (document.querySelector('#genBody .cd-ajuda-txt') || {}).textContent || '' }));
+    ok(/Escolher arquivos/.test(jan.b) && /Tirar foto/.test(jan.b) && /Colar/.test(jan.b), 'a janela (3.151): 📁 Escolher arquivos · 📷 Tirar foto · 📋 Colar');
+    ok(/Carregue aqui qualquer documento financeiro/.test(jan.t) && /declaração do IR/.test(jan.t) && /apólices/.test(jan.t) && !/\bOFX\b|\bCSV\b/.test(jan.t), 'a frase curta do dono, sem lista de extensões (3.151)');
     const pal = await p.evaluate(() => { const F = (n) => new File(['x'], n, { type: 'application/pdf' }); return [Partilha.palpite([F('extrato-fgts-exemplo.pdf')]), Partilha.palpite([F('escritura-apartamento.pdf')]), Partilha.palpite([F('informe_rendimentos_2025.pdf')]), Partilha.palpite([F('documento.pdf')], 'RECIBO DE ENTREGA DA DECLARAÇÃO DE AJUSTE ANUAL')].join('|'); });
     ok(pal === 'fgts|imovel|informe|declaracao', 'o palpite: FGTS, escritura → imóvel, informe, declaração (' + pal + ')');
     await p.evaluate(() => fechar('genModal'));

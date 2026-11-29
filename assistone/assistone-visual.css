@@ -1,5 +1,5 @@
 /* =====================================================================
-   assistone-visual.css — o visual novo do AssistONE (personagem + painel)      1.2.1 · 27/Nov/2026
+   assistone-visual.css — o visual novo do AssistONE (personagem + painel)      1.2.3 · 29/Nov/2026
    MASTER no repositório privado MarceloNeco/assist-one (balao/visual/). Nos apps, a pasta
    assistone/ é uma CÓPIA IDÊNTICA: nunca editar a cópia; mudar aqui, testar e copiar.
    Desenho aprovado pelo dono (Claude Design, 26/Nov/2026): docs/desenho-pacote/ESPECIFICACAO.md.
@@ -70,6 +70,20 @@
   --ao-blend: normal;
   --ao-fibop: .65;
   --ao-ring: 0 0 0 1.5px #8F6A1F,0 0 0 5px #F7F0E0,0 0 0 6px rgba(143,106,31,.38);
+}
+
+/* 1.2.2 (dono, 28/Nov/2026, visto no MoneyTRIO 3.148 em Pérola): a BOLINHA do personagem é SEMPRE ESCURA, em qualquer tema
+   (a grande do canto e a pequena do cabeçalho), com o fundo, o anel e o brilho da Joia; no claro o rosto sumia. O resto do
+   painel continua seguindo o tema do app. */
+[data-theme="light"] .ao-root,[data-theme="perola"] .ao-root,[data-theme="light"] .aov-mini,[data-theme="perola"] .aov-mini{
+  --ao-disc: radial-gradient(circle at 50% 36%,#232A3B,#0D1017 74%);
+  --ao-ring: 0 0 0 1.5px #D9B573,0 0 0 5px #121620,0 0 0 6px rgba(217,181,115,.38);
+  --ao-gold: #D9B573;
+  --ao-ac1: #E6C98A;
+  --ao-ac2: #A9CBFF;
+  --ao-ac3: rgba(140,180,255,.10);
+  --ao-blend: screen;
+  --ao-fibop: .8;
 }
 
 :root{

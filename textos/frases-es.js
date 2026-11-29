@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.150.2 · 29/Nov/2026
+   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.151 · 29/Nov/2026
    ---------------------------------------------------------------------
    Mesmo esquema do textos/frases-en.js: a chave é a frase em português, o valor é a frase em espanhol. O que não estiver
    aqui aparece em INGLÊS (FRASES_EN). O espanhol ainda é ESCONDIDO: só o interruptor de teste ?lang=es liga, e ele
@@ -332,6 +332,15 @@ const FRASES_ES = {
   'minutos':'minutos',
   'hora':'hora',
   'horas':'horas',
+  /* 3.151 Novidades (rascunho, revisar) */
+  '🙂 No tema claro, o AssistONE continua com a bolinha escura, e o rosto fica bem visível.':'🙂 En el tema claro, AssistONE mantiene la burbuja oscura y la cara se ve bien.',
+  '👉 O "Me mostra" do AssistONE leva ao botão certo da tela em que você está.':'👉 El "Enséñame" de AssistONE te lleva al botón correcto de la pantalla en la que estás.',
+  'Um botão só para carregar, Como pagou novo e filtros no computador':'Un solo botón para subir, nuevo "Cómo pagó" y filtros en el ordenador',
+  '📎 Um botão só, "Carregar arquivos e fotos", igual no BudgetONE, no InvestifyONE e no FiscalONE. Escolha arquivos, tire uma foto, cole (Ctrl+V no computador) ou arraste: o app diz o que parece ser (nota, boleto, extrato, declaração, apólice…) e leva ao lugar certo. O "?" ao lado explica em uma frase.':'📎 Un solo botón, "Subir archivos y fotos", igual en BudgetONE, InvestifyONE y FiscalONE. Elige archivos, haz una foto, pega (Ctrl+V en el ordenador) o arrastra: la app dice qué parece (factura, boleto, extracto, declaración, póliza…) y lo lleva al lugar correcto. El "?" de al lado lo explica en una frase.',
+  '🙋 Se ainda não houver leitor para um tipo de documento, o app diz isso com clareza, mostra o arquivo e não grava nem apaga nada.':'🙋 Si todavía no hay lector para un tipo de documento, la app lo dice con claridad, muestra el archivo y no guarda ni borra nada.',
+  '💳 "Como pagou" com a lista nova: Cartão de crédito, Cartão de débito (na maquininha), Pix, Transferência, Boleto, Boleto agendado, Débito automático, Tarifa do banco, Resgate/aplicação, Dinheiro, Vale e Outro. O banco aparece à parte, na Conta. Os lançamentos antigos já foram arrumados.':'💳 "Cómo pagó" con la lista nueva: Tarjeta de crédito, Tarjeta de débito (en el datáfono), Pix, Transferencia, Boleto, Boleto programado, Domiciliación, Comisión del banco, Rescate/inversión, Efectivo, Vale y Otro. El banco aparece aparte, en la Cuenta. Los movimientos antiguos ya están ordenados.',
+  '🔎 Lançamentos no computador: os filtros ficam no título das colunas (Data de/até e ↑↓, Categoria, Valor ↑↓), com a coluna Conta, e uma busca que acha tudo, até o valor ("150" acha R$ 150,00). Quem pagou, Como pagou e Marcados ficam em menus compactos. No celular, tudo como antes.':'🔎 Movimientos en el ordenador: los filtros van en el título de las columnas (Fecha desde/hasta y ↑↓, Categoría, Importe ↑↓), con la columna Cuenta, y una búsqueda que lo encuentra todo, hasta el importe ("150" encuentra R$ 150,00). Quién pagó, Cómo pagó y Marcados van en menús compactos. En el móvil, todo como antes.',
+  '📥 O 📥 ganhou busca (texto ou valor), a ordem "mais novos" ou "mais antigos" primeiro e, no computador, uma janela larga. O mesmo documento que chega duas vezes vira um item só ("chegou 2 vezes").':'📥 El 📥 ahora tiene búsqueda (texto o importe), el orden "más recientes" o "más antiguos" primero y, en el ordenador, una ventana ancha. El mismo documento que llega dos veces es un solo elemento ("llegó 2 veces").',
   /* 3.150.2 Novidades (rascunho, revisar) */
   'Declarações antigas só no histórico, e o PDF igual ao arquivo':'Declaraciones antiguas solo en el historial, y el PDF igual al archivo',
   '📄 Carregar uma declaração mais antiga que a última já salva (ex.: as de 2024 e 2025 depois da de 2026) não muda mais nada: ela entra só no histórico, com o aviso na tela. E a mesma declaração não fica repetida em Declarações.':'📄 Cargar una declaración más antigua que la última ya guardada (p. ej., las de 2024 y 2025 después de la de 2026) ya no cambia nada: solo entra en el historial, con el aviso en pantalla. Y la misma declaración ya no se repite en Declaraciones.',

@@ -33,6 +33,9 @@ function textos() {
     const cs = getComputedStyle(el); if (cs.visibility === 'hidden') continue;
     let op = 1; for (let e = el; e; e = e.parentElement) op *= Number(getComputedStyle(e).opacity);
     if (op < 0.99) continue;   /* o que está de propósito apagado (ex.: dia de outro mês) não é texto para ler */
+    /* 3.151: o que está no meio de um aparecer/sumir (ex.: o aviso "Criei N lançamentos…" entrando) não tem a cor final na foto */
+    let somindo = false; for (let e = el; e && !somindo; e = e.parentElement) somindo = (e.getAnimations ? e.getAnimations() : []).some((a) => a.playState === 'running' && a.effect && a.effect.getKeyframes().some((k) => 'opacity' in k));
+    if (somindo) continue;
     /* só as letras: o emoji continua colorido com o texto invisível e entraria como "fundo" */
     const rects = []; const re = /[^\s\p{Extended_Pictographic}\u200d\ufe0f]+/gu; let m;
     while ((m = re.exec(t))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); rects.push(...r.getClientRects()); }
@@ -46,6 +49,9 @@ function textos() {
       if (q.width < 4 || q.height < 6 || q.bottom < 0 || q.right < 0 || q.top > innerHeight || q.left > innerWidth) return;
       const topo = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, q.left + q.width / 2)), Math.min(innerHeight - 1, Math.max(0, q.top + q.height / 2)));
       if (!topo || !(topo === el || el.contains(topo) || topo.contains(el))) return;   /* coberto por outra coisa */
+      /* 3.151: coberto em parte (ex.: o selo fixo "Entrar na nuvem" passa por cima de um canto) também não é texto para medir */
+      const meu = (x) => !!x && (x === el || el.contains(x) || x.contains(el));
+      if (![[q.left + 1, q.top + 1], [q.right - 1, q.top + 1], [q.left + 1, q.bottom - 1], [q.right - 1, q.bottom - 1]].every(([x, y]) => x < 0 || y < 0 || x >= innerWidth || y >= innerHeight || meu(document.elementFromPoint(x, y)))) return;
       const px = parseFloat(cs.fontSize), peso = Number(cs.fontWeight) || 400;
       out.push({ x: q.left, y: q.top, w: q.width, h: q.height, cor: cs.color, sel: [el, el.parentElement].filter(Boolean).map((e) => e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 3).join('.') : '')).join('<'), grande: px >= 24 || (px >= 18.66 && peso >= 700), txt: t.trim().slice(0, 40) });
     });
