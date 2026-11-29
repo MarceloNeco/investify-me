@@ -2785,6 +2785,7 @@ html[data-theme="light"] .topbar{background:rgba(251,247,236,.92)}
 /* 3.151: o botão único "Carregar arquivos e fotos" (modulos/carregar-doc.js) */
 .cd-um{display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap; max-width:100%}
 .cd-um .cd-q-txt{flex-basis:100%; max-width:340px; text-align:left}
+.cd-um .cd-q, .cd-um .cd-q.seen{background:var(--card); color:var(--txt); border-color:var(--line2); font-style:normal}   /* fundo sólido: o "?" fica legível sobre o fundo animado */
 .cd-solta{border:2px dashed var(--line, rgba(127,127,127,.35)); border-radius:12px; padding:18px 12px; text-align:center; margin:8px 0 12px; color:var(--muted)}
 .cd-solta.cd-sobre{border-color:var(--accent, #3b82f6); background:rgba(59,130,246,.06)}
 .cd-escolhas{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px}
@@ -2795,7 +2796,7 @@ html[data-theme="light"] .topbar{background:rgba(251,247,236,.92)}
 .bf-menu > summary{list-style:none; cursor:pointer; border:1px solid var(--line, rgba(127,127,127,.3)); border-radius:999px; padding:3px 10px; font-size:.78rem; font-weight:500; white-space:nowrap}
 .bf-menu > summary::-webkit-details-marker{display:none}
 .bf-menu[open] > summary{border-color:var(--accent, #3b82f6)}
-.bf-menu .bf-n{background:var(--accent, #3b82f6); color:#fff; border-radius:999px; padding:0 6px; font-size:.7rem}
+.bf-menu .bf-n{background:transparent; color:inherit; border:1px solid currentColor; border-radius:999px; padding:0 6px; font-size:.7rem}
 .bf-menu-corpo{position:absolute; z-index:30; top:calc(100% + 4px); left:0; min-width:240px; max-width:420px; max-height:320px; overflow:auto; background:var(--card, #fff); border:1px solid var(--line, rgba(127,127,127,.3)); border-radius:10px; padding:10px; box-shadow:0 8px 24px rgba(0,0,0,.18); font-weight:400; text-transform:none; letter-spacing:0}
 .bf-menu-corpo label{display:flex; gap:6px; align-items:center; margin:4px 0}
 th.th-filtro{white-space:nowrap}

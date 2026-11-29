@@ -3512,7 +3512,7 @@ const FORMAS_PGTO = [   /* 3.151 (dono, #13): a lista nova de "Como pagou"; o ba
   {id:'resgate',  nome:{pt:'Resgate/aplicação', en:'Redemption/investment',   es:'Rescate/inversión'},           ico:'📈',  pede:'banco'},
   {id:'especie',  nome:{pt:'Dinheiro',          en:'Cash',                    es:'Efectivo'},                    ico:'💵',  pede:''},
   {id:'vale',     nome:{pt:'Vale',              en:'Voucher',                 es:'Vale'},                        ico:'🎟️', pede:''},
-  {id:'outra',    nome:{pt:'Outro',             en:'Other',                   es:'Otro'},                        ico:'•',   pede:''}
+  {id:'outra',    nome:{pt:'Outro',             en:'Other',                   es:'Otro'},                        ico:'•',   pede:'banco'}   /* o "Debito" do robô sem pista continua com o banco (a Conta) */
 ];
 /* 3.151: o nome do meio no idioma de quem olha */
 function nomeForma(id){ const f = FORMA_POR_ID[id]; return f ? (f.nome[I18n.atual] || f.nome.pt) : ''; }
@@ -10297,7 +10297,7 @@ const B_VAZIO = {
                p:'Com alguns meses de lançamentos o app projeta os próximos. Comece por uma foto, pela planilha ou na mão.'}
 };
 /* 3.138: os lugares do mapa do AssistONE ("Me mostra onde fica", assistone-mapa.json) nas telas vazias */
-const AJUDA_ACAO = {'b-lanc': {'b-novo':'lanc-novo', 'cd-abrir':'ler-comprovante'}, 'b-custos': {'rec-novo':'conta-fixa-nova'},
+const AJUDA_ACAO = {'b-lanc': {'b-novo':'lanc-novo', 'cd-abrir':'ler-comprovante', 'cd-abrir-caixa':'importar-extrato'}, 'b-custos': {'rec-novo':'conta-fixa-nova'},
   'b-renda': {'sal-cad-novo':'renda-salario', 'renda-nova':'renda-nova'}};   /* só na tela do lugar: as outras telas ficam na página, escondidas */
 const AJUDA_TELA = {'b-fluxo':'fluxo', 'b-futuro':'projecao'};
 const B_VAZIO_ACOES = [['cd-abrir','📎 Carregar arquivos e fotos',true],['wz-abrir','✨ Começar pelo básico'],['b-novo','+ Novo lançamento']];   /* 3.151: um botão só para carregar */
@@ -10309,7 +10309,7 @@ function bVazio(tela){
       '<h3>' + v.t + '</h3>' +
       '<p>' + v.p + '</p>' +
       '<div class="f-actions vazio-acoes">' +
-        (v.acoes || B_VAZIO_ACOES).map(a => '<button class="btn' + (a[2] ? ' primary' : '') + '" data-acao="' + a[0] + '"' + ((AJUDA_ACAO[tela || viewAtual] || {})[a[0]] ? ' data-ajuda="' + AJUDA_ACAO[tela || viewAtual][a[0]] + '"' : '') + '>' + a[1] + '</button>').join('') +
+        (v.acoes || B_VAZIO_ACOES).map(a => a[0] === 'cd-abrir' && window.CarregarDoc && (AJUDA_ACAO[tela || viewAtual] || {})['cd-abrir'] ? CarregarDoc.botao(a[2] ? 'primary' : '', (AJUDA_ACAO[tela || viewAtual] || {})['cd-abrir'], (AJUDA_ACAO[tela || viewAtual] || {})['cd-abrir-caixa']) : '<button class="btn' + (a[2] ? ' primary' : '') + '" data-acao="' + a[0] + '"' + ((AJUDA_ACAO[tela || viewAtual] || {})[a[0]] ? ' data-ajuda="' + AJUDA_ACAO[tela || viewAtual][a[0]] + '"' : '') + '>' + a[1] + '</button>').join('') +
       '</div>' +
     '</div></div>';
 }
@@ -10350,7 +10350,7 @@ function viewBLanc(){
 
   let h = '<div class="card-head"><h1>Lançamentos</h1>' +
     '<div class="head-acoes">' +
-      (window.CarregarDoc ? CarregarDoc.botao('', 'ler-comprovante') : '') +   /* 3.151 (dono): um botão só para carregar (modulos/carregar-doc.js) */
+      (window.CarregarDoc ? CarregarDoc.botao('', 'ler-comprovante', 'importar-extrato') : '') +   /* 3.151 (dono): um botão só para carregar (modulos/carregar-doc.js) */
       '<button class="btn primary sm" data-acao="b-novo" data-ajuda="lanc-novo">+ Novo</button>' +
     '</div></div>';
 
@@ -10393,7 +10393,7 @@ function viewBLanc(){
       '<td class="desc-cel"><span class="desc-txt" title="' + esc(g.desc || '') + '">' + esc(window.Apelido ? Apelido.texto(g) : (g.desc || '')) + '</span>' +
         (g.grupo === 'RENDA' && Transferencia.daRenda(g.id).length ? '<div class="t-sub tf-cinza">↪ ' + esc((I18n.atual === 'pt' ? 'passou para outra conta em ' : 'moved to another account on ') +
           Transferencia.daRenda(g.id).map(t => I18n.data(t.data) + (t.banco ? ' (' + t.banco + ')' : '')).join(', ') + (I18n.atual === 'pt' ? ' — transferência, não conta de novo' : ' — transfer, not counted again')) + '</div>' : '') +
-        (g.quem || g.paraQuem || g.forma || g.formaId || g.conta ? '<div class="t-sub">' + esc([g.paraQuem && g.paraQuem !== g.quem ? (g.quem ? quemVer(g.quem) + ' → ' : '→ ') + quemVer(g.paraQuem) : quemVer(g.quem), nomeForma(Banco.meioDe(g)), colunas ? '' : g.conta].filter(Boolean).join(' · ')) +   /* 3.151: o nome do meio (lista nova) e a conta, à parte */
+        (g.quem || g.paraQuem || g.forma || g.formaId || g.conta ? '<div class="t-sub">' + esc([g.paraQuem && g.paraQuem !== g.quem ? (g.quem ? quemVer(g.quem) + ' → ' : '→ ') + quemVer(g.paraQuem) : quemVer(g.quem), g.forma || g.formaId ? nomeForma(Banco.meioDe(g)) : '', colunas ? '' : g.conta].filter(Boolean).join(' · ')) +   /* 3.151: o nome do meio (lista nova) e a conta, à parte */
           (g.irpf ? ' · <span class="badge-irpf">IRPF</span>' : '') + '</div>' : '') +
         (window.MoneyModulos ? MoneyModulos.html('lancamento.linha', {g: g}) : '') + '</td>' +
       (colunas ? '<td class="small lanc-conta">' + esc(g.conta || '—') + '</td>' : '') +   /* 3.151: a conta numa coluna, à parte do meio */
@@ -11346,7 +11346,7 @@ function abrirLancamento(id){
         '<select id="glForma">' +
         '<option value="">—</option>' +
         FORMAS_PGTO.map(f => '<option value="' + f.id + '"' +
-          (g && g.formaId === f.id ? ' selected' : '') + '>' + f.ico + ' ' +
+          (g && Banco.meioDe(g) === f.id ? ' selected' : '') + '>' + f.ico + ' ' +
           esc(nomeForma(f.id)) + '</option>').join('') + '</select>') +
     '</div>' +
     '<div id="glOnde">' + campoOndePagou(g) + '</div>' +
@@ -11439,7 +11439,7 @@ function abrirLancamento(id){
 /* o campo que vem depois de "Como pagou": banco, cartão ou nada.
    Fica num bloco próprio para poder ser redesenhado sozinho. */
 function campoOndePagou(g){
-  const pede = ((FORMA_POR_ID[(g && g.formaId) || ''] || {}).pede) || '';
+  const pede = ((FORMA_POR_ID[(g && Banco.meioDe(g)) || ''] || {}).pede) || '';   /* 3.151: o que chega do robô depois de abrir ainda não tem formaId */
   const pt = I18n.atual === 'pt';
 
   if(pede === 'cartao'){
@@ -30571,7 +30571,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/profissionais.js?v=1.2.2"></script>
 <script src="modulos/saude.js?v=1.1.0"></script>
 <script src="modulos/ponte-omnilife.js?v=1.0.0"></script>
-<script src="modulos/carregar-doc.js?v=1.1.0"></script>
+<script src="modulos/carregar-doc.js?v=1.1.1"></script>
 <script src="modulos/bens.js?v=1.1.0"></script>
 <script src="modulos/fipe.js?v=1.0.0"></script>
 <script src="modulos/cotacoes-eua.js?v=1.0.0"></script>

@@ -46,6 +46,9 @@ function textos() {
       if (q.width < 4 || q.height < 6 || q.bottom < 0 || q.right < 0 || q.top > innerHeight || q.left > innerWidth) return;
       const topo = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, q.left + q.width / 2)), Math.min(innerHeight - 1, Math.max(0, q.top + q.height / 2)));
       if (!topo || !(topo === el || el.contains(topo) || topo.contains(el))) return;   /* coberto por outra coisa */
+      /* 3.151: coberto em parte (ex.: o selo fixo "Entrar na nuvem" passa por cima de um canto) também não é texto para medir */
+      const meu = (x) => !!x && (x === el || el.contains(x) || x.contains(el));
+      if (![[q.left + 1, q.top + 1], [q.right - 1, q.top + 1], [q.left + 1, q.bottom - 1], [q.right - 1, q.bottom - 1]].every(([x, y]) => x < 0 || y < 0 || x >= innerWidth || y >= innerHeight || meu(document.elementFromPoint(x, y)))) return;
       const px = parseFloat(cs.fontSize), peso = Number(cs.fontWeight) || 400;
       out.push({ x: q.left, y: q.top, w: q.width, h: q.height, cor: cs.color, sel: [el, el.parentElement].filter(Boolean).map((e) => e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 3).join('.') : '')).join('<'), grande: px >= 24 || (px >= 18.66 && peso >= 700), txt: t.trim().slice(0, 40) });
     });

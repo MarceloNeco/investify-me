@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/carregar-doc.js — "📎 Carregar arquivos e fotos": UM botão nos 3 apps (3.140; 3.151)        1.1.0 · 29/Nov/2026
+   modulos/carregar-doc.js — "📎 Carregar arquivos e fotos": UM botão nos 3 apps (3.140; 3.151)        1.1.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (feedback do dono: 5 botões espalhados no topo — "Patrimônio sem liquidez", "Ler extrato do FGTS (PDF)", "Colar texto",
    "Foto ou print", "Importar posições (JSON)"; e "nenhum usuário normal tem JSON")
@@ -14,6 +14,8 @@
        computador, "Colar" no celular) e arrastar e soltar; tudo vai para o mesmo funil (modulos/partilha.js: "O que é isto?").
        Substitui, nas telas: Escanear / Importar arquivo / Foto de nota ou recibo / Colar print (Lançamentos), Carregar documento
        e Importar declaração do IR (Carteira), Importar PDF (Declarações), Ler comprovante / Ler documentos (Documentos do IR).
+     · 1.1.1 (3.151): o "?" com fundo sólido (legível sobre o fundo animado); botao(extra, chave, chaveCaixa) — o segundo lugar do
+       mapa do AssistONE (ex.: "importar-extrato", que agora mora no mesmo botão de Lançamentos) fica na caixa do botão.
    API (window.CarregarDoc)
      abrir() · receber(arquivos) · colar() · botao(classe?) → html do botão único · botoes() → o botão e "Imóveis, carro…" (Carteira) · ajuda()
    PONTOS QUE USA
@@ -35,8 +37,8 @@
   var API = {
     ajuda: ajuda,
     /* o botão único (e o "?" ao lado), igual em todo lugar */
-    botao: function (extra, ajudaChave) {   /* ajudaChave: o lugar do mapa do AssistONE naquela tela (o mapa é da ASSISTONE) */
-      return '<span class="cd-um"><button type="button" class="btn sm' + (extra ? ' ' + extra : '') + '" data-acao="cd-abrir" data-ajuda="' + (ajudaChave || 'carregar-documento') + '">📎 ' + esc(rotulo()) + '</button>' +
+    botao: function (extra, ajudaChave, ajudaCaixa) {   /* ajudaChave: o lugar do mapa do AssistONE naquela tela (o mapa é da ASSISTONE); ajudaCaixa: um segundo lugar que agora mora no mesmo botão */
+      return '<span class="cd-um"' + (ajudaCaixa ? ' data-ajuda="' + ajudaCaixa + '"' : '') + '><button type="button" class="btn sm' + (extra ? ' ' + extra : '') + '" data-acao="cd-abrir" data-ajuda="' + (ajudaChave || 'carregar-documento') + '">📎 ' + esc(rotulo()) + '</button>' +
         '<button type="button" class="info-dot cd-q" data-acao="cd-ajuda" aria-label="' + esc(tr('O que posso carregar?', 'What can I upload?', '¿Qué puedo subir?')) + '" aria-expanded="false">?</button>' +
         '<span class="cd-q-txt tiny muted" hidden>' + esc(ajuda()) + '</span></span>';
     },

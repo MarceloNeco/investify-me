@@ -58,8 +58,8 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     await p.evaluate(() => { bFiltro.formas = ['pix']; render(); });
     const vis = await p.evaluate(() => Gasto.filtrar(bFiltro).map((g) => g.id).sort().join());
     ok(vis === 'a1,b3,b5', 'filtrar por Pix acha os três Pix (incluindo o que veio como "Débito em conta"): ' + vis);
-    const linha = await p.evaluate(() => { const tr = [...document.querySelectorAll('#view-b-lanc tr')].find((x) => /PIX ENVIADO FULANO/.test(x.textContent)); return tr ? tr.textContent.replace(/\s+/g, ' ') : ''; });
-    ok(/Pix · Banco Exemplo ···1111/.test(linha), 'a linha mostra o meio e, à parte, a conta: ' + linha.slice(0, 120));
+    const linha = await p.evaluate(() => { const tr = [...document.querySelectorAll('#view-b-lanc tr')].find((x) => /PIX ENVIADO FULANO/.test(x.textContent)); const c = tr && tr.querySelector('td.lanc-conta'); return tr ? { meio: /Pix/.test(tr.textContent), conta: c ? c.textContent.trim() : '' } : {}; });
+    ok(linha.meio && linha.conta === 'Banco Exemplo ···1111', 'a linha mostra o meio e, à parte (coluna Conta no computador), a conta: ' + JSON.stringify(linha));
     const es = await p.evaluate(() => { I18n.atual = 'es'; const a = nomeForma('debito'); I18n.atual = 'en'; const b = nomeForma('tarifa'); I18n.atual = 'pt'; return a + ' | ' + b; });
     ok(es === 'Tarjeta de débito (en el datáfono) | Bank fee', 'ES e EN: ' + es);
     ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros.join(' | ') : ''));

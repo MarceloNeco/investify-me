@@ -16,7 +16,7 @@ var ARQUIVOS = ['./', './index.html', './manifest.json', './assistone-mapa.json'
   './modulos/profissionais.js?v=1.2.2',
   './modulos/saude.js?v=1.1.0',
   './modulos/ponte-omnilife.js?v=1.0.0',
-  './modulos/carregar-doc.js?v=1.1.0', './modulos/bens.js?v=1.1.0', './modulos/fipe.js?v=1.0.0', './modulos/cotacoes-eua.js?v=1.0.0', './modulos/patrimonio-iliquido.js?v=1.2.0',
+  './modulos/carregar-doc.js?v=1.1.1', './modulos/bens.js?v=1.1.0', './modulos/fipe.js?v=1.0.0', './modulos/cotacoes-eua.js?v=1.0.0', './modulos/patrimonio-iliquido.js?v=1.2.0',
   './modulos/fgts.js?v=1.1.0',
   './modulos/importar-posicoes.js?v=1.4.0',
   './modulos/assinaturas.js?v=1.1.1',
