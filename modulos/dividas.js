@@ -124,6 +124,35 @@
       }, 0));
     },
     doBem: function (id) { return lista().filter(function (d) { return d.bemRef === id; }); },
+    /* ---------- 1.3.0 (3.152, ficha carteira RN-7c e RN-7d): a parcela do consórcio é "quase fixa" ----------
+       a previsão usa a parcela MAIS RECENTE vista de cada cota (fatura, extrato ou lançamento): até 3% de diferença o app troca
+       sozinho; mais de 3%, pergunta no 📥; sem dado novo há mais de 6 meses, pergunta se continua. Devolve quantas trocou. */
+    parcelaQuaseFixa: function () {
+      if (casa()) return 0;
+      var n = 0;
+      ativas().forEach(function (d) {
+        if (d.tipo !== 'consorcio') return;
+        var v = API.parcelasVistas(d), u = v[v.length - 1], p0 = Number(d.parcela) || 0;
+        if (!u || !(p0 > 0) || u.valor === p0 || u.mes <= (d.parcelaEm || '')) return;
+        if (Math.abs(u.valor - p0) <= p0 * 0.03) { d.parcela = n2(u.valor); d.parcelaEm = u.mes; n++; }
+      });
+      return n;
+    },
+    perguntasParcela: function () {
+      if (casa()) return [];
+      var out = [], seis = mesMais(hoje(), -6);
+      ativas().forEach(function (d) {
+        if (d.tipo !== 'consorcio') return;
+        var v = API.parcelasVistas(d), u = v[v.length - 1], p0 = Number(d.parcela) || 0; if (!(p0 > 0)) return;
+        if (u && u.mes > (d.parcelaEm || '') && Math.abs(u.valor - p0) > p0 * 0.03 && d.parcelaResp !== u.mes + '|' + u.valor) out.push({ tipo: 'mudou', d: d, antes: p0, novo: u.valor, mes: u.mes, fonte: u.fonte });
+        else {
+          var ref = [u ? u.mes : '', String(d.atualizadoEm || '').slice(0, 7), String(d.parcelaConfirmadaEm || '').slice(0, 7)].sort().pop();
+          if (ref && ref < seis) out.push({ tipo: 'continua', d: d, antes: p0, mes: ref });
+        }
+      });
+      return out;
+    },
+
     /* ---------- 1.3.0 (3.152, ficha carteira RN-7, RN-7a, RN-7e): as parcelas na projeção ---------- */
     /* o pagamento é parcela de alguma dívida? (sai da média do grupo dele na projeção, porque entra na linha das dívidas) */
     ehParcelaDeAlguma: function (g) { return !casa() && ativas().some(function (d) { return ehParcela(d, g); }); },
@@ -503,7 +532,25 @@
   });
 
   /* 1.2.0: o extrato que chegou vira dívida antes de mostrar (e salva só quando mudou) */
-  function sincronizar() { try { if (API.doExtrato() && typeof Store !== 'undefined') Store.salvar(); } catch (e) { console.warn('dividas', e); } }
+  function sincronizar() { try { if ((API.doExtrato() + API.parcelaQuaseFixa()) && typeof Store !== 'undefined') Store.salvar(); } catch (e) { console.warn('dividas', e); } }
+  /* 1.3.0 (3.152, ficha carteira RN-7d): as perguntas da parcela do consórcio no 📥 */
+  function itensParcela() {
+    return API.perguntasParcela().map(function (q) {
+      var d = q.d, a = ' data-id="' + esc(d.id) + '"', nome = d.tipo === 'consorcio' && grupoCota(d) ? grupoCota(d) : d.nome;
+      if (q.tipo === 'mudou') {
+        var pc = Math.round((q.novo / q.antes - 1) * 1000) / 10;
+        return '<li class="inb-item dv-pq"><div><b>💳 ' + esc(tr('A parcela do consórcio ', 'The instalment of consortium ', 'La cuota del consorcio ') + nome + tr(' mudou de ', ' changed from ', ' cambió de ') + fmt(q.antes) +
+          tr(' para ', ' to ', ' a ') + fmt(q.novo) + ' (' + (pc > 0 ? '+' : '') + String(pc).replace('.', I18n.atual === 'en' ? '.' : ',') + '%). ' + tr('Usar o valor novo na previsão?', 'Use the new amount in the forecast?', '¿Usar el valor nuevo en la previsión?')) + '</b>' +
+          '<span class="t-sub">' + esc(tr('visto em ', 'seen in ', 'visto en ') + I18n.mesAno(q.mes) + ' (' + ({ fatura: tr('fatura', 'bill', 'factura'), extrato: tr('extrato', 'statement', 'extracto'), lancamento: tr('lançamento', 'transaction', 'movimiento') }[q.fonte] || '') + ')') + '</span></div>' +
+          '<span class="inb-acoes"><button type="button" class="btn sm primary" data-acao="dv-p-usar"' + a + '>' + esc(tr('Usar', 'Use', 'Usar')) + '</button>' +
+          '<button type="button" class="btn sm" data-acao="dv-p-manter"' + a + '>' + esc(tr('Manter o anterior', 'Keep the previous one', 'Mantener el anterior')) + '</button></span></li>';
+      }
+      return '<li class="inb-item dv-pq"><div><b>💳 ' + esc(tr('A parcela de ', 'Is the instalment of ', '¿La cuota de ') + nome + tr(' continua ', ' still ', ' sigue siendo ') + fmt(q.antes) + '?') + '</b>' +
+        '<span class="t-sub">' + esc(tr('sem dado novo desde ', 'no new data since ', 'sin datos nuevos desde ') + I18n.mesAno(q.mes)) + '</span></div>' +
+        '<span class="inb-acoes"><button type="button" class="btn sm primary" data-acao="dv-p-continua"' + a + '>' + esc(tr('Sim, continua', 'Yes, it is the same', 'Sí, sigue igual')) + '</button>' +
+        '<button type="button" class="btn sm" data-acao="dv-p-mudou"' + a + '>' + esc(tr('Mudou', 'It changed', 'Cambió')) + '</button></span></li>';
+    }).join('');
+  }
   MoneyModulos.registrar({
     id: 'dividas',
     versao: '1.3.0',
@@ -518,6 +565,7 @@
         var dv = ds.reduce(function (s, d) { return s + API.estado(d).saldo; }, 0), v = Number(x.valor) || 0;
         return [{ valor: v, nota: fmt(v) + ' − ' + fmt(dv) + tr(' de dívida = ', ' of debt = ') + fmt(v - dv) + tr(' parte sua', ' your share') }];
       },
+      'inbox.grupos': function () { var h = itensParcela(); return h ? [{ id: 'avisos', n: API.perguntasParcela().length, html: h }] : []; },   /* 1.3.0 (3.152, RN-7d) */
       'lancamento.linha': function (ctx) {
         var g = ctx.g; if (!g || !g.faturaId || casa()) return '';
         var f = faturas().filter(function (x) { return x.id === g.faturaId; })[0]; if (!f) return '';
@@ -528,6 +576,13 @@
       'dv-novo': function () { editando = ''; render(); setTimeout(function () { var f = document.getElementById('dvForm'); if (f) f.scrollIntoView({ block: 'center' }); }, 60); },
       'dv-editar': function (el) { editando = el.dataset.id; render(); setTimeout(function () { var f = document.getElementById('dvForm'); if (f) f.scrollIntoView({ block: 'center' }); }, 60); },
       'dv-fechar': function () { editando = null; render(); },
+      /* 1.3.0 (3.152, RN-7d): as respostas do 📥 sobre a parcela */
+      'dv-p-usar': function (el) { var d = lista().filter(function (x) { return x.id === el.dataset.id; })[0], q = d && API.perguntasParcela().filter(function (x) { return x.d === d && x.tipo === 'mudou'; })[0]; if (!q) return;
+        d.parcela = n2(q.novo); d.parcelaEm = q.mes; d.parcelaResp = q.mes + '|' + q.novo; cacheA = null; Store.salvar(); render(); toast(tr('Certo: a previsão usa ', 'OK: the forecast uses ', 'De acuerdo: la previsión usa ') + fmt(q.novo) + '.'); },
+      'dv-p-manter': function (el) { var d = lista().filter(function (x) { return x.id === el.dataset.id; })[0], q = d && API.perguntasParcela().filter(function (x) { return x.d === d && x.tipo === 'mudou'; })[0]; if (!q) return;
+        d.parcelaResp = q.mes + '|' + q.novo; Store.salvar(); render(); toast(tr('Certo: continua ', 'OK: it stays ', 'De acuerdo: sigue ') + fmt(d.parcela) + '.'); },
+      'dv-p-continua': function (el) { var d = lista().filter(function (x) { return x.id === el.dataset.id; })[0]; if (!d) return; d.parcelaConfirmadaEm = hoje(); Store.salvar(); render(); },
+      'dv-p-mudou': function (el) { try { localStorage.setItem('moneytrio.carteira.parte', 'dividas'); } catch (e) {} editando = el.dataset.id; if (typeof fechar === 'function') fechar('genModal'); if (typeof abrirApp === 'function') abrirApp('investify'); if (typeof irPara === 'function') irPara('carteira'); render(); },
       'dv-salvar': function () {
         var v = function (id) { var e = document.getElementById(id); return e ? e.value : ''; };
         try {

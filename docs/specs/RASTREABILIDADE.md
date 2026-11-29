@@ -41,3 +41,8 @@
 | `modulos/debito-auto.js` 1.0.2 → `conflito()`, `perguntar()` | (correção 3.149, sem ficha: ajuste de bug) | `teste/teste-3149-debito-auto.js` |
 | `index.html` → `inboxGrupos()` (`primeiro`); `modulos/irpf-dec.js` | inbox RN-3a; declaracao RN-1 | `teste/teste-3149-irpf-topo.js` |
 | `modulos/comprovantes.js` 1.8.0 → `abrirLista()`, `botoes()`, `ilegivel()`, `quem()`, `fichaDe()`; `modulos/consorcio.js` 1.0.1 → `cotas()` | inbox RN-3b | `teste/teste-3149-comprovantes-lista.js` (11 ok) |
+| `modulos/carteira-partes.js` → `cabecalho()`, `parte()`; `index.html` → `viewCarteira()` | carteira RN-1 a RN-5, RN-8 | `teste/teste-3152-carteira.js` parte A (CA-1, CA-2, CA-3, CA-8) |
+| `modulos/patrimonio-mes.js` → `realDe()`, `aplicarModo()`, `botao()`; `index.html` → `viewBFluxo()`, Painel do InvestifyONE | carteira RN-6, RN-6a, P-2 | `teste/teste-3152-carteira.js` parte B (CA-4, CA-5) |
+| `modulos/dividas.js` → `projecao()`, `reajuste()`, `parcelasVistas()`, `ehParcelaDeAlguma()`; `index.html` → `Orcamento.projetar()`, `viewBFuturo()` | carteira RN-7, RN-7a, RN-7e | `teste/teste-3152-carteira.js` parte C (CA-6, CA-7, CA-9) |
+| `modulos/dividas.js` → `doMes()`; `modulos/previsao.js` → `certasDoMes()`, `historico()` | carteira RN-7b | `teste/teste-3152-carteira.js` parte C ("RN-7b …") |
+| `modulos/dividas.js` → `parcelaQuaseFixa()`, `perguntasParcela()`, ponto `inbox.grupos`, ações `dv-p-*` | carteira RN-7c, RN-7d | `teste/teste-3152-carteira.js` parte D (CA-10, CA-11) |

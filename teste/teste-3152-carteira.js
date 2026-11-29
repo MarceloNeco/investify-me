@@ -11,6 +11,9 @@
    666,67/mês, depois 0) e a média do grupo sem essas parcelas; CA-7 em EN e ES; CA-9 a correção anual de cada cota (a observada
    no histórico, o IPCA sem histórico, a fixa do financiamento, a que a pessoa escreveu); RN-7b a parcela como conta certa no
    previsto do mês, uma vez só quando já existe conta fixa ligada.
+   Parte D (RN-7c, RN-7d): a parcela "quase fixa" (até 3% o app troca sozinho); CA-10 subiu 5% na fatura nova → o 📥 pergunta
+   "mudou de R$ X para R$ Y (+5%). Usar o valor novo na previsão?" [Usar] [Manter o anterior]; CA-11 sem dado novo há 7 meses →
+   "A parcela de … continua R$ X?" [Sim, continua] [Mudou].
    Uso: node teste/teste-3152-carteira.js
    ===================================================================== */
 'use strict';
@@ -156,6 +159,44 @@ async function parteC(b, BASE) {
   await ctx.close();
 }
 
+async function parteD(b, BASE) {
+  console.log('\n=== A parcela do consórcio "quase fixa" e as perguntas do 📥');
+  const dv = (id, grupo, parcela, extra) => Object.assign({ id, nome: 'Consórcio ' + grupo, tipo: 'consorcio', instituicao: 'Fictícia', grupo, cota: '7', parcela, saldo: 40 * parcela, pctPago: 20,
+    atualizadoEm: HOJE, historico: [{ data: HOJE, saldo: 40 * parcela, pctPago: 20, fonte: 'manual' }], pagas: [] }, extra || {});
+  const velho = mesMais(HOJE, -7) + '-05';
+  const local = { v: 1, config: { fitaLigada: false }, recorrentes: [], posicoes: [], gastos: [{ id: 'g1', data: HOJE, valor: 10, grupo: 'ALIMENTACAO', sub: 'Mercado', desc: 'MERCADO FICTICIO', fluxo: 'saida' }],
+    dividas: [dv('dP', '1111', 1000, { pagas: [{ mes: mesMais(HOJE, -1), valor: 1050 }] }),        /* CA-10: +5% na fatura nova */
+      dv('dQ', '2222', 1000, { pagas: [{ mes: mesMais(HOJE, -1), valor: 1020 }] }),               /* +2%: troca sozinho */
+      dv('dS', '3333', 700, { atualizadoEm: velho, historico: [{ data: velho, saldo: 28000, pctPago: 20, fonte: 'manual' }] })] };   /* CA-11 */
+  const ctx = await b.newContext({ viewport: { width: 1366, height: 900 }, serviceWorkers: 'block' });
+  await ctx.route('**/*', (r) => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
+  await ctx.addInitScript((t) => { if (!sessionStorage.getItem('s')) { localStorage.setItem('investifyme.dados.v1', t); localStorage.setItem('moneytrio.soNesteAparelho', '1'); localStorage.setItem('moneytrio.tutorial.v1', 'visto'); sessionStorage.setItem('s', '1'); } }, JSON.stringify(local));
+  const p = await ctx.newPage(); p.erros = []; p.on('pageerror', (e) => p.erros.push(String(e)));
+  await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && window.Dividas);
+  await p.waitForTimeout(300);
+  const st = () => p.evaluate(() => Dividas.lista().map((d) => d.id + '=' + d.parcela).join(' '));
+  ok(/dQ=1020/.test(await st()) && /dP=1000/.test(await st()), 'RN-7c: até 3% (1.000 → 1.020) o app usa a parcela mais recente sozinho; com 5% espera a resposta: ' + await st());
+  const inb = () => p.evaluate(() => { I18n.atual = 'pt'; ST.config.assistOne = false; AssistOne.aplicar(); abrirInbox(); return [...document.querySelectorAll('#genBody .dv-pq')].map((x) => x.textContent.replace(/\s+/g, ' ')); });
+  const a = await inb();
+  ok(a.some((x) => /A parcela do consórcio 1111\/7 mudou de R\$\s1\.000,00 para R\$\s1\.050,00 \(\+5%\)\. Usar o valor novo na previsão\?/.test(x) && /Usar/.test(x) && /Manter o anterior/.test(x)),
+    'CA-10: ' + (a.find((x) => /1111/.test(x)) || '(nada)'));
+  ok(a.some((x) => /A parcela de 3333\/7 continua R\$\s700,00\?/.test(x) && /Sim, continua/.test(x) && /Mudou/.test(x)), 'CA-11: ' + (a.find((x) => /3333/.test(x)) || '(nada)'));
+  ok(a.length === 2, 'só as duas perguntas (a de 2% não pergunta)');
+  await p.click('#genBody [data-acao="dv-p-usar"][data-id="dP"]');
+  ok(/dP=1050/.test(await st()) && !(await inb()).some((x) => /1111/.test(x)), '"Usar": a previsão passa a usar 1.050 e a pergunta some');
+  await p.click('#genBody [data-acao="dv-p-continua"][data-id="dS"]');
+  ok(!(await inb()).some((x) => /3333/.test(x)), '"Sim, continua": a pergunta some (por mais 6 meses)');
+  /* "Manter o anterior" */
+  await p.evaluate((m) => { const d = Dividas.lista().find((x) => x.id === 'dQ'); d.pagas.push({ mes: m, valor: 1200 }); }, HOJE.slice(0, 7));
+  ok((await inb()).some((x) => /2222\/7 mudou de R\$\s1\.020,00 para R\$\s1\.200,00/.test(x)), 'uma parcela nova com +17,6% pergunta de novo');
+  await p.click('#genBody [data-acao="dv-p-manter"][data-id="dQ"]');
+  ok(/dQ=1020/.test(await st()) && !(await inb()).some((x) => /2222/.test(x)), '"Manter o anterior": fica 1.020 e não pergunta de novo pela mesma parcela');
+  const en = await p.evaluate(() => { I18n.atual = 'en'; const d = Dividas.lista().find((x) => x.id === 'dQ'); d.pagas.push({ mes: '2099-01', valor: 1500 }); return Dividas.perguntasParcela().length; });
+  ok(en === 1, 'a pergunta volta quando chega outra parcela diferente');
+  ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros.join(' | ') : ''));
+  await ctx.close();
+}
+
 (async () => {
   const srv = http.createServer((q, r) => { const p = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
     if (!p.startsWith(RAIZ) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
@@ -198,6 +239,7 @@ async function parteC(b, BASE) {
     }
     await parteB(b, BASE);
     await parteC(b, BASE);
+    await parteD(b, BASE);
   } finally { await b.close(); srv.close(); }
   console.log('\n' + oks + ' ok, ' + falhas + ' falha(s)');
   process.exit(falhas ? 1 : 0);

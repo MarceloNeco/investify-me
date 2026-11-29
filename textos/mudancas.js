@@ -1,11 +1,18 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.151.1 · 29/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.152 · 29/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.152', d:'2026-11-29', t:'Carteira em três partes, bruto × líquido e as parcelas das dívidas na projeção', itens:[
+    '💼🏠💳 A Carteira agora tem três partes no topo: Investimentos, Bens e Dívidas, cada uma com o total. Ela abre em Investimentos e lembra a última que você escolheu. Logo abaixo, a linha "Patrimônio bruto (investimentos + bens)" e as dívidas à parte, sem descontar nada sozinho.',
+    '📈 No gráfico do patrimônio (no Fluxo e na "Evolução do patrimônio" do InvestifyONE), o botão "Bruto · Líquido": o bruto é o que você tem; o líquido tira a dívida de cada mês. Só aparece quando há dívida cadastrada. A linha mês a mês agora é a mesma do "Patrimônio de hoje".',
+    '🔮 Na Projeção, a linha "💳 Parcelas de dívidas": cada parcela entra até o mês em que a dívida acaba, e sai da média do grupo dela para não contar duas vezes. A parcela do consórcio é corrigida uma vez por ano pelo reajuste visto na própria cota (ou pelo IPCA, até ter histórico); o financiamento fica fixo. Você pode mudar a correção na dívida.',
+    '📌 No Painel do BudgetONE (Projeção do mês e Próximos meses), a parcela de cada dívida entra como conta certa até acabar; se já existe conta fixa para ela, conta uma vez só.',
+    '📥 A parcela do consórcio é "quase fixa": até 3% de diferença o app usa a mais recente sozinho; mais que isso, o 📥 pergunta se usa o valor novo; sem dado novo há mais de 6 meses, pergunta se a parcela continua a mesma.'
+  ]},
   {v:'3.151.1', d:'2026-11-29', t:'Três temas, abrir os dados com a porcentagem e a versão no centro', itens:[
     '🎨 Três temas: Escuro, Pérola e Claro. O Pérola é o novo claro em camadas (creme, champanhe e detalhes dourados); o Claro é o de antes, com cartões brancos. Escolha no 👤 ou em Configurações. Quem já usava o claro continua nele.',
     '⏳ Ao abrir os seus dados, uma barra com a porcentagem ("Abrindo os seus dados… 91%") no lugar dos números soltos. O mesmo ao preparar a visão da família.',
