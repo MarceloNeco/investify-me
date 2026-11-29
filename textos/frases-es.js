@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.151.1 · 29/Nov/2026
+   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.151.2 · 29/Nov/2026
    ---------------------------------------------------------------------
    Mesmo esquema do textos/frases-en.js: a chave é a frase em português, o valor é a frase em espanhol. O que não estiver
    aqui aparece em INGLÊS (FRASES_EN). O espanhol ainda é ESCONDIDO: só o interruptor de teste ?lang=es liga, e ele
@@ -332,6 +332,9 @@ const FRASES_ES = {
   'minutos':'minutos',
   'hora':'hora',
   'horas':'horas',
+  /* 3.151.2 Novidades (rascunho, revisar) */
+  'Saldo previsto: a fatura do cartão pela mesma conexão do banco':'Saldo previsto: la factura de la tarjeta por la misma conexión del banco',
+  '💳 A fatura do cartão sai da conta certa também quando o cartão não diz de quem é e ainda não há pagamento de fatura no histórico: o app usa a mesma conexão do banco (a do cartão e a da conta) para saber de qual conta ela sai, sem perguntar.':'💳 La factura de la tarjeta sale de la cuenta correcta también cuando la tarjeta no dice de quién es y todavía no hay pago de factura en el historial: la app usa la misma conexión del banco (la de la tarjeta y la de la cuenta) para saber de qué cuenta sale, sin preguntar.',
   /* 3.151.1 Novidades (rascunho, revisar) */
   '📥 O 📥 ficou mais limpo: sem o botão de carregar, a busca e a ordem na mesma linha (↓ Mais novos / ↑ Mais antigos) e "Valores a receber" num grupo só: os pedidos em aberto (com Já recebi, Adiar 15 dias e Desistir) e os créditos que parecem estorno.':'📥 El 📥 quedó más limpio: sin el botón de cargar, la búsqueda y el orden en la misma línea (↓ Más nuevos / ↑ Más antiguos) y "Valores a recibir" en un solo grupo: los pedidos abiertos (con Ya lo recibí, Aplazar 15 días y Desistir) y los créditos que parecen reembolso.',
   '🧾 "Recibos esperando o cartão": todo recibo tem nome e diz de onde veio, com o arquivo; o pago por Pix ou débito também é achado; "Não esperar mais" explica que nada muda; depois de 45 dias, "Escolher o lançamento".':'🧾 "Recibos esperando la tarjeta": todo recibo tiene nombre y dice de dónde vino, con el archivo; el pagado por Pix o débito también se encuentra; "No esperar más" explica que nada cambia; después de 45 días, "Elegir el movimiento".',

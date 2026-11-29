@@ -103,7 +103,7 @@
   /* 1.5.0 (dono, 29/Nov: "o app deduz, sem perguntar"): a conta que paga a fatura de um cartão → {c, ok}.
      0) a que a pessoa escolheu ("Sai de:"); a) a que pagou a fatura desse cartão nas últimas vezes: o débito "pagamento de fatura"
      dos últimos 6 meses, do mesmo banco, perto do dia do vencimento (±5 dias); b) a conta corrente do mesmo titular no banco (a mesma
-     conexão da Pluggy, se o robô mandar item_id, ou o mesmo dono); c) o palpite antigo, "a confirmar" */
+     conexão da Pluggy: `itemId`, do conexao_id do robô ou do item_id antigo, ou o mesmo dono); c) o palpite antigo, "a confirmar" */
   var RX_FAT = /\bpag(to|amento)? ?(de )?fatura\b|\bfatura (do )?cart|\bpag(to|amento)? ?(de )?cartao\b|\bitau cartao\b|\bpag fat\b/;
   function diaDe(x) { return /^\d{4}-\d{2}-\d{2}$/.test(String(x || '')) ? Number(String(x).slice(8, 10)) : Number(x) || 0; }
   function contaDaFatura(k) {

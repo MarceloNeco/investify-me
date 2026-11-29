@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/saldo-banco.js — conferência com o banco (3.64; refeita na 3.65)        2.6.4 · 29/Nov/2026 (3.131: fatura a pagar × limite usado; 3.137: ticker e quantidade; 3.139: extrato × Open Finance)
+   modulos/saldo-banco.js — conferência com o banco (3.64; refeita na 3.65)        2.6.5 · 29/Nov/2026 (3.131: fatura a pagar × limite usado; 3.137: ticker e quantidade; 3.139: extrato × Open Finance)
    ---------------------------------------------------------------------
      · 2.6.1 (3.144): o titular aparece pelo nome atual da pessoa (Pessoas.titularVer), nunca o rótulo cru do robô; sem ficha, "É a X?".
    O QUE FAZ
@@ -71,7 +71,9 @@
       /* 2.2.0 (3.116): o número inteiro como o banco manda (o dono autorizou mostrar; fica no cofre do app) e a agência, se vier */
       var nr = String(it.numero_conta || it.final_conta || '').replace(/[^\dXx-]/g, '').slice(0, 20); if (nr.replace(/\D/g, '').length > 4) r.numero = nr;
       var ag = String(it.agencia || '').replace(/[^\d-]/g, '').slice(0, 10); if (ag) r.agencia = ag;
-      if (it.item_id) r.itemId = String(it.item_id).slice(0, 80);   /* 2.6.4 (3.151.1): a conexão da Pluggy (o mesmo titular), se o robô mandar */
+      /* 2.6.4 (3.151.1): a conexão da Pluggy (o mesmo titular), se o robô mandar. 2.6.5 (3.151.2): o robô (financas-robo #45) manda
+         conexao_id, 12 caracteres do sha256 do item, sem expor o id; vale primeiro; item_id continua valendo para o robô antigo */
+      var cx = it.conexao_id || it.item_id; if (cx) r.itemId = String(cx).slice(0, 80);
       r.dono = String(it.dono || '').trim().slice(0, 60); r.moeda = String(it.moeda || 'BRL').slice(0, 3);
       /* 2.1.2 (3.86): quando chegaram estes dados (o horário do robô, se ele mandar; senão, o da chegada no app) */
       var em = [it.atualizado_em, it.coletado_em, it.criado_em].filter(function (x) { return x && !isNaN(Date.parse(x)); })[0];
@@ -250,7 +252,7 @@
 
   MoneyModulos.registrar({
     id: 'saldo-banco',
-    versao: '2.6.4',
+    versao: '2.6.5',
     colecoes: [COL],
     pontos: { 'budget.painel': cartao,
       /* 2.3.0 (3.116): no detalhe do lançamento, a conta (inteira para o dono; o final para os outros) */
