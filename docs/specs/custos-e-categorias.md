@@ -34,6 +34,10 @@ Mostrar para onde vai o dinheiro que sai todo mês (contas fixas, gastos que se 
 | RN-16 | **Agrupamentos**: além de grupo → categoria, a pessoa cria agrupamentos com categorias de grupos diferentes (ex.: "Cartas de consórcio" = Consórcio automotivo + Consórcio imobiliário). É uma visão a mais em Custos → Por categoria, com o total por mês; não muda o grupo de nada. Já vem pronto o exemplo "Cartas de consórcio" (vazio se a pessoa não tiver essas categorias). Renomear uma categoria atualiza os agrupamentos. | 🟢 pedido direto | novo `modulos/agrupamentos.js` (`ST.agrupamentos`) |
 | RN-17 | **Conta fixa que varia (luz, água, gás)**: casa com o pagamento pela categoria **ou** por quem recebeu (o CNPJ/nome que o banco mostra), numa faixa de valor larga (−30% a +60% da média dos últimos meses) e numa janela de −10 a +15 dias do vencimento, **com qualquer meio** (débito, Pix, boleto, cartão). Quando há mais de um, pega o mais perto em data e valor. | 🟡 as faixas são proposta | `Pagamento.conciliarAutomatico()` (para `varia`) |
 | RN-18 | **"Já paguei" com o lançamento**: abre a lista dos lançamentos que podem ser o pagamento (mesma janela, qualquer meio, os mais parecidos em cima) e a pessoa toca no certo; ou "paguei de outro jeito" (marca paga sem lançamento, como hoje). | 🟢 pedido direto | `inb-pago`, `abrirOcorrencia()` |
+| RN-20 | **Renomear uma conta fixa leva junto os lançamentos (opcional)**: ao trocar o nome, o app oferece "aplicar também aos N lançamentos já ligados a ela", com a prévia de quantos; sem marcar, só a conta muda. | 🟢 pedido direto | edição de conta fixa (`salvarRecorrente`) |
+| RN-21 | **Conta fixa parcelada** (ex.: IPTU em 10 boletos): campo "N parcelas · de MÊS a MÊS". O app mostra o que achou no banco ("pagas 9 de 10, a última em DD/Mmm") e sugere o "Vale até". | 🟢 pedido direto | cadastro de conta fixa (`parcelas`, `de`, `ate`) |
+| RN-22 | **"Vale até" explicado na tela**: "Depois desta data a conta não é mais esperada." Se o banco trouxer outra cobrança igual depois, ela entra como lançamento normal e o 📥 pergunta "Renovar a conta fixa?". | 🟢 pedido direto | cadastro de conta fixa; ponto `inbox.grupos` |
+| RN-23 | **"Boleto agendado no banco"** entra em "Como pagou" (diferente de débito automático: o banco paga porque a pessoa agendou aquele boleto). Vale para a lista única da ficha de lançamentos (`lancamentos.md` RN-13). | 🟢 pedido direto | `FORMAS_PGTO` (novo código `agendado`) |
 | RN-19 | **Aprende com a ligação à mão**: ao ligar um lançamento a uma conta fixa (pela RN-18 ou pelo lançamento), o app guarda quem recebeu (a origem do lançamento) na conta fixa; da próxima vez, pagamento para a mesma origem liga sozinho. | 🟢 pedido direto | conta fixa (`origens[]`), `Origem.origemDe`, `conciliarAutomatico()` |
 
 ## 3. Critérios de aceite (proposta; teste a escrever, nomes e valores inventados)
@@ -46,6 +50,8 @@ Mostrar para onde vai o dinheiro que sai todo mês (contas fixas, gastos que se 
 | CA-5 | "Amortização Apartamento" com 6 cotas de consórcio e 1 financiamento | separo | as parcelas das 6 cotas vão para "Consórcio imobiliário"; o financiamento fica | idem |
 | CA-6 | Agrupamento "Cartas de consórcio" | abro Custos → Por categoria | o total por mês das duas categorias juntas; os grupos continuam iguais | idem |
 | CA-7 | Conta fixa de luz (média R$ 300, dia 10, varia) e um Pix de R$ 350 para "Distribuidora Ficticia" no dia 20 | o app concilia | liga sozinho (mesma categoria, dentro da faixa, outro meio) e a conta sai de "Atrasada" | idem |
+| CA-9 | Conta fixa "IPTU" com 9 lançamentos ligados | renomeio e marco "aplicar aos 9 lançamentos" | a conta e os 9 lançamentos com o nome novo; sem marcar, só a conta | idem |
+| CA-10 | IPTU em 10 parcelas de fev a nov, 9 pagas no banco | abro a conta | "pagas 9 de 10, a última em DD/Mmm" e "Vale até 30/Nov" sugerido; em dezembro, uma cobrança igual vira lançamento e o 📥 pergunta "Renovar a conta fixa?" | idem |
 | CA-8 | A mesma conta, com o pagamento fora da faixa | toco "Já paguei" e escolho o lançamento | fica paga e ligada; no mês seguinte, o Pix para a mesma origem liga sozinho | idem |
 
 ## 4. Telas e fluxo
@@ -66,4 +72,5 @@ Ver `PERGUNTAS.md` #15 a #18.
 ## 9. Histórico
 | Data | Versão | O que mudou na regra | Quem pediu |
 |---|---|---|---|
+| 29/Nov/2026 | 3.148 | RN-20 a RN-23 (renomear conta fixa com os lançamentos, parcelada, "Vale até", boleto agendado) — do caso do "IPTU" | dono, pelo chat principal |
 | 29/Nov/2026 | 3.148 | Ficha nasce: regras de hoje (RN-1 a RN-8) e proposta da 3.150 (RN-9 a RN-19) | dono, pelo chat principal |

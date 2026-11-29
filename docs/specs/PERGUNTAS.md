@@ -11,7 +11,7 @@ Abertas (fichas da 3.149, 29/Nov/2026):
 - #9 (`inbox.md` RN-9) A ordem padrão do 📥 é "Mais novos primeiro"?
 - #10 (`inbox.md` RN-11, RN-13) Para achar o mesmo comprovante, o robô passa a mandar a impressão digital do arquivo (mudança pequena no robô, com ficha própria). Pode?
 - #11 (`saldo-previsto.md` RN-13) O mesmo pagamento: valor em ±1% e data em ±3 dias. Pode ser essa folga?
-- #13 (`lancamentos.md` RN-13) A lista de "Como pagou": Cartão de crédito · Cartão de débito · Conta corrente · Pix · Transferência · Boleto · Débito automático · Dinheiro · Vale / benefício · Outra. "Espécie" vira "Dinheiro". Está bom assim?
+- #13 (`lancamentos.md` RN-13) A lista de "Como pagou": Cartão de crédito · Cartão de débito · Conta corrente · Pix · Transferência · Boleto · Boleto agendado no banco · Débito automático · Dinheiro · Vale / benefício · Outra. "Espécie" vira "Dinheiro". Está bom assim?
 - #14 (`lancamentos.md` RN-9) No computador, os períodos prontos (Mês atual… Tudo) continuam numa linha em cima da tabela, ou vão para o filtro da coluna Data?
 - #15 (`custos-e-categorias.md` RN-10) As abas de Custos: Contas fixas · Gastos recorrentes (mercado, posto: o que se repete sem cadastro) · Planejados · Pontuais · Consórcios · Por categoria. "Gastos recorrentes" é isso mesmo?
 - #16 (`custos-e-categorias.md` RN-14, RN-15) O robô passa a receber o pacote "categorias" e a classificar as cartas de imóvel como Consórcio imobiliário: mudança no robô, com ficha própria no `financas-robo`. Pode?
