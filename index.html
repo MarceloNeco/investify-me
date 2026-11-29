@@ -17215,18 +17215,19 @@ const Cal = {
    valor AAAA-MM-DD: o resto do app não muda nada.
    ========================================================= */
 const DataEsperta = {
-  formato(){ return I18n.atual === 'pt' ? 'dd/mm/aaaa' : 'mm/dd/yyyy'; },
+  /* 3.149 (diretriz "Idioma e datas"): PT e ES dia/mês (dd/mm/aaaa), só o inglês dos EUA mês/dia */
+  formato(){ return I18n.atual === 'en' ? 'mm/dd/yyyy' : 'dd/mm/aaaa'; },
   mostrar(iso){
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
     if(!m) return '';
-    return I18n.atual === 'pt' ? m[3] + '/' + m[2] + '/' + m[1] : m[2] + '/' + m[3] + '/' + m[1];
+    return I18n.atual !== 'en' ? m[3] + '/' + m[2] + '/' + m[1] : m[2] + '/' + m[3] + '/' + m[1];
   },
   /* texto → 'AAAA-MM-DD', '' (vazio) ou null (não entendi) */
   ler(txt, lang, hoje){
     lang = lang || I18n.atual; hoje = hoje || hojeISO();
     const s = String(txt || '').trim().toLowerCase();
     if(!s) return '';
-    if(/^(hoje|today)$/.test(s)) return hoje;
+    if(/^(hoje|today|hoy)$/.test(s)) return hoje;
     let d, m, a;
     const partes = s.split(/[^0-9]+/).filter(Boolean);
     if(partes.length >= 2){ [d, m, a] = partes; }
@@ -17238,7 +17239,7 @@ const DataEsperta = {
       else if(x.length === 8){ d = x.slice(0,2); m = x.slice(2,4); a = x.slice(4); }
       else return null;
     }else return null;
-    if(lang !== 'pt'){ const t2 = d; d = m; m = t2; }
+    if(lang === 'en'){ const t2 = d; d = m; m = t2; }
     d = Number(d); m = Number(m);
     a = a == null ? Number(hoje.slice(0,4)) : Number(a);
     if(String(a).length <= 2) a += 2000;
