@@ -1,6 +1,8 @@
 /* =====================================================================
    teste/teste-3149-irpf-escopo.js — 3.149: a declaração do IR é sempre reservada (só o chefe vê)
-   Com o "Supabase de mentira" (teste/mock-escopos.js), família já com a visão da casa:
+   Com o "Supabase de mentira" (teste/mock-escopos.js):
+     0. família que ainda não separou a visão da casa (um cofre só): a declaração chega, aparece no 📥 e fica na nuvem;
+   e depois da visão da casa:
      1. o robô deixa a declaração na caixa da CASA: o aparelho do chefe recebe e guarda como reservada ("r.") — nada da
         declaração fica no escopo da casa;
      2. a que já subiu como "casa" numa versão antiga: o outro aparelho do chefe mostra no 📥 e devolve para reservada
@@ -30,7 +32,7 @@ async function entrar(page, uid) {
   await page.waitForSelector('#nvSelo', { timeout: 90000 });
 }
 const subir = (pg) => pg.evaluate(async () => { const S = MoneyNuvem._teste.Sinc; Store.salvar(); await S.registrar(); await S.enviar(); return S.fila.size; });
-const vivos = () => db.money_docs.filter((r) => /irpf/.test(r.id) && !r.apagado_em && r.dados_cifrado).map((r) => r.id + ':' + r.escopo).sort().join(',');
+const vivos = () => db.money_docs.filter((r) => /irpf-2026/.test(r.id) && !r.apagado_em && r.dados_cifrado).map((r) => r.id + ':' + r.escopo).sort().join(',');
 const estado = (pg) => pg.evaluate(() => { const x = Comprovantes.lista().find((c) => c.id === 'evid-irpf-2026'); return { tem: !!x, escopo: x && x.escopo, inbox: inboxGrupos().some((g) => g.id === 'comprovantes' && /Chegou a sua declaração do IR 2026/.test(g.html)) }; });
 const item = { v: 1, tipo: 'comprovante', id: 'evid-irpf-2026', subtipo: 'declaracao_ir', loja: 'Receita Federal', descricao: 'Declaração do IR 2026', ir: 'Declaração IRPF', declaracao: ESPERADO };
 
@@ -43,6 +45,18 @@ const item = { v: 1, tipo: 'comprovante', id: 'evid-irpf-2026', subtipo: 'declar
     const A = await aparelho(browser, 'Ana'); await entrar(A, ANA);
     await A.evaluate(() => { Store.estado.gastos.push({ id: 'g1', data: '2026-10-01', valor: 10, grupo: 'LAZER', sub: 'Bar', desc: 'Loja Ficticia', fluxo: 'saida' }); });
     await subir(A); await A.evaluate(() => MoneyNuvem._teste.Caixa.preparar());
+
+    console.log('0) família que ainda NÃO separou a visão da casa (um cofre só)');
+    const pub0 = db.money_caixa_chave[0].chave_publica;
+    const item0 = JSON.parse(JSON.stringify(item)); item0.id = 'evid-irpf-2025'; item0.declaracao.exercicio = '2025'; item0.descricao = 'Declaração do IR 2025';
+    X.depositar('reservado', 'evid-irpf-2025', await X.pacoteRobo(pub0, item0));
+    await A.evaluate(() => MoneyNuvem._teste.Caixa.esvaziar()); await A.waitForTimeout(500); await subir(A);
+    const a0 = await A.evaluate(() => { const x = Comprovantes.lista().find((c) => c.id === 'evid-irpf-2025'); return { tem: !!x, inbox: inboxGrupos().some((g) => g.id === 'comprovantes' && /Chegou a sua declaração do IR 2025/.test(g.html)) }; });
+    ok(a0.tem && a0.inbox, 'sem a visão da casa: a declaração chega e aparece no 📥 (' + JSON.stringify(a0) + ')');
+    ok(db.money_docs.some((r) => r.id === 'evid-irpf-2025' && !r.apagado_em && r.dados_cifrado), 'e fica na nuvem como sempre (um cofre só; nada some)');
+    await A.evaluate(() => { const x = Comprovantes.lista().find((c) => c.id === 'evid-irpf-2025'); x.estado = 'ok'; Store.estado.tax = Store.estado.tax || {}; Store.estado.tax.declaracoes = [{ id: 'd2025', origem: 'dec', exercicio: 2025, robo: 'evid-irpf-2025' }]; });
+    await subir(A);
+
     const conf = await A.evaluate(() => MoneyNuvem.escopos.migrar());
     ok(conf && conf.ok, 'família com a visão da casa (duas caixas: casa e reservada)');
     const pubs = Object.fromEntries(db.money_caixa_chave.map((c) => [c.escopo, c.chave_publica]));
