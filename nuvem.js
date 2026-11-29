@@ -1748,7 +1748,7 @@
         var meio = (g.contraparte || {}).meio, mf = { PIX: ['pix', 'Pix'], TED: ['transf', 'TED'], TEF: ['transf', 'TEF'], BOLETO: ['boleto', 'Boleto'] }[meio];
         g.formaId = mf ? mf[0] : 'debconta'; g.forma = mf ? mf[1] : 'Débito em conta';
       }
-      if (window.Pessoas) Pessoas.ligarTudo(g);   /* "Neco" → a pessoa do cadastro (o mesmo nome que o lançamento guardado tem) */
+      if (window.Pessoas) Pessoas.ligarTudo(g);   /* "Zeca" → a pessoa do cadastro (o mesmo nome que o lançamento guardado tem) */
       if (window.Contraparte) Contraparte.aplicar(g);   /* 1.12.0: contato/profissional pelo CNPJ → id_pessoa → nome; MCC = palpite */
       /* 1.13.0 (3.65.2): "Por qual banco" a partir do banco que o robô manda (só o já cadastrado; senão o formulário mostra
          escolhido e salvar cadastra) */

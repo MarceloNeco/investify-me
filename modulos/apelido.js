@@ -46,7 +46,7 @@
       if (a) a.nome = nome; else l.push({ id: k, origem: k, nome: nome });
     },
     texto: function (g) {
-      /* 3.149: o rótulo interno do robô ("Neco", "Beta") nunca aparece: vira o nome do cadastro (Pessoas.semRotulo) */
+      /* 3.149: o rótulo interno do robô ("Zeca", "Gama") nunca aparece: vira o nome do cadastro (Pessoas.semRotulo) */
       var sr = function (t) { return window.Pessoas && Pessoas.semRotulo ? Pessoas.semRotulo(t) : t; };
       var a = API.de(g); if (a) return sr(a);
       var c = API.contasFixas(g); return sr(c.length === 1 ? c[0].r.nome : (g && g.desc) || '');

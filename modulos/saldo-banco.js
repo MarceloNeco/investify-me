@@ -122,7 +122,7 @@
     rotulo: function (r, op) {
       var nome = r.tipo === 'poupanca' ? tr('Poupança', 'Savings') : r.tipo === 'conta' ? (/invest/i.test(r.conta) ? r.conta : tr('Conta corrente', 'Checking account')) : r.conta;
       if (r.tipo === 'conta' && r.conta && !/^(conta|conta corrente|corrente|checking|itau|itaú)$/i.test(r.conta) && N(r.conta) !== N(r.banco)) nome = r.conta;
-      if (window.Pessoas && Pessoas.semRotulo) nome = Pessoas.semRotulo(nome);   /* 3.149: "Conta Neco" → o nome do cadastro */
+      if (window.Pessoas && Pessoas.semRotulo) nome = Pessoas.semRotulo(nome);   /* 3.149: "Conta Zeca" → o nome do cadastro */
       var nr = API.numero(r, op && op.curto);   /* 2.3.0: a conta inteira para o dono; op.curto (a lista compacta) = o final */
       return [r.banco, nome].filter(Boolean).join(' · ') + (nr ? ' ' + nr : '');
     },

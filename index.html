@@ -1699,7 +1699,7 @@ const Store = {
         if(!g.formaId && g.forma) g.formaId = Banco.formaDoTextoAntigo(g.forma);
       });
     }
-    /* v3.10 — "Salário Neco (liquido)" era categoria. Salário é UMA
+    /* v3.10 — "Salário Zeca (liquido)" era categoria. Salário é UMA
        categoria só: "Salário". Quem recebeu vai para o campo Quem, e
        líquido/bruto vira a marca salBase. Vale para os lançamentos, as
        categorias criadas à mão e os lançamentos fixos. Roda uma vez. */
@@ -1725,7 +1725,7 @@ const Store = {
       st.config.salarioUnificadoN = n;
     }
     /* 3.34 — o seguro do carro é uma categoria só: "Seguro Auto". Lançamentos e compromissos antigos com
-       "Seguro Auto Neco"/"Seguro Auto Beta" passam a aparecer assim (o nome antigo fica em subAntes; nada é apagado). */
+       "Seguro Auto Zeca"/"Seguro Auto Gama" passam a aparecer assim (o nome antigo fica em subAntes; nada é apagado). */
     const SEG_ANTIGO = /^seguro auto (neco|beta)$/i;
     const seg = x => { if(x && SEG_ANTIGO.test(String(x.sub || '').trim())){ x.subAntes = x.subAntes || x.sub; x.sub = 'Seguro Auto'; } };
     st.gastos.forEach(seg); st.recorrentes.forEach(seg);
@@ -7902,7 +7902,7 @@ const Gasto = {
     return null;
   },
 
-  /* "Salário Neco (liquido)", "Salario Beta", "Salário (bruto)" → sub "Salário",
+  /* "Salário Zeca (liquido)", "Salario Gama", "Salário (bruto)" → sub "Salário",
      o nome vai para "Quem recebeu" e a palavra líquido/bruto vira a marca
      salBase. Devolve null quando não é salário. */
   lerSubSalario(sub){
@@ -7910,7 +7910,7 @@ const Gasto = {
     if(!m) return null;
     let nome = (m[1] || '').replace(/^[-–:·]\s*/, '').trim();
     let base = m[2] ? (/bruto/i.test(m[2]) ? 'bruto' : 'liquido') : '';
-    const solto = /\b(l[ií]quido|bruto)\b/i.exec(nome);       /* "Salário Neco liquido", sem parênteses */
+    const solto = /\b(l[ií]quido|bruto)\b/i.exec(nome);       /* "Salário Zeca liquido", sem parênteses */
     if(solto){ base = base || (/bruto/i.test(solto[1]) ? 'bruto' : 'liquido'); nome = nome.replace(solto[0], '').trim(); }
     return {nome: nome, base: base};
   },
@@ -8174,7 +8174,7 @@ const Gasto = {
 /* =========================================================
    Guardar 11 mil gastos sem estourar o navegador
    Em texto solto, cada lançamento repete as mesmas palavras
-   ("HABITACAO", "Credito", "Neco") milhares de vezes e a
+   ("HABITACAO", "Credito", "Zeca") milhares de vezes e a
    carteira passa de 4 MB — mais do que o limite do
    localStorage no celular. Aqui as palavras viram um
    dicionário e cada lançamento vira uma lista de números.
@@ -9578,7 +9578,7 @@ const Planilha = {
 
       const irpfTxt = (pega(c, 'irpf') || '').toLowerCase();
 
-      /* "Salário Neco (liquido)" entra como "Salário", com Neco em Quem —
+      /* "Salário Zeca (liquido)" entra como "Salário", com Zeca em Quem —
          a mesma regra da conversão da 3.10, para reimportar a planilha
          antiga não trazer a categoria velha de volta nem duplicar nada */
       let sub = (pega(c, 'sub') || '').trim(), quem = (pega(c, 'quem') || '').trim(), salBase = '';
@@ -10084,7 +10084,7 @@ function fecharMenuApps(){
 /* 3.67: a renda extraordinária (rescisão, FGTS, indenização, ou marcada à mão em "extra") não entra na média do mês.
    Resgate de investimento NÃO é renda nenhuma: é a volta de um aporte (fluxo 'aplicacao', negativo; 3.65.2). */
 const RX_RENDA_EXTRA = /rescis|fgts|indeniza/i;
-/* 3.68: o "quem" na tela: o código gravado (Neco, Beta… o robô depende dele) aparece pelo nome do cadastro de Pessoas */
+/* 3.68: o "quem" na tela: o código gravado (Zeca, Gama… o robô depende dele) aparece pelo nome do cadastro de Pessoas */
 function quemVer(t){ return window.Pessoas && Pessoas.nomeVer ? Pessoas.nomeVer(t) : String(t || ''); }
 function rendaExtra(g){
   if(!g || g.fluxo !== 'entrada') return false;
@@ -15477,7 +15477,7 @@ const Leitor = (() => {
    São DUAS coisas diferentes, e misturar as duas seria um erro:
 
    1) A SENHA DA CARTEIRA decifra os dados que estão dentro do
-      arquivo publicado. É o que o Marcelo usa para abrir a sua
+      arquivo publicado. É o que o dono usa para abrir a sua
       própria carteira no site. Continua exatamente como era.
 
    2) A CONTA diz quem está usando o app neste aparelho: o

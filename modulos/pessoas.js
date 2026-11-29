@@ -15,7 +15,7 @@
        pagador). O texto é só o nome mostrado: renomear reescreve o texto em todo lugar na hora (propagar).
      · O campo continua aceitando texto livre (vizinho, pagamento pontual): texto que bate num nome ou apelido
        vira a pessoa; texto que não bate fica texto, com um "+ cadastrar esta pessoa" discreto.
-     · Nome parecido, mas sem certeza ("NECO M" × Neco): NUNCA entra como certo. Pergunta uma vez por nome
+     · Nome parecido, mas sem certeza ("ZECA M" × Zeca): NUNCA entra como certo. Pergunta uma vez por nome
        ("É a mesma pessoa?"), como os Profissionais. Nome que não parece com ninguém: "A identificar".
      · Migração (uma vez): os "quem" que já existem viram pessoas pelos apelidos; "PJ" vira empresa. O dono
        revisa a lista uma vez (aviso na tela das pessoas).
@@ -141,7 +141,7 @@
     /* 1.9.0 (3.144): o titular que o robô manda (o rótulo da conta no robô, que pode ser antigo: "Zeca", "Gama"…) vira o nome ATUAL da pessoa,
        pela ficha (nome, apelidos, nomes no banco e os antigos guardados). Sem ficha: nunca o texto cru; se parece alguém, sug = essa pessoa
        (a tela pergunta "É a X?"); senão, nome vazio. */
-    /* 1.10.0 (3.149, dono: "não quero ver Neco nem Beta em lugar nenhum"): o rótulo interno do robô (o apelido/código antigo de quem é da
+    /* 1.10.0 (3.149, dono: "não quero ver Zeca nem Gama em lugar nenhum"): o rótulo interno do robô (o apelido/código antigo de quem é da
        casa) dentro de um texto mostrado (nome de conta fixa, nome da conta do banco, descrição do lançamento) vira o nome do cadastro.
        Só palavra inteira; o nome do banco ("MARIA S LIMA") e o próprio nome não são trocados. */
     semRotulo: function (texto) {
@@ -247,7 +247,7 @@
       API.ativas().forEach(function (p) {
         chaves(p).forEach(function (c) {
           var n = semelhanca(k, c);
-          /* "NECO M" × "neco": uma palavra igual e o resto é sobra — parece, mas não é certo */
+          /* "ZECA M" × "zeca": uma palavra igual e o resto é sobra — parece, mas não é certo */
           if (n < 1 && (k.indexOf(c + ' ') === 0 || c.indexOf(k + ' ') === 0)) n = Math.max(n, 0.6);
           if (n >= 0.5 && n < 1 && (!melhor || n > melhor.nota)) melhor = { p: p, nota: n };
         });
@@ -380,7 +380,7 @@
     },
     confirmarParecida: function (texto, id) {
       var p = API.porId(id); if (!p) return 0;
-      var t = semDoc(texto).slice(0, 60), doBanco = /^[A-Z0-9 .'-]{4,}$/.test(t) && /\s/.test(t);   /* "MARIA S LIMA" é do extrato; "Neco" é apelido */
+      var t = semDoc(texto).slice(0, 60), doBanco = /^[A-Z0-9 .'-]{4,}$/.test(t) && /\s/.test(t);   /* "MARIA S LIMA" é do extrato; "Zeca" é apelido */
       var l = doBanco ? (p.banco = p.banco || []) : (p.aliases = p.aliases || []);
       if (l.map(N).indexOf(N(t)) < 0) l.push(t);
       return API.religar();
@@ -408,7 +408,7 @@
         return mudou;
       } catch (e) { console.warn('pessoas: fora', e); return []; }
     },
-    /* 1.7.0 (3.132): "Neco e Marcelo são a mesma pessoa?": a ficha da conta (minhaFicha) e a ficha da casa, sem conta nem e-mail, cujo nome é
+    /* 1.7.0 (3.132): "Zeca e Fulano são a mesma pessoa?": a ficha da conta (minhaFicha) e a ficha da casa, sem conta nem e-mail, cujo nome é
        o "dono" que o robô manda em mais itens do banco (o dono da conta não aparece com o nome dela). Responder "Não são" guarda. */
     mesmaPessoa: function () {
       var eu = API.minhaFicha(); if (!eu) return null;
@@ -420,7 +420,7 @@
       return cs.length ? { fica: eu, sai: cs[0].p } : null;
     },
     naoEhParecida: function (texto) { (cfg().pessoasNao = cfg().pessoasNao || {})[N(texto)] = 1; },
-    /* "Neco", "Beta", "PJ"… viram pessoas; o texto de hoje fica como apelido do banco (o extrato continua batendo) */
+    /* "Zeca", "Gama", "PJ"… viram pessoas; o texto de hoje fica como apelido do banco (o extrato continua batendo) */
     migrar: function () {
       if (cfg().pessoasV >= 1) return 0;   /* (1 = migrou na 3.64; 2 = aliases separados na 3.65) */
       var criadas = 0;
@@ -738,7 +738,7 @@
     iniciar: function () {
       try { if (ST && !cfg().pessoasV && (ST.gastos || []).length + (ST.recorrentes || []).length) { API.migrar(); Store.salvar(); } } catch (e) { console.warn('pessoas', e); }
       try { if (API.migrar3144()) Store.salvar(); } catch (e) { console.warn('pessoas 3144', e); }   /* 1.9.0 (3.144): Nome + nome completo */
-      try {   /* 1.10.0 (3.149): o nome da conta fixa com o rótulo do robô ("Vivo Neco") passa a ter o nome do cadastro */
+      try {   /* 1.10.0 (3.149): o nome da conta fixa com o rótulo do robô ("Vivo Zeca") passa a ter o nome do cadastro */
         var mudou = false; (temST() && ST.recorrentes || []).forEach(function (r) { var n = API.semRotulo(r.nome); if (n !== r.nome) { r.nome = n; mudou = true; } });
         if (mudou) Store.salvar();
       } catch (e) { console.warn('pessoas 3149', e); }

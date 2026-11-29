@@ -1,5 +1,5 @@
 /* =====================================================================
-   teste/teste-3149-sem-rotulo.js — 3.149 (dono: "não quero ver Neco nem Beta em lugar nenhum"): o rótulo interno do robô (apelido/código
+   teste/teste-3149-sem-rotulo.js — 3.149 (dono: "não quero ver os apelidos internos do robô em lugar nenhum"): o rótulo interno do robô (apelido/código
    antigo de quem é da casa) nunca aparece na tela — contas fixas ("Vivo <rótulo>"), conta do banco, descrição do lançamento, fita do
    topo, Painel, Lançamentos, Custos, Renda, Fluxo, Projeção, InvestifyONE, Configurações e 📥 — e vira o nome do cadastro.
    Dados inventados (rótulos "Zeca" e "Gama"). Uso: node teste/teste-3149-sem-rotulo.js
