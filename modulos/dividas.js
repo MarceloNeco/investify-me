@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/dividas.js — dívidas, consórcios e a fatura do cartão Porto (3.73)        1.1.0 · 29/Nov/2026
+   modulos/dividas.js — dívidas, consórcios e a fatura do cartão Porto (3.73)        1.1.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 13/Nov/2026)
      · Cadastro de dívidas: consórcio, financiamento ou outra. Cada uma tem saldo, % pago, parcela e, se quiser, o bem
@@ -7,7 +7,8 @@
      · Cartão "Dívidas" no Painel do InvestifyONE e no Painel do BudgetONE: uma barra por dívida (cheia = o que já foi
        pago, tracejada = o que falta), saldo, parcela e "quita em ~mm/aaaa (estimativa)", agrupadas por bem, total no topo.
      · O bem ligado mostra "valor − dívida = parte sua". O patrimônio total (patrimonioHoje, Fluxo, Painel do
-       InvestifyONE) DESCONTA as dívidas, com a linha "dívidas: −R$ X" à vista.
+       InvestifyONE) mostra o BRUTO e a dívida numa linha à parte, sem descontar (3.150.1, dono: "não tirar automático";
+       de 3.73 a 3.150 ela era descontada).
      · Cada parcela paga reconhecida baixa o saldo em uma parcela (estimativa) até a próxima atualização: o lançamento ligado à dívida
        (g.dividaId), o lançamento de consórcio/financiamento com valor a ±3% da parcela, ou a linha da fatura Porto.
        Uma por mês. A parcela continua gasto fixo no orçamento, sem fluxo novo nem cor nova.
@@ -396,7 +397,7 @@
 
   MoneyModulos.registrar({
     id: 'dividas',
-    versao: '1.1.0',
+    versao: '1.1.1',
     colecoes: [COL, FCOL],
     pontos: {
       'investify.painel': function () { return cartao(); },

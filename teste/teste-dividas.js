@@ -2,7 +2,7 @@
    teste/teste-dividas.js — 3.73: dívidas e consórcios, a fatura do cartão Porto e o seguro (modulos/dividas.js,
    modulos/seguros.js). Dados FICTÍCIOS (as amostras saem de teste/amostras/gerar-dividas.py).
    Confere: o saldo estimado baixa com a parcela paga (±3%, uma por mês); o cartão no InvestifyONE e no BudgetONE com a
-   barra; o bem ligado "valor − dívida = parte sua"; o patrimônio total do Painel e o patrimonioHoje descontam as dívidas
+   barra; o bem ligado "valor − dívida = parte sua"; o patrimônio total do Painel e o patrimonioHoje mostram o bruto e a dívida à parte, sem descontar (3.150.1)
    à vista; o CSV de cotas (nova e atualização com histórico); a fatura Porto em XLSX e PDF (ano pelo nome do arquivo,
    consórcio por parcela, empate a confirmar, detalhe do pagamento PORTOSEG dividido, sem gasto novo, diferença);
    o seguro lido da apólice vira compromisso e lembra de renovar 30 dias antes; a visão da casa não vê nada.
@@ -51,10 +51,10 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos, recorrentes: [],
     ok(await p.evaluate(() => Dividas.total()) === 28000, 'total das dívidas: 28.000');
     ok(await p.evaluate(() => Dividas.emMes('2026-07')) === 30000, 'antes da primeira atualização, o mês passado usa a primeira (30.000)');
 
-    console.log('2) o patrimônio desconta as dívidas, à vista');
+    console.log('2) o patrimônio é o bruto; a dívida numa linha abaixo, sem descontar (3.150.1, dono)');
     await p.evaluate(() => { abrirApp('investify'); irPara('painel'); render(); });
     const inv = await p.evaluate(() => { const v = document.querySelector('.kpi.hero') || document.querySelector('.kpi'); return v ? v.textContent.replace(/\s+/g, ' ') : ''; });
-    ok(/152\.000,00/.test(inv) && /dívidas: −R\$ 28\.000,00/.test(inv), 'Painel do InvestifyONE: 100.000 + 80.000 sem liquidez − 28.000 = 152.000, com "dívidas: −R$ 28.000,00" (' + inv.slice(0, 160) + ')');
+    ok(/180\.000,00/.test(inv) && !/152\.000,00/.test(inv) && /💳 Dívidas: R\$ 28\.000,00 \(não descontadas do total\)/.test(inv), 'Painel do InvestifyONE: 100.000 + 80.000 sem liquidez = 180.000 (bruto), com "💳 Dívidas: R$ 28.000,00 (não descontadas do total)" logo abaixo (' + inv.slice(0, 200) + ')');
     const card = await p.evaluate(() => { const c = document.querySelector('.dv-card'); return c ? { txt: c.textContent.replace(/\s+/g, ' '), w: c.querySelector('.dv-pago').style.width, n: c.querySelectorAll('.dv-linha').length } : null; });
     ok(card && card.n === 1 && card.w === '44%', 'cartão "Dívidas" no InvestifyONE com a barra (44% cheia)');
     ok(card && /−R\$ 28\.000,00/.test(card.txt) && /parcela R\$ 1\.000,00/.test(card.txt) && /quita em ~03\/2029 \(estimativa\)/.test(card.txt), 'saldo, parcela e "quita em ~03/2029 (estimativa)"');
@@ -62,7 +62,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos, recorrentes: [],
     const il = await p.evaluate(() => { const n = document.querySelector('.il-nota'); return n ? n.textContent : ''; });
     ok(/R\$ 80\.000,00 − R\$ 28\.000,00 de dívida = R\$ 52\.000,00 parte sua/.test(il), 'o bem no "Sem liquidez" mostra a parte sua (' + il + ')');
     const ph = await p.evaluate(() => patrimonioHoje());
-    ok(ph && ph.dividas === 28000 && ph.valor === 100000 - 28000 && /dívidas: −R\$ 28\.000,00/.test(ph.sub), 'patrimonioHoje desconta: ' + JSON.stringify(ph && [ph.valor, ph.sub]));
+    ok(ph && ph.dividas === 28000 && ph.valor === 100000 && /dívidas \(à parte, não descontadas\): R\$ 28\.000,00/.test(ph.sub), 'patrimonioHoje é o bruto, com a dívida à parte: ' + JSON.stringify(ph && [ph.valor, ph.sub]));
     await p.evaluate(() => { abrirApp('budget'); irPara('b-painel'); render(); });
     ok(await p.evaluate(() => !!document.querySelector('#view-b-painel .dv-card .dv-linha')), 'o cartão também aparece no Painel do BudgetONE');
 
