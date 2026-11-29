@@ -1,11 +1,15 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.150.1 · 29/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.150.2 · 29/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.150.2', d:'2026-11-29', t:'Declarações antigas só no histórico, e o PDF igual ao arquivo', itens:[
+    '📄 Carregar uma declaração mais antiga que a última já salva (ex.: as de 2024 e 2025 depois da de 2026) não muda mais nada: ela entra só no histórico, com o aviso na tela. E a mesma declaração não fica repetida em Declarações.',
+    '🧾 O PDF da declaração agora traz o mesmo que o arquivo do programa da Receita: o saldo devedor e o grupo e a cota do consórcio (que viram dívida para conferir), a matrícula, o IPTU e o RENAVAM (que evitam bem repetido).'
+  ]},
   {v:'3.150.1', d:'2026-11-29', t:'Patrimônio sem descontar a dívida', itens:[
     '💳 O patrimônio total (Painel do InvestifyONE e Fluxo) agora mostra o que você tem acumulado, e a dívida aparece numa linha logo abaixo, sem ser descontada sozinha.'
   ]},

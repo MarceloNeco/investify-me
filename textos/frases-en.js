@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.150.1 · 29/Nov/2026
+   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.150.2 · 29/Nov/2026
    ---------------------------------------------------------------------
    Saiu do index.html na 3.48 (arrumação interna). Cada versão nova acrescenta aqui, no topo, o título e os itens
    das MUDANCAS em inglês e as frases novas da tela. Carregado ANTES do código do app (é uma const global).
@@ -56,6 +56,10 @@ const FRASES_EN = {
   'minutos':'minutes',
   'hora':'hour',
   'horas':'hours',
+  /* 3.150.2 */
+  'Declarações antigas só no histórico, e o PDF igual ao arquivo':'Older returns only in the history, and the PDF like the file',
+  '📄 Carregar uma declaração mais antiga que a última já salva (ex.: as de 2024 e 2025 depois da de 2026) não muda mais nada: ela entra só no histórico, com o aviso na tela. E a mesma declaração não fica repetida em Declarações.':'📄 Loading a return older than the last one saved (e.g. 2024 and 2025 after 2026) no longer changes anything: it only goes into the history, with a notice on screen. And the same return is no longer repeated in Returns.',
+  '🧾 O PDF da declaração agora traz o mesmo que o arquivo do programa da Receita: o saldo devedor e o grupo e a cota do consórcio (que viram dívida para conferir), a matrícula, o IPTU e o RENAVAM (que evitam bem repetido).':'🧾 The tax return PDF now brings the same as the official program file: the balance due and the consortium group and quota (which become a debt to check), the registry number, the property tax number and the RENAVAM (which avoid duplicate assets).',
   /* 3.150.1 */
   'Patrimônio sem descontar a dívida':'Net worth without subtracting debt',
   '💳 O patrimônio total (Painel do InvestifyONE e Fluxo) agora mostra o que você tem acumulado, e a dívida aparece numa linha logo abaixo, sem ser descontada sozinha.':'💳 Total net worth (InvestifyONE Dashboard and Cash flow) now shows what you have built up, and the debt appears on a line right below, without being subtracted on its own.',

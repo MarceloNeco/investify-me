@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.150.1 · 29/Nov/2026
+   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.150.2 · 29/Nov/2026
    ---------------------------------------------------------------------
    Mesmo esquema do textos/frases-en.js: a chave é a frase em português, o valor é a frase em espanhol. O que não estiver
    aqui aparece em INGLÊS (FRASES_EN). O espanhol ainda é ESCONDIDO: só o interruptor de teste ?lang=es liga, e ele
@@ -332,6 +332,10 @@ const FRASES_ES = {
   'minutos':'minutos',
   'hora':'hora',
   'horas':'horas',
+  /* 3.150.2 Novidades (rascunho, revisar) */
+  'Declarações antigas só no histórico, e o PDF igual ao arquivo':'Declaraciones antiguas solo en el historial, y el PDF igual al archivo',
+  '📄 Carregar uma declaração mais antiga que a última já salva (ex.: as de 2024 e 2025 depois da de 2026) não muda mais nada: ela entra só no histórico, com o aviso na tela. E a mesma declaração não fica repetida em Declarações.':'📄 Cargar una declaración más antigua que la última ya guardada (p. ej., las de 2024 y 2025 después de la de 2026) ya no cambia nada: solo entra en el historial, con el aviso en pantalla. Y la misma declaración ya no se repite en Declaraciones.',
+  '🧾 O PDF da declaração agora traz o mesmo que o arquivo do programa da Receita: o saldo devedor e o grupo e a cota do consórcio (que viram dívida para conferir), a matrícula, o IPTU e o RENAVAM (que evitam bem repetido).':'🧾 El PDF de la declaración ahora trae lo mismo que el archivo del programa de la Receita: el saldo deudor y el grupo y la cuota del consorcio (que pasan a ser una deuda para revisar), la matrícula, el IPTU y el RENAVAM (que evitan bienes repetidos).',
   /* 3.150.1 Novidades (rascunho, revisar) */
   'Patrimônio sem descontar a dívida':'Patrimonio sin descontar la deuda',
   '💳 O patrimônio total (Painel do InvestifyONE e Fluxo) agora mostra o que você tem acumulado, e a dívida aparece numa linha logo abaixo, sem ser descontada sozinha.':'💳 El patrimonio total (Panel del InvestifyONE y Flujo) ahora muestra lo que has acumulado, y la deuda aparece en una línea justo debajo, sin descontarse sola.',
