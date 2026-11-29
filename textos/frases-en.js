@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.151.1 · 29/Nov/2026
+   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.151.2 · 29/Nov/2026
    ---------------------------------------------------------------------
    Saiu do index.html na 3.48 (arrumação interna). Cada versão nova acrescenta aqui, no topo, o título e os itens
    das MUDANCAS em inglês e as frases novas da tela. Carregado ANTES do código do app (é uma const global).
@@ -56,6 +56,9 @@ const FRASES_EN = {
   'minutos':'minutes',
   'hora':'hour',
   'horas':'hours',
+  /* 3.151.2 Novidades (rascunho, revisar) */
+  'Saldo previsto: a fatura do cartão pela mesma conexão do banco':'Projected balance: the card bill by the same bank connection',
+  '💳 A fatura do cartão sai da conta certa também quando o cartão não diz de quem é e ainda não há pagamento de fatura no histórico: o app usa a mesma conexão do banco (a do cartão e a da conta) para saber de qual conta ela sai, sem perguntar.':'💳 The card bill comes out of the right account even when the card does not say whose it is and there is no bill payment in the history yet: the app uses the same bank connection (the one for the card and the one for the account) to know which account pays it, without asking.',
   /* 3.151.1 */
   '📥 O 📥 ficou mais limpo: sem o botão de carregar, a busca e a ordem na mesma linha (↓ Mais novos / ↑ Mais antigos) e "Valores a receber" num grupo só: os pedidos em aberto (com Já recebi, Adiar 15 dias e Desistir) e os créditos que parecem estorno.':'📥 The 📥 is cleaner: no upload button, search and order on the same line (↓ Newest / ↑ Oldest) and "Money to receive" in a single group: the open requests (with Received, Postpone 15 days and Give up) and the credits that look like refunds.',
   '🧾 "Recibos esperando o cartão": todo recibo tem nome e diz de onde veio, com o arquivo; o pago por Pix ou débito também é achado; "Não esperar mais" explica que nada muda; depois de 45 dias, "Escolher o lançamento".':'🧾 "Receipts waiting for the card": every receipt has a name and says where it came from, with the file; one paid by Pix or debit is found too; "Stop waiting" explains that nothing changes; after 45 days, "Choose the entry".',

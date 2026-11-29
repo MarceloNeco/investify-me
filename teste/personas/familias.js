@@ -126,7 +126,7 @@ function smith(h) {
       pessoas: [{ id: 'pJ', tipo: 'casa', papel: 'responsavel', nome: 'John', sobrenome: 'Doe Smith', genero: 'm' }, { id: 'pM', tipo: 'casa', papel: 'responsavel', nome: 'Mary', sobrenome: 'Smith', genero: 'f' },
         { id: 'pT', tipo: 'casa', papel: 'dependente', nome: 'Tom', sobrenome: 'Smith', genero: 'm' }],
       saldos_banco: [
-        { id: 'sb_alfa-3333', contaId: 'alfa-3333', tipo: 'conta', banco: 'Banco Alfa', conta: 'Conta corrente', final: '3333', saldo: 400, data: h, dono: 'John', hist: [] },
+        { id: 'sb_alfa-3333', contaId: 'alfa-3333', tipo: 'conta', banco: 'Banco Alfa', conta: 'Conta corrente', final: '3333', saldo: 400, data: h, dono: 'John', abertura: { data: h, saldo: 400 }, hist: [] },
         { id: 'sb_beta-4444', contaId: 'beta-4444', tipo: 'conta', banco: 'Banco Beta', conta: 'Conta corrente', final: '4444', saldo: 3000, data: h, dono: 'Mary', hist: [] }],
       recorrentes: [
         fixa({ id: 'acad', nome: 'Academia Ficticia', valor: 3500, dia: dAcad, grupo: 'PESSOAL', sub: 'Academia', desde: mais(h, 5), ate: mais(h, 5) }),
@@ -138,6 +138,17 @@ function smith(h) {
     recibos: [{ id: 'evid-sm-r1', tipo: 'comprovante', subtipo: 'recibo_exterior', loja: '', remetente: '', arquivo: 'invoice-ficticio.pdf', valor: 12, moeda: 'USD', data: mais(h, -2) }],
     consorcios: [consorcio(h, { grupo: '5555', cota: '10', bem: 'Imóvel', tipo: 'imovel', credito: 200000, prazo: 150, pagas: 10, parcela: 1400, falta: 196000, contemplada: false })],
     dividaTotal: 196000,
+    /* 3.151.2 (robô financas-robo #45): itens de saldo com conexao_id (12 caracteres do sha256 do item da Pluggy, inventados aqui).
+       Duas contas no Banco Alfa (John e Mary) e o cartão do Banco Alfa sem titular escrito e sem pagamento de fatura no histórico:
+       só a mesma conexão diz que a fatura sai da conta do John */
+    conexao: {
+      contas: [
+        { tipo: 'saldo', id: 'saldo-alfa-3333', banco: 'Banco Alfa', conta: 'Conta corrente', conta_id: 'alfa-3333', categoria_conta: 'conta', final_conta: '3333', dono: 'John', saldo: 400, data: h, conexao_id: 'a1b2c3d4e5f6' },
+        { tipo: 'saldo', id: 'saldo-alfa-5555', banco: 'Banco Alfa', conta: 'Conta corrente 2', conta_id: 'alfa-5555', categoria_conta: 'conta', final_conta: '5555', dono: 'Mary', saldo: 5000, data: h, conexao_id: 'f6e5d4c3b2a1' }],
+      cartao: { tipo: 'saldo', id: 'saldo-alfa-cartao', banco: 'Banco Alfa', conta: 'Alfa Cartão Fictício', conta_id: 'alfa-cartao-7', categoria_conta: 'cartao', final_conta: '7777', dono: '', saldo: -300, data: h,
+        fatura_aberta: 300, fatura_fechada: true, limite_usado: 300, vence: proximo(h, 15), conexao_id: 'a1b2c3d4e5f6' },
+      contaCerta: 'sb_alfa-3333'
+    },
     dec: dec(exe, [
       { cod: '11', desc: 'CASA FICTICIA AVENIDA EXEMPLO 200', v1: 30000000, v2: 30000000, grupo: '01' },
       { cod: '01', desc: 'CARRO FICTICIO EM NOME DE TOM', v1: 4000000, v2: 3800000, grupo: '02' }], [['CLINICA FICTICIA', 120000]]),
