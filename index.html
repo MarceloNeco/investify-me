@@ -10248,7 +10248,7 @@ const B_VAZIO = {
                p:'Cada compra, conta ou recebimento vira uma linha nesta lista. Comece por uma foto, pela planilha ou na mão.'},
   'b-custos': {h:'Contas fixas', ico:'📌', t:'Nenhum custo fixo ainda',
                p:'Aluguel, luz, internet, escola: o que se repete todo mês entra aqui e vira aviso antes de vencer.',
-               acoes:[['rec-novo','📌 Novo compromisso',true],['rec-importar','⬆ Importar compromissos'],['cdl-contrato','📄 Compromisso de um contrato (PDF)'],['b-escanear','📷 Ler comprovante'],['b-novo','+ Novo lançamento']]},
+               acoes:[['rec-novo','📌 Novo compromisso',true],['rec-importar','⬆ Importar compromissos'],['cdl-contrato','📄 Compromisso de um contrato (PDF)'],['cd-abrir','📎 Carregar arquivos e fotos'],['b-novo','+ Novo lançamento']]},
   'b-fluxo':  {h:'Fluxo',       ico:'📈', t:'O fluxo aparece com o primeiro lançamento',
                p:'Entradas e saídas mês a mês, e quanto sobra. Precisa de pelo menos um gasto ou uma renda.'},
   'b-renda':  {h:'Renda',       ico:'💰', t:'Cadastre o que entra',
@@ -10258,10 +10258,10 @@ const B_VAZIO = {
                p:'Com alguns meses de lançamentos o app projeta os próximos. Comece por uma foto, pela planilha ou na mão.'}
 };
 /* 3.138: os lugares do mapa do AssistONE ("Me mostra onde fica", assistone-mapa.json) nas telas vazias */
-const AJUDA_ACAO = {'b-lanc': {'b-novo':'lanc-novo', 'b-escanear':'ler-comprovante', 'b-importar':'importar-extrato'}, 'b-custos': {'rec-novo':'conta-fixa-nova'},
+const AJUDA_ACAO = {'b-lanc': {'b-novo':'lanc-novo', 'cd-abrir':'ler-comprovante'}, 'b-custos': {'rec-novo':'conta-fixa-nova'},
   'b-renda': {'sal-cad-novo':'renda-salario', 'renda-nova':'renda-nova'}};   /* só na tela do lugar: as outras telas ficam na página, escondidas */
 const AJUDA_TELA = {'b-fluxo':'fluxo', 'b-futuro':'projecao'};
-const B_VAZIO_ACOES = [['b-escanear','📷 Ler comprovante',true],['wz-abrir','✨ Começar pelo básico'],['b-importar','📄 Importar arquivo'],['b-novo','+ Novo lançamento']];
+const B_VAZIO_ACOES = [['cd-abrir','📎 Carregar arquivos e fotos',true],['wz-abrir','✨ Começar pelo básico'],['b-novo','+ Novo lançamento']];   /* 3.151: um botão só para carregar */
 function bVazio(tela){
   const v = B_VAZIO[tela || viewAtual] || B_VAZIO['b-painel'];
   return '<div class="card-head"><h1' + (AJUDA_TELA[tela || viewAtual] ? ' data-ajuda="' + AJUDA_TELA[tela || viewAtual] + '"' : '') + '>' + v.h + '</h1></div>' +
@@ -10306,8 +10306,7 @@ function viewBLanc(){
 
   let h = '<div class="card-head"><h1>Lançamentos</h1>' +
     '<div class="head-acoes">' +
-      '<button class="btn sm" data-acao="b-escanear" data-ajuda="ler-comprovante">📷 Escanear</button>' +
-      '<button class="btn sm" data-acao="b-importar" data-ajuda="importar-extrato">📄 Importar arquivo</button>' +
+      (window.CarregarDoc ? CarregarDoc.botao('', 'ler-comprovante') : '') +   /* 3.151 (dono): um botão só para carregar (modulos/carregar-doc.js) */
       '<button class="btn primary sm" data-acao="b-novo" data-ajuda="lanc-novo">+ Novo</button>' +
     '</div></div>';
 
@@ -22279,7 +22278,7 @@ function viewTPainel(){
          : '<p class="small muted" style="margin:0">' + (pt
             ? 'Importe o PDF da sua última declaração (o que o programa da Receita gera em "Imprimir → Declaração"). O app guarda o resumo, compara com o BudgetONE daquele ano e cria o acompanhamento da restituição.'
             : 'Import the PDF of your last return. The app keeps the summary and tracks the refund.') + '</p>' +
-           '<button class="btn primary sm" data-acao="tx-importar" style="margin-top:10px">📄 ' + (pt ? 'Importar declaração' : 'Import return') + '</button>') +
+           '<div style="margin-top:10px">' + (window.CarregarDoc ? CarregarDoc.botao('primary') : '') + '</div>') +
     '</div>';
   return h + avisoEstimativa();
 }
@@ -22472,7 +22471,7 @@ function viewTDeclaracoes(){
   const l = Tax.estado().declaracoes;
   let h = '<div class="card-head"><h1>' + (pt ? 'Declarações' : 'Tax returns') + '</h1>' +
     '<div class="f-actions" style="margin:0"><button class="btn sm" data-acao="tx-dec-manual">' + (pt ? 'Digitar' : 'Type in') + '</button>' +
-    '<button class="btn primary sm" data-acao="tx-importar" data-ajuda="declaracao-importar">📄 ' + (pt ? 'Importar PDF' : 'Import PDF') + '</button></div></div>' +
+    (window.CarregarDoc ? CarregarDoc.botao('primary', 'declaracao-importar') : '') + '</div></div>' +   /* 3.151: um botão só para carregar */
     '<input type="file" id="txArquivo" accept=".pdf,.dec,.DEC,image/*" multiple class="hidden">';
   if(!l.length){
     h += '<div class="card"><p class="small" style="margin-top:0">' + (pt
@@ -24031,8 +24030,7 @@ function viewTDocs(){
   const A = anoDocs();
   const anos = Array.from(new Set([Number(hojeISO().slice(0, 4)) - 1, Number(hojeISO().slice(0, 4)) - 2].concat(DocIR.anos()))).sort((x, y) => y - x).slice(0, 5);
   let h = '<div class="card-head"><h1>' + (pt ? 'Documentos do IR' : 'Tax documents') + '</h1>' +
-    '<div class="f-actions" style="margin:0"><button class="btn sm" data-acao="as-camera">📷 ' + (pt ? 'Ler comprovante' : 'Read receipt') + '</button>' +
-    '<button class="btn primary sm" data-acao="doc-ler" data-ajuda="documentos-ir">📎 ' + (pt ? 'Ler documentos' : 'Read documents') + '</button></div></div>' +
+    '<div class="f-actions" style="margin:0">' + (window.CarregarDoc ? CarregarDoc.botao('primary', 'documentos-ir') : '') + '</div></div>' +   /* 3.151: um botão só para carregar */
     '<input type="file" id="docArquivo" accept=".pdf,image/*" multiple class="hidden">' +
     '<div class="chips tx-anos">' + anos.map(a => '<button class="chip' + (a === A ? ' on' : '') + '" data-acao="doc-ano" data-ano="' + a + '">' +
       (pt ? 'Ano ' : 'Year ') + a + '</button>').join('') + '</div>';
@@ -26450,8 +26448,7 @@ function nomeDoAtivo(id){
 function viewMovimentos(){
   const movs = Mov.ordenados();
   let h = '<div class="card-head"><h1>Movimentações</h1><div class="spacer"></div>' +
-    '<button class="btn sm" data-acao="as-camera">📷 Ler comprovante</button>' +
-    '<button class="btn sm" data-acao="importar-extrato">📄 Importar extrato</button>' +
+    (window.CarregarDoc ? CarregarDoc.botao('') : '') +   /* 3.151: um botão só para carregar */
     '<button class="btn primary sm" data-acao="novo-mov">+ Novo lançamento</button></div>';
 
   if(!movs.length){
@@ -30449,7 +30446,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/profissionais.js?v=1.2.2"></script>
 <script src="modulos/saude.js?v=1.1.0"></script>
 <script src="modulos/ponte-omnilife.js?v=1.0.0"></script>
-<script src="modulos/carregar-doc.js?v=1.0.0"></script>
+<script src="modulos/carregar-doc.js?v=1.1.0"></script>
 <script src="modulos/bens.js?v=1.1.0"></script>
 <script src="modulos/fipe.js?v=1.0.0"></script>
 <script src="modulos/cotacoes-eua.js?v=1.0.0"></script>
@@ -30471,7 +30468,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/cartoes.js?v=1.4.2"></script>
 <script src="modulos/cartao-foto.js?v=1.0.0"></script>
 <script src="modulos/contraparte.js?v=1.0.1"></script>
-<script src="modulos/declaracao-escolhas.js?v=1.3.1"></script>
+<script src="modulos/declaracao-escolhas.js?v=1.3.2"></script>
 <script src="modulos/origem.js?v=1.1.1"></script>
 <script src="modulos/apelido.js?v=1.1.1"></script>
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
@@ -30483,7 +30480,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/invest-banco.js?v=1.3.0"></script>
 <script src="modulos/patrimonio-mes.js?v=1.1.1"></script>
 <script src="modulos/dividas.js?v=1.1.1"></script>
-<script src="modulos/seguros.js?v=1.0.2"></script>
+<script src="modulos/seguros.js?v=1.0.3"></script>
 <script src="modulos/mes-a-mes.js?v=1.0.2"></script>
 <script src="modulos/parcelados.js?v=1.0.1"></script>
 <script src="modulos/contas-fixas.js?v=1.0.0"></script>
@@ -30497,16 +30494,16 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/a-receber.js?v=1.1.0"></script>
 <script src="modulos/pre-autorizacao.js?v=1.0.2"></script>
 <script src="modulos/dividir.js?v=1.0.0"></script>
-<script src="modulos/print-colar.js?v=1.5.0"></script>
-<script src="modulos/partilha.js?v=1.1.0"></script>
+<script src="modulos/print-colar.js?v=1.6.0"></script>
+<script src="modulos/partilha.js?v=1.2.0"></script>
 <script src="modulos/loja-nova.js?v=1.0.1"></script>
 <script src="modulos/transf-agendada.js?v=1.0.1"></script>
 <script src="modulos/salto-preco.js?v=1.0.0"></script>
 <script src="modulos/recibo-exterior.js?v=1.0.2"></script>
 <script src="modulos/recebi-dinheiro.js?v=1.0.0"></script>
-<script src="modulos/canhotos.js?v=1.4.1"></script>
+<script src="modulos/canhotos.js?v=1.4.2"></script>
 <script src="modulos/rachai.js?v=1.1.1"></script>
-<script src="modulos/comprovantes.js?v=1.9.0"></script>
+<script src="modulos/comprovantes.js?v=1.9.1"></script>
 <script src="modulos/irpf-dec.js?v=1.1.0"></script>
 <script src="modulos/repetidos.js?v=1.0.0"></script>
 <script src="modulos/importacoes.js?v=1.0.0"></script>

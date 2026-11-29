@@ -2781,3 +2781,10 @@ html[data-theme="light"] .topbar{background:rgba(251,247,236,.92)}
   .dec-esc .dec-c-valor{margin-left:0; text-align:right}
   .dec-esc .dec-c-edit{grid-column:2 / -1}
 }
+
+/* 3.151: o botão único "Carregar arquivos e fotos" (modulos/carregar-doc.js) */
+.cd-um{display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap; max-width:100%}
+.cd-um .cd-q-txt{flex-basis:100%; max-width:340px; text-align:left}
+.cd-solta{border:2px dashed var(--line, rgba(127,127,127,.35)); border-radius:12px; padding:18px 12px; text-align:center; margin:8px 0 12px; color:var(--muted)}
+.cd-solta.cd-sobre{border-color:var(--accent, #3b82f6); background:rgba(59,130,246,.06)}
+.cd-escolhas{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px}

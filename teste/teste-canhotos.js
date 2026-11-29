@@ -38,7 +38,7 @@ const IT = (papel, valor, extra) => Object.assign({ arquivo: 'foto.jpg', papel, 
     await p.evaluate(() => { I18n.atual = 'pt'; Assist.marcarTutorial(); ST.config.assistOne = false; AssistOne.aplicar(); abrirApp('budget'); irPara('b-lanc'); render(); });
 
     console.log('1) o motor e o OCR de verdade');
-    ok(await p.evaluate(() => !(window.Leitura && Leitura.lerVarios) && !!document.querySelector('#view-b-lanc [data-acao="cn-abrir"]')), '"🧾 Conferir canhotos" em Lançamentos; o motor só carrega quando usado');
+    ok(await p.evaluate(() => !(window.Leitura && Leitura.lerVarios) && !!document.querySelector('#view-b-lanc [data-acao="cd-abrir"]')), 'em Lançamentos, o botão único "📎 Carregar arquivos e fotos" (3.151); o motor só carrega quando usado');
     const real = await p.evaluate(async () => {
       const c = document.createElement('canvas'); c.width = 1400; c.height = 900; const x = c.getContext('2d');
       x.fillStyle = '#5a4632'; x.fillRect(0, 0, c.width, c.height);
@@ -50,7 +50,7 @@ const IT = (papel, valor, extra) => Object.assign({ arquivo: 'foto.jpg', papel, 
       await Canhotos.processar([new File([blob], 'canhotos.png', { type: 'image/png' })]);
       return { seg: Math.round((Date.now() - t0) / 1000), contrato: Leitura.lerVarios && Leitura.lerVarios.contrato, cnpj: Leitura.consultaCnpjLigada(), versao: Leitura.versao, titulo: document.getElementById('genTitle').textContent, txt: document.getElementById('genBody').textContent };
     });
-    ok(await p.evaluate(() => { const b = document.querySelector('#view-b-lanc [data-acao="cn-abrir"]'); return b && b.textContent === '📷 Foto de nota ou recibo' && /OS da oficina, nota, recibo ou canhoto: o app lê e liga ao banco/.test(b.parentNode.textContent); }), '3.105: o botão se chama "📷 Foto de nota ou recibo", com a linha "OS da oficina, nota, recibo ou canhoto: o app lê e liga ao banco"');
+    ok(await p.evaluate(() => { const b = document.querySelector('#view-b-lanc [data-acao="cd-abrir"]'); return b && b.textContent === '📎 Carregar arquivos e fotos' && !document.querySelector('#view-b-lanc [data-acao="cn-abrir"]'); }), '3.151: o "📷 Foto de nota ou recibo" virou o único "📎 Carregar arquivos e fotos" (a nota passa pelo funil e chega aqui)');
     ok(real.contrato === 1 && real.versao === '1.13.0' && real.cnpj === false, 'o motor 1.13.0 (Leitor OCR 0.9.7), contrato 1, com a consulta do CNPJ na internet desligada');
     ok(real.titulo === 'Foto de nota ou recibo' && /120,51|45,00|Valor em dúvida/.test(real.txt), 'o OCR no aparelho leu a foto com os dois canhotos (' + real.seg + ' s) e abriu o resultado: ' + real.txt.replace(/\s+/g, ' ').slice(0, 220));
     ok(!fora.some((u) => /receita|brasilapi|cnpj/i.test(u)), 'nenhuma consulta de CNPJ na internet');

@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.3.1 · 29/Nov/2026
+   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.3.2 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (leitura por texto, como já era; nada de IA)
      Ao importar a declaração (FiscalONE → Declarações), antes de salvar, uma lista de escolhas, cada uma com uma frase:
@@ -217,7 +217,6 @@
   function nomeBem(b) { return nomeCurto(b.desc) || (tr('Bem ', 'Asset ', 'Bien ') + b.grupo + '.' + b.codigo); }
   /* pagamentos da declaração: códigos de saúde (09–26) e educação (01–02) */
   function classe(cod) { var c = Number(cod); return c >= 1 && c <= 2 ? 'educacao' : (c >= 9 && c <= 26 ? 'saude' : ''); }
-  function casa() { return !!(window.Escopo && Escopo.soCasa && Escopo.soCasa()); }
   function casaOpcoes() { return window.Pessoas ? Pessoas.ativas().filter(function (p) { return p.tipo === 'casa'; }) : []; }
 
   var API = {
@@ -554,16 +553,7 @@
     t.value = rsCampo(rsLer(t.value));
   });
 
-  /* 1.3.0 (RN-22): o mesmo importar pelo InvestifyONE → Carteira (a mesma tela, a mesma regra) */
-  function botaoInvestify() {
-    return '<button class="btn sm" data-acao="de-importar">📄 ' + esc(tr('Importar declaração do IR', 'Import tax return', 'Importar declaración de la renta')) + '</button>';
-  }
-  function escolherArquivo() {
-    var f = document.createElement('input'); f.type = 'file'; f.accept = '.pdf,.dec,.DEC,image/*'; f.multiple = true; f.className = 'hidden';
-    f.addEventListener('change', function () { if (f.files && f.files.length && typeof importarDeclaracao === 'function') importarDeclaracao(Array.from(f.files), { app: 'investify' }); f.remove(); });
-    document.body.appendChild(f); f.click();
-  }
-  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.3.1', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); }, 'investify.carteira.topo': function () { return casa() ? '' : botaoInvestify(); } },
-    acoes: { 'de-importar': function () { escolherArquivo(); } } });
+  /* 1.3.2 (3.151): o "Importar declaração do IR" da Carteira virou o único "Carregar arquivos e fotos" (Partilha → declaração) */
+  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.3.2', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); } } });
   window.DeclEscolhas = API;
 })();

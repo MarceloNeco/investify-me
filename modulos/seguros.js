@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/seguros.js — seguro: a apólice vira compromisso, com lembrete de renovação (3.73)        1.0.2 · 26/Nov/2026
+   modulos/seguros.js — seguro: a apólice vira compromisso, com lembrete de renovação (3.73)        1.0.3 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 13/Nov/2026)
      · "🛡️ Seguro (apólice)" em Custos: lê a apólice (PDF com texto; foto ou PDF-imagem pelo OCR deste aparelho) ou
@@ -138,10 +138,12 @@
     setTimeout(function () { var f = document.getElementById('sgForm'); if (f) f.scrollIntoView({ block: 'center' }); }, 60);
   }
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'sgArq') ler(e.target); });
+  /* 1.0.3 (3.151): o botão único "Carregar arquivos e fotos" entrega a apólice aqui */
+  API.lerArquivo = function (a) { return ler({ files: [a], value: '' }); };
 
   MoneyModulos.registrar({
     id: 'seguros',
-    versao: '1.0.2',
+    versao: '1.0.3',
     colecoes: [COL],
     pontos: {
       'custos.topo': function () { return cartao(); },

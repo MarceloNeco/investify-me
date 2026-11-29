@@ -198,8 +198,9 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
 
     console.log('9) pelo InvestifyONE (CA-9)');
     await p.evaluate(() => { fechar('assetModal'); abrirApp('investify'); irPara('carteira'); });
-    ok(await p.evaluate(() => !!document.querySelector('[data-acao="de-importar"]')), 'Carteira: o botão "Importar declaração do IR"');
-    const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-acao="de-importar"]')]);
+    ok(await p.evaluate(() => !!document.querySelector('#view-carteira [data-acao="cd-abrir"]') && !document.querySelector('[data-acao="de-importar"]')), 'Carteira: o botão único "📎 Carregar arquivos e fotos" (3.151)');
+    await p.click('#view-carteira [data-acao="cd-abrir"]');
+    const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#genBody [data-acao="cd-arquivo"]')]);   /* o .DEC vai direto para a declaração, sem perguntar */
     await fc.setFiles([arq26]);
     await p.waitForSelector('#assetModalBody .dec-esc', { timeout: 20000 });
     ok(await p.evaluate(() => /Conferir a declaração lida/.test(document.getElementById('assetModalTitle').textContent) && ST.appAtual === 'investify'), 'abre a mesma tela, sem sair do InvestifyONE');

@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.9.0 · 29/Nov/2026
+   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.9.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, "adiante tudo do e-mail"; sem IA)
      · A caixa do robô (nuvem.js, money_entrada) traz um tipo novo de item, tipo "comprovante", tirado dos e-mails lidos
@@ -432,7 +432,7 @@
   function botoes(x) {
     var b = function (acao, rot, extra) { return '<button type="button" class="btn sm" data-acao="' + acao + '" data-id="' + esc(x.id) + '"' + (extra || '') + '>' + esc(rot) + '</button>'; }, h = '';
     if (x.fotos_a_ler && x.fotos_a_ler.length && !x.fotosLidas)
-      h += '<button type="button" class="btn sm" data-acao="cn-abrir">📷 ' + esc(tr('Foto a ler: abrir "Foto de nota ou recibo"', 'Photo to read: open "Receipt or invoice photo"', 'Foto por leer: abrir "Foto de factura o recibo"')) + '</button>' + b('cp-foto-ok', tr('Já li a foto', 'Photo read', 'Foto leída'));
+      h += '<button type="button" class="btn sm" data-acao="cn-abrir">📷 ' + esc(tr('Foto a ler: abrir a leitura da foto', 'Photo to read: open the photo reader', 'Foto por leer: abrir la lectura de la foto')) + '</button>' + b('cp-foto-ok', tr('Já li a foto', 'Photo read', 'Foto leída'));
     if (x.estado === 'novo') {
       if (x.subtipo === 'compra' && x.gastoId) {
         var ci = window.CompraItens ? CompraItens.html(x, gasto(x.gastoId)) : '';   /* 1.4.0 (3.135): itens de categorias diferentes → dividir */
@@ -500,7 +500,7 @@
   function achar(el) { return lista().find(function (y) { return y.id === el.dataset.id; }); }
 
   MoneyModulos.registrar({
-    id: 'comprovantes', versao: '1.9.0', colecoes: [COL],
+    id: 'comprovantes', versao: '1.9.1', colecoes: [COL],
     pontos: {
       'lancamentos.topo': function () {
         var n = API.abertos().length; if (!n) return '';
