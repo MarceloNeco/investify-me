@@ -38,3 +38,4 @@
 | `modulos/repetidos.js` → `rodar()`, `juntar()`, `desfazer()`, `pares()`, `removido()`; `nuvem.js` 1.19.1 | lancamentos RN-17, RN-18, RN-19 | `teste/teste-3149-repetidos.js` (18 ok), `teste/teste-3149-repetidos-nuvem.js` (6 ok) |
 | `modulos/debito-auto.js` 1.0.2 → `conflito()`, `perguntar()` | (correção 3.149, sem ficha: ajuste de bug) | `teste/teste-3149-debito-auto.js` |
 | `index.html` → `inboxGrupos()` (`primeiro`); `modulos/irpf-dec.js` | inbox RN-3a; declaracao RN-1 | `teste/teste-3149-irpf-topo.js` |
+| `modulos/comprovantes.js` 1.8.0 → `abrirLista()`, `botoes()`, `ilegivel()`, `quem()`, `fichaDe()`; `modulos/consorcio.js` 1.0.1 → `cotas()` | inbox RN-3b | `teste/teste-3149-comprovantes-lista.js` (11 ok) |

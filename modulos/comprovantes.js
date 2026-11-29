@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.7.2 · 29/Nov/2026
+   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.8.0 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, "adiante tudo do e-mail"; sem IA)
      · A caixa do robô (nuvem.js, money_entrada) traz um tipo novo de item, tipo "comprovante", tirado dos e-mails lidos
@@ -97,7 +97,18 @@
     return ({ compra: tr('Compra', 'Purchase', 'Compra'), reembolso: tr('Reembolso', 'Refund', 'Reembolso'), estorno: tr('Estorno', 'Card refund', 'Reembolso en la tarjeta'), nota_fiscal: tr('Nota fiscal', 'Invoice', 'Factura'),
       recibo_exterior: tr('Recibo do exterior', 'Foreign receipt', 'Recibo del exterior'), boleto: tr('Boleto', 'Bank slip', 'Boleto'), fatura: tr('Fatura ou conta', 'Bill', 'Factura o recibo'), extrato_investimentos: tr('Extrato de investimentos', 'Investment statement', 'Extracto de inversiones'), outro: tr('Outro', 'Other', 'Otro') })[s] || s;
   }
-  function quem(x) { return x.loja || x.remetente || x.descritor_fatura || ''; }
+  /* 1.8.0 (3.149): e-mail de pessoa nunca é o nome da loja ("Fulano <fulano@gmail.com>" encaminhando um boleto) */
+  var LIVRE = /@(gmail|googlemail|hotmail|outlook|live|msn|yahoo|ymail|icloud|me|mac|uol|bol|terra|ig|globo|protonmail|proton)\./i;
+  function semEmail(t) { return String(t || '').replace(/<[^>]*>/g, ' ').replace(/\S+@\S+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function quem(x) { return semEmail(x.loja) || semEmail(x.descritor_fatura) || (LIVRE.test(String(x.remetente || '')) ? '' : semEmail(x.remetente)) || ''; }
+  /* 1.8.0 (3.149): o que o robô não conseguiu ler direito (valor acima de R$ 1 milhão, ou sem loja e sem valor) não vira "Já paguei" */
+  function ilegivel(x) {
+    var f = x.ficha || {}, v = Number(x.valor);
+    if (f.declaracao || f.consorcio || f.aluguel != null || f.investimento_exterior || x.subtipo === 'extrato_investimentos') return false;
+    return v > 1000000 || (!quem(x) && !(v > 0));
+  }
+  function deDeclaracao(x) { return !!(x.ficha && x.ficha.declaracao); }
+  function chegou(x) { return x.recebidoEm ? tr('chegou em ', 'arrived on ', 'llegó el ') + I18n.data(String(x.recebidoEm).slice(0, 10)) : ''; }
   function valorTxt(x) { return x.valor == null ? '' : (x.moeda === 'USD' ? 'US$ ' + I18n.num(x.valor, 2) : fmt(x.valor)); }
 
   /* a categoria: a regra da loja (modulos/loja-nova.js) ou o que a pessoa já usou para a mesma loja */
@@ -280,6 +291,7 @@
   function processar(x) {
     if (x.estado === 'dispensado') return;
     if (x.avisoEnvio || x.subtipo === 'extrato_investimentos') { x.estado = 'ok'; return; }   /* 1.6.0 (3.137): o extrato da corretora é informação; as posições vêm à parte (modulos/invest-banco.js) */   /* 1.4.0 (3.135): "Enviado/Entregue" é a mesma compra: não concilia, não pede nada */
+    if (x.ficha && x.ficha.aluguel != null && x.ficha.valor == null && x.valor != null) x.ficha.valor = x.valor;   /* 1.8.0 (3.149): os que já chegaram sem o líquido na ficha */
     if (x.ficha && (x.ficha.consorcio || x.ficha.investimento_exterior || (x.ficha.aluguel != null && x.ficha.valor != null))) {   /* 3.127: o demonstrativo do aluguel também */
       x.estado = 'ok'; if (x.ficha.aluguel != null && window.Aluguel) Aluguel.garantirRenda(); return;
     }   /* 3.126: o evento da corretora no exterior também (modulos/invest-exterior.js) */   /* 1.3.0 (3.121): o extrato do consórcio é informação (modulos/consorcio.js), não pede nada */
@@ -299,6 +311,7 @@
   function fichaDe(l) {
     var f = {}; Object.keys(l).forEach(function (k) { if (BASE.indexOf(k) < 0) f[k] = l[k]; });
     if (l.ficha && typeof l.ficha === 'object' && !Array.isArray(l.ficha)) Object.assign(f, l.ficha);
+    if (f.aluguel != null && f.valor == null && l.valor != null) f.valor = l.valor;   /* 1.8.0 (3.149): o robô manda o líquido do aluguel em "valor", fora da ficha */
     return Object.keys(f).length ? fichaLimpa(f) : null;
   }
   var API = {
@@ -356,6 +369,7 @@
       return API.abertos().filter(function (x) {
         if (x.fotos_a_ler && x.fotos_a_ler.length && !x.fotosLidas) return true;
         if (x.estado !== 'novo') return false;
+        if (ilegivel(x)) return false;   /* 1.8.0: vai para "Não consegui ler" na lista, sem "Já paguei" */
         if (x.subtipo === 'compra') return !!(x.gastoId || (x.cands && x.cands.length) || (x.perto && x.perto.length));
         if (x.subtipo === 'boleto' || x.subtipo === 'fatura') return !x.noCartao && !!(x.vencimento || x.data) && dias(x.vencimento || x.data, h) <= 2;
         if (x.ficha && x.ficha.declaracao) return false;   /* 1.7.1 (3.146): a declaração do IR tem o item dela (modulos/irpf-dec.js) */
@@ -421,33 +435,60 @@
         h += x.perto.map(function (gid) { var g = gasto(gid); return g ? '<span class="small">' + esc(tr('No banco tem ', 'The bank has ', 'En el banco hay ') + fmt(g.valor) + tr(' nesse dia: é este?', ' on that day: is it this one?', ' ese día: ¿es este?')) + '</span>' + b('cp-esse', tr('É este', 'This one', 'Es este'), ' data-g="' + esc(gid) + '"') : ''; }).join('');
       if (x.subtipo === 'compra' && !x.gastoId && x.cands && x.cands.length)
         h += x.cands.map(function (gid) { var g = gasto(gid); return g ? b('cp-esse', '= ' + nomeG(g), ' data-g="' + esc(gid) + '"') : ''; }).join('');
-      if (x.subtipo === 'boleto' || x.subtipo === 'fatura') h += b('cp-ok', tr('Já paguei', 'Already paid', 'Ya pagué'));
+      if ((x.subtipo === 'boleto' || x.subtipo === 'fatura') && !ilegivel(x)) h += b('cp-ok', tr('Já paguei', 'Already paid', 'Ya pagué'));   /* 1.8.0: o ilegível não tem "Já paguei" */
       if (x.subtipo === 'nota_fiscal') h += b('cp-ok', tr('Guardar', 'Keep', 'Guardar'));
-      if (x.subtipo === 'outro') h += ['compra', 'reembolso', 'nota_fiscal', 'boleto', 'fatura'].map(function (s) { return b('cp-tipo', rotSub(s), ' data-v="' + s + '"'); }).join('') + b('cp-ok', tr('Guardar só', 'Just keep', 'Solo guardar'));
+      /* 1.8.0 (3.149): para "outro", opções de ENTENDER o que é (não o nome técnico do tipo) */
+      if (x.subtipo === 'outro' && !ilegivel(x)) h += b('cp-tipo', tr('É renda (aluguel, reembolso que entra)', 'It is income (rent, a refund coming in)', 'Es un ingreso (alquiler, reembolso que entra)'), ' data-v="reembolso"') +
+        b('cp-tipo', tr('É conta a pagar', 'It is a bill to pay', 'Es una factura a pagar'), ' data-v="boleto"') + b('cp-tipo', tr('É compra', 'It is a purchase', 'Es una compra'), ' data-v="compra"') +
+        b('cp-ok', tr('Só informação (guardar)', 'Just information (keep)', 'Solo información (guardar)'));
     }
-    if (x.estado !== 'dispensado') h += (window.Terceiros ? Terceiros.botao(x) : '') + b('cp-tirar', tr('Dispensar', 'Dismiss', 'Descartar'));
+    /* 1.8.0 (3.149): extrato de cota de consórcio e demonstrativo de aluguel são informação: nada de "Dispensar" (sumia a cota) */
+    if (x.ficha && x.ficha.consorcio) h += '<button type="button" class="btn sm" data-acao="cs-todos">' + esc(tr('Ver em Todos os consórcios', 'See in All consortia', 'Ver en Todos los consorcios')) + '</button>';
+    else if (x.ficha && x.ficha.aluguel != null) h += '<button type="button" class="btn sm" data-acao="cp-renda">' + esc(tr('Ver em Renda', 'See in Income', 'Ver en Ingresos')) + '</button>';
+    else if (x.estado !== 'dispensado') h += (window.Terceiros ? Terceiros.botao(x) : '') + b('cp-tirar', tr('Dispensar', 'Dismiss', 'Descartar'));
     return '<span class="inb-acoes" style="flex-wrap:wrap;gap:4px">' + h + '</span>';
   }
   function linha(x, tag) {
-    return '<' + tag + ' class="inb-item cp-item" data-cp="' + esc(x.id) + '"><div><b>🧾 ' + esc(API.frase(x)) + '</b><span class="t-sub">' +
-      esc([API.situacao(x), x.pedido ? tr('pedido ', 'order ', 'pedido ') + x.pedido : '', x.numero ? 'nº ' + x.numero : '', x.cnpj ? 'CNPJ ' + x.cnpj : '', x.paraQuem ? '👤 ' + tr('para ', 'for ', 'para ') + x.paraQuem : ''].filter(Boolean).join(' · ')) + '</span>' +
+    /* 1.8.0 (3.149): o aluguel diz quando entra; o ilegível diz que não leu; todo item diz quando chegou */
+    var f = x.ficha || {}, frase = f.aluguel != null && f.valor != null
+      ? tr('Aluguel', 'Rent', 'Alquiler') + (/^\d{4}-\d{2}/.test(String(f.competencia || '')) ? ' ' + tr('de ', 'for ', 'de ') + I18n.data(String(f.competencia).slice(0, 7) + '-01').replace(/^\d{2}\//, '').replace(/\/\d{2}$/, '') : '') + ': ' + fmt(Number(f.valor) || 0) + (x.data ? tr(' entra em ', ' comes in on ', ' entra el ') + I18n.data(x.data) : '')
+      : ilegivel(x) ? tr('Não consegui ler', 'Could not read it', 'No pude leerlo') + (quem(x) ? ' · ' + quem(x) : '') + (x.arquivo ? ' · ' + x.arquivo : '') : API.frase(x);
+    return '<' + tag + ' class="inb-item cp-item" data-cp="' + esc(x.id) + '"><div><b>🧾 ' + esc(frase) + '</b><span class="t-sub">' +
+      esc([ilegivel(x) ? tr('Abra o arquivo e diga o que é, ou dispense', 'Open the file and say what it is, or dismiss it', 'Abre el archivo y di qué es, o descártalo') : f.aluguel != null ? tr('renda prevista em Renda', 'expected income in Income', 'ingreso previsto en Ingresos') : API.situacao(x), chegou(x), x.pedido ? tr('pedido ', 'order ', 'pedido ') + x.pedido : '', x.numero ? 'nº ' + x.numero : '', x.cnpj ? 'CNPJ ' + x.cnpj : '', x.paraQuem ? '👤 ' + tr('para ', 'for ', 'para ') + x.paraQuem : ''].filter(Boolean).join(' · ')) + '</span>' +
       (window.FaturaConf ? FaturaConf.bloco(x) : '') +   /* 1.3.0 (3.122): a conferência da fatura do cartão */
       (x.links || []).map(function (u, i) { return ' <a class="small cp-link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">📎 ' + esc(tr('arquivo', 'file', 'archivo') + ((x.links.length > 1) ? ' ' + (i + 1) : '')) + ' ↗</a>'; }).join('') + '</div>' + botoes(x) + '</' + tag + '>';
   }
+  /* 1.8.0 (3.149): a lista em grupos — a declaração, o que precisa de você, o que não deu para ler e o que é só informação —,
+     dos que chegaram por último para os mais antigos */
   function abrirLista() {
     API.ligarTudo();
-    var l = API.abertos().slice().sort(function (a, b) { return (b.data || '').localeCompare(a.data || ''); });
+    var porChegada = function (a, b) { return String(b.recebidoEm || b.data || '').localeCompare(String(a.recebidoEm || a.data || '')); };
+    var todos = API.abertos().slice().sort(porChegada), pend = API.pendencias(), ehPend = {};
+    pend.forEach(function (x) { ehPend[x.id] = 1; });
+    var dec = todos.filter(deDeclaracao), acao = todos.filter(function (x) { return ehPend[x.id]; }),
+      ruim = todos.filter(function (x) { return !ehPend[x.id] && !deDeclaracao(x) && ilegivel(x) && x.estado === 'novo'; }),
+      info = todos.filter(function (x) { return !ehPend[x.id] && !deDeclaracao(x) && !(ilegivel(x) && x.estado === 'novo'); });
+    var bloco = function (tit, l, aberto) { return l.length ? '<details class="inb-grupo cp-grupo"' + (aberto ? ' open' : '') + '><summary><b>' + esc(tit) + '</b> <span class="inb-n">' + l.length + '</span></summary><ul class="inb-lista">' + l.map(function (x) { return linha(x, 'li'); }).join('') + '</ul></details>' : ''; };
+    var decH = dec.length ? '<ul class="inb-lista">' + dec.map(function (x) {
+      var dc = x.ficha.declaracao;
+      return '<li class="inb-item"><div><b>📄 ' + esc(tr('Declaração do IR ', 'Tax return ', 'Declaración de la renta ') + (dc.exercicio || '')) + '</b><span class="t-sub">' + esc(chegou(x)) + '</span></div><span class="inb-acoes">' +
+        '<button type="button" class="btn sm primary" data-acao="ird-ver" data-id="' + esc(x.id) + '">' + esc(tr('Ver e confirmar', 'Review and confirm', 'Ver y confirmar')) + '</button></span></li>';
+    }).join('') + '</ul>' : '';
     $('#genTitle').textContent = tr('Comprovantes a conferir', 'Receipts to check', 'Comprobantes por revisar');
     $('#genBody').innerHTML = Verter.html('<p class="small muted" style="margin:0 0 8px">' + esc(tr('Vieram dos e-mails, lidos pelo robô sem IA. Nenhum vira lançamento sozinho: cada um liga ao que o banco mandou.',
       'They came from e-mails read by the robot with no AI. None becomes an entry on its own: each links to what the bank sent.', 'Vienen de los correos que el robot leyó sin IA. Ninguno se convierte en movimiento solo: cada uno se vincula a lo que mandó el banco.')) + '</p>' +
-      (l.length ? '<ul class="inb-lista" id="cpLista">' + l.map(function (x) { return linha(x, 'li'); }).join('') + '</ul>' : '<p class="small muted">' + esc(tr('Nenhum comprovante.', 'No receipts.', 'Ningún comprobante.')) + '</p>'));
+      (todos.length ? '<div id="cpLista">' + decH +
+        bloco(tr('Precisa de você', 'Needs you', 'Te necesita'), acao, true) +
+        bloco(tr('Não consegui ler', 'Could not read', 'No pude leer'), ruim, true) +
+        bloco(tr('Só informação', 'Just information', 'Solo información'), info, false) + '</div>'
+        : '<p class="small muted">' + esc(tr('Nenhum comprovante.', 'No receipts.', 'Ningún comprobante.')) + '</p>'));
     abrir('genModal');
   }
   function depois() { Store.salvar(); if (typeof renderInboxN === 'function') renderInboxN(); var b = document.getElementById('cpLista'); if (b) abrirLista(); else if (typeof render === 'function') render(); }
   function achar(el) { return lista().find(function (y) { return y.id === el.dataset.id; }); }
 
   MoneyModulos.registrar({
-    id: 'comprovantes', versao: '1.7.2', colecoes: [COL],
+    id: 'comprovantes', versao: '1.8.0', colecoes: [COL],
     pontos: {
       'lancamentos.topo': function () {
         var n = API.abertos().length; if (!n) return '';
@@ -467,6 +508,7 @@
     },
     acoes: {
       'cp-abrir': function () { abrirLista(); },
+      'cp-renda': function () { fechar('genModal'); if (typeof abrirApp === 'function') abrirApp('budget'); if (typeof irPara === 'function') irPara('b-renda'); if (typeof render === 'function') render(); },
       'cp-ok': function (el) { var x = achar(el); if (!x) return; x.estado = 'ok'; x.sugestao = null; depois(); },
       'cp-cat': function (el) {
         var x = achar(el), g = x && gasto(x.gastoId); if (!g || !x.sugestao) return;

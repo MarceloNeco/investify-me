@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/consorcio.js — o "mergulho" no consórcio ao tocar no custo (3.121)        1.0.0 · 26/Nov/2026
+   modulos/consorcio.js — o "mergulho" no consórcio ao tocar no custo (3.121)        1.0.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 26/Nov/2026; sem IA, sem integração nova)
      O robô lê o extrato do consórcio e manda um comprovante com id "consorcio-<grupo>-<cota>" e a ficha (modulos/comprovantes.js
@@ -35,7 +35,7 @@
 
   var API = {
     cotas: function (tipo) {
-      var l = (window.Comprovantes ? Comprovantes.lista() : []).filter(function (x) { return x.ficha && x.ficha.consorcio && x.estado !== 'dispensado'; }).map(function (x) {
+      var l = (window.Comprovantes ? Comprovantes.lista() : []).filter(function (x) { return x.ficha && x.ficha.consorcio && !(x.estado === 'dispensado' && x.terceiro); }   /* 3.149: "Dispensar" o extrato não apaga a cota; só "Não é meu" tira */).map(function (x) {
         var f = x.ficha.consorcio, pagas = num(f.parcelas_pagas), prazo = num(f.prazo_meses), pct = num(f.percentual_pago);
         var parcelas = (Array.isArray(f.parcelas) ? f.parcelas : []).map(function (p) { return { n: num(p.parcela), data: dataIso(p.data_pagamento), valor: num(p.valor) }; })
           .filter(function (p) { return p.valor != null; }).sort(function (a, b) { return (a.n || 0) - (b.n || 0); });
@@ -100,7 +100,7 @@
   }
 
   MoneyModulos.registrar({
-    id: 'consorcio', versao: '1.0.0', colecoes: [], telas: {}, ouvir: {},
+    id: 'consorcio', versao: '1.0.1', colecoes: [], telas: {}, ouvir: {},
     pontos: {
       /* a conta fixa do consórcio (Contas fixas): um atalho para a cota */
       'recorrente.linha': function (ctx) {
