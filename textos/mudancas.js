@@ -9,7 +9,9 @@ const MUDANCAS = [
   {v:'3.151.1', d:'2026-11-29', t:'Três temas, abrir os dados com a porcentagem e a versão no centro', itens:[
     '🎨 Três temas: Escuro, Pérola e Claro. O Pérola é o novo claro em camadas (creme, champanhe e detalhes dourados); o Claro é o de antes, com cartões brancos. Escolha no 👤 ou em Configurações. Quem já usava o claro continua nele.',
     '⏳ Ao abrir os seus dados, uma barra com a porcentagem ("Abrindo os seus dados… 91%") no lugar dos números soltos. O mesmo ao preparar a visão da família.',
-    '🏷️ Na tela inicial, a versão do app fica no centro, logo abaixo da frase sobre os dados.'
+    '🏷️ Na tela inicial, a versão do app fica no centro, logo abaixo da frase sobre os dados.',
+    '📥 O 📥 ficou mais limpo: sem o botão de carregar, a busca e a ordem na mesma linha (↓ Mais novos / ↑ Mais antigos) e "A receber" num cartão próprio, com "Ciente" para tirar até mudar alguma coisa.',
+    '📄 Conferir a declaração: seções fechadas com um índice no topo; investimentos desmarcados (a declaração traz o custo, o valor de hoje vem dos extratos); o resumo do imposto num bloco opcional; nada cortado (toque na linha para ver tudo); e "← Voltar ao 📥" quando ela veio do 📥.'
   ]},
   {v:'3.151', d:'2026-11-29', t:'Um botão só para carregar, Como pagou novo e filtros no computador', itens:[
     '📎 Um botão só, "Carregar arquivos e fotos", igual no BudgetONE, no InvestifyONE e no FiscalONE. Escolha arquivos, tire uma foto, cole (Ctrl+V no computador) ou arraste: o app diz o que parece ser (nota, boleto, extrato, declaração, apólice…) e leva ao lugar certo. O "?" ao lado explica em uma frase.',

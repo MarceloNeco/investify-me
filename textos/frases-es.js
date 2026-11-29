@@ -333,6 +333,8 @@ const FRASES_ES = {
   'hora':'hora',
   'horas':'horas',
   /* 3.151.1 Novidades (rascunho, revisar) */
+  '📥 O 📥 ficou mais limpo: sem o botão de carregar, a busca e a ordem na mesma linha (↓ Mais novos / ↑ Mais antigos) e "A receber" num cartão próprio, com "Ciente" para tirar até mudar alguma coisa.':'📥 El 📥 está más limpio: sin el botón de subir, la búsqueda y el orden en la misma línea (↓ Más recientes / ↑ Más antiguos) y "Por recibir" en su propia tarjeta, con "Entendido" para ocultarla hasta que algo cambie.',
+  '📄 Conferir a declaração: seções fechadas com um índice no topo; investimentos desmarcados (a declaração traz o custo, o valor de hoje vem dos extratos); o resumo do imposto num bloco opcional; nada cortado (toque na linha para ver tudo); e "← Voltar ao 📥" quando ela veio do 📥.':'📄 Revisar la declaración: secciones cerradas con un índice arriba; inversiones desmarcadas (la declaración trae el coste, el valor de hoy viene de los extractos); el resumen del impuesto en un bloque opcional; nada cortado (toca la línea para verlo todo); y "← Volver al 📥" cuando vino del 📥.',
   '🎨 Três temas: Escuro, Pérola e Claro. O Pérola é o novo claro em camadas (creme, champanhe e detalhes dourados); o Claro é o de antes, com cartões brancos. Escolha no 👤 ou em Configurações. Quem já usava o claro continua nele.':'🎨 Tres temas: Oscuro, Perla y Claro. Perla es el nuevo tema claro en capas (crema, champán y detalles dorados); Claro es el de antes, con tarjetas blancas. Elígelo en 👤 o en Ajustes. Si ya usabas el tema claro, sigues en él.',
   'Três temas, abrir os dados com a porcentagem e a versão no centro':'Tres temas, abrir los datos con el porcentaje y la versión centrada',
   'Pérola':'Perla',

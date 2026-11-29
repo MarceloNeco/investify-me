@@ -57,6 +57,8 @@ const FRASES_EN = {
   'hora':'hour',
   'horas':'hours',
   /* 3.151.1 */
+  '📥 O 📥 ficou mais limpo: sem o botão de carregar, a busca e a ordem na mesma linha (↓ Mais novos / ↑ Mais antigos) e "A receber" num cartão próprio, com "Ciente" para tirar até mudar alguma coisa.':'📥 The 📥 is tidier: no upload button, search and order on one line (↓ Newest / ↑ Oldest), and "To receive" in its own card, with "Got it" to hide it until something changes.',
+  '📄 Conferir a declaração: seções fechadas com um índice no topo; investimentos desmarcados (a declaração traz o custo, o valor de hoje vem dos extratos); o resumo do imposto num bloco opcional; nada cortado (toque na linha para ver tudo); e "← Voltar ao 📥" quando ela veio do 📥.':'📄 Checking the tax return: sections start closed, with an index at the top; investments start unticked (the return shows the cost, today\'s value comes from your statements); the tax summary sits in an optional block; nothing is cut off (tap a line to see it all); and "← Back to 📥" when you came from the 📥.',
   '🎨 Três temas: Escuro, Pérola e Claro. O Pérola é o novo claro em camadas (creme, champanhe e detalhes dourados); o Claro é o de antes, com cartões brancos. Escolha no 👤 ou em Configurações. Quem já usava o claro continua nele.':'🎨 Three themes: Dark, Pearl and Light. Pearl is the new layered light theme (cream, champagne and gold details); Light is the previous one, with white cards. Pick it in 👤 or in Settings. If you already used the light theme, you stay on it.',
   'Três temas, abrir os dados com a porcentagem e a versão no centro':'Three themes, opening your data with a percentage, and the version centered',
   'Pérola':'Pearl',
