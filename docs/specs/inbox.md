@@ -1,0 +1,62 @@
+# Ficha: 📥 (pendências)
+
+App: MoneyTRIO · Unidade: `inbox` · Versão base da extração: 3.148 (29/Nov/2026) · Estado: **extraída** (as regras "proposta 3.149" esperam o "pode" do dono)
+Arquivos: `index.html` (`INBOX_GRUPOS`, `inboxItens()`, `inboxGrupos()`, `inboxContagem()`, `InboxN`, `renderInboxN()`, `abrirInbox()`, `inboxPartes()`, `inboxListaHtml()`, `ligarTopoPadrao()`), `modulos/comprovantes.js` (`receber()`, `pendencias()`, `linha()`, `botoes()`), `modulos/conta-servicos.js`, `modulos/debito-nao-caiu.js`, os 32 módulos que usam o ponto `inbox.grupos`, `estilo.css` (`.inb-*`, `#genModal`)
+Testes: `teste/teste-inbox.js`, `teste/teste-3144-inbox.js`, `teste/teste-comprovantes.js`, `teste/teste-3143.js`, `teste/teste-debito-nao-caiu.js`, `teste/teste-conta-servicos.js`, `teste/teste-terceiros.js`, `teste/teste-3148-irpf-antigo.js`
+
+## 1. Para que serve
+Tudo o que precisa da pessoa, num lugar só: confirmar um lançamento, uma conta atrasada, um comprovante que chegou, a declaração do IR, a conta que vai ficar negativa, avisos. Cada item resolve ali mesmo, com o botão da ação.
+
+## 2. Regras de negócio
+
+### 2.1 Como é hoje (3.148)
+| # | Regra | Confiança | Fonte |
+|---|---|---|---|
+| RN-1 | Os grupos aparecem sempre nesta ordem: saldo, confirmar, atrasadas, PJ, a receber, conta fixa, comprovantes, documentos, viagem, família, avisos. Cada grupo é uma seção aberta, com a contagem e uma frase que explica. | 🟢 | `index.html` → `INBOX_GRUPOS`, `abrirInbox()` |
+| RN-2 | Dentro do grupo, a ordem é a de entrada: primeiro o que o próprio app monta, depois cada módulo na ordem em que foi registrado; os comprovantes, na ordem em que chegaram (do mais velho para o mais novo). Não há como ordenar nem buscar. | 🟢 | `inboxGrupos()`; `comprovantes.js` → `pendencias()` (ordem de `ST.comprovantes`) |
+| RN-3 | Cada grupo mostra 50 itens e "Mostrar mais N (faltam M)"; ao abrir o 📥 de novo, volta a 50. | 🟢 | `INBOX_PASSO`, `inboxListaHtml()`, `ligarTopoPadrao()` |
+| RN-4 | O número do sino é a soma dos grupos (acima de 99 mostra 99+); ele se refaz depois de cada ação, sem fechar o 📥. | 🟢 | `inboxContagem()`, `InboxN.contar()`, `renderInboxN()` |
+| RN-5 | A janela tem no máximo 440 px de largura em qualquer tela (no computador fica uma coluna estreita no meio); no celular vira uma folha de baixo para cima com a largura toda. | 🟢 | `estilo.css` → `#genModal .modal{max-width:440px}`; `abrir()` tira a `larga` |
+| RN-6 | Comprovante do robô: o mesmo `id` atualiza, nunca duplica, e a decisão da pessoa fica. Não há nenhuma conferência pelo arquivo: o mesmo PDF com dois `id` (dois e-mails, um reenvio, a caixa de entrada e o e-mail) vira dois itens. | 🟢 | `comprovantes.js` → `receber()` |
+| RN-7 | O mesmo documento pode aparecer em mais de uma linha: o boleto no grupo comprovantes, a mesma conta fixa em atrasadas, o "vence em N dias" em avisos; o "serviço novo na fatura" (`conta-servicos.js`) usa o mesmo comprovante e aparece como uma segunda linha no mesmo grupo; o aviso de atraso por e-mail aparece como comprovante e como "📧 Aviso de atraso". | 🟢 | `comprovantes.js`, `conta-servicos.js` (ponto `inbox.grupos`), `debito-nao-caiu.js` → `avisosEmail` |
+
+### 2.2 Proposta 3.149 (pedidos do dono, pelo chat principal, 28/Nov/2026)
+| # | Regra proposta | Confiança | Muda o quê |
+|---|---|---|---|
+| RN-8 | **Computador**: a partir de 1024 px o 📥 usa a janela larga (até 1100 px). Cada item vira uma linha em colunas: descrição (com a linha de baixo) · data · valor (à direita) · ações. No celular fica como está. | 🟢 pedido direto | `abrirInbox()` (janela `larga`), `estilo.css` (`.inb-item` em grade no computador) |
+| RN-9 | **Ordenar por chegada**: no topo, "Mais novos primeiro" (o padrão) / "Mais antigos primeiro". Vale dentro de cada grupo; os grupos continuam na ordem da RN-1. A data de chegada é a data em que o item entrou no app (o comprovante já guarda `recebidoEm`); para itens sem essa data, a data do próprio item (vencimento, lançamento). A escolha fica guardada no aparelho. | 🟡 (o padrão "mais novos primeiro" é proposta) | `inboxGrupos()`/`inboxListaHtml()`; cada item passa a levar a data de chegada |
+| RN-10 | **Busca**: um campo "Buscar no 📥" filtra todos os grupos pelo texto (loja, pessoa, descrição) e pelo valor ("150" acha R$ 150,00). Os grupos sem resultado somem; a contagem mostra "N de M". Limpar a busca volta tudo. A busca não muda o número do sino. | 🟢 pedido direto | `abrirInbox()` |
+| RN-11 | **O mesmo comprovante uma vez só**: dois comprovantes do robô são o mesmo documento quando têm a mesma linha digitável (boleto), ou o mesmo número + CNPJ (nota), ou o mesmo arquivo (nome + valor + data). Ficam um item só, com "chegou 2 vezes"; a decisão vale para os dois. | 🟡 (as chaves dependem do que o robô manda; RN-13) | `comprovantes.js` → `receber()`/`pendencias()` |
+| RN-12 | **Um documento, uma linha**: a pergunta "serviço novo na fatura" passa a ser um botão dentro da linha do comprovante, não uma segunda linha. O boleto que já está em atrasadas não se repete em comprovantes. | 🟡 (as outras repetições da RN-7 ficam como estão: são grupos diferentes, de propósito) | `conta-servicos.js`, `comprovantes.js` |
+| RN-13 | O robô passa a mandar a "impressão digital" do arquivo (o md5 que ele já tem do Drive) no comprovante, para a RN-11 valer também quando o texto lido muda. | 🟡 muda o robô: ficha à parte no `financas-robo` | `evidencias.py` (o md5 já existe na planilha de controle, mas não vai no item) |
+
+## 3. Critérios de aceite (proposta 3.149; teste a escrever, nomes e valores inventados)
+| # | Dado | Quando | Então | Teste |
+|---|---|---|---|---|
+| CA-1 | 📥 com itens em 4 grupos | abro a 1366 e a 1920 px | janela larga, itens em colunas (descrição · data · valor à direita · ações), nada cortado; PT/EN/ES | `teste/teste-3149-inbox.js` (a escrever), com fotos |
+| CA-2 | O mesmo, a 360/390/768 px | abro | igual à 3.148 (lista) | idem |
+| CA-3 | 3 comprovantes que chegaram em dias diferentes | abro / troco para "Mais antigos primeiro" / fecho e abro | o mais novo em cima / o mais velho em cima / a escolha continua | idem |
+| CA-4 | 📥 com 130 itens | busco "Loja Ficticia" e depois "150" | só os itens dela, com "N de M" / só os de R$ 150,00; o sino não muda | idem |
+| CA-5 | O mesmo boleto fictício chega em dois e-mails (dois `id`) | abro o 📥 | um item só, "chegou 2 vezes"; "Já paguei" fecha os dois | idem |
+| CA-6 | Fatura com serviço novo | abro | uma linha só, com o botão "Você contratou?" | idem |
+| CA-7 | Os testes de hoje | rodo `teste-inbox.js` e `teste-3144-inbox.js` | continuam passando (a ordem nova só muda dentro do grupo) | os de hoje |
+
+## 4. Telas e fluxo
+Topo de toda tela → 📥 (com o número). No computador, janela larga; no celular, folha de baixo. EN "Pending", ES rascunho, revisar.
+
+## 5. Dados
+Nada novo no banco. No aparelho: a ordem escolhida (`ST.config.inboxOrdem`, proposta). No comprovante: `repetidos` (os `id` iguais a ele, proposta).
+
+## 6. Segurança e LGPD
+A busca roda só no aparelho, sobre o que já está nele; nada sai.
+
+## 7. Diretrizes da plataforma que valem aqui
+Padrão comum (📥 no topo), busca, tabelas no computador, PT/EN/ES, acessibilidade (o campo de busca com rótulo; a ordem por botão, não só por cor), (9) retrocompatibilidade (os itens já guardados continuam; o que já foi decidido não volta), (11) teste por critério.
+
+## 8. Lacunas e perguntas
+Ver `PERGUNTAS.md` #9 e #10.
+
+## 9. Histórico
+| Data | Versão | O que mudou na regra | Quem pediu |
+|---|---|---|---|
+| 29/Nov/2026 | 3.148 | Ficha nasce: extração das regras de hoje (RN-1 a RN-7) e proposta da 3.149 (RN-8 a RN-13) | dono, pelo chat principal |

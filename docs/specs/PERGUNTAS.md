@@ -2,7 +2,16 @@
 
 Respondida → sai daqui e a regra vira 🟢 (ou 🟡, se a resposta vier com dúvida).
 
-Nenhuma aberta.
+Abertas (fichas da 3.149, 29/Nov/2026):
+- #4 (`declaracao.md` RN-13) Várias declarações: a mais recente vale para bens, carteira, rendas e contas fixas, e as antigas só entram no histórico. É isso?
+- #5 (`declaracao.md` RN-18, RN-23) Consórcio e financiamento como dívida pedem que o leitor do .DEC leia Dívidas e Ônus e o código de cada bem. Isso muda também o robô (`irpf.py`), com ficha própria no `financas-robo`. Pode mexer no robô junto?
+- #6 (`declaracao.md` RN-20) O veículo da declaração passa a ser um tipo "veículo" de verdade. Ele também deve virar o carro de "Carro e deslocamentos" (com FIPE), ou fica só em "Imóveis, carro e outros bens"?
+- #7 (`declaracao.md` RN-17) "Valor mais novo" = um valor com data depois de 31/12/AAAA (saldo do banco, extrato, FIPE). O item então vem "pula", desmarcado, e a pessoa pode marcar se quiser. É isso?
+- #8 (`declaracao.md`, achado) Os bens sem liquidez que vêm da declaração (imóvel, carro, consórcio, previdência) entram hoje sem reserva (a família da casa pode ver). Devem entrar reservados, como a carteira?
+- #9 (`inbox.md` RN-9) A ordem padrão do 📥 é "Mais novos primeiro"?
+- #10 (`inbox.md` RN-11, RN-13) Para achar o mesmo comprovante, o robô passa a mandar a impressão digital do arquivo (mudança pequena no robô, com ficha própria). Pode?
+- #11 (`saldo-previsto.md` RN-13) O mesmo pagamento: valor em ±1% e data em ±3 dias. Pode ser essa folga?
+- #12 (`saldo-previsto.md` RN-14) Se só com o que é estimado a conta fica negativa: aviso mais brando ("pode ficar negativa …") ou nenhum aviso?
 
 Respondidas (28/Nov/2026):
 - #1 → `fundo-animado.md` RN-15: só cada pessoa desliga o fundo ("Tema animado"); não vira interruptor do RootifyONE.

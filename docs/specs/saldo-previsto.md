@@ -1,0 +1,67 @@
+# Ficha: Saldo previsto da conta ("Conta vai ficar negativa")
+
+App: MoneyTRIO · Unidade: `saldo-previsto` · Versão base da extração: 3.148 (29/Nov/2026) · Estado: **extraída** (as regras "proposta 3.149" esperam o "pode" do dono)
+Arquivos: `modulos/saldo-previsto.js` (1.3.2: `contas()`, `contaPara()`, `eventos()`, `linha()`, `substituido()`, `resgate()`, `deOnde()`, `alerta()`, `porque()`, `frase()`, `dados()`), `modulos/saldo-banco.js` (`receber()`, `hist()`, `faturaAPagar()`), `index.html` (`Recorrente.ocorrencias`, `Recorrente.ocorrencia`, `ESTADOS_PG`, `INBOX_GRUPOS`), `modulos/previsto.js`, `modulos/transf-agendada.js`, `modulos/print-colar.js`, `modulos/parcelados.js`, `modulos/pre-autorizacao.js`, `modulos/nuvem.js` (entrega o item "saldo" do robô); no robô: `financas-robo/docs/specs/lancamentos-futuros.md` (aprovada pelo dono, 29/Nov/2026; a RN-8 dela aponta para esta ficha)
+Testes: `teste/teste-saldo-previsto.js`, `teste/teste-saldo-dono.js`, `teste/teste-3131.js`, `teste/teste-pre-autorizacao.js`, `teste/teste-pedidos-1811.js`, `teste/teste-pj.js`, `teste/teste-3144-pessoas.js`
+
+## 1. Para que serve
+Mostrar, conta por conta, como o saldo vai andar nos próximos dias com o que já se sabe que vai sair e entrar, e avisar antes de a conta ficar negativa, dizendo quanto resgatar, de onde e até quando.
+
+## 2. Regras de negócio
+
+### 2.1 Como é hoje (3.148)
+| # | Regra | Confiança | Fonte |
+|---|---|---|---|
+| RN-1 | Uma linha por conta corrente com saldo vindo do robô (sem poupança, cartão nem conta PJ; nada na visão da casa). Não há total. | 🟢 | `contas()` |
+| RN-2 | Parte do saldo mais recente do robô; o dia de hoje não muda; soma dia a dia de amanhã até hoje + 45 (46 pontos). | 🟢 | `linha()`, `DIAS = 45` |
+| RN-3 | Entram: contas fixas e rendas ainda não pagas (pendente, agendado, automático), menos as pagas no cartão; a fatura a pagar de cada cartão, no vencimento; pré-autorizações, no vencimento da fatura em que caem; transferências agendadas; prints ainda não entregues pelo robô (amanhã); parcelas do cartão só depois de hoje + 31; os "já resgatei / já agendei" da pessoa até 2 dias depois da data, a não ser que uma entrada real parecida (±5%) já tenha caído. A receber, gastos planejados e lançamentos com data futura não entram. | 🟢 | `eventos()`, `substituido()`; `Recorrente.ocorrencias`, `ESTADOS_PG[..].conta` |
+| RN-4 | O valor de cada conta fixa: o valor do mês; ou o boleto que chegou, ou a estimativa sazonal (`previsto.js`); o pagamento informado à mão vale acima de todos. | 🟢 | `Recorrente.ocorrencia()` |
+| RN-5 | De que conta sai: com uma conta só, dela; com mais, da primeira cujo banco aparece no texto (conta, forma, quem paga, nome); **senão, da de maior saldo**. Só a transferência agendada e o print sabem a conta exata. | 🟢 | `contaPara()`; PENDENCIAS N65 |
+| RN-6 | Primeiro dia com saldo abaixo de zero → aviso em "Precisa da sua atenção", no 📥 (grupo "Conta vai ficar negativa") e no card "📉 Saldo previsto da conta" do Painel e de Contas fixas, com o gráfico. | 🟢 | `alerta()`, `frase()`, pontos `budget.painel`, `custos.contas`, `budget.atencao`, `inbox.grupos` |
+| RN-7 | O aviso diz: "Sua conta <banco de quem ···final> fica negativa em DD/MM (−R$ X) e chega a −R$ Y em DD/MM. Resgate R$ Z até DD/MM (cobre o pior dia + 5% de folga)". Z = pior dia + 5%, arredondado para cima em R$ 100. Diz também de onde tirar (o investimento mais líquido) e até quando pedir. | 🟢 | `resgate()`, `deOnde()`, `frase()` |
+| RN-8 | "ver por quê" lista as 5 maiores saídas até o pior dia (nome · data · valor). Não mostra as entradas, nem o saldo de partida, nem de onde veio cada número. | 🟢 | `porque()` |
+| RN-9 | Não separa o que é certo do que é estimado: um boleto que chegou e uma conta fixa sem conta conhecida pesam igual no primeiro dia negativo. | 🟢 | `eventos()` (o `estado` e o `previstoFonte` da ocorrência não são usados) |
+| RN-10 | Dados com mais de 24 h → "pode estar desatualizado". | 🟢 | `dados()` |
+| RN-11 | O robô ainda não manda os lançamentos futuros para o app: `SaldoBanco.receber` não guarda o campo `futuros`. | 🟢 | `saldo-banco.js` → `receber()` |
+
+### 2.2 Proposta 3.149 (N137: pedido do dono, pelo chat principal, 28/Nov/2026; formato do robô aprovado em `lancamentos-futuros.md`)
+| # | Regra proposta | Confiança | Muda o quê |
+|---|---|---|---|
+| RN-12 | **Lançamentos futuros do banco**: o app guarda os `futuros` que chegam no item "saldo" da conta (`[{data, valor (negativo = sai), descricao}]`; do dia seguinte até hoje + 90; até 200). Vale sempre a lista do saldo mais recente da conta, que substitui a anterior; sem o campo, nada muda (comportamento de hoje). Os futuros nunca viram lançamento. | 🟢 formato aprovado no robô | `saldo-banco.js` → `receber()`; `eventos()` |
+| RN-13 | **Sem contar duas vezes**: um futuro do banco e uma conta fixa, fatura, transferência agendada ou "já agendei" da mesma conta são o mesmo pagamento quando o valor bate em ±1% e a data em ±3 dias. Fica o do banco (ele é a conta e a data certas), com o nome do app ("Escola · agendado no banco"). | 🟡 a tolerância ±1% / ±3 dias é proposta | `eventos()` |
+| RN-14 | **Certo × estimado**: certo = futuro do banco, boleto que chegou, fatura que o robô mandou, transferência agendada, "já agendei", débito automático da conta; estimado = conta fixa sem boleto, estimativa sazonal, parcela futura, renda que ainda não caiu. O primeiro dia negativo do aviso usa só os certos. Se só com os estimados a conta fica negativa, o aviso é mais brando: "pode ficar negativa em DD/MM, se …". | 🟢 pedido direto (só confirmados no primeiro dia) | `eventos()` (cada evento leva `certo`), `alerta()`, `frase()` |
+| RN-15 | **Conta fixa sem banco conhecido não entra**: em vez de cair na conta de maior saldo, fica de fora da linha, e o app pergunta uma vez, no 📥: "De que conta sai <conta fixa>?" com as contas da pessoa como botões. A resposta fica no cadastro da conta fixa (`r.conta`). Com uma conta só, continua sendo ela. | 🟢 pedido direto | `contaPara()` (sem o "maior saldo"), ponto `inbox.grupos` novo |
+| RN-16 | **"Ver por quê" completo**: lista todos os eventos até o pior dia, entradas e saídas, em ordem de data, a partir do saldo de partida (com a data dele): data · nome · valor · de onde veio (banco agendado, boleto, fatura, conta fixa, renda, parcela, transferência, "você informou") · certo/estimado · saldo do dia. Cada linha tem a ação dela: [Abrir] a conta fixa ou o comprovante, [Já paguei], [Não sai desta conta], [Já agendei]. | 🟢 pedido direto | `porque()` |
+| RN-17 | Os testes usam só valores e nomes inventados; o cabeçalho do módulo perde os números e o nome reais que estão no comentário de hoje. | 🟢 regra permanente | `saldo-previsto.js` (comentário do cabeçalho), testes |
+
+## 3. Critérios de aceite (proposta 3.149; teste a escrever, valores inventados)
+| # | Dado | Quando | Então | Teste |
+|---|---|---|---|---|
+| CA-1 | Saldo R$ 1.000 com `futuros` [−R$ 300 em D+3, +R$ 50 em D+10] | o app recebe | a linha desce R$ 300 em D+3 e sobe R$ 50 em D+10; nenhum lançamento novo | `teste/teste-3149-saldo-previsto.js` (a escrever) |
+| CA-2 | O saldo seguinte chega sem o −R$ 300 (o banco cancelou) | o app recebe | o −R$ 300 some da linha | idem |
+| CA-3 | Conta fixa de R$ 200 dia D+5 na conta e futuro do banco −R$ 201 em D+6 | calculo | um evento só (o do banco, com o nome da conta fixa) | idem |
+| CA-4 | Saldo R$ 100; boleto que chegou de R$ 150 em D+4; conta fixa estimada de R$ 80 em D+2 | abro o aviso | o primeiro dia negativo é D+4 (o certo), não D+2 | idem |
+| CA-5 | Só os estimados levam a conta abaixo de zero | abro o aviso | "pode ficar negativa em …", mais brando | idem |
+| CA-6 | Duas contas e uma conta fixa sem banco | calculo | ela fica fora das duas linhas e o 📥 pergunta "De que conta sai …?"; respondo; ela entra na conta escolhida | idem |
+| CA-7 | Aviso de conta negativa | toco "ver por quê" | todos os eventos até o pior dia, com o saldo de partida, a origem, certo/estimado, o saldo do dia e a ação de cada um; PT/EN/ES | idem, com fotos 390/1366 |
+| CA-8 | Item "saldo" sem `futuros` | o app recebe | tudo como na 3.148 (os testes de hoje continuam passando) | `teste-saldo-previsto.js`, `teste-saldo-dono.js` |
+
+## 4. Telas e fluxo
+Painel e Contas fixas → card "📉 Saldo previsto da conta" (gráfico) → "ver por quê". "Precisa da sua atenção" e 📥 → "Conta vai ficar negativa" (falta o título em ES no `INBOX_GRUPOS`: entra junto). EN/ES: os mesmos textos; ES é rascunho, revisar.
+
+## 5. Dados
+`ST.saldos_banco` (na proposta, `futuros` em cada conta: a última lista do robô), `ST.saldo_ajustes`, `ST.recorrentes` (`conta` preenchida pela pergunta da RN-15). Nenhuma tabela nova; o robô continua → Supabase → app.
+
+## 6. Segurança e LGPD
+Os futuros são dados do banco da pessoa, com a mesma guarda dos lançamentos (reservado, só o chefe vê; nada na visão da casa). Descrição cortada em 80 caracteres pelo robô.
+
+## 7. Diretrizes da plataforma que valem aqui
+(3) Novidades; (9) retrocompatibilidade: sem `futuros`, igual à 3.148; quem já tem conta fixa sem banco recebe a pergunta uma vez; (10) LGPD; (11) teste por critério; (12) registro; ArchONE: nenhum recurso novo (o campo novo viaja no item que já existe).
+
+## 8. Lacunas e perguntas
+Ver `PERGUNTAS.md` #11 e #12.
+
+## 9. Histórico
+| Data | Versão | O que mudou na regra | Quem pediu |
+|---|---|---|---|
+| 29/Nov/2026 | 3.148 | Ficha nasce: extração das regras de hoje (RN-1 a RN-11) e proposta da 3.149 (RN-12 a RN-17) | dono, pelo chat principal (N137) |
