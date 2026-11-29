@@ -286,7 +286,7 @@ const IDIOMAS = {
 const MESES_CURTOS = {
   pt: ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],
   en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
-  es: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']   /* 3.89: em espanhol o mês vai em minúsculas */
+  es: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']   /* 3.151.1 (dono): com a primeira maiúscula, como no PT */
 };
 
 const MESES_LONGOS = {
@@ -610,7 +610,7 @@ const I18n = {
   },
 
   /* ---------- datas ---------- */
-  /* 18/Set/2026 em português, Sep/18/2026 em inglês, 18/sep/2026 em espanhol (3.89) */
+  /* 18/Set/2026 em português, Sep 18, 2026 em inglês, 18/Sep/2026 em espanhol (3.89; 3.151.1) */
   data(iso, op){
     if(!iso) return '—';
     const s = String(iso).slice(0,10);
@@ -618,9 +618,10 @@ const I18n = {
     if(!m) return s;
     const [ , ano, mes, dia] = m;
     const mmm = MESES_CURTOS[this.atual][Number(mes) - 1];
-    const diaAntes = this.atual !== 'en';
-    if(op && op.semAno) return diaAntes ? (dia + '/' + mmm) : (mmm + '/' + dia);
-    return diaAntes ? (dia + '/' + mmm + '/' + ano) : (mmm + '/' + dia + '/' + ano);
+    /* 3.151.1 (dono): SEMPRE com o mês em 3 letras — PT/ES "01/Nov/2026"; EN (EUA) "Nov 01, 2026" */
+    if(this.atual === 'en') return op && op.semAno ? (mmm + ' ' + dia) : (mmm + ' ' + dia + ', ' + ano);
+    if(op && op.semAno) return dia + '/' + mmm;
+    return dia + '/' + mmm + '/' + ano;
   },
 
   /* só mês e ano: Set/2026 ou Sep/2026 */
@@ -2675,7 +2676,8 @@ function dataHoraCurta(iso){
   if(isNaN(d)) return '';
   const hoje = new Date();
   const mesmoAno = d.getFullYear() === hoje.getFullYear();
-  const data = d.toLocaleDateString(loc(), mesmoAno ? {day:'2-digit', month:'2-digit'} : {day:'2-digit', month:'2-digit', year:'numeric'});
+  const iso0 = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  const data = I18n.data(iso0, {semAno: mesmoAno});   /* 3.151.1 (dono): o mês em letras */
   const hora = d.toLocaleTimeString(loc(), {hour:'2-digit', minute:'2-digit'});
   return data + ' às ' + hora;
 }
@@ -2693,7 +2695,7 @@ function tempoRelativo(iso){
   const dias = Math.round(h / 24);
   if(dias === 1) return 'ontem';
   if(dias < 7) return 'há ' + dias + ' dias';
-  return d.toLocaleDateString(loc());
+  return I18n.data(d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2));   /* 3.151.1 */
 }
 
 </script>
@@ -3088,7 +3090,8 @@ function vizLinhaTempoDesenho(pontos, op, W, H){
   }
 
   /* datas nas pontas e no meio */
-  const dt = i => new Date(dados[i].t).toLocaleDateString(loc(), {day:'2-digit', month:'2-digit', year:'2-digit'});
+  const isoDe = ms => { const x = new Date(ms); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
+  const dt = i => I18n.data(isoDe(dados[i].t));   /* 3.151.1: o mês em letras */
   [[0,'start'], [Math.floor((n-1)/2),'middle'], [n-1,'end']].forEach(([i,anc]) => {
     g += '<text class="ax" x="' + px(i).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="' + anc + '">' + esc(dt(i)) + '</text>';
   });
@@ -3253,7 +3256,7 @@ function vizLinhasComparadasDesenho(prep, t0, t1, W, H){
          esc(s.nome) + ' ' + pnum(ult.v - 100, 1) + '%</text>';
   });
 
-  const dt = ms => new Date(ms).toLocaleDateString(loc(), {day:'2-digit', month:'2-digit', year:'2-digit'});
+  const dt = ms => { const x = new Date(ms); return I18n.data(x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2)); };   /* 3.151.1 */
   [[t0,'start'], [(t0+t1)/2,'middle'], [t1,'end']].forEach(([x,anc]) => {
     g += '<text class="ax" x="' + px(x).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="' + anc + '">' + esc(dt(x)) + '</text>';
   });
@@ -9377,7 +9380,7 @@ const FitaBudget = {
         const quando = p.emDias === 0 ? de('hoje', 'today')
                      : p.emDias === 1 ? de('amanhã', 'tomorrow')
                      : de('em ' + p.emDias + ' dias', 'in ' + p.emDias + ' days');
-        const dia = p.data.slice(8,10) + '/' + p.data.slice(5,7);
+        const dia = I18n.data(p.data, {semAno: true});   /* 3.151.1 */
         add(ehEntrada ? '💰' : '📌',
             p.r.nome + ': ' + fmt(p.r.valor) + ' ' +
             (ehEntrada ? de('entra', 'lands') : de('vence', 'due')) + ' ' + quando + ' (' + dia + ')',
@@ -9436,7 +9439,7 @@ const FitaBudget = {
       if(maior && maior.valor > 200)
         add('🏷️', de('Maior gasto do mês: ', 'Biggest expense this month: ') + fmt(maior.valor) +
             de(' em ', ' on ') + maior.sub +
-            (maior.data ? ' (' + maior.data.slice(8,10) + '/' + maior.data.slice(5,7) + ')' : ''));
+            (maior.data ? ' (' + I18n.data(maior.data, {semAno: true}) + ')' : ''));   /* 3.151.1 */
     }
 
     /* --- custo de viver --- */
@@ -17443,11 +17446,18 @@ const Cal = {
    ========================================================= */
 const DataEsperta = {
   /* 3.149 (diretriz "Idioma e datas"): PT e ES dia/mês (dd/mm/aaaa), só o inglês dos EUA mês/dia */
-  formato(){ return I18n.atual === 'en' ? 'mm/dd/yyyy' : 'dd/mm/aaaa'; },
+  /* 3.151.1 (dono): o campo MOSTRA o mês em letras ("01/Nov/2026"; EN "Nov 01, 2026"); digita-se 01/11/2026, 1/11 ou 01112026 */
+  formato(){ return I18n.atual === 'en' ? 'Nov 01, 2026 · mm/dd/yyyy' : (I18n.atual === 'es' ? '01/Nov/2026 · dd/mm/aaaa' : '01/Nov/2026 · dd/mm/aaaa'); },
   mostrar(iso){
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
     if(!m) return '';
-    return I18n.atual !== 'en' ? m[3] + '/' + m[2] + '/' + m[1] : m[2] + '/' + m[3] + '/' + m[1];
+    return I18n.data(iso);
+  },
+  /* o mês escrito (Jan…Dez, Jan…Dec, Ene…Dic) → número */
+  mesDoNome(t){
+    const n = String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').slice(0, 3); if(!/^[a-z]{3}$/.test(n)) return 0;
+    for(const L of ['pt', 'en', 'es']){ const i = MESES_CURTOS[L].findIndex(x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') === n); if(i >= 0) return i + 1; }
+    return 0;
   },
   /* texto → 'AAAA-MM-DD', '' (vazio) ou null (não entendi) */
   ler(txt, lang, hoje){
@@ -17456,6 +17466,17 @@ const DataEsperta = {
     if(!s) return '';
     if(/^(hoje|today|hoy)$/.test(s)) return hoje;
     let d, m, a;
+    /* 3.151.1: com o mês em letras — "01/Nov/2026", "1 nov 2026", "Nov 01, 2026" (vale em qualquer idioma) */
+    const ml = s.match(/[a-zà-ú]{3,}/);
+    if(ml){
+      const mm = this.mesDoNome(ml[0]); if(!mm) return null;
+      const ns = s.replace(ml[0], ' ').split(/[^0-9]+/).filter(Boolean);
+      d = Number(ns[0]); a = ns[1] != null ? Number(ns[1]) : Number(hoje.slice(0,4)); m = mm;
+      if(String(a).length <= 2) a += 2000;
+      if(!(a >= 1900 && a <= 2200) || !(d >= 1 && d <= 31)) return null;
+      const dt0 = new Date(a, m - 1, d); if(dt0.getMonth() !== m - 1) return null;
+      return a + '-' + ('0'+m).slice(-2) + '-' + ('0'+d).slice(-2);
+    }
     const partes = s.split(/[^0-9]+/).filter(Boolean);
     if(partes.length >= 2){ [d, m, a] = partes; }
     else if(partes.length === 1){
@@ -29303,7 +29324,7 @@ function ligarEventos(){
   /* clicar fora fecha o calendário que estiver aberto */
   document.addEventListener('click', e => {
     if(!calCampoAberto) return;
-    if(e.target.closest('.cdt') || !e.target.isConnected) return;   /* o clique redesenhou o próprio calendário */
+    if(e.target.closest('.cdt') || e.target.closest('.cdt-pop') || !e.target.isConnected) return;   /* o clique redesenhou o próprio calendário (3.151.1: ele fica no <body> enquanto aberto) */
     Cal.fecharCampo();
   });
 
@@ -30762,7 +30783,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/arquivos.js?v=1.1.0"></script>
 <script src="modulos/agendamentos.js?v=1.0.0"></script>
 <script src="modulos/nf-ir.js?v=1.1.0"></script>
-<script src="modulos/profissionais.js?v=1.2.2"></script>
+<script src="modulos/profissionais.js?v=1.2.3"></script>
 <script src="modulos/saude.js?v=1.1.0"></script>
 <script src="modulos/ponte-omnilife.js?v=1.0.0"></script>
 <script src="modulos/carregar-doc.js?v=1.1.1"></script>
@@ -30780,15 +30801,15 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/calendario-menu.js?v=1.2.1"></script>
 <script src="modulos/pessoas.js?v=1.10.0"></script>
 <script src="modulos/indicadores.js?v=1.0.0"></script>
-<script src="modulos/saldo-banco.js?v=2.6.2"></script>
+<script src="modulos/saldo-banco.js?v=2.6.3"></script>
 <script src="modulos/espelho.js?v=1.1.2"></script>
 <script src="assistone/assistone-visual.js?v=1.2.3"></script>
 <script src="modulos/tour.js?v=1.1.0"></script>
 <script src="modulos/cartoes.js?v=1.4.2"></script>
 <script src="modulos/cartao-foto.js?v=1.0.0"></script>
 <script src="modulos/contraparte.js?v=1.0.1"></script>
-<script src="modulos/declaracao-escolhas.js?v=1.5.1"></script>
-<script src="modulos/origem.js?v=1.1.1"></script>
+<script src="modulos/declaracao-escolhas.js?v=1.5.2"></script>
+<script src="modulos/origem.js?v=1.1.2"></script>
 <script src="modulos/apelido.js?v=1.1.1"></script>
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
 <script src="modulos/categorias.js?v=1.1.0"></script>
@@ -30796,7 +30817,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/previsao.js?v=1.2.1"></script>
 <script src="modulos/orcamento.js?v=1.2.0"></script>
 <script src="modulos/fluxo-categorias.js?v=1.0.0"></script>
-<script src="modulos/invest-banco.js?v=1.3.0"></script>
+<script src="modulos/invest-banco.js?v=1.3.1"></script>
 <script src="modulos/patrimonio-mes.js?v=1.1.1"></script>
 <script src="modulos/dividas.js?v=1.2.0"></script>
 <script src="modulos/seguros.js?v=1.0.3"></script>
@@ -30842,7 +30863,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/abrir-no-chrome.js?v=1.2.0"></script>
 <script src="modulos/toast-fechavel.js?v=1.0.0"></script>
 <script src="modulos/folha-editar.js?v=1.0.1"></script>
-<script src="modulos/viagem.js?v=1.0.3"></script>
+<script src="modulos/viagem.js?v=1.0.4"></script>
 <script src="modulos/compra-parcelada.js?v=1.1.0"></script>
 <script src="modulos/veiculos.js?v=1.0.4"></script>
 <script src="modulos/google-drive.js?v=1.0.0"></script>
@@ -30853,7 +30874,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/bs2-extrato.js?v=1.0.1"></script>
 <script src="modulos/pj-gestao.js?v=1.0.1"></script>
 <script src="modulos/pj-oportunidades.js?v=1.0.1"></script>
-<script src="modulos/pj-notas.js?v=1.0.0"></script>
+<script src="modulos/pj-notas.js?v=1.0.1"></script>
 <script src="modulos/email-entrada.js?v=1.0.0"></script>
 <script src="modulos/fundo-animado.js?v=1.0.0"></script>
 <script src="nuvem.js?v=1.19.2"></script>

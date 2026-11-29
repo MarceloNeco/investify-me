@@ -1217,7 +1217,7 @@ details.imp-arq.repetido{border-color:var(--warn)}
 .cdt-pop{position:absolute; z-index:40; top:calc(100% + 5px); left:0; background:var(--card); color:var(--txt);
          border:1px solid var(--line); border-radius:12px; padding:12px; box-shadow:var(--shadow); min-width:260px}
 /* 3.151.1 (dono): o calendário abre numa camada própria, por cima de tudo, fora do filtro (sem ser cortado); no celular, folha de baixo */
-.cdt-pop.cdt-camada{position:fixed; z-index:90; top:auto; left:auto; max-height:calc(100vh - 16px); overflow:auto}
+.cdt-pop.cdt-camada{position:fixed; z-index:9999; top:auto; left:auto; max-height:calc(100vh - 16px); overflow:auto}
 @media (max-width: 700px){ .cdt-pop.cdt-camada{left:0 !important; right:0 !important; bottom:0 !important; top:auto !important; border-radius:16px 16px 0 0} }
 
 /* ===== ocorrências e estados ===== */

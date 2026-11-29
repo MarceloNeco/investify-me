@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.5.1 · 29/Nov/2026
+   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.5.2 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (leitura por texto, como já era; nada de IA)
      Ao importar a declaração (FiscalONE → Declarações), antes de salvar, uma lista de escolhas, cada uma com uma frase:
@@ -89,7 +89,7 @@
   /* RN-14: "em 31/12/AAAA" escrito sempre (EN no formato de lá) */
   function data3112(d) { return I18n && I18n.atual === 'en' ? '12/31/' + anoDe(d) : '31/12/' + anoDe(d); }
   function em3112(d) { return tr('em ', 'on ', 'a ') + data3112(d); }
-  function dataBr(iso) { var s = String(iso || ''); return /^\d{4}-\d{2}-\d{2}/.test(s) ? (I18n && I18n.atual === 'en' ? s.slice(5, 7) + '/' + s.slice(8, 10) + '/' + s.slice(0, 4) : s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4)) : s; }
+  function dataBr(iso) { var s = String(iso || ''); return /^\d{4}-\d{2}-\d{2}/.test(s) ? I18n.data(s.slice(0, 10)) : s; }   /* 3.151.1: o mês em letras */
   /* RN-25: R$ com ponto de milhar, também ao digitar (o campo formata ao sair) */
   function rsCampo(v) { var n = Number(v) || 0; return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function rsLer(t) { var x = String(t == null ? '' : t).replace(/R\$|\s/g, ''); if (/,/.test(x)) x = x.replace(/\./g, '').replace(',', '.'); var n = Number(x); return isFinite(n) ? Math.round(n * 100) / 100 : 0; }
@@ -676,7 +676,7 @@
     (ST.patrimonio_iliquido || []).concat(ST.posicoes || []).forEach(function (x) { if (!x || x.donoAntes31511 == null) return; x.dono = x.donoAntes31511; delete x.donoId; delete x.donoAntes31511; });
     ST.config.donoTitular31511 = 'desfeita';
   };
-  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.5.1', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); } },
+  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.5.2', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); } },
     iniciar: function () { setTimeout(function () { try { if (API.migrarTitular() && typeof Store !== 'undefined') Store.salvar(); } catch (e) { console.warn('declaracao-escolhas', e); } }, 0); } });
   window.DeclEscolhas = API;
 })();

@@ -31,11 +31,11 @@ const ok = (c, m) => { if (c) { oks++; console.log('  ✓ ' + m); } else { falha
       o.campo = { ph: document.getElementById('tDataEsTxt').placeholder, v: document.getElementById('tDataEsTxt').value };
       return o;
     });
-    ok(r.es.formato === 'dd/mm/aaaa' && r.es.mostrar === '30/12/2027' && r.es.ler === '2027-12-30', 'ES: dd/mm/aaaa; mostra 30/12/2027; lê 30/12/2027 como 30 de dezembro (' + JSON.stringify(r.es) + ')');
+    ok(/dd\/mm\/aaaa/.test(r.es.formato) && r.es.mostrar === '30/Dic/2027' && r.es.ler === '2027-12-30', 'ES: digita dd/mm/aaaa; mostra 30/Dic/2027 (3.151.1); lê 30/12/2027 como 30 de dezembro (' + JSON.stringify(r.es) + ')');
     ok(r.es.curto === '2026-03-05' && r.es.hoje === '2026-11-03', 'ES: "0503" = 5 de março; "hoy" = hoje');
-    ok(r.campo.ph === 'dd/mm/aaaa' && r.campo.v === '30/12/2027', 'o campo de data em ES: placeholder dd/mm/aaaa e o valor 30/12/2027 (' + JSON.stringify(r.campo) + ')');
-    ok(r.pt.formato === 'dd/mm/aaaa' && r.pt.mostrar === '30/12/2027' && r.pt.ler === '2027-12-30' && r.pt.curto === '2026-03-05', 'PT continua igual');
-    ok(r.en.formato === 'mm/dd/yyyy' && r.en.mostrar === '12/30/2027' && r.en.ler === '2027-12-30' && r.en.curto === '2026-05-03', 'EN (EUA) continua mês/dia');
+    ok(/dd\/mm\/aaaa/.test(r.campo.ph) && r.campo.v === '30/Dic/2027', 'o campo de data em ES: placeholder com dd/mm/aaaa e o valor 30/Dic/2027 (' + JSON.stringify(r.campo) + ')');
+    ok(/dd\/mm\/aaaa/.test(r.pt.formato) && r.pt.mostrar === '30/Dez/2027' && r.pt.ler === '2027-12-30' && r.pt.curto === '2026-03-05', 'PT: digita dd/mm; mostra 30/Dez/2027');
+    ok(/mm\/dd\/yyyy/.test(r.en.formato) && r.en.mostrar === 'Dec 30, 2027' && r.en.ler === '2027-12-30' && r.en.curto === '2026-05-03', 'EN (EUA): digita mês/dia; mostra Dec 30, 2027');
     ok(!erros.length, 'sem erro de página' + (erros.length ? ': ' + erros.join(' | ') : ''));
   } finally { await b.close(); srv.close(); }
   console.log(oks + ' ok, ' + falhas + ' falha(s)'); process.exit(falhas ? 1 : 0);

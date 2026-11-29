@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/pj-notas.js — FiscalONE › PJ: as notas emitidas e o DAS do mês (item M, 3.130)        1.0.0 · 26/Nov/2026
+   modulos/pj-notas.js — FiscalONE › PJ: as notas emitidas e o DAS do mês (item M, 3.130)        1.0.1 · 26/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (proposta aprovada pelo dono, pelo chat principal, 26/Nov/2026 — tudo INFORMATIVO, "confirme com o contador")
      · Notas da PJ: a NFS-e que o robô traz (comprovantes, subtipo nota_fiscal) cujo CNPJ é o da empresa. Liga ao crédito da
@@ -33,7 +33,7 @@
   function dataOk(d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? d : ''; }
   function dias(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
   function somaMes(mes, k) { var a = +mes.slice(0, 4), m = +mes.slice(5, 7) - 1 + k; a += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return a + '-' + ('0' + (m + 1)).slice(-2); }
-  function dm(iso) { return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : ''; }
+  function dm(iso) { return iso ? I18n.data(iso, { semAno: true }) : ''; }   /* 3.151.1: o mês em letras */
   function mesTxt(mes) { return mes.slice(5, 7) + '/' + mes.slice(0, 4); }
   function e$(t) { return typeof esc === 'function' ? esc(t) : String(t == null ? '' : t); }
   function comps() { return window.Comprovantes && Comprovantes.lista ? Comprovantes.lista() : (ST.comprovantes || []); }
@@ -130,7 +130,7 @@
 
   MoneyModulos.registrar({
     id: 'pj-notas',
-    versao: '1.0.0',
+    versao: '1.0.1',
     colecoes: [],
     pontos: {
       'pj.empresa': function (ctx) { return API.bloco(ctx); },

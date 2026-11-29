@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/origem.js — "A confirmar" / "A identificar" e confirmar por ORIGEM (3.65)        1.1.1 · 28/Nov/2026
+   modulos/origem.js — "A confirmar" / "A identificar" e confirmar por ORIGEM (3.65)        1.1.2 · 28/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ
      · Selo na coluna Categoria (no lugar do "palpite do robô"): amarelo "A confirmar" (o robô tem sugestão,
@@ -165,7 +165,7 @@
     },
     detalhe: function (x, op) {
       op = op || {};
-      var r = API.resumo(x), d = function (iso) { return iso ? String(iso).slice(8, 10) + '/' + String(iso).slice(5, 7) : ''; };   /* DD/MM */
+      var r = API.resumo(x), d = function (iso) { return iso ? I18n.data(String(iso).slice(0, 10), { semAno: true }) : ''; };   /* 3.151.1: o mês em letras */
       var h = '<span class="t-sub">' + esc(r.n + tr(' lançamento(s) · ', ' entr(ies) · ', ' movimiento(s) · ') + fmt(r.total) +
         (r.de ? (r.de === r.ate ? tr(' · em ', ' · on ', ' · el ') + d(r.de) : tr(' · de ', ' · from ', ' · del ') + d(r.de) + tr(' a ', ' to ', ' al ') + d(r.ate)) : '') +
         (r.n > 1 ? tr(' · último ', ' · last ', ' · último ') + fmt(r.ultimo) : '')) + '</span>';
@@ -228,7 +228,7 @@
 
   MoneyModulos.registrar({
     id: 'origem',
-    versao: '1.1.1',
+    versao: '1.1.2',
     pontos: {
       'lancamento.categoria': function (ctx) { return selo(ctx.g); },
       'lancamentos.topo': function () {
