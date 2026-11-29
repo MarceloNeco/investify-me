@@ -21820,7 +21820,10 @@ const Tax = {
     const ex = /EXERCICIO\s*:?\s*(20\d{2})/i.exec(t), ac = /ANO[- ]?CALENDARIO\s*:?\s*(20\d{2})/i.exec(t);
     d.exercicio = ex ? Number(ex[1]) : (ac ? Number(ac[1]) + 1 : null);
     d.anoCalendario = ac ? Number(ac[1]) : (d.exercicio ? d.exercicio - 1 : null);
-    d.retificadora = /RETIFICADORA/i.test(t);
+    /* 3.151.1 (ficha declaracao RN-31): só o tipo escrito ("Tipo de declaração: retificadora" ou "DECLARAÇÃO RETIFICADORA" no começo da linha);
+       a palavra solta em qualquer lugar do texto não marca */
+    const tipoD = /Tipo\s+de\s+declara[cç][aã]o\s*:?\s*(ORIGINAL|RETIFICADORA)/i.exec(t) || /^\s*DECLARA[CÇ][AÃ]O\s+(ORIGINAL|RETIFICADORA)\b/im.exec(t);
+    d.retificadora = !!tipoD && /retificadora/i.test(tipoD[1]);
     const rec = /RECIBO[^0-9]{0,60}(\d{2}\.\d{2}\.\d{2}\.\d{2}\.\d{2}[-.]\d{2}|\d{10,12})/i.exec(t);
     d.recibo = rec ? rec[1] : '';
     d.simplificada = /DESCONTO\s+SIMPLIFICADO/i.test(t) && !/DEDUCOES\s+LEGAIS/i.test(t)
@@ -22618,6 +22621,30 @@ const CAMPOS_DEC_ES = {exercicio: 'Ejercicio', anoCalendario: 'Año natural', re
   rendIsentos: 'Rendimientos exentos', rendExclusivos: 'Tributación exclusiva (13º, inversiones…)', bensAnterior: 'Bienes y derechos al inicio del año', bens: 'Bienes y derechos al final del año'};
 let txDec = null;
 
+/* 3.151.1 (dono, ficha declaracao RN-29): aberta pelo 📥, a conferência ganha "← Voltar ao 📥" (no topo, ao lado do X), que fecha
+   a conferência e reabre o 📥 no mesmo ponto; o Voltar do celular faz o mesmo. O X continua fechando tudo. */
+const DecVolta = {
+  pedido: false, ativo: false, empurrou: false, rolagem: 0,
+  marcar(){ const b = $('#genBody'); this.rolagem = b ? b.scrollTop : 0; this.pedido = true; },
+  ligar(){
+    if(!this.pedido) return; this.pedido = false; this.ativo = true;
+    const head = $('#assetModal .modal-head');
+    if(head && !$('#decVoltar')){ const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'decVoltar'; bt.className = 'btn sm dec-voltar';
+      bt.textContent = '← ' + I18n.tr('Voltar ao 📥', 'Back to 📥', 'Volver al 📥'); bt.onclick = () => this.voltar(); head.insertBefore(bt, head.querySelector('[data-close]')); }
+    try{ history.pushState({decVolta: 1}, ''); this.empurrou = true; }catch(e){ /* sem histórico */ }
+    window.addEventListener('popstate', this.aoVoltar);
+  },
+  aoVoltar(){ DecVolta.empurrou = false; if(DecVolta.ativo) DecVolta.voltar(); },
+  voltar(){ const r = this.rolagem; this.limpar(); fechar('assetModal'); abrirInbox(); const b = $('#genBody'); if(b) b.scrollTop = r; },
+  limpar(){
+    if(!this.ativo) return; this.ativo = false; window.removeEventListener('popstate', this.aoVoltar);
+    const bt = $('#decVoltar'); if(bt) bt.remove();
+    if(this.empurrou){ this.empurrou = false; try{ history.back(); }catch(e){} }
+  }
+};
+/* 3.151.1 (RN-30): a linha da conferência abre e recolhe ao tocar, com Enter ou Espaço */
+document.addEventListener('click', ev => { const l = ev.target.closest && ev.target.closest('.dec-abre'); if(!l || ev.target.closest('input, select, button, a, label')) return; l.classList.toggle('aberta'); l.setAttribute('aria-expanded', l.classList.contains('aberta')); });
+document.addEventListener('keydown', ev => { if(ev.key !== 'Enter' && ev.key !== ' ') return; const l = ev.target.classList && ev.target.classList.contains('dec-abre') ? ev.target : null; if(!l) return; ev.preventDefault(); l.click(); });
 function abrirDeclaracao(d, nova){
   const pt = ptT(), es = I18n.atual === 'es', T = (p, e, s) => pt ? p : (es ? s : e);   /* 3.147: a tela também em espanhol */
   txDec = Object.assign({fontes: [], pagamentos: []}, d || {});
@@ -22637,11 +22664,16 @@ function abrirDeclaracao(d, nova){
       'I also read the returns for ' + an + '. They only go into the history (FiscalONE → Returns and the net worth history); the most recent one, ' + (txDec.anoCalendario || '') + ', is what counts for assets, portfolio, income and fixed bills.',
       'También leí las declaraciones de ' + an + '. Solo entran en el historial (FiscalONE → Declaraciones y la evolución del patrimonio); la que vale para bienes, cartera, ingresos y cuentas fijas es la más reciente, de ' + (txDec.anoCalendario || '') + '.') + '</p></div>'; }
   if(nova && window.MoneyModulos) h += MoneyModulos.html('declaracao.escolhas', {d: txDec});   /* 3.65: importar com escolhas, logo no topo (modulos/declaracao-escolhas.js) */
-  h += '<div class="grid g2">' + CAMPOS_DEC.map(c => campo(T(c[1], c[2], CAMPOS_DEC_ES[c[0]] || c[2]),
-      /* 3.150 (ficha declaracao RN-25): o valor em R$ com ponto de milhar (1.234,56), também ao digitar; ano e % continuam número */
+  /* 3.151.1 (dono, ficha declaracao RN-28): do .DEC, Exercício e Ano-calendário à vista; o resto num bloco "Resumo do imposto (opcional)", fechado e sem a borda de alerta */
+  const doDec = nova && txDec.origem === 'dec';
+  const campoDec = c => campo(T(c[1], c[2], CAMPOS_DEC_ES[c[0]] || c[2]),
       (c[3] ? '<input type="number" ' + (c[3] === 'ano' ? 'step="1" min="2000" max="2100"' : 'step="0.01"') + ' data-txc="' + c[0] + '" value="' + (txDec[c[0]] != null ? txDec[c[0]] : '') + '"'
         : '<input type="text" inputmode="decimal" data-txc="' + c[0] + '" data-rs="1" value="' + (txDec[c[0]] != null && window.DeclEscolhas ? DeclEscolhas.rsCampo(txDec[c[0]]) : (txDec[c[0]] != null ? txDec[c[0]] : '')) + '"') +
-      ' class="' + (c[3] ? '' : 'rs-campo') + (txDec[c[0]] == null && nova ? ' tx-falta' : '') + '">')).join('') + '</div>' +
+      ' class="' + (c[3] ? '' : 'rs-campo') + (txDec[c[0]] == null && nova && !doDec ? ' tx-falta' : '') + '">');
+  if(doDec) h += '<div class="grid g2">' + CAMPOS_DEC.filter(c => c[3] === 'ano').map(campoDec).join('') + '</div>' +
+    '<details class="dec-resumo"><summary><b>' + T('Resumo do imposto (opcional)', 'Tax summary (optional)', 'Resumen del impuesto (opcional)') + '</b></summary><p class="small muted">' +
+    T('O arquivo .DEC não traz estes números. Eles vêm do PDF da declaração ou do recibo; preencha só se quiser.', 'The .DEC file does not include these figures. They come from the return PDF or the receipt; fill them in only if you want.', 'El archivo .DEC no trae estos números. Vienen del PDF de la declaración o del recibo; rellénalos solo si quieres.') + '</p>';
+  h += '<div class="grid g2">' + CAMPOS_DEC.filter(c => !doDec || c[3] !== 'ano').map(campoDec).join('') + '</div>' + (doDec ? '</details>' : '') +
     '<div class="grid g2">' +
       campo(T('Número do recibo', 'Receipt number', 'Número del recibo'), '<input data-txc="recibo" value="' + esc(txDec.recibo || '') + '">') +
       campo(T('Modelo', 'Model', 'Modelo'), '<select data-txc="simplificada"><option value="0"' + (txDec.simplificada ? '' : ' selected') + '>' + T('Completa', 'Itemised', 'Completa') +
@@ -22656,9 +22688,11 @@ function abrirDeclaracao(d, nova){
   if(txDec.fontes.length) h += '<h4 class="bl-sub">' + T('Fontes pagadoras', 'Employers', 'Fuentes pagadoras') + '</h4><div class="tbl-wrap"><table class="tbl"><tbody>' +
     txDec.fontes.map(f => '<tr><td><span class="t-main">' + esc(f.nome || f.cnpj) + '</span><div class="t-sub">' + esc(f.cnpj) + '</div></td>' +
       '<td class="num">' + fmt(f.rendimentos) + '<div class="t-sub">INSS ' + fmt(f.inss) + ' · IR ' + fmt(f.irrf) + '</div></td></tr>').join('') + '</tbody></table></div>';
-  if(txDec.pagamentos.length) h += '<h4 class="bl-sub">' + T('Pagamentos efetuados', 'Payments made', 'Pagos efectuados') + '</h4><div class="tbl-wrap"><table class="tbl"><tbody>' +
-    txDec.pagamentos.map(p => '<tr><td><span class="t-main">' + esc(p.nome) + '</span><div class="t-sub">' + esc(p.codigo) + ' · ' + esc(p.doc) +
-      (p.para && p.para !== 'titular' ? ' · ' + esc(p.para) : '') + (p.desc ? '<br>' + esc(p.desc.slice(0, 120)) : '') + '</div></td>' +
+  /* 3.151.1 (dono, ficha declaracao RN-30): nada cortado — o texto inteiro está na linha, que quebra; compacta mostra 2 linhas e tocar (ou Enter/Espaço) abre tudo */
+  const abre = T('Toque para ver tudo', 'Tap to see everything', 'Toca para ver todo');
+  if(txDec.pagamentos.length) h += '<h4 class="bl-sub">' + T('Pagamentos efetuados', 'Payments made', 'Pagos efectuados') + '</h4><div class="tbl-wrap"><table class="tbl dec-lista"><tbody>' +
+    txDec.pagamentos.map(p => '<tr class="dec-abre" tabindex="0" role="button" aria-expanded="false" title="' + esc(abre) + '"><td><span class="t-main">' + esc(p.nome) + '</span><div class="t-sub">' + esc(p.codigo) + ' · ' + esc(p.doc) +
+      ' · ' + esc(p.para && p.para !== 'titular' ? p.para : T('titular', 'holder', 'titular')) + (p.desc ? '<span class="dec-desc">' + esc(p.desc) + '</span>' : '') + '</div></td>' +
       '<td class="num">' + fmt(p.valor) + (p.naoDedutivel ? '<div class="t-sub">' + T('reembolso ', 'refunded ', 'reembolso ') + fmt(p.naoDedutivel) + '</div>' : '') + '</td></tr>').join('') +
     '</tbody></table></div>';
 
@@ -22673,17 +22707,19 @@ function abrirDeclaracao(d, nova){
       Object.keys(g).sort().map(k => '<tr><td>' + Tax.GRUPOS_BENS[k].ico + ' ' + esc(Tax.GRUPOS_BENS[k][pt ? 'pt' : (es ? 'es' : 'en')]) + ' <span class="t-sub">' + g[k].n + '</span></td>' +
         '<td class="num">' + fmt(g[k].antes) + '</td><td class="num">' + fmt(g[k].depois) + '</td></tr>').join('') +
       '</tbody></table></div>' +
-      '<details class="tx-detalhe"><summary class="small">' + T('Ver item a item', 'See each item', 'Ver elemento a elemento') + '</summary><div class="tbl-wrap"><table class="tbl"><tbody>' +
-      bensD.map(b => '<tr><td><span class="t-sub">' + esc(b.grupo + '.' + b.codigo) + (b.local && !/^brasil$/i.test(b.local) ? ' · ' + esc(b.local) : '') + '</span><div class="small">' + esc(String(b.desc || '').slice(0, 90)) + '</div></td>' +
+      '<details class="tx-detalhe"><summary class="small">' + T('Ver item a item', 'See each item', 'Ver elemento a elemento') + '</summary><div class="tbl-wrap"><table class="tbl dec-lista"><tbody>' +
+      bensD.map(b => '<tr class="dec-abre" tabindex="0" role="button" aria-expanded="false" title="' + esc(abre) + '"><td><span class="t-sub">' + esc(b.grupo + '.' + b.codigo) + (b.local && !/^brasil$/i.test(b.local) ? ' · ' + esc(b.local) : '') + (b.cnpj ? ' · ' + esc(b.cnpj) : '') + '</span><div class="small dec-desc">' + esc(String(b.desc || '')) + '</div></td>' +
         '<td class="num small">' + fmt(b.antes) + '<div class="t-sub">' + fmt(b.depois) + '</div></td></tr>').join('') +
       '</tbody></table></div></details>';
   }
   if((txDec.dividas || []).length) h += '<h4 class="bl-sub">' + T('Dívidas e ônus', 'Debts', 'Deudas y cargas') + '</h4>' +
-    txDec.dividas.map(x => '<div class="mini-linha small"><span>' + esc(String(x.desc).slice(0, 70)) + '</span><span class="mono">' + fmt(x.depois) + '</span></div>').join('');
+    txDec.dividas.map(x => '<div class="mini-linha small dec-abre" tabindex="0" role="button" aria-expanded="false" title="' + esc(abre) + '"><span class="dec-desc">' + esc(String(x.desc)) + '</span><span class="mono">' + fmt(x.depois) + '</span></div>').join('');
   [['isentos', T('Rendimentos isentos', 'Exempt income', 'Rendimientos exentos')], ['exclusivos', T('Tributação exclusiva', 'Separately taxed', 'Tributación exclusiva')]].forEach(par => {
     const q = txDec[par[0]] || [];
-    if(q.length) h += '<h4 class="bl-sub">' + par[1] + '</h4>' + q.map(x => '<div class="mini-linha small"><span>' + esc(x.codigo + '. ' + x.rotulo) +
-      (x.fontes.length ? ' <span class="t-sub">' + x.fontes.length + T(' fonte', ' source', ' fuente') + (x.fontes.length > 1 ? 's' : '') + '</span>' : '') + '</span><span class="mono">' + fmt(x.total) + '</span></div>').join('');
+    if(q.length) h += '<h4 class="bl-sub">' + par[1] + '</h4>' + q.map(x => '<div class="mini-linha small dec-abre" tabindex="0" role="button" aria-expanded="false" title="' + esc(abre) + '"><span class="dec-desc">' + esc(x.codigo + '. ' + x.rotulo) +
+      (x.fontes.length ? ' <span class="t-sub">' + x.fontes.length + T(' fonte', ' source', ' fuente') + (x.fontes.length > 1 ? 's' : '') + '</span>' : '') +
+      (x.fontes.length ? '<span class="dec-mais">' + x.fontes.map(f => esc(f.nome + ' · ' + f.doc + ' · ' + (f.para === 'dependente' ? T('dependente', 'dependant', 'dependiente') : T('titular', 'holder', 'titular'))) + ' · ' + fmt(f.valor)).join('<br>') + '</span>' : '') +
+      '</span><span class="mono">' + fmt(x.total) + '</span></div>').join('');
   });
 
   /* a declaração contra o BudgetONE daquele ano */
@@ -22705,8 +22741,10 @@ function abrirDeclaracao(d, nova){
     '<button class="btn" data-close="assetModal">' + T('Cancelar', 'Cancel', 'Cancelar') + '</button>' +
     '<button class="btn primary" data-acao="tx-dec-salvar">' + T('Salvar', 'Save', 'Guardar') + '</button></div>';
   $('#assetModalBody').innerHTML = Verter.html(h);
+  if(nova && window.DeclEscolhas && DeclEscolhas.indice) DeclEscolhas.indice();   /* 3.151.1: o índice das seções */
   abrir('assetModal');
   if(nova) $('#assetModal').classList.add('larga');   /* 3.150 (ficha declaracao RN-24): no computador a conferência usa a largura */
+  DecVolta.ligar();
 }
 
 function salvarDeclaracaoTela(){
@@ -27941,7 +27979,7 @@ function sairDoWizard(idDoModal){
 function abrir(id){ const el = $('#' + id); el.classList.remove('hidden'); el.classList.remove('larga'); if(id === 'assetModal') delete el.dataset.fixo;
   if(id === 'genModal') delete $('#genBody').dataset.inbox;   /* 3.76: só o 📥 marca de novo, logo depois */
   setTimeout(() => { try{ if(typeof UX !== 'undefined'){ UX.envolverTabelas(el); UX.cabecalhoFixo(el, true); } }catch(e){} }, 0); }   /* larga: quem precisa põe depois de abrir */
-function fechar(id){ $('#' + id).classList.add('hidden'); }
+function fechar(id){ $('#' + id).classList.add('hidden'); if(id === 'assetModal' && typeof DecVolta !== 'undefined') DecVolta.limpar(); }
 const MAX_TOASTS = 3;
 
 /* 3.106: toast(texto, {tipo, id, acao, diario}) — a assinatura do DGO.toast do master (pendência #155); toast(texto, 'warn') continua valendo.
@@ -30603,7 +30641,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/cartoes.js?v=1.4.2"></script>
 <script src="modulos/cartao-foto.js?v=1.0.0"></script>
 <script src="modulos/contraparte.js?v=1.0.1"></script>
-<script src="modulos/declaracao-escolhas.js?v=1.3.2"></script>
+<script src="modulos/declaracao-escolhas.js?v=1.4.0"></script>
 <script src="modulos/origem.js?v=1.1.1"></script>
 <script src="modulos/apelido.js?v=1.1.1"></script>
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
@@ -30639,7 +30677,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/canhotos.js?v=1.4.2"></script>
 <script src="modulos/rachai.js?v=1.1.1"></script>
 <script src="modulos/comprovantes.js?v=1.10.0"></script>
-<script src="modulos/irpf-dec.js?v=1.1.0"></script>
+<script src="modulos/irpf-dec.js?v=1.2.0"></script>
 <script src="modulos/repetidos.js?v=1.0.0"></script>
 <script src="modulos/importacoes.js?v=1.0.0"></script>
 <script src="modulos/compra-itens.js?v=1.0.0"></script>

@@ -2852,3 +2852,27 @@ html[data-tom="perola"] .topbar{background:rgba(243,238,227,.94)}
 .perfil-tema-seg button{font-size:.78rem; padding:6px 4px; min-height:32px}
 html[data-tom="perola"] .perfil-tema-seg{background:#E2D4B3}
 html[data-tom="perola"] .perfil-tema-seg button.active{background:var(--ouro); color:#fff}
+
+/* 3.151.1 (dono): a conferência da declaração — nada cortado; a linha compacta mostra 2 linhas e abre ao tocar */
+#assetModal .dec-lista td .t-sub, #assetModal .dec-lista td:first-child .t-sub{white-space:normal; max-width:none; overflow:visible; text-overflow:clip}
+#assetModal .dec-lista .t-main{white-space:normal; overflow-wrap:anywhere}
+.dec-abre{cursor:pointer}
+.dec-abre:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.dec-abre .dec-desc{display:block; overflow-wrap:anywhere}
+.dec-abre:not(.aberta) .dec-desc{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.dec-abre .dec-mais{display:none; margin-top:4px; color:var(--txt2)}
+.dec-abre.aberta .dec-mais{display:block}
+.mini-linha.dec-abre{align-items:flex-start; gap:10px}
+.dec-voltar{margin-left:auto; margin-right:6px}
+.dec-resumo{margin:6px 0 10px; border:1px solid var(--line); border-radius:10px; padding:8px 12px}
+.dec-resumo > summary{cursor:pointer}
+/* 3.151.1 (dono): a conferência da declaração com as seções fechadas e o índice no topo */
+.dec-indice{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px}
+.dec-indice .chip{font-size:.8rem}
+.dec-esc details.dec-sec > summary{list-style:none; cursor:pointer}
+.dec-esc details.dec-sec > summary::-webkit-details-marker{display:none}
+.dec-esc details.dec-sec > summary::before{content:'▸'; margin-right:6px; color:var(--txt3)}
+.dec-esc details.dec-sec[open] > summary::before{content:'▾'}
+.dec-esc .dec-inv{margin:6px 0}
+.dec-esc .dec-c-nome .dec-mais{display:none; margin-top:3px; overflow-wrap:anywhere}
+.dec-esc .dec-c-nome.aberta .dec-mais{display:block}

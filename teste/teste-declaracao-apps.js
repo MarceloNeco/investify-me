@@ -80,7 +80,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos: [], recorrentes: []
     });
     const by = (tk) => t.ps.find((x) => x.t === tk) || {};
     ok(by('GOOG').tipo === 'acao-us' && by('GOOG').q === 26 && by('GOOG').ja && !by('GOOG').m, 'GOOG: ação no exterior, 26 un.; já existe na carteira → desmarcada ("já existe: atualizar?")');
-    ok(by('MSFT').q === 0.14 && by('MSFT').moeda === 'USD' && Math.abs(by('MSFT').pm - 400 / 0.14 / 5) < 0.01 && by('MSFT').m, 'MSFT: o "QTD" cortado no fim da linha virou 0,14; preço médio em dólar (R$ 400 ÷ 0,14 ÷ 5)');
+    ok(by('MSFT').q === 0.14 && by('MSFT').moeda === 'USD' && Math.abs(by('MSFT').pm - 400 / 0.14 / 5) < 0.01 && !by('MSFT').m, 'MSFT: o "QTD" cortado no fim da linha virou 0,14; preço médio em dólar (R$ 400 ÷ 0,14 ÷ 5); investimento vem desmarcado (3.151.1)');
     ok(by('TFLO').tipo === 'etf-us' && by('TFLO').q === 10, 'TFLO: ETF no exterior, 10 un.');
     ok(!t.ps.some((x) => x.t === 'AAPL'), 'AAPL vendida (31/12 = 0) não vira posição');
     const fundo = t.ps.find((x) => x.tipo === 'fundo'), conta = t.ps.find((x) => x.tipo === 'caixa'), poup = t.ps.find((x) => x.tipo === 'renda-fixa');
@@ -91,7 +91,9 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos: [], recorrentes: []
     ok(/A declaração de 2027 já começa com 12 bens, 2 dependentes e 1 fontes desta/.test(t.base), 'a base da próxima: "' + t.base + '"');
 
     console.log('3) salvar');
-    await p.evaluate(() => { document.querySelectorAll('.de-comp')[0].checked = true; document.querySelectorAll('.de-fonte')[0].checked = true; });   /* 3.150: a fonte, marcada à mão */
+    ok(t.rows.filter((r) => r.ck).length === 1 && t.rows.some((r) => r.ck && /CONTA CORRENTE CONJUGE/.test(r.txt)), '3.151.1: os investimentos vêm desmarcados (só a conta, que não é investimento, vem marcada)');
+    await p.evaluate(() => { document.querySelectorAll('.de-comp')[0].checked = true; document.querySelectorAll('.de-fonte')[0].checked = true;   /* 3.150: a fonte, marcada à mão */
+      document.querySelectorAll('.dec-esc li').forEach((li) => { const c = li.querySelector('.de-pos'); if (c && !c.disabled && !/já está na carteira/.test(li.textContent)) c.checked = true; }); });   /* 3.151.1: a pessoa marca os investimentos que quer */
     await p.click('[data-acao="tx-dec-salvar"]'); await p.waitForTimeout(300);
     const s1 = await p.evaluate(() => ({ pos: ST.posicoes.map((x) => ({ t: x.ticker, tipo: x.tipo, esc: x.escopo, dono: x.donoId, ref: !!x.decRef })), pess: Pessoas.todas().filter((x) => x.papel === 'dependente').map((x) => x.nome).sort(),
       rec: Recorrente.todos().map((r) => ({ n: r.nome, g: r.grupo, v: r.valor, e: r.escopo })), il: (ST.patrimonio_iliquido || []).length }));
