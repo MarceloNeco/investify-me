@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/debito-auto.js — "NÃO PAGUE: ESTÁ EM DÉBITO AUTOMÁTICO" (3.77)        1.0.1 · 23/Nov/2026
+   modulos/debito-auto.js — "NÃO PAGUE: ESTÁ EM DÉBITO AUTOMÁTICO" (3.77)        1.0.2 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 13/Nov/2026)
      Quando a pessoa cadastra ou importa um boleto (PDF em "Chegou um boleto", o boleto que vem no contrato, uma conta
@@ -13,6 +13,9 @@
    API (window.DebitoAuto)
      conflito({nome, cnpj, texto}, ignorarId?) → {r, banco, dia} | null · aviso(b, ignorarId?) → html (vazio se não há)
      1.0.1 (3.100): o "não pague" só vale até o vencimento — a conta cujo débito NÃO caiu (modulos/debito-nao-caiu.js) sai daqui.
+     1.0.2 (3.149, dono: "IPTU <apelido>" × "Internet <operadora> (<apelido>)" deu falso alarme): a palavra que casa não pode ser
+       apelido de imóvel, pessoa ou carro do app, nem o que está entre parênteses no nome (é anotação da pessoa); o CNPJ continua
+       valendo sempre. E editar uma conta fixa sem mudar recebedor (CNPJ), valor nem forma (ex.: só o nome) não pergunta nada.
    PONTOS QUE USA
      ação da-salvar (o "salvar mesmo assim" da conta fixa)
    ===================================================================== */
@@ -23,7 +26,15 @@
   function dig(t) { return String(t || '').replace(/\D/g, ''); }
   var GEN = ('ltda sa eireli mei cia companhia financ financeira invest investimento credito debito cartao fatura conta contas pagamento boleto ' +
     'banco servicos servico brasil comercio administradora adm seguros mensal mensalidade automatico parcela').split(' ');
-  function palavras(t) { return N(t).split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 4 && GEN.indexOf(w) < 0 && !/^\d+$/.test(w); }); }
+  /* 1.0.2: os apelidos do próprio app (imóveis, pessoas, carros) não identificam recebedor */
+  function doApp() {
+    var t = [];
+    try { if (window.PatrimonioIliquido) PatrimonioIliquido.lista().forEach(function (x) { t.push(x.nome); }); } catch (e) {}
+    try { if (window.Pessoas && Pessoas.todas) Pessoas.todas().forEach(function (p) { t.push(p.nome, p.apelido); }); } catch (e) {}
+    try { (typeof ST !== 'undefined' && ST && ST.veiculos || []).forEach(function (v) { t.push(v.apelido, v.nome); }); } catch (e) {}
+    var o = {}; N(t.join(' ')).split(/[^a-z0-9]+/).forEach(function (w) { if (w.length >= 4) o[w] = 1; }); return o;
+  }
+  function palavras(t, fora) { return N(String(t || '').replace(/\([^)]*\)/g, ' ')).split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 4 && GEN.indexOf(w) < 0 && !/^\d+$/.test(w) && !(fora && fora[w]); }); }
   function casa(a, b) { return a === b || (a.length >= 4 && b.length >= 4 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)); }
   function emDebito(r) { return r.estadoPadrao === 'automatico' || r.forma === 'debaut' || /d[eé]bito autom/i.test(r.forma || ''); }
   function cnpjsDe(t) { return (String(t || '').match(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g) || []).map(dig); }
@@ -36,11 +47,11 @@
     conflito: function (b, ignorarId) {
       if (typeof Recorrente === 'undefined') return null;
       var cn = [dig(b.cnpj)].concat(cnpjsDe(b.texto)).filter(function (x) { return x.length === 14; });
-      var ws = palavras([b.nome, b.beneficiario].join(' '));
+      var fora = doApp(), ws = palavras([b.nome, b.beneficiario].join(' '), fora);
       var r = Recorrente.ativos().filter(function (x) { return x.id !== ignorarId && x.fluxo !== 'entrada' && emDebito(x) && !(window.DebitoNaoCaiu && DebitoNaoCaiu.temNaoCaiu(x)); }).find(function (x) {
         var cx = [dig(x.cnpj), dig(x.contraparte && x.contraparte.cnpj)].concat(cnpjsDe([x.nome, x.obs].join(' ')));
         if (cn.some(function (c) { return cx.indexOf(c) >= 0; })) return true;
-        var wx = palavras([x.nome, x.recebedor, x.contraparte && x.contraparte.nome].join(' '));
+        var wx = palavras([x.nome, x.recebedor, x.contraparte && x.contraparte.nome].join(' '), fora);
         return ws.some(function (w) { return wx.some(function (y) { return casa(w, y); }); });
       });
       return r ? { r: r, banco: bancoDe(r), dia: r.dia || '' } : null;
@@ -57,6 +68,9 @@
     perguntar: function (dados, ignorarId, op) {
       if (op && op.debitoOk) return false;
       if (dados.estadoPadrao === 'automatico' || dados.fluxo === 'entrada' || dados.forma === 'debaut') return false;
+      /* 1.0.2: editar sem mudar recebedor, valor nem forma (ex.: renomear) não pergunta */
+      var antes = ignorarId && typeof Recorrente !== 'undefined' ? Recorrente.todos().find(function (x) { return x.id === ignorarId; }) : null;
+      if (antes && dig(antes.cnpj) === dig(dados.cnpj) && Number(antes.valor) === Number(dados.valor) && String(antes.forma || '') === String(dados.forma || '') && String(antes.estadoPadrao || '') === String(dados.estadoPadrao || '')) return false;
       var c = API.conflito({ nome: dados.nome, cnpj: dados.cnpj }, ignorarId); if (!c) return false;
       pendente = op || {};
       $('#genTitle').textContent = pt() ? 'Já está em débito automático' : 'Already on auto-debit';
@@ -70,7 +84,7 @@
   var pendente = null;
 
   MoneyModulos.registrar({
-    id: 'debito-auto', versao: '1.0.1',
+    id: 'debito-auto', versao: '1.0.2',
     acoes: {
       'da-salvar': function () { var op = Object.assign({}, pendente || {}, { debitoOk: true }); pendente = null; fechar('genModal'); salvarRecorrente(op); }
     }
