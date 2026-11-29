@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/recibo-exterior.js — RECIBO DE SERVIÇO DO EXTERIOR × CARTÃO (3.91)        1.1.0 · 29/Nov/2026
+   modulos/recibo-exterior.js — RECIBO DE SERVIÇO DO EXTERIOR × CARTÃO (3.91)        1.1.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 18/Nov/2026; sem IA)
      · "📋 Colar print" e "Escolher arquivo" (modulos/print-colar.js) também leem o recibo de um serviço do exterior (imagem
@@ -149,7 +149,7 @@
   function depois() { Store.salvar(); render(); if (typeof renderInboxN === 'function') renderInboxN(); }
 
   MoneyModulos.registrar({
-    id: 'recibo-exterior', versao: '1.1.0', colecoes: [COL],
+    id: 'recibo-exterior', versao: '1.1.1', colecoes: [COL],
     pontos: {
       'inbox.grupos': function () {
         if (casa()) return [];
@@ -180,10 +180,14 @@
         var x = lista().find(function (y) { return y.id === el.dataset.id; }); if (!x) return;
         var alvo = x.moeda === 'BRL' ? x.valorMoeda : (x.cambio ? x.valorMoeda * x.cambio : 0), tol = x.moeda === 'BRL' ? 0.01 : 0.10;
         var usados = {}; lista().forEach(function (y) { if (y.gastoId) usados[y.gastoId] = 1; });
-        var cs = Gasto.todos().filter(function (g) { return g.fluxo === 'saida' && !usados[g.id] && x.data && Math.abs(dias(g.data, x.data)) <= 15 && alvo > 0 && Math.abs(Number(g.valor) - alvo) <= alvo * tol; })
+        /* revisão: moeda sem a cotação (só o dólar tem PTAX) → as saídas no cartão perto da data, sem filtrar o valor */
+        var semCot = !(alvo > 0);
+        var cs = Gasto.todos().filter(function (g) { return g.fluxo === 'saida' && !usados[g.id] && x.data && Math.abs(dias(g.data, x.data)) <= 15 &&
+            (semCot ? !!(g.cartaoId || g.finalCartao || g.cartaoNome) : Math.abs(Number(g.valor) - alvo) <= alvo * tol); })
           .sort(function (a, b) { return Math.abs(dias(a.data, x.data)) - Math.abs(dias(b.data, x.data)); }).slice(0, 12);
         $('#genTitle').textContent = tr('Qual lançamento é este recibo?', 'Which entry is this receipt?', '¿Qué movimiento es este recibo?');
-        $('#genBody').innerHTML = Verter.html('<p class="small">' + esc(nomeDe(x) + ' · ' + I18n.data(x.data)) + '</p>' + (cs.length ? '<ul class="inb-lista">' + cs.map(function (g) {
+        $('#genBody').innerHTML = Verter.html('<p class="small">' + esc(nomeDe(x) + ' · ' + I18n.data(x.data)) + '</p>' +
+          (semCot ? '<p class="tiny muted">' + esc(tr('Sem a cotação dessa moeda: aparecem as compras no cartão perto da data.', 'No exchange rate for this currency: showing card purchases near the date.', 'Sin la cotización de esa moneda: aparecen las compras con tarjeta cerca de la fecha.')) + '</p>' : '') + (cs.length ? '<ul class="inb-lista">' + cs.map(function (g) {
           return '<li class="inb-item"><div><b>' + esc(g.desc || g.sub || '') + '</b><span class="t-sub">' + esc(I18n.data(g.data) + ' · ' + fmt(g.valor)) + '</span></div><span class="inb-acoes"><button class="btn sm primary" data-acao="re-este" data-id="' + esc(x.id) + '" data-gid="' + esc(g.id) + '">' + esc(tr('É este', 'This one', 'Es este')) + '</button></span></li>';
         }).join('') + '</ul>' : '<p class="small muted">' + esc(tr('Nenhuma saída com esse valor perto dessa data.', 'No outflow with that amount near that date.', 'Ninguna salida con ese importe cerca de esa fecha.')) + '</p>') +
           '<div class="f-actions">' + botaoNaoEsperar(x) + '<button class="btn" data-close="genModal">' + esc(tr('Fechar', 'Close', 'Cerrar')) + '</button></div>');

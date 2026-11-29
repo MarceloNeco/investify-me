@@ -7,6 +7,7 @@
    a conta de cada conta fixa vem dos últimos pagamentos dela (RN-20; migração única grava contaId e guarda contaIdAntes31511);
    sem conta certa o aviso diz "Pode ficar negativa se estes pagamentos saírem desta conta: confira", sem valor (RN-21);
    o texto do aviso em linhas: "Conta Itaú da Ana ···1111", "Fica negativa em…", "Pior dia: …", "Resgatar … até …, da …" (RN-18).
+   RN-22 (dono, P-S2): em cada pagamento "a confirmar" do aviso, o seletor "Sai de:"; no cadastro da conta fixa, "Sai da conta". Grava contaId.
    ---------------------------------------------------------------------
      · 1.3.2 (3.144): o dono da conta pelo nome atual da pessoa (Pessoas.titularVer), nunca o rótulo cru do robô.
    O QUE FAZ (pedido do dono, 13/Nov/2026)
@@ -85,12 +86,15 @@
   function pagamentosDe(r) { return typeof Gasto === 'undefined' || !r.id ? [] : Gasto.todos().filter(function (g) { return g.recorrenteId === r.id && g.data; }); }
   function contaDaFixa(r, pags) {
     var cs = API.contas(); if (!cs.length) return { c: null, ok: false };
-    if (r.contaId) { var g0 = cs.filter(function (c) { return c.id === r.contaId; })[0]; if (g0) return { c: g0, ok: true }; }
+    var g0 = r.contaId ? cs.filter(function (c) { return c.id === r.contaId; })[0] : null;
+    /* revisão: a conta escolhida pela PESSOA manda; a gravada pela migração (contaIdFonte 'historico') não congela: o histórico vivo vem antes */
+    if (g0 && r.contaIdFonte !== 'historico') return { c: g0, ok: true };
     var conta = {}, melhor = null;
     (pags || pagamentosDe(r)).slice().sort(function (a, b) { return a.data < b.data ? 1 : -1; }).slice(0, 6).forEach(function (g) {
       var c = contaDoPagamento(g, cs); if (!c) return; conta[c.id] = (conta[c.id] || 0) + 1; if (!melhor || conta[c.id] > conta[melhor.id]) melhor = c;
     });
     if (melhor) return { c: melhor, ok: true };
+    if (g0) return { c: g0, ok: true };
     if (cs.length === 1) return { c: cs[0], ok: true };
     var escrito = [r.conta, r.forma].join(' ').trim();   /* o que a pessoa escreveu no cadastro */
     if (escrito) { var e = contaPorBanco(escrito); if (e.ok) return e; }
@@ -102,24 +106,35 @@
     if (r.origem === 'dirpf' || (r.varia && /declara|on the return|en la declaraci/i.test(r.obs || ''))) return 'dec';
     return 'mao';
   }
-  var GENERICAS = { ltda: 1, eireli: 1, servicos: 1, servico: 1, pagamento: 1, debito: 1, automatico: 1, conta: 1, boleto: 1, mensal: 1, mensalidade: 1, para: 1, com: 1 };
+  var GENERICAS = { ltda: 1, eireli: 1, servicos: 1, servico: 1, pagamento: 1, debito: 1, automatico: 1, conta: 1, boleto: 1, mensal: 1, mensalidade: 1, para: 1, com: 1,
+    escola: 1, colegio: 1, faculdade: 1, curso: 1, ensino: 1, plano: 1, saude: 1, seguro: 1, clinica: 1, medico: 1, odonto: 1, condominio: 1, aluguel: 1 };   /* revisão: a palavra da categoria não diz que é a MESMA conta */
   function fortes(t) { return N(t).replace(/\b20\d\d\b/g, ' ').split(' ').filter(function (w) { return w.length >= 4 && !GENERICAS[w] && !/^\d+$/.test(w); }); }
   function dias(a, b) { return Math.abs(Date.parse(a + 'T12:00:00Z') - Date.parse(b + 'T12:00:00Z')) / 86400000; }
-  /* duas saídas da mesma conta fixa: origens diferentes, nome com uma palavra forte em comum OU a mesma categoria,
-     valor a ±5%, dia a ±3, e não de pessoas diferentes */
+  /* duas saídas da mesma conta fixa: origens diferentes, a mesma categoria E uma palavra forte do nome em comum (não a palavra da
+     categoria: "escola", "plano"…), valor a ±5%, dia a ±3, e não de pessoas diferentes (quem ou pagador).
+     revisão: só a categoria em comum NÃO basta (sumia conta de verdade); esses casos o "Parece repetida: juntar?" de Contas fixas pergunta */
+  function pessoa(r) { return N(r.quem || r.pagador || ''); }
   function mesmaFixa(a, b) {
     var ra = a._r, rb = b._r; if (!ra || !rb || ra.id === rb.id || origemFixa(ra) === origemFixa(rb)) return false;
-    if (N(ra.quem) && N(rb.quem) && N(ra.quem) !== N(rb.quem)) return false;
+    if (pessoa(ra) && pessoa(rb) && pessoa(ra) !== pessoa(rb)) return false;
+    if (ra.grupo && rb.grupo && ra.grupo !== rb.grupo) return false;
     var va = Math.abs(a.valor), vb = Math.abs(b.valor); if (!(va > 0 && vb > 0) || Math.abs(va - vb) > Math.max(va, vb) * 0.05 || dias(a.data, b.data) > 3) return false;
     var fa = fortes(ra.nome), fb = ' ' + fortes(rb.nome).join(' ') + ' ';
-    return fa.some(function (w) { return fb.indexOf(' ' + w + ' ') >= 0; }) || (ra.grupo === rb.grupo && N(ra.sub) && N(ra.sub) === N(rb.sub));
+    return fa.some(function (w) { return fb.indexOf(' ' + w + ' ') >= 0; });
   }
   /* fica a de quem tem pagamento no histórico; senão a feita à mão; senão a mais antiga */
   function peso(e) { return [e._pags ? 0 : 1, origemFixa(e._r) === 'mao' ? 0 : 1, String(e._r.criadoEm || '9999')]; }
   function melhorQue(a, b) { var x = peso(a), y = peso(b); return x[0] - y[0] || x[1] - y[1] || (x[2] < y[2] ? -1 : x[2] > y[2] ? 1 : 0); }
+  /* revisão: par a par, um para um — cada saída junta com no máximo UMA outra, e a que saiu não derruba mais ninguém */
   function semRepetidas(ev) {
-    var fora = {};
-    ev.forEach(function (a, i) { if (!a._r || fora[i]) return; ev.forEach(function (b, j) { if (j <= i || fora[j] || !mesmaFixa(a, b)) return; if (melhorQue(b, a) < 0) { fora[i] = 1; } else fora[j] = 1; }); });
+    var fora = {}, usado = {};
+    ev.forEach(function (a, i) {
+      if (!a._r || usado[i]) return;
+      for (var j = i + 1; j < ev.length; j++) {
+        if (usado[j] || !mesmaFixa(a, ev[j])) continue;
+        usado[i] = usado[j] = 1; fora[melhorQue(ev[j], a) < 0 ? i : j] = 1; break;
+      }
+    });
     return ev.filter(function (e, i) { return !fora[i]; });
   }
 
@@ -141,6 +156,7 @@
         /* 1.5.0: as saídas comuns passam pela tira de repetidas com TODAS as contas (a repetida pode ter caído noutra conta) */
         if (!entra && !r.empresaId) { fixas.push({ data: o.data, valor: n2(-o.valor), nome: r.nome, fixa: r.id, confirmada: cf.ok, _c: c.id, _r: r, _pags: (pagsDe[r.id] || []).length }); return; }
         if (c.id !== id) return;
+        if (entra && !cf.ok) return;   /* revisão (RN-20): renda sem conta certa não entra no palpite (poderia esconder o negativo) */
         /* 1.0.2 (3.81): conta da PJ — o dono transfere da PF um dia antes */
         /* 1.0.3 (3.86): até o dia útil anterior (PJ.ateTransferir) */
         if (r.empresaId) { var at = window.PJ && PJ.ateTransferir ? PJ.ateTransferir(o.data) : mais(o.data, -1); if (at > h) ev.push({ data: at, valor: n2(-o.valor), nome: tr('Transferir para a PJ: ', 'Transfer to the company: ') + r.nome }); return; }
@@ -227,14 +243,21 @@
         var conta = {}, melhor = null;
         pagamentosDe(r).sort(function (a, b) { return a.data < b.data ? 1 : -1; }).slice(0, 6).forEach(function (g) { var c = contaDoPagamento(g, cs); if (!c) return; conta[c.id] = (conta[c.id] || 0) + 1; if (!melhor || conta[c.id] > conta[melhor.id]) melhor = c; });
         if (!melhor || r.contaId === melhor.id) return;
-        r.contaIdAntes31511 = r.contaId || ''; r.contaId = melhor.id; n++;
+        r.contaIdAntes31511 = r.contaId || ''; r.contaIdFonteAntes31511 = r.contaIdFonte || ''; r.contaId = melhor.id; r.contaIdFonte = 'historico'; n++;
       });
       ST.config.contaFixa31511 = hoje(); if (n && typeof Store !== 'undefined') Store.salvar();
       return n;
     },
     desfazerMigracao: function () {
-      (typeof Recorrente !== 'undefined' ? Recorrente.todos() : []).forEach(function (r) { if (r.contaIdAntes31511 == null) return; if (r.contaIdAntes31511) r.contaId = r.contaIdAntes31511; else delete r.contaId; delete r.contaIdAntes31511; });
-      if (ST.config) delete ST.config.contaFixa31511;
+      (typeof Recorrente !== 'undefined' ? Recorrente.todos() : []).forEach(function (r) {
+        if (r.contaIdAntes31511 == null) return;
+        if (r.contaIdAntes31511) r.contaId = r.contaIdAntes31511; else delete r.contaId;
+        if (r.contaIdFonteAntes31511) r.contaIdFonte = r.contaIdFonteAntes31511; else delete r.contaIdFonte;
+        delete r.contaIdAntes31511; delete r.contaIdFonteAntes31511;
+      });
+      /* revisão: a marca fica como 'desfeita' (não volta a migrar sozinho) */
+      if (ST.config) ST.config.contaFixa31511 = 'desfeita';
+      if (typeof Store !== 'undefined') Store.salvar();
     },
     resgate: function (buraco) { return Math.ceil(Math.abs(buraco) * 1.05 / 100) * 100; },
     /* dias até o dinheiro cair; null = não serve para resgate rápido */
@@ -292,7 +315,8 @@
     if (a.confirmar && a.confirmar.length) {
       return s + linha(esc(tr('Pode ficar negativa se estes pagamentos saírem desta conta: confira', 'It may go negative if these payments come out of this account: please check', 'Puede quedar en negativo si estos pagos salen de esta cuenta: revísalo'))) +
         '<ul class="small sp-confirmar" style="margin:2px 0;padding-left:18px">' + a.confirmar.map(function (e) {
-          return '<li>' + (e.fixa ? '<button type="button" class="linkinho" data-recedit="' + esc(e.fixa) + '">' + esc(e.nome) + '</button>' : esc(e.nome)) + esc(' · ' + dm(e.data) + ' · −' + fmt(Math.abs(e.valor))) + '</li>';
+          return '<li>' + (e.fixa ? '<button type="button" class="linkinho" data-recedit="' + esc(e.fixa) + '">' + esc(e.nome) + '</button>' : esc(e.nome)) + esc(' · ' + dm(e.data) + ' · −' + fmt(Math.abs(e.valor))) +
+            (e.fixa ? ' <label class="sp-sai-l">' + esc(tr('Sai de:', 'Comes out of:', 'Sale de:')) + ' ' + seletorConta('', 'sp-sai', e.fixa) + '</label>' : '') + '</li>';
         }).join('') + '</ul>' + linha(pior);
     }
     s += linha(esc(tr('Fica negativa em ', 'Goes negative on ', 'Queda en negativo el ') + dm(a.dia) + ': −' + fmt(Math.abs(a.valor))));
@@ -303,6 +327,20 @@
     var cz = window.TransfAgendada ? TransfAgendada.causa(c) : ''; if (cz) s += linha(esc(cz));   /* 1.2.0 (3.91) */
     return s;
   }
+  /* 1.5.0 (RN-22, P-S2): o seletor de conta (no aviso e no cadastro da conta fixa) */
+  function seletorConta(sel, cls, fixa, id) {
+    return '<select class="' + cls + '"' + (id ? ' id="' + id + '"' : '') + (fixa ? ' data-fixa="' + esc(fixa) + '"' : '') + ' aria-label="' + esc(tr('De que conta sai', 'Which account it comes out of', 'De qué cuenta sale')) + '">' +
+      '<option value="">' + esc(tr('— a confirmar —', '— to be confirmed —', '— por confirmar —')) + '</option>' +
+      API.contas().map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(API.nome(c)) + '</option>'; }).join('') + '</select>';
+  }
+  document.addEventListener('change', function (ev) {
+    var el = ev.target; if (!el || !el.classList || !el.classList.contains('sp-sai') || typeof Recorrente === 'undefined') return;
+    var r = Recorrente.achar(el.dataset.fixa); if (!r) return;
+    if (el.value) { r.contaId = el.value; r.contaIdFonte = 'pessoa'; } else { delete r.contaId; delete r.contaIdFonte; }
+    Store.salvar(); if (typeof render === 'function') render();
+    if (document.getElementById('genModal') && !document.getElementById('genModal').classList.contains('hidden') && typeof abrirInbox === 'function') abrirInbox();
+    toast(tr('Guardado: a linha do saldo foi refeita.', 'Saved: the balance line was redone.', 'Guardado: la línea del saldo se rehízo.'));
+  });
   function porque(c, a) {
     var l = API.porque(c, a); if (!l.length) return '';
     return '<details class="sp-porque"><summary class="small">' + esc(tr('ver por quê', 'see why', 'ver por qué')) + '</summary><ul class="small" style="margin:4px 0 0;padding-left:18px">' +
@@ -339,10 +377,21 @@
     iniciar: function () { setTimeout(function () { try { API.migrarContas(); } catch (e) { console.warn('saldo-previsto', e); } }, 0); },
     pontos: {
       'budget.painel': cartao, 'custos.contas': cartao,
+      /* RN-22: no cadastro da conta fixa (só quando há mais de uma conta corrente) */
+      'compromisso.detalhes': function (ctx) {
+        var r = ctx.r || {}; if (casa() || API.contas().length < 2 || r.fluxo === 'entrada' || pagoNoCartao(r)) return '';
+        var cf = r.id ? contaDaFixa(r) : { c: null, ok: false };
+        return '<div class="bloco-regra sp-fixa-conta"><label class="campo"><span>' + esc(tr('Sai da conta', 'Comes out of the account', 'Sale de la cuenta')) + '</span>' + seletorConta(cf.ok && cf.c ? cf.c.id : '', 'sp-fixa', '', 'spFixaConta') + '</label>' +
+          '<p class="tiny muted" style="margin:4px 0 0">' + esc(tr('Para o saldo previsto. Sem a conta, o aviso pede para conferir em vez de sugerir resgate.', 'For the forecast balance. Without the account, the warning asks you to check instead of suggesting a redemption.', 'Para el saldo previsto. Sin la cuenta, el aviso pide revisar en lugar de sugerir un rescate.')) + '</p></div>';
+      },
+      'compromisso.salvo': function (d) {
+        var el = document.getElementById('spFixaConta'), r = d && d.id && typeof Recorrente !== 'undefined' ? Recorrente.achar(d.id) : null; if (!el || !r) return;
+        if (el.value) { if (el.value !== r.contaId || r.contaIdFonte !== 'historico') { r.contaId = el.value; r.contaIdFonte = 'pessoa'; } } else { delete r.contaId; delete r.contaIdFonte; }
+      },
       'budget.atencao': function () {
         var l = alertas(); if (!l.length) return '';
         return '<div class="card sp-atencao"><div class="card-head"><h3>' + esc(tr('Precisa da sua atenção', 'Needs your attention')) + '</h3></div>' +
-          l.map(function (x) { return '<div class="sp-aviso sp-conta" style="margin:0 0 8px"><div class="row" style="gap:8px;align-items:flex-start"><p class="small" style="margin:0">⚠ ' + frase(x.c, x.a) + '</p>' + selo(x.c) + '</div>' + porque(x.c, x.a) +
+          l.map(function (x) { return '<div class="sp-aviso sp-conta" style="margin:0 0 8px"><div class="row" style="gap:8px;align-items:flex-start"><div class="small sp-frase" style="margin:0;flex:1">⚠ ' + frase(x.c, x.a) + '</div>' + selo(x.c) + '</div>' + porque(x.c, x.a) +
             '<button class="btn sm" data-acao="sp-ajustar" data-onde="atencao" data-id="' + esc(x.c.id) + '">' + esc(tr('Já agendei', 'Already scheduled')) + '</button>' +
             (aberto === x.c.id && aondeForm === 'atencao' ? formAjuste(x.c) : '') + '</div>'; }).join('') + '</div>';
       },

@@ -528,14 +528,17 @@
           r.fontes++; });
         /* 1.5.1 (3.151.1, saldo-previsto RN-19): não cria a conta fixa quando já existe uma parecida (mesma categoria ou uma palavra
            forte do nome em comum, e valor a ±10%) — a do robô (pelos pagamentos) costuma ter outro nome */
-        var forte = function (t) { return N(t).replace(/\b20\d\d\b/g, ' ').split(' ').filter(function (w) { return w.length >= 4 && !/^(ltda|eireli|servicos|pagamento|debito|automatico|mensalidade)$/.test(w); }); };
-        var jaTem = function (c, grupo, sub) { return c.ja || Recorrente.todos().some(function (x) {
+        var forte = function (t) { return N(t).replace(/\b20\d\d\b/g, ' ').split(' ').filter(function (w) { return w.length >= 4 && !/^(ltda|eireli|servicos|pagamento|debito|automatico|mensalidade|escola|colegio|faculdade|curso|ensino|plano|saude|seguro|clinica|medico|odonto)$/.test(w); }); };
+        /* revisão: compara só com as contas fixas de ANTES desta importação (duas escolas da mesma declaração nunca se juntam — RN-19a),
+           por uma palavra forte do nome em comum (escola, colégio, plano, saúde… não contam), e valor a ±10% */
+        var antes = Recorrente.todos().slice();
+        var jaTem = function (c) { var fc = forte(c.nome); return antes.some(function (x) {
           if (x.fluxo === 'entrada' || x.ativo === false) return false; var v = Number(x.valor) || 0; if (!(v > 0) || Math.abs(v - c.mes) > Math.max(v, c.mes) * 0.10) return false;
-          var y = ' ' + forte(x.nome).join(' ') + ' '; return (x.grupo === grupo && N(x.sub) === N(sub)) || forte(c.nome).some(function (w) { return y.indexOf(' ' + w + ' ') >= 0; }); }); };
+          var y = ' ' + forte(x.nome).join(' ') + ' '; return fc.some(function (w) { return y.indexOf(' ' + w + ' ') >= 0; }); }); };
         r.compsJa = 0;
         (e.comps || []).forEach(function (k) { var c = bg.compromissos[k]; if (!c) return;
           var grupo = c.educacao ? 'DEPENDENTES' : 'SAUDE', sub = c.educacao ? tr('Escola', 'School', 'Colegio') : tr('Plano de saúde', 'Health plan', 'Seguro de salud');
-          if (jaTem(c, grupo, sub)) { r.compsJa++; return; }
+          if (jaTem(c)) { r.compsJa++; (r.compsJaNomes = r.compsJaNomes || []).push(c.nome); return; }
           Recorrente.add({ nome: c.nome, valor: c.mes, grupo: grupo, sub: sub, regra: 'dia', dia: 10, origem: 'dirpf',
             desde: exe + '-01-01', irpf: true, varia: true, escopo: 'reservado', obs: tr('valor de referência: o ano de ', 'reference: ', 'valor de referencia: el año ') + ano + tr(' na declaração ÷ 12', ' on the return ÷ 12', ' en la declaración ÷ 12') });
           r.comps++; });
@@ -656,14 +659,22 @@
     if (typeof ST === 'undefined' || !ST || !window.Pessoas) return 0;
     ST.config = ST.config || {}; if (ST.config.donoTitular31511) return 0;
     var decs = ((ST.tax || {}).declaracoes || []).slice().sort(function (a, b) { return (Number(b.exercicio) || 0) - (Number(a.exercicio) || 0); });
-    var p = declarante(decs[0] || {}), n = 0;
-    if (!p) return 0;
+    /* 1.5.1 (revisão): o declarante da declaração DAQUELE bem (decAno); sem saber qual, só quando todas têm o mesmo declarante */
+    var ps = decs.map(function (d) { return declarante(d); }), n = 0, unico = ps.length && ps.every(function (x) { return x && x === ps[0]; }) ? ps[0] : null;
+    if (!ps.some(Boolean)) return 0;
     (ST.patrimonio_iliquido || []).concat(ST.posicoes || []).forEach(function (x) {
       if (!x || !x.decRef || x.donoId) return;
+      var k = decs.findIndex(function (d) { return x.decAno && Number(d.exercicio) === Number(x.decAno); }), p = k >= 0 ? ps[k] : unico;
+      if (!p) return;
       x.donoAntes31511 = x.dono || ''; x.donoId = p.id; x.dono = Pessoas.rotulo(p); n++;
     });
     ST.config.donoTitular31511 = true;
     return n;
+  };
+  /* RN-36: desfazer (volta o dono de antes; a marca fica, para não migrar de novo) */
+  API.desfazerTitular = function () {
+    (ST.patrimonio_iliquido || []).concat(ST.posicoes || []).forEach(function (x) { if (!x || x.donoAntes31511 == null) return; x.dono = x.donoAntes31511; delete x.donoId; delete x.donoAntes31511; });
+    ST.config.donoTitular31511 = 'desfeita';
   };
   MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.5.1', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); } },
     iniciar: function () { setTimeout(function () { try { if (API.migrarTitular() && typeof Store !== 'undefined') Store.salvar(); } catch (e) { console.warn('declaracao-escolhas', e); } }, 0); } });

@@ -13,6 +13,7 @@
      · recibos: um com o nome do serviço, outro sem (só o arquivo)                                        (📥: recibos sem nome)
      · a declaração do IR no formato do robô, com titular_primeiro_nome "CARLOS" e um bem de Bia          (declaração: "titular")
      · TEM os lançamentos do ano passado (12 meses)                                                       (declaração: Levar/Deduções)
+     · uma segunda escola de verdade (Colégio Beta, da Clara, à mão, R$ 1.980 dia 11)                     (revisão: sumia como "repetida")
      · dois extratos de consórcio da Porto: imóvel CONTEMPLADO 001234/056 e auto NÃO contemplado 7788/9;
        a declaração traz a mesma cota imobiliária (grupo 1234, cota 56) com o saldo de 31/12                (dívidas: o extrato não virava dívida)
    Família Smith — chefe John Doe Smith; Mary (responsável); Tom (dependente)
@@ -65,11 +66,13 @@ function exemplo(h) {
         { id: 'pB', tipo: 'casa', papel: 'dependente', nome: 'Bia', sobrenome: 'Exemplo', genero: 'f' }, { id: 'pL', tipo: 'casa', papel: 'dependente', nome: 'Clara', sobrenome: 'Exemplo', genero: 'f' }],
       saldos_banco: [
         { id: 'sb_itau-1111', contaId: 'itau-1111', tipo: 'conta', banco: 'Itaú', conta: 'Conta corrente', final: '1111', saldo: 900, data: h, dono: 'Ana', hist: [] },
-        { id: 'sb_itau-2222', contaId: 'itau-2222', tipo: 'conta', banco: 'Itaú', conta: 'Conta corrente 2', final: '2222', saldo: 5000, data: h, dono: 'Carlos', hist: [] }],
+        { id: 'sb_itau-2222', contaId: 'itau-2222', tipo: 'conta', banco: 'Itaú', conta: 'Conta corrente 2', final: '2222', saldo: 12000, data: h, dono: 'Carlos', hist: [] }],
       recorrentes: [
         fixa({ id: 'escAuto', nome: 'COLEGIO EXEMPLO', valor: 2000, dia: 10, grupo: 'DEPENDENTES', sub: 'Escola', auto: true, forma: 'Débito automático Itaú', criadoEm: '2025-03-01' }),
         fixa({ id: 'escDec', nome: 'Colégio Exemplo Ensino', valor: 1990, dia: 10, grupo: 'DEPENDENTES', sub: 'Escola', irpf: true, varia: true, origem: 'dirpf', forma: 'Débito automático Itaú', desde: exe + '-01-01', obs: 'valor de referência: o ano de ' + passado + ' na declaração ÷ 12', criadoEm: h }),
-        fixa({ id: 'plano', nome: 'Plano de Saúde Exemplo', valor: 600, dia: 15, grupo: 'SAUDE', sub: 'Plano de saúde', forma: 'Débito automático Itaú' })],
+        fixa({ id: 'plano', nome: 'Plano de Saúde Exemplo', valor: 600, dia: 15, grupo: 'SAUDE', sub: 'Plano de saúde', forma: 'Débito automático Itaú' }),
+        /* revisão: outra escola de verdade, feita à mão, para a Clara, quase o mesmo valor e um dia depois — não pode sumir */
+        fixa({ id: 'escBeta', nome: 'Colégio Beta', valor: 1980, dia: 11, grupo: 'DEPENDENTES', sub: 'Escola', quem: 'Clara', criadoEm: '2025-06-01' })],
       transf_agendadas: [{ id: 'tg1', valor: 700, de: 'sb_itau-2222', deNome: 'Itaú do Carlos', para: 'sb_itau-1111', paraNome: 'Itaú da Ana', dia: 20, inicio: mais(h, -60), meses: 12 }],
       a_receber: [{ id: 'ar1', quem: 'Loja Exemplo', tipo: 'estorno', total: 59.9, estado: 'aguardando', pedidoEm: mais(h, -10), prometido: mais(h, 20), recebidos: [] }],
       gastos

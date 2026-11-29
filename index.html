@@ -17735,7 +17735,7 @@ function blocoRecorrentes(){
             (r.favorito ? '<i class="fav-on">★</i>' : '☆') + '</button></td>' +
         '<td><span class="t-main">' + esc(r.nome) + '</span>' +
           (r.aConfirmar ? ' <span class="tag-conf" title="' + esc(r.origem === 'contrato' ? (I18n.atual === 'pt' ? 'criado a partir do contrato: confira valor e dia' : 'created from the contract: check amount and day') : (I18n.atual === 'pt' ? 'criado ao rolar o ano: confira valor e nome' : 'created by rolling the year: check amount and name')) + '">⚠ ' + (I18n.atual === 'pt' ? 'a confirmar' : 'to confirm') + '</span>' : '') +
-          (r.ativo !== false && Recorrente.sobreposicoes(r).length ? ' <span class="tag-rep" title="' + esc((I18n.atual === 'pt' ? 'Parece repetido com: ' : 'Looks repeated with: ') + Recorrente.sobreposicoes(r).map(x => x.r.nome).join(', ')) + '">⚠ ' + (I18n.atual === 'pt' ? 'repetido?' : 'repeated?') + '</span>' : '') +
+          /* 3.151.1: o "repetido?" virou a pergunta "Parece repetida: juntar?" (modulos/juntar-fixas.js, recorrente.linha) */
           '<div class="t-sub">' + (G.ico || '') + ' ' + esc(r.sub) +
           (r.quem ? ' · ' + esc(quemVer(r.quem)) : '') +
           (r.varia ? ' · ' + esc(I18n.atual === 'pt' ? 'valor varia' : 'amount varies') : '') + '</div>' +
@@ -22784,7 +22784,8 @@ function salvarDeclaracaoTela(){
   const T = (p, e, s) => pt ? p : (I18n.atual === 'es' ? s : e);   /* 3.147: o aviso também em espanhol */
   toast(T('Declaração guardada.', 'Return saved.', 'Declaración guardada.') + (n ? T(' ' + n + ' lançamento' + (n > 1 ? 's' : '') + ' no BudgetONE.', ' ' + n + ' entries in BudgetONE.', ' ' + n + ' movimiento' + (n > 1 ? 's' : '') + ' en el BudgetONE.') : '') +
     (resDec && (resDec.bens + resDec.novos) ? T(' Patrimônio: ', ' Net worth: ', ' Patrimonio: ') + (resDec.bens + resDec.novos) + T(' bem(ns).', ' asset(s).', ' bien(es).') : '') +
-    (resDec && resDec.rest ? T(' Restituição prevista.', ' Refund expected.', ' Devolución prevista.') : '') + (resDec && resDec.quotas ? T(' Imposto em ' + resDec.quotas + ' compromisso(s).', ' Tax as commitments.', ' Impuesto en ' + resDec.quotas + ' compromiso(s).') : '') +
+    (resDec && resDec.rest ? T(' Restituição prevista.', ' Refund expected.', ' Devolución prevista.') : '') +
+    (resDec && resDec.compsJa ? T(' Já existia em Contas fixas (não criei outra): ', ' Already in Fixed bills (not created again): ', ' Ya estaba en Pagos fijos (no creé otra): ') + resDec.compsJaNomes.join(', ') + '.' : '') +   /* 3.151.1 (revisão): nunca some calado */ (resDec && resDec.quotas ? T(' Imposto em ' + resDec.quotas + ' compromisso(s).', ' Tax as commitments.', ' Impuesto en ' + resDec.quotas + ' compromiso(s).') : '') +
     (lote ? T(' Dá para desfazer por 7 dias em Carteira → Importações.', ' You can undo it for 7 days in Portfolio → Imports.', ' Se puede deshacer durante 7 días en Cartera → Importaciones.') : ''));
   if(resDec && resDec.conf && !resDec.conf.semDados) DeclEscolhas.mostrarConferencia(resDec.conf);   /* 3.151.1 (RN-39): só abre sozinha com os lançamentos do ano */
 }
@@ -28460,19 +28461,19 @@ function inboxItens(){
    Os módulos entram pelo ponto inbox.grupos: [{id, n, html}] (id = um dos grupos abaixo; html = os itens, com os botões).
    O contador do sino é a soma dos itens (os avisos só enquanto não forem vistos). inboxItens() continua (lista simples). */
 const INBOX_GRUPOS = [
-  ['declaracao', '📄', 'Declaração do IR', 'Tax return', 'Chegou do robô: confira o que entra no patrimônio.', 'Arrived from the robot: check what goes into your net worth.'],   /* 3.149: um cartão próprio, sempre à vista */
-  ['saldo', '📉', 'Conta vai ficar negativa', 'Account will go negative', 'O saldo previsto da conta fica abaixo de zero: resgate antes do dia.', 'The forecast balance drops below zero: redeem before the day.'],
-  ['confirmar', '✅', 'Confirmar classificação', 'Confirm categories', 'O que o banco mandou e o app não tem certeza da categoria: confirme ou corrija aqui mesmo.', 'What the bank sent and the app is unsure about: confirm or fix right here.'],
-  ['atrasadas', '⚠️', 'Contas atrasadas', 'Overdue bills', 'Passaram do vencimento e ninguém marcou: se já pagou, marque; senão, pague.', 'Past due and unmarked: if paid, mark it; if not, pay it.'],
-  ['pj', '🏢', 'Empresa (PJ)', 'Company', 'A empresa da declaração, de qual empresa é cada conta e o que transferir para a PJ.', 'The company from your tax return, which company owns each account and what to transfer to it.'],
-  ['receber', '💸', 'Valores a receber', 'Money to receive', 'Estornos e reembolsos: o que caiu, o que atrasou e o que parece estorno.', 'Refunds and reimbursements: what landed, what is late and what looks like a refund.'],
-  ['contafixa', '📌', 'Parece conta fixa: cadastrar?', 'Looks like a fixed bill: add it?', 'O mesmo recebedor se repete todo mês. Cadastrando, ele entra na agenda e no previsto.', 'The same payee repeats every month. Adding it puts it in the schedule and the forecast.'],
-  ['comprovantes', '🧾', 'Comprovantes a conferir', 'Receipts to check', 'Vieram dos e-mails (pelo robô, sem IA): ligue cada um ao lançamento do banco, diga o que é ou dispense. Nenhum vira lançamento sozinho.', 'From your e-mails (via the robot, no AI): link each to the bank entry, say what it is or dismiss it. None becomes an entry on its own.'],
-  ['recibos', '🧾', 'Recibos esperando o cartão', 'Receipts waiting for the card', 'Recibos que chegaram (e-mail ou print). O app espera o gasto aparecer no cartão para ligar os dois e mostrar o câmbio e o IOF.', 'Receipts that arrived (e-mail or screenshot). The app waits for the charge to show up on the card to link both and show the exchange rate and the IOF tax.'],   /* 3.151.1 (dono): grupo próprio, era 'docs' */
-  ['docs', '📄', 'Documentos para subir', 'Documents to upload', 'Arquivos que o app pede de tempos em tempos para manter os números certos.', 'Files the app asks for from time to time to keep the numbers right.'],
-  ['viagem', '🧳', 'Foi viagem?', 'Was it a trip?', 'Combustível acima do normal em poucos dias. Se foi viagem, sai da média.', 'Fuel above normal in a few days. If it was a trip, it leaves the average.'],
-  ['familia', '👪', 'Família e segurança', 'Family and security', 'Os passos, na ordem, para a família usar o app com segurança.', 'The steps, in order, for the family to use the app safely.'],
-  ['avisos', '🔔', 'Avisos do app', 'App notices', 'Só informação: contas que vencem logo, o que entra hoje.', 'Information only: bills due soon, what lands today.']
+  ['declaracao', '📄', 'Declaração do IR', 'Tax return', 'Chegou do robô: confira o que entra no patrimônio.', 'Arrived from the robot: check what goes into your net worth.', 'Declaración de la renta', 'Llegó del robot: revisa lo que entra en el patrimonio.'],   /* 3.149: um cartão próprio, sempre à vista */
+  ['saldo', '📉', 'Conta vai ficar negativa', 'Account will go negative', 'O saldo previsto da conta fica abaixo de zero: resgate antes do dia.', 'The forecast balance drops below zero: redeem before the day.', 'La cuenta quedará en negativo', 'El saldo previsto de la cuenta baja de cero: rescata antes del día.'],
+  ['confirmar', '✅', 'Confirmar classificação', 'Confirm categories', 'O que o banco mandou e o app não tem certeza da categoria: confirme ou corrija aqui mesmo.', 'What the bank sent and the app is unsure about: confirm or fix right here.', 'Confirmar clasificación', 'Lo que mandó el banco y la app no sabe con certeza la categoría: confirma o corrige aquí mismo.'],
+  ['atrasadas', '⚠️', 'Contas atrasadas', 'Overdue bills', 'Passaram do vencimento e ninguém marcou: se já pagou, marque; senão, pague.', 'Past due and unmarked: if paid, mark it; if not, pay it.', 'Pagos atrasados', 'Pasaron del vencimiento y nadie los marcó: si ya pagaste, márcalo; si no, paga.'],
+  ['pj', '🏢', 'Empresa (PJ)', 'Company', 'A empresa da declaração, de qual empresa é cada conta e o que transferir para a PJ.', 'The company from your tax return, which company owns each account and what to transfer to it.', 'Empresa (PJ)', 'La empresa de la declaración, de qué empresa es cada cuenta y qué transferir a la PJ.'],
+  ['receber', '💸', 'Valores a receber', 'Money to receive', 'Estornos e reembolsos: o que caiu, o que atrasou e o que parece estorno.', 'Refunds and reimbursements: what landed, what is late and what looks like a refund.', 'Valores a recibir', 'Reembolsos y devoluciones: lo que llegó, lo que se atrasó y lo que parece reembolso.'],
+  ['contafixa', '📌', 'Parece conta fixa: cadastrar?', 'Looks like a fixed bill: add it?', 'O mesmo recebedor se repete todo mês. Cadastrando, ele entra na agenda e no previsto.', 'The same payee repeats every month. Adding it puts it in the schedule and the forecast.', 'Parece un pago fijo: ¿registrarlo?', 'El mismo receptor se repite cada mes. Al registrarlo, entra en la agenda y en lo previsto.'],
+  ['comprovantes', '🧾', 'Comprovantes a conferir', 'Receipts to check', 'Vieram dos e-mails (pelo robô, sem IA): ligue cada um ao lançamento do banco, diga o que é ou dispense. Nenhum vira lançamento sozinho.', 'From your e-mails (via the robot, no AI): link each to the bank entry, say what it is or dismiss it. None becomes an entry on its own.', 'Comprobantes por revisar', 'Llegaron de los correos (por el robot, sin IA): vincula cada uno al movimiento del banco, di qué es o descártalo. Ninguno se vuelve movimiento solo.'],
+  ['recibos', '🧾', 'Recibos esperando o cartão', 'Receipts waiting for the card', 'Recibos que chegaram (e-mail ou print). O app espera o gasto aparecer no cartão para ligar os dois e mostrar o câmbio e o IOF.', 'Receipts that arrived (e-mail or screenshot). The app waits for the charge to show up on the card to link both and show the exchange rate and the IOF tax.', 'Recibos esperando la tarjeta', 'Recibos que llegaron (correo o captura). La app espera que el gasto aparezca en la tarjeta para unir los dos.'],   /* 3.151.1 (dono): grupo próprio, era 'docs' */
+  ['docs', '📄', 'Documentos para subir', 'Documents to upload', 'Arquivos que o app pede de tempos em tempos para manter os números certos.', 'Files the app asks for from time to time to keep the numbers right.', 'Documentos por subir', 'Archivos que la app pide de vez en cuando para mantener los números correctos.'],
+  ['viagem', '🧳', 'Foi viagem?', 'Was it a trip?', 'Combustível acima do normal em poucos dias. Se foi viagem, sai da média.', 'Fuel above normal in a few days. If it was a trip, it leaves the average.', '¿Fue un viaje?', 'Combustible por encima de lo normal en pocos días. Si fue un viaje, sale del promedio.'],
+  ['familia', '👪', 'Família e segurança', 'Family and security', 'Os passos, na ordem, para a família usar o app com segurança.', 'The steps, in order, for the family to use the app safely.', 'Familia y seguridad', 'Los pasos, en orden, para que la familia use la app con seguridad.'],
+  ['avisos', '🔔', 'Avisos do app', 'App notices', 'Só informação: contas que vencem logo, o que entra hoje.', 'Information only: bills due soon, what lands today.', 'Avisos de la app', 'Solo información: pagos que vencen pronto, lo que entra hoy.']
 ];
 function inboxVistos(){ ST.config = ST.config || {}; return (ST.config.inboxVistos = ST.config.inboxVistos || {}); }
 /* 3.86: o aviso que depende do banco diz a conta (com o dono) e de quando são os dados (modulos/saldo-previsto.js) */
@@ -28509,7 +28510,8 @@ function inboxGrupos(){
       '<span class="inb-acoes"><button class="btn sm" data-acao="inb-visto" data-k="' + esc(k) + '">' + esc(pt ? 'ok, entendi' : 'ok, got it') + '</button></span></li>');
   });
   if(window.MoneyModulos) MoneyModulos.itens('inbox.grupos', {}).forEach(g => { if(!g) return; add(g.id, g.n || 0, g.html || '', !!g.primeiro); if(g.titulo && por[g.id]) por[g.id].titulo = g.titulo; if(g.explica && por[g.id]) por[g.id].explica = g.explica; });   /* 3.151.1: o módulo pode dar o título (ex.: "Valores a receber · R$ X em 1 pedido") */
-  return INBOX_GRUPOS.filter(g => por[g[0]]).map(g => ({id: g[0], ico: g[1], titulo: por[g[0]].titulo || (pt ? g[2] : g[3]), explica: por[g[0]].explica || (pt ? g[4] : g[5]), n: por[g[0]].n, html: por[g[0]].html}));
+  const es = I18n.atual === 'es';   /* 3.151.1 (revisão): os títulos e as frases também em espanhol */
+  return INBOX_GRUPOS.filter(g => por[g[0]]).map(g => ({id: g[0], ico: g[1], titulo: por[g[0]].titulo || (pt ? g[2] : es && g[6] ? g[6] : g[3]), explica: por[g[0]].explica || (pt ? g[4] : es && g[7] ? g[7] : g[5]), n: por[g[0]].n, html: por[g[0]].html}));
 }
 function inboxContagem(){ return inboxGrupos().reduce((s, g) => s + g.n, 0); }
 /* 3.143 (desempenho): o número do 📥 no topo só é recontado quando os dados mudam (salvar, lançamento novo, outro dia, outro
@@ -29013,6 +29015,7 @@ function aplicarTema(){
   /* o tema mudou desde a última vez, no mesmo estado (não foi um estado novo que chegou da nuvem): foi escolha */
   if(aplicarTema.st === ST && ST.tema !== aplicarTema.ultimo) ST.config.temaEscolhido = true;
   if(!ST.config.temaEscolhido) ST.tema = temaDoAparelho();
+  if(['dark', 'perola', 'light'].indexOf(ST.tema) < 0) ST.tema = 'dark';   /* revisão: antes de lembrar o último (valor estragado não conta como escolha) */
   aplicarTema.st = ST; aplicarTema.ultimo = ST.tema;
   if(!aplicarTema.ouvindo && window.matchMedia){
     aplicarTema.ouvindo = true;
@@ -30670,6 +30673,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/contas-auto.js?v=1.1.1"></script>
 <script src="modulos/planejados.js?v=1.0.0"></script>
 <script src="modulos/saldo-previsto.js?v=1.5.0"></script>
+<script src="modulos/juntar-fixas.js?v=1.0.0"></script>
 <script src="modulos/debito-auto.js?v=1.0.2"></script>
 <script src="modulos/cofre-empresa.js?v=1.3.0"></script>
 <script src="modulos/a-receber.js?v=1.2.1"></script>
@@ -30680,7 +30684,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/loja-nova.js?v=1.0.1"></script>
 <script src="modulos/transf-agendada.js?v=1.0.1"></script>
 <script src="modulos/salto-preco.js?v=1.0.0"></script>
-<script src="modulos/recibo-exterior.js?v=1.1.0"></script>
+<script src="modulos/recibo-exterior.js?v=1.1.1"></script>
 <script src="modulos/recebi-dinheiro.js?v=1.0.0"></script>
 <script src="modulos/canhotos.js?v=1.4.2"></script>
 <script src="modulos/rachai.js?v=1.1.1"></script>

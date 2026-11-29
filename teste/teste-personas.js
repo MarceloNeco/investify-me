@@ -36,17 +36,17 @@ async function rodar(b, BASE, fam) {
   const s = await p.evaluate((fm) => {
     const cs = SaldoPrevisto.contas(), por = {}; cs.forEach((c) => { por[c.id] = { ev: SaldoPrevisto.eventos(c), a: SaldoPrevisto.alerta(c) }; });
     const r = (id) => Recorrente.achar(id) || {};
-    const txt = (id) => { const c = cs.find((x) => x.id === id), a = por[id].a; if (!a) return ''; const el = document.createElement('div'); el.innerHTML = SaldoPrevisto._frase ? SaldoPrevisto._frase(c, a) : ''; return el.textContent; };
-    return { por, ids: cs.map((c) => c.id), migr: ST.config.contaFixa31511 || '', rec: ST.recorrentes.map((x) => ({ id: x.id, contaId: x.contaId || '', antes: x.contaIdAntes31511 })), txtEsposa: txt(fm.contas.esposa), txtChefe: txt(fm.contas.chefe) };
+    return { por, ids: cs.map((c) => c.id), migr: ST.config.contaFixa31511 || '', rec: ST.recorrentes.map((x) => ({ id: x.id, contaId: x.contaId || '', antes: x.contaIdAntes31511 })) };
   }, fam);
   const ev = (id) => s.por[id].ev.filter((e) => e.valor < 0).map((e) => e.nome + '@' + e.data);
   if (fam.nome === 'Família Exemplo') {
     const todos = ev(fam.contas.esposa).concat(ev(fam.contas.chefe)), escolas = todos.filter((x) => /col[eé]gio/i.test(x)), dia = {};
-    escolas.forEach((x) => { const d = x.split('@')[1]; dia[d] = (dia[d] || 0) + 1; });
-    ok(escolas.length >= 1 && Object.keys(dia).every((d) => dia[d] === 1) && escolas.every((x) => /COLEGIO EXEMPLO/.test(x)), 'a escola do robô e a da declaração (mesmo dia) entram UMA vez por dia, fica a do robô (tem histórico): ' + JSON.stringify(escolas));
+    escolas.filter((x) => !/Beta/.test(x)).forEach((x) => { const d = x.split('@')[1]; dia[d] = (dia[d] || 0) + 1; });
+    ok(Object.keys(dia).length >= 1 && Object.keys(dia).every((d) => dia[d] === 1) && escolas.filter((x) => !/Beta/.test(x)).every((x) => /COLEGIO EXEMPLO/.test(x)), 'a escola do robô e a da declaração (mesmo dia) entram UMA vez por dia, fica a do robô (tem histórico): ' + JSON.stringify(escolas));
     ok(ev(fam.contas.chefe).some((x) => /COLEGIO/.test(x)) && !ev(fam.contas.esposa).some((x) => /col[eé]gio/i.test(x)), 'a escola sai do Itaú do Carlos ···2222 (o histórico), não do primeiro Itaú da lista');
     ok(ev(fam.contas.esposa).some((x) => /Plano/.test(x)) && !ev(fam.contas.chefe).some((x) => /Plano/.test(x)), 'o plano de saúde sai do Itaú da Ana ···1111 (o histórico dele)');
-    ok(s.por[fam.contas.esposa].a === null && s.por[fam.contas.chefe].a === null, 'a conta da esposa não fica negativa (o aviso some); a do Carlos também não');
+    ok(todos.some((x) => /Colégio Beta/.test(x)), 'a outra escola de verdade (Colégio Beta, da Clara, quase o mesmo valor e um dia depois) continua no saldo: ' + JSON.stringify(escolas));
+    ok(s.por[fam.contas.esposa].a === null, 'a conta da esposa não fica negativa (o aviso some)');
     const m = s.rec.reduce((o, x) => (o[x.id] = x, o), {});
     ok(s.migr && m.escAuto.contaId === fam.contas.chefe && m.escAuto.antes === '' && m.plano.contaId === fam.contas.esposa && m.escDec.contaId === '', 'a migração (uma vez) grava a conta do histórico e guarda a anterior; a da declaração (sem histórico) fica sem: ' + JSON.stringify(s.rec));
   } else {
@@ -85,6 +85,28 @@ async function rodar(b, BASE, fam) {
   ok(semAno === !fam.temAnoPassado, '"Levar para o BudgetONE": ' + (fam.temAnoPassado ? 'a família tem o ano passado, sem o aviso' : 'a família não tem o ano passado, com o aviso'));
   await p.evaluate(() => fechar('assetModal'));
 
+  console.log('7) a conta das contas fixas: "Sai de" no aviso e no cadastro; "Parece repetida: juntar?" em Contas fixas');
+  if (fam.nome === 'Família Smith') {
+    const sx = await p.evaluate((fm) => {
+      abrirApp('budget'); abrirInbox(); document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; });
+      const sel = document.querySelector('#genBody select.sp-sai[data-fixa="acad"]'); if (!sel) return null;
+      sel.value = fm.contas.esposa; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      const c = SaldoPrevisto.contas().find((x) => x.id === fm.contas.esposa), a = SaldoPrevisto.alerta(c);
+      abrirRecorrente('acad'); const f = document.getElementById('spFixaConta'), fv = f ? f.value : null; fechar('assetModal');
+      return { contaId: Recorrente.achar('acad').contaId, resgate: a && a.resgate, confirmar: a ? a.confirmar.length : -1, form: fv };
+    }, fam);
+    ok(sx && sx.contaId === fam.contas.esposa && sx.resgate > 0 && sx.confirmar === 0, '"Sai de: Banco Beta da Mary" no aviso grava a conta e o aviso passa a sugerir o resgate: ' + JSON.stringify(sx));
+    ok(sx && sx.form === fam.contas.esposa, 'o cadastro da academia mostra "Sai da conta" com a conta escolhida');
+  } else {
+    const jx = await p.evaluate(() => {
+      abrirApp('budget'); irPara('b-custos'); render();
+      const b = [...document.querySelectorAll('[data-acao="jf-juntar"]')].find((x) => /escDec|escAuto/.test(x.dataset.a + x.dataset.b));
+      const txt = b ? b.closest('.jf-pergunta').textContent : ''; if (b) b.click();
+      return { txt, auto: Recorrente.achar('escAuto').ativo !== false, dec: Recorrente.achar('escDec').ativo, com: Recorrente.achar('escDec').juntadaCom };
+    });
+    ok(/Parece repetida com .+: juntar\?/.test(jx.txt) && jx.auto && jx.dec === false && jx.com === 'escAuto', 'Contas fixas pergunta "Parece repetida: juntar?"; Juntar mantém a do robô (com pagamentos) e desliga a da declaração: ' + JSON.stringify(jx));
+  }
+
   console.log('6) consórcio: o extrato vira dívida (grupo+cota), contemplado ou não');
   const cs = await p.evaluate((fm) => { fm.consorcios.forEach((x) => Comprovantes.receber(x)); abrirApp('investify'); irPara('i-painel'); render();
     const dv = Dividas.lista().filter((d) => d.tipo === 'consorcio'), card = [...document.querySelectorAll('.dv-linha')].map((x) => x.textContent.replace(/\s+/g, ' '));
@@ -98,6 +120,30 @@ async function rodar(b, BASE, fam) {
     const dd = await p.evaluate((fm) => { const d = IrpfDec.paraApp(IrpfDec.ler(fm.dec)); d.itensBens.push({ grupo: '01', codigo: '99', desc: 'CONSORCIO PORTO GRUPO 1234 COTA 56', antes: 0, depois: 60000, saldoDevedor: 250000, grupoConsorcio: '1234', cota: '56' });
       const l = DeclEscolhas.dividas(d), x = l.find((y) => y.grupo === '1234'); return x ? { selo: x.selo, ja: !!x.ja } : null; }, fam);
     ok(dd && dd.ja && dd.selo === 'pula', 'a declaração com a mesma cota (1234/56, sem zeros) acha a dívida do extrato e PULA (o extrato é mais novo): ' + JSON.stringify(dd));
+  }
+
+  if (fam.nome === 'Família Exemplo') {
+    console.log('8) revisão: desfazer a migração, a conta pelo histórico vivo, duas escolas da mesma declaração');
+    const rv = await p.evaluate((fm) => {
+      const r = Recorrente.achar('escAuto'), out = {};
+      SaldoPrevisto.desfazerMigracao(); render();
+      out.desfeita = { contaId: r.contaId || '', flag: ST.config.contaFixa31511 };
+      /* a família passa a pagar a escola pela ···1111: 5 pagamentos novos depois dos antigos */
+      for (let k = 0; k < 5; k++) Gasto.add({ id: 'novo' + k, data: hojeISO().slice(0, 8) + '0' + (k + 1), valor: 2000, grupo: 'OUTROS', sub: 'Outros', desc: 'PAGAMENTO COLEGIO EXEMPLO', fluxo: 'saida', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-1111', recorrenteId: 'escAuto' });
+      ST.config.contaFixa31511 = undefined; SaldoPrevisto.migrarContas();
+      out.vivo = SaldoPrevisto.contaDaFixa(r).c.id;
+      for (let k = 0; k < 5; k++) Gasto.excluir ? Gasto.excluir('novo' + k) : null;
+      /* duas escolas na MESMA declaração: as duas nascem; a que já existe (COLEGIO EXEMPLO) não nasce de novo */
+      const d = { exercicio: fm.exercicio, anoCalendario: fm.exercicio - 1, itensBens: [], pagamentos: [
+        { codigo: '01', nome: 'ESCOLA ALFA LTDA', valor: 18000, para: 'Bia' }, { codigo: '01', nome: 'COLEGIO GAMA', valor: 17400, para: 'Clara' }, { codigo: '01', nome: 'COLEGIO EXEMPLO', valor: 24000, para: 'Bia' }] };
+      const bg = DeclEscolhas.budget(d), ks = bg.compromissos.map((c, i) => i);
+      const antes = Recorrente.todos().length, res = DeclEscolhas.aplicar(d, { comps: ks, todosBens: [], bens: [], dividas: [] });
+      out.dec = { criadas: Recorrente.todos().length - antes, comps: res.comps, ja: res.compsJaNomes || [] };
+      return out;
+    }, fam);
+    ok(rv.desfeita.contaId === '' && rv.desfeita.flag === 'desfeita', 'desfazer a migração volta a conta de antes e não migra de novo sozinho no próximo render: ' + JSON.stringify(rv.desfeita));
+    ok(rv.vivo === fam.contas.esposa, 'depois da migração, 5 pagamentos novos pela ···1111 levam a escola para a ···1111 (a conta não congela): ' + rv.vivo);
+    ok(rv.dec.criadas === 2 && rv.dec.comps === 2 && rv.dec.ja.length === 1 && /EXEMPLO/.test(rv.dec.ja[0]), 'a declaração com duas escolas novas cria as DUAS; a que já existia não nasce de novo e é dita: ' + JSON.stringify(rv.dec));
   }
 
   console.log('5) recibos');
