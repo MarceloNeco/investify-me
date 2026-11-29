@@ -65,7 +65,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [],
     const det = await p.evaluate(() => Viagem.detectar().map((s) => s.nome + '|' + s.de + '|' + s.ate));
     ok(det.length === 1 && det[0] === 'Gramado|2026-11-19|2026-11-22', 'gastos seguidos numa cidade que não é a de casa: Gramado, 19–22/11 (a cidade de casa não vira viagem): ' + det.join());
     ok(/Parece que você está viajando \(Gramado, 19–22\/Nov\)\. Criar a viagem\?/.test(await inbox()), '📥: "Parece que você está viajando (Gramado, 19–22/Nov). Criar a viagem?"');
-    await p.evaluate(() => abrirInbox()); await p.click('#genBody [data-acao="vg-criar"]'); await p.waitForTimeout(200);
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }))); await p.click('#genBody [data-acao="vg-criar"]'); await p.waitForTimeout(200);
     ok(await p.evaluate(() => document.getElementById('vgDest').value === 'Gramado' && document.getElementById('vgIni').value === '2026-11-19' && document.getElementById('vgFim').value === '2026-11-22'), '"Criar a viagem" abre o cadastro com o destino e as datas');
 
     console.log('2) o cadastro');
@@ -84,7 +84,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [],
     ok(/ida \(18\/Nov\): Qual foi o PRIMEIRO gasto da viagem\?/.test(ib) && /volta \(22\/Nov\): Qual foi o ÚLTIMO gasto da viagem\?/.test(ib), '📥: "Qual foi o PRIMEIRO gasto da viagem?" (ida) e "Qual foi o ÚLTIMO?" (volta)');
     const ordem = await p.evaluate(() => Viagem.perguntasHora(Viagem.lista()[0]).map((q) => q.lado + ':' + q.l.map((g) => (g.hora || 'sem') + '/' + g.id).join(',')));
     ok(ordem[0] === 'ida:07:00/rb_i1,09:00/rb_i2,10:00/rb_i3' && /^volta:15:00\/rb_v1,17:00\/rb_v2,19:00\/rb_v3,.*sem\//.test(ordem[1]), 'a lista do dia em ordem de hora, os sem hora no fim: ' + ordem.join(' | '));
-    await p.evaluate(() => abrirInbox());
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })));
     await p.click('#genBody .vg-hora[data-lado="ida"] li[data-g="rb_i2"] [data-acao="vg-primeiro"]'); await p.waitForTimeout(300);
     await p.click('#genBody .vg-hora[data-lado="volta"] li[data-g="rb_v2"] [data-acao="vg-ultimo"]'); await p.waitForTimeout(300);
     await p.evaluate(() => fechar('genModal'));

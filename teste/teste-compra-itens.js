@@ -30,7 +30,7 @@ const CS = (g, c) => ({ grupo: g, categoria: c, confianca: 'palpite', motivo: 'p
     await p.clock.setFixedTime(new Date('2026-11-16T12:00:00-03:00'));
     await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && window.Comprovantes && window.CompraItens && window.Divisao);
     await p.evaluate(() => { I18n.atual = 'pt'; Assist.marcarTutorial(); ST.config.assistOne = false; AssistOne.aplicar(); abrirApp('budget'); irPara('b-painel'); render(); });
-    const li = (id) => p.evaluate((i) => { abrirInbox(); const l = document.querySelector('#genModal [data-cp="' + i + '"]'); return l ? l.textContent.replace(/\s+/g, ' ') : ''; }, id);
+    const li = (id) => p.evaluate((i) => { (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); const l = document.querySelector('#genModal [data-cp="' + i + '"]'); return l ? l.textContent.replace(/\s+/g, ' ') : ''; }, id);
 
     console.log('1) compra mista: 2 categorias + frete');
     await p.evaluate((cs) => Comprovantes.receber({ id: 'amazon-111', subtipo: 'compra', loja: 'Loja Online Exemplo', pedido: '111-0000001', valor: 200.5, data: '2026-11-14', final: '1234', confianca: 'alta', dividir_por_categoria: true,
@@ -67,8 +67,8 @@ const CS = (g, c) => ({ grupo: g, categoria: c, confianca: 'palpite', motivo: 'p
 
     console.log('4) o aviso de envio');
     await p.evaluate(() => Comprovantes.receber({ id: 'amazon-111-envio', subtipo: 'outro', aviso_envio: true, valor: null, loja: 'Loja Online Exemplo', pedido: '111-0000001', data: '2026-11-15', itens: [{ produto: 'Livro de Exercícios Exemplo', quantidade: 1, valor: 160 }] }));
-    ok(await p.evaluate(() => { const x = Comprovantes.lista().find((y) => y.id === 'amazon-111-envio'); return x.estado === 'ok' && !x.gastoId && !Comprovantes.abertos().some((y) => y.id === 'amazon-111-envio' && y.estado !== 'ok'); }) && !/amazon-111-envio/.test(await p.evaluate(() => { abrirInbox(); return document.getElementById('genModal').innerHTML; })), '"Enviado/Entregue": não concilia e não pede nada');
-    ok(await p.evaluate(() => { abrirInbox(); const m = document.querySelector('#genModal .modal-box, #genModal > div') || document.getElementById('genModal'); return document.documentElement.scrollWidth <= 391 && m.scrollWidth <= m.clientWidth + 1; }), 'celular (390): o 📥 com o bloco "dividir assim?" não rola para o lado');
+    ok(await p.evaluate(() => { const x = Comprovantes.lista().find((y) => y.id === 'amazon-111-envio'); return x.estado === 'ok' && !x.gastoId && !Comprovantes.abertos().some((y) => y.id === 'amazon-111-envio' && y.estado !== 'ok'); }) && !/amazon-111-envio/.test(await p.evaluate(() => { (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); return document.getElementById('genModal').innerHTML; })), '"Enviado/Entregue": não concilia e não pede nada');
+    ok(await p.evaluate(() => { (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); const m = document.querySelector('#genModal .modal-box, #genModal > div') || document.getElementById('genModal'); return document.documentElement.scrollWidth <= 391 && m.scrollWidth <= m.clientWidth + 1; }), 'celular (390): o 📥 com o bloco "dividir assim?" não rola para o lado');
     ok(!p.erros.length, 'sem erro na página' + (p.erros.length ? ': ' + p.erros.join(' | ') : ''));
     await ctx.close();
   } finally { await b.close(); srv.close(); }

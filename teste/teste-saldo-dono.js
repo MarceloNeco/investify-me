@@ -1,7 +1,7 @@
 /* =====================================================================
    teste/teste-saldo-dono.js — 3.86: o aviso de saldo diz DE QUEM é a conta e DE QUANDO são os dados; "Já agendei".
    Dados FICTÍCIOS. Confere: "Banco Ficticio do Fulano ···1292" (sem repetir o banco, com o apelido da pessoa),
-   "dados de 13/11 14:44" e, passadas 24 h, "pode estar desatualizado"; "Já agendei" soma como entrada planejada, o
+   "dados de 13/Nov 14:44" e, passadas 24 h, "pode estar desatualizado"; "Já agendei" soma como entrada planejada, o
    aviso some, o lançamento real o substitui sem contar duas vezes, e sem o real até 2 dias depois o aviso volta; a
    conta atrasada do 📥 diz a conta e a data; visão da casa sem nada disso.
    Uso: node teste/teste-saldo-dono.js
@@ -40,15 +40,15 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], recorrentes: 
 
     console.log('1) de quem é a conta e de quando são os dados');
     const n = await p.evaluate(() => SaldoPrevisto.contas().map((c) => SaldoPrevisto.nome(c) + ' | ' + SaldoPrevisto.dados(c).txt + ' | ' + SaldoPrevisto.dados(c).velho));
-    ok(n[0] === 'Banco Ficticio do Fulano ···1292 | dados de 13/11 14:44 | false', 'o nome sem repetir o banco, com o dono, e a data dos dados: ' + n[0]);
-    ok(n[1] === 'Caixa Imaginaria da Beltrana ···5419 | dados de 12/11 08:05 | true', 'a outra conta: "da Beltrana" e mais de 24 h → desatualizado: ' + n[1]);
+    ok(n[0] === 'Banco Ficticio do Fulano ···1292 | dados de 13/Nov 14:44 | false', 'o nome sem repetir o banco, com o dono, e a data dos dados: ' + n[0]);
+    ok(n[1] === 'Caixa Imaginaria da Beltrana ···5419 | dados de 12/Nov 08:05 | true', 'a outra conta: "da Beltrana" e mais de 24 h → desatualizado: ' + n[1]);
     const at = await p.evaluate(() => { const el = document.querySelector('#view-b-painel .sp-atencao'); return el ? { txt: el.textContent.replace(/\s+/g, ' '), velho: !!el.querySelector('.sp-velho'), botao: !!el.querySelector('[data-acao="sp-ajustar"][data-onde="atencao"]') } : null; });
-    ok(at && /Sua conta Banco Ficticio do Fulano ···1292 fica negativa em 25\/11/.test(at.txt) && /dados de 13\/11 14:44/.test(at.txt) && at.botao, '"Precisa da sua atenção": "Sua conta Banco Ficticio do Fulano ···1292 fica negativa em 25/11", "dados de 13/11 14:44" e o botão "Já agendei"');
+    ok(at && /Sua conta Banco Ficticio do Fulano ···1292 fica negativa em 25\/Nov/.test(at.txt) && /dados de 13\/Nov 14:44/.test(at.txt) && at.botao, '"Precisa da sua atenção": "Sua conta Banco Ficticio do Fulano ···1292 fica negativa em 25/Nov", "dados de 13/Nov 14:44" e o botão "Já agendei"');
     await p.evaluate(() => { SaldoPrevisto._agora = new Date(2026, 10, 14, 16, 0).getTime(); render(); });
     const v2 = await p.evaluate(() => { const el = document.querySelector('#view-b-painel .sp-atencao .sp-dados'); return el ? el.textContent + '|' + el.classList.contains('sp-velho') + '|' + getComputedStyle(el).color : ''; });
-    ok(/dados de 13\/11 14:44 · pode estar desatualizado\|true\|rgb/.test(v2), 'passou de 24 h: "pode estar desatualizado" em amarelo: ' + v2);
+    ok(/dados de 13\/Nov 14:44 · pode estar desatualizado\|true\|rgb/.test(v2), 'passou de 24 h: "pode estar desatualizado" em amarelo: ' + v2);
     const inb = await p.evaluate(() => (inboxGrupos().find((g) => g.id === 'saldo') || {}).html || '').then((h) => h.replace(/<[^>]+>/g, ''));   /* 3.116: o nome da pessoa virou botão */
-    ok(/Banco Ficticio do Fulano/.test(inb) && /dados de 13\/11 14:44 · pode estar desatualizado/.test(inb) && /Já agendei/.test(inb), 'no 📥 também: o dono, a data dos dados e "Já agendei"');
+    ok(/Banco Ficticio do Fulano/.test(inb) && /dados de 13\/Nov 14:44 · pode estar desatualizado/.test(inb) && /Já agendei/.test(inb), 'no 📥 também: o dono, a data dos dados e "Já agendei"');
 
     console.log('2) "Já agendei"');
     await p.click('#view-b-painel .sp-atencao [data-acao="sp-ajustar"]'); await p.waitForTimeout(150);
@@ -68,7 +68,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], recorrentes: 
 
     console.log('3) os outros avisos que dependem do banco');
     const d = await p.evaluate(() => inboxDadosConta(ST.recorrentes.find((r) => r.id === 'luz')));
-    ok(d === ' · conta Caixa Imaginaria da Beltrana ···5419 · dados de 12/11 08:05 · pode estar desatualizado', 'a conta atrasada diz a conta (com o dono) e a data dos dados: ' + d);
+    ok(d === ' · conta Caixa Imaginaria da Beltrana ···5419 · dados de 12/Nov 08:05 · pode estar desatualizado', 'a conta atrasada diz a conta (com o dono) e a data dos dados: ' + d);
 
     console.log('3b) 3.116: o pior dia, "ver por quê", a conta inteira e o nome que abre a pessoa');
     const q = await p.evaluate(() => {
@@ -85,8 +85,8 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], recorrentes: 
     ok(q.outra === 'conta 98765' && q.semNumero === '···4321', 'outro banco: o número como veio; sem o número inteiro, o final: ' + q.outra + ' / ' + q.semNumero);
     ok(q.a && q.a.dia === '2026-11-20' && q.a.piorDia === '2026-12-05' && q.a.pior === -1850, 'o primeiro dia negativo (20/11) e o pior dia (05/12, −1.850): ' + (q.a && q.a.dia + ' ' + q.a.piorDia + ' ' + q.a.pior));
     ok(q.porque === 'Conta Ficticia D=-900,Conta Ficticia B=-700,Conta Ficticia A=-300,Conta Ficticia C=-50', '"ver por quê": as maiores saídas até o pior dia: ' + q.porque);
-    const inb2 = await p.evaluate(() => { abrirInbox(); return (document.querySelector('#genModal') || {}).textContent || ''; });
-    ok(/fica negativa em 20\/11 \(−R\$ 200,00\) e chega a −R\$ 1\.850,00 em 05\/12/.test(inb2) && /cobre o pior dia \+ 5% de folga/.test(inb2) && /ver por quê/.test(inb2) && /ag\. 0001 · conta 00012-3/.test(inb2), 'no 📥: primeiro dia negativo, o pior dia, a folga, "ver por quê" e a conta inteira');
+    const inb2 = await p.evaluate(() => { (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); return (document.querySelector('#genModal') || {}).textContent || ''; });
+    ok(/fica negativa em 20\/Nov \(−R\$ 200,00\) e chega a −R\$ 1\.850,00 em 05\/Dez/.test(inb2) && /cobre o pior dia \+ 5% de folga/.test(inb2) && /ver por quê/.test(inb2) && /ag\. 0001 · conta 00012-3/.test(inb2), 'no 📥: primeiro dia negativo, o pior dia, a folga, "ver por quê" e a conta inteira');
     await p.click('#genModal .sp-pessoa[data-id="p1"] >> nth=0'); await p.waitForTimeout(250);
     const ps = await p.evaluate(() => ({ fechou: document.getElementById('genModal').classList.contains('hidden'), tela: !!document.querySelector('#view-cfg-pessoas:not(.hidden)'), foco: document.activeElement && document.activeElement.id, dica: /É como aparece no app\./.test((document.getElementById('folhaEditar') || {}).textContent || '') }));
     ok(ps.fechou && ps.tela && ps.foco === 'psNome' && ps.dica, 'tocar no nome abre a pessoa em Pessoas (3.144: na folha de edição, o Nome em foco, com a explicação): ' + JSON.stringify(ps));

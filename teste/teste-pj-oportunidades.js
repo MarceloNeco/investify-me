@@ -78,7 +78,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], recorrentes: 
     ok(/A escolha é feita por semestre no Portal do Simples Nacional \(setembro para o 1º semestre, março para o 2º\)\. Quem não escolhe paga IBS\/CBS dentro do DAS\./.test(c3.r.frase) && /Revisar em: 15\/Fev\/2027/.test(c3.r.frase) && c3.r.fonte === 'https://www8.receita.fazenda.gov.br/simplesnacional/noticias/NoticiaCompleta.aspx?id=c739e03c-8482-473f-8e82-f38ec3b13637', 'o texto da escolha por semestre, a data e o link do aviso oficial');
     await p.evaluate(() => { ST.empresas.find((x) => x.id === 'emA').reformaRevisar = ''; PJOport._hoje = '2027-02-16'; });
     ok(/Revisar a reforma tributária com o contador \(Exemplo Consultoria\)/.test(await p.evaluate(() => (inboxGrupos().find((g) => g.id === 'pj') || {}).html || '')), '📥: "Revisar a reforma tributária" quando 15/02/2027 chega');
-    await p.evaluate(() => abrirInbox()); await p.click('#genBody [data-acao="pjo-revisei"]');
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }))); await p.click('#genBody [data-acao="pjo-revisei"]');
     ok(await p.evaluate(() => ST.empresas.find((x) => x.id === 'emA').reformaRevisar === '2027-08-16'), '"Revisei" → lembra de novo em 6 meses (16/08/2027)');
     await p.evaluate(() => { fechar('genModal'); PJOport._hoje = '2026-11-13'; });
 

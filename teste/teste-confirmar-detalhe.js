@@ -67,7 +67,7 @@ const LOCAL = { v: 1, config: { pessoasV: 2 }, posicoes: [], recorrentes: [], ga
     ok(g.cd && g.cd.vg && g.cd.vg.nome === 'Gramado' && /Compra em Gramado: foi viagem\? Criar a viagem/.test(g.cd.det), 'sem viagem, a cidade do cartão: "Compra em Gramado: foi viagem? Criar a viagem"');
     ok(g.tf.vg === null, 'sem cidade, nada de viagem');
     console.log('4) no 📥');
-    await p.evaluate(() => abrirInbox()); await p.waitForTimeout(200);
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }))); await p.waitForTimeout(200);
     const m = await p.evaluate(() => { const t = (document.querySelector('#genModal') || {}).textContent || ''; return { t: t.replace(/\s+/g, ' '), botao: !!document.querySelector('#genModal [data-acao="vg-criar"][data-n="Gramado"]'), lista: !!document.querySelector('#genModal details.or-lista') }; });
     ok(/Sugestão: Bancários > Tarifa de cartão/.test(m.t) && /de 01\/11 a 10\/11/.test(m.t) && m.lista && m.botao, 'no 📥: a sugestão, o período, a lista e o botão "Criar a viagem"');
     await p.click('#genModal [data-acao="vg-criar"][data-n="Gramado"]'); await p.waitForTimeout(250);

@@ -59,7 +59,7 @@ const LOCAL = { v: 1, posicoes: [], config: { contasAuto: false },
     ok(!!(await g('gEsc1')) && !!(await g('rb_e1')) && !!(await g('rb_x1')), 'o que não é certo não junta sozinho (Escola à mão × banco; a de 20 dias depois)');
 
     console.log('2) o 📥 avisa e o Desfazer devolve');
-    const inb = await p.evaluate(() => { abrirApp('budget'); abrirInbox(); return document.getElementById('genBody').textContent; });
+    const inb = await p.evaluate(() => { abrirApp('budget'); (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); return document.getElementById('genBody').textContent; });
     ok((inb.match(/Juntei 2 lançamentos iguais/g) || []).length === 2, 'o 📥 mostra "Juntei 2 lançamentos iguais" (2 vezes)');
     await p.evaluate(() => { const i = ST.config.repJuntados.findIndex((j) => j.sai.id === 'gApp'); document.body.insertAdjacentHTML('beforeend', '<button id="tDesf" data-acao="rp-desfazer" data-i="' + i + '">x</button>'); });
     await p.evaluate(() => document.getElementById('tDesf').click()); await p.waitForTimeout(700);
@@ -83,7 +83,7 @@ const LOCAL = { v: 1, posicoes: [], config: { contasAuto: false },
     const rm = await p.evaluate(() => [Repetidos.removido({ v: 1, tipo: 'removido', id: 'r1' }), Repetidos.removido({ v: 1, tipo: 'removido', id: 'r2' })]);
     ok(rm[0] === 'removido' && !(await g('rb_r1')), 'sem mexida da pessoa: sai');
     ok(rm[1] === 'perguntar' && (await g('rb_r2')).bancoApagou === true, 'mexido pela pessoa: fica e o 📥 pergunta');
-    const inb2 = await p.evaluate(() => { fechar('genModal'); abrirInbox(); return document.getElementById('genBody').textContent; });
+    const inb2 = await p.evaluate(() => { fechar('genModal'); (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); return document.getElementById('genBody').textContent; });
     ok(/O banco apagou este lançamento\. Tirar\?/.test(inb2), 'o 📥: "O banco apagou este lançamento. Tirar?"');
     ok(await p.evaluate(() => Repetidos.saiu('rb_r1') && Repetidos.saiu('rb_a1')), 'os ids que saíram ficam guardados (o robô mandando de novo não recria)');
     ok(!erros.length, 'sem erro de página' + (erros.length ? ': ' + erros.join(' | ') : ''));

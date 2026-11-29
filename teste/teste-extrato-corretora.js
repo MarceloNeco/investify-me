@@ -58,12 +58,12 @@ const IT = (t, data, classe, qtd, preco, valor) => ({ tipo: 'investimento', id: 
     ok(await p.evaluate(() => ST.posicoes.find((q) => q.id === 'b1').qtd === 100), 'a posição de outra corretora não é tocada');
 
     console.log('3) papel sumido: "vendeu?" (nunca apaga sozinho)');
-    const t = await p.evaluate(() => { abrirInbox(); return document.getElementById('genModal').textContent.replace(/\s+/g, ' '); });
+    const t = await p.evaluate(() => { (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); return document.getElementById('genModal').textContent.replace(/\s+/g, ' '); });
     ok(/WXYZ \(Avenue\): não está no extrato de 30\/11: vendeu\?/.test(t) && /Sim, tirar/.test(t) && /Manter/.test(t) && !/QRST \(Avenue\): não está/.test(t), '📥: "WXYZ (Avenue): não está no extrato de 30/11: vendeu?" [Sim, tirar] [Manter]');
     ok(!!(await pos('WXYZ')), 'enquanto ninguém responde, o WXYZ continua na Carteira');
     await p.click('#genModal .ib-sumido [data-acao="ib-manter"]'); await p.waitForTimeout(100);
     ok(!!(await pos('WXYZ')) && await p.evaluate(() => InvestBanco.sumidos().length === 0), '"Manter": continua e não pergunta de novo para este extrato');
-    await p.evaluate(() => { ['GONE', 'GONF'].forEach((t, i) => ST.posicoes.push({ id: 'a4' + i, ticker: t, nome: t + ' Exemplo', tipo: 'acao-us', inst: 'Avenue', qtd: 1, pm: 5, moeda: 'USD', atualizadoEm: '2026-11-20' })); abrirInbox(); });
+    await p.evaluate(() => { ['GONE', 'GONF'].forEach((t, i) => ST.posicoes.push({ id: 'a4' + i, ticker: t, nome: t + ' Exemplo', tipo: 'acao-us', inst: 'Avenue', qtd: 1, pm: 5, moeda: 'USD', atualizadoEm: '2026-11-20' })); (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); });
     ok(await p.evaluate(() => document.querySelectorAll('#genModal .ib-sumido').length === 2), 'dois papéis sumidos: duas perguntas');
     await p.click('#genModal .ib-sumido [data-acao="ib-tirar"][data-id="a40"]'); await p.waitForTimeout(100);
     ok(!(await pos('GONE')) && !!(await pos('GONF')) && await p.evaluate(() => InvestBanco.sumidos().length === 1 && InvestBanco.sumidos()[0].p.ticker === 'GONF'), '"Sim, tirar": o GONE sai da Carteira e a pergunta do GONF continua');

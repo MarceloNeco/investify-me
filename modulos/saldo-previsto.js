@@ -42,7 +42,12 @@
   function n2(v) { return Math.round((Number(v) || 0) * 100) / 100; }
   function hoje() { return API._hoje || hojeISO(); }
   function mais(iso, d) { var x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); }
-  function dm(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+  /* 3.149 (📥 RN-14): "28/Nov" (EN "Nov/28"), com o ano quando não é o ano corrente; nunca "28/11" */
+  function dm(iso) {
+    if (typeof I18n === 'undefined' || !I18n.data) return iso.slice(8, 10) + '/' + iso.slice(5, 7);
+    var ano = String(new Date(API._agora || Date.now()).getFullYear());
+    return I18n.data(iso, { semAno: iso.slice(0, 4) === ano });
+  }
   function N(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   function casa() { return !!(window.Escopo && Escopo.soCasa && Escopo.soCasa()); }
   function ajustes() { return (ST[COL] = Array.isArray(ST[COL]) ? ST[COL] : []); }
@@ -138,7 +143,7 @@
     dados: function (c) {
       var em = c.atualizadoEm && !isNaN(Date.parse(c.atualizadoEm)) ? new Date(Date.parse(c.atualizadoEm)) : null, agora = API._agora || Date.now();
       var dd = function (x) { return ('0' + x).slice(-2); };
-      var txt = em ? tr('dados de ', 'data from ') + dd(em.getDate()) + '/' + dd(em.getMonth() + 1) + ' ' + dd(em.getHours()) + ':' + dd(em.getMinutes()) : (c.data ? tr('dados de ', 'data from ') + dm(c.data) : '');
+      var txt = em ? tr('dados de ', 'data from ') + dm(em.getFullYear() + '-' + dd(em.getMonth() + 1) + '-' + dd(em.getDate())) + ' ' + dd(em.getHours()) + ':' + dd(em.getMinutes()) : (c.data ? tr('dados de ', 'data from ') + dm(c.data) : '');
       var t = em ? em.getTime() : (c.data ? Date.parse(c.data + 'T23:59:59') : 0);
       return { txt: txt, velho: !!t && agora - t > 24 * 3600 * 1000 };
     },
@@ -227,7 +232,7 @@
   function alertas() { return API.contas().map(function (c) { var a = API.alerta(c); return a ? { c: c, a: a } : null; }).filter(Boolean); }
 
   MoneyModulos.registrar({
-    id: 'saldo-previsto', versao: '1.3.2', colecoes: [COL],
+    id: 'saldo-previsto', versao: '1.4.0', colecoes: [COL],
     pontos: {
       'budget.painel': cartao, 'custos.contas': cartao,
       'budget.atencao': function () {

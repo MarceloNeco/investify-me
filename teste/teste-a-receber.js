@@ -85,7 +85,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos, recor
     const s5 = await p.evaluate(() => AReceber.sugestoes().map((s) => s.quem + '|' + s.valor));
     ok(s5.length === 1 && s5[0] === 'LOJA BETA|300', 'sugestão: "Parece um estorno de LOJA BETA" (R$ 300): ' + JSON.stringify(s5));
     ok(/Parece um estorno de LOJA BETA\. Marcar\?/.test((await p.evaluate(() => (inboxGrupos().find((g) => g.id === 'receber') || {}).html || ''))), '📥 mostra a sugestão');
-    await p.evaluate(() => abrirInbox()); await p.click('#genBody [data-acao="ar-marcar"]');
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }))); await p.click('#genBody [data-acao="ar-marcar"]');
     ok(await p.evaluate(() => { const x = AReceber.lista().find((y) => y.quem === 'LOJA BETA'); return x && x.estado === 'recebido' && x.total === 300 && AReceber.sugestoes().length === 0; }), '"Marcar" guarda como recebido e a sugestão some');
 
     console.log('6) visão da casa e "+ Adicionar"');

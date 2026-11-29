@@ -48,13 +48,13 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2 }, posicoes: [], 
     console.log('1) o aviso no 📥 e o "Avisos" sem trocar de app');
     await p.evaluate(() => { irPara('config'); cfgSecao = 'todos'; render(); });
     await p.waitForTimeout(300);
-    await p.evaluate(() => { irPara('b-painel'); render(); abrirInbox(); });
+    await p.evaluate(() => { irPara('b-painel'); render(); (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); });
     const ib = await p.evaluate(() => { const i = inboxItens().find((x) => x.ico === '👪'); return { sub: i && i.sub, btn: !!document.querySelector('#genBody [data-rolar="vcFamilia"]') }; });
     ok(ib.sub === 'Prepare a parte da casa para Beatriz poder ver só ela. Antes, crie o PIN da sua conta.' && ib.btn, 'o 📥 diz numa linha o que se pede e por quê, com o botão "👪 Visão da família": ' + ib.sub);
     await p.click('#genBody [data-rolar="vcFamilia"]'); await p.waitForTimeout(400);
     const a1 = await p.evaluate(() => ({ app: ST.appAtual, v: viewAtual, sec: cfgSecao, card: !!document.getElementById('vcFamilia') }));
     ok(a1.app === 'budget' && a1.v === 'config' && a1.sec === 'todos' && a1.card, 'abre Configurações → Compartilhadas no BudgetONE (não troca para o InvestifyONE) e mostra o cartão da família ' + JSON.stringify(a1));
-    await p.evaluate(() => { irPara('b-painel'); render(); abrirInbox(); });
+    await p.evaluate(() => { irPara('b-painel'); render(); (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); });
     await p.click('#genBody [data-irpara="config"]:not([data-rolar])'); await p.waitForTimeout(250);
     ok(await p.evaluate(() => ST.appAtual === 'budget' && viewAtual === 'config'), '"🔔 Avisos" também abre no app em que você está');
 

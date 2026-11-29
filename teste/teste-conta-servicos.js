@@ -33,7 +33,7 @@ const FAT = (id, ref, total, extra) => Object.assign({ id, tipo: 'comprovante', 
     await p.clock.setFixedTime(new Date('2026-11-16T12:00:00-03:00'));
     await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && window.Comprovantes && window.ContaServicos);
     await p.evaluate(() => { I18n.atual = 'pt'; Assist.marcarTutorial(); ST.config.assistOne = false; AssistOne.aplicar(); abrirApp('budget'); irPara('b-painel'); render(); });
-    const inbox = () => p.evaluate(() => { abrirInbox(); return document.getElementById('genModal').textContent.replace(/\s+/g, ' '); });
+    const inbox = () => p.evaluate(() => { (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); return document.getElementById('genModal').textContent.replace(/\s+/g, ' '); });
     const rec = (l) => p.evaluate((x) => Comprovantes.receber(x), l);
     const cp = (id) => p.evaluate((i) => Comprovantes.lista().find((x) => x.id === i), id);
 
@@ -84,7 +84,7 @@ const FAT = (id, ref, total, extra) => Object.assign({ id, tipo: 'comprovante', 
     ok((await cp('compra-x')).itens.length === 80, 'os itens da compra: 80 chegam inteiros');
     await rec({ id: 'stripe-exemplo-1', tipo: 'comprovante', subtipo: 'recibo_exterior', loja: 'Servico Exemplo', moeda: 'USD', valor: 20, data: '2026-11-10', numero: '0001', cartao_final: '1234' });
     ok((await cp('stripe-exemplo-1')).final === '1234' && (await cp('stripe-exemplo-1')).moeda === 'USD', 'recibo do exterior pela Stripe: cartao_final e USD');
-    ok(await p.evaluate(() => { abrirInbox(); return document.documentElement.scrollWidth <= 391; }), 'celular (390): o 📥 não rola para o lado');
+    ok(await p.evaluate(() => { (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); return document.documentElement.scrollWidth <= 391; }), 'celular (390): o 📥 não rola para o lado');
     ok(!p.erros.length, 'sem erro na página' + (p.erros.length ? ': ' + p.erros.join(' | ') : ''));
     await ctx.close();
   } finally { await b.close(); srv.close(); }

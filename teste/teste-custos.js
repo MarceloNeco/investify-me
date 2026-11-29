@@ -95,7 +95,7 @@ const LOCAL = { v: 1, posicoes: [], gastos, config: {}, recorrentes: [
       ok(det2.filter((t) => /já existe/.test(t)).length === 3, 'depois de cadastrar, os dois passam a "já existe"');
       ok(await p.evaluate(() => Recorrente.atrasados().filter((o) => o.r.nome === 'Aluguel').length === 0), 'o passado do novo não vira "atrasado"');
       /* Revisar não sugere o que parou */
-      await p.evaluate(() => abrirInbox());
+      await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })));
       ok(!/ClienteX/.test(await p.textContent('#genBody')), 'o 📥 também não sugere o que parou');
       await p.evaluate(() => fechar('genModal'));
       /* EN */

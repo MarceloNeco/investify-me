@@ -93,7 +93,7 @@ const IT = (papel, valor, extra) => Object.assign({ arquivo: 'canhoto.jpg', pape
     console.log('4) reclassificar e dois carros');
     let ib = await inbox();
     ok(/Reclassificar\? MECANICA ANTIGA FICTICIA/.test(ib) && /Reclassificar\? ELETRICA ANTIGA FICTICIA/.test(ib), 'o 📥 oferece reclassificar a categoria antiga, item a item');
-    await p.evaluate(() => abrirInbox());
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })));
     await p.click('#genBody .vc-reclass[data-g="rb_m1"] [data-acao="vc-reclass"][data-s="Mecânica e revisão"]'); await p.waitForTimeout(250);
     await p.click('#genBody .vc-reclass[data-g="rb_m2"] [data-acao="vc-reclass"][data-s=""]'); await p.waitForTimeout(250);
     await p.evaluate(() => fechar('genModal'));
@@ -101,7 +101,7 @@ const IT = (papel, valor, extra) => Object.assign({ arquivo: 'canhoto.jpg', pape
     await p.evaluate(() => { Veiculos.salvar('Moto Exemplo 2021'); Gasto.add({ id: 'rb_k2', idRobo: 'k2', data: '2026-11-20', valor: 150, desc: 'POSTO DA ESQUINA FICTICIO', descRobo: 'POSTO DA ESQUINA FICTICIO', fluxo: 'saida', grupo: 'VEICULO', sub: 'Combustível', origem: 'robo', cartaoId: 'c1' }); });
     ib = await inbox();
     ok(/Qual carro\? POSTO DA ESQUINA FICTICIO/.test(ib) && /Moto Exemplo 2021/.test(ib), 'com dois carros, o 📥 pergunta "Qual carro?"');
-    await p.evaluate(() => abrirInbox());
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })));
     await p.click('#genBody .vc-qual[data-g="rb_k2"] [data-acao="vc-qual"]:has-text("Moto Exemplo 2021")'); await p.waitForTimeout(250);
     await p.evaluate(() => { fechar('genModal'); Gasto.add({ id: 'rb_k3', idRobo: 'k3', data: '2026-11-27', valor: 160, desc: 'POSTO DA ESQUINA FICTICIO', descRobo: 'POSTO DA ESQUINA FICTICIO', fluxo: 'saida', grupo: 'VEICULO', sub: 'Combustível', origem: 'robo', cartaoId: 'c1' }); });
     ok(await p.evaluate(() => { const moto = Veiculos.ativos().find((v) => /Moto/.test(v.apelido)); return Gasto.todos().find((x) => x.id === 'rb_k2').veiculoId === moto.id && Veiculos.veiculoDe(Gasto.todos().find((x) => x.id === 'rb_k3')).id === moto.id && !Veiculos.semCarro().length; }), 'a resposta vale para a loja: o próximo do mesmo posto já vai para a moto');

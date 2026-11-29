@@ -74,7 +74,7 @@ const COMP = [
     await p.evaluate(() => { PJNotas._hoje = '2026-12-02'; });
     const ib = await p.evaluate(() => (inboxGrupos().find((g) => g.id === 'pj') || {}).html || '');
     ok(/2027 na PJ EMPRESA EXEMPLO LTDA/.test(ib) && /por fora do DAS em 2027/.test(ib) && /Pergunta aberta: a Contabilizei avisou que, em 2027, (&quot;|")o DAS passa a ser calculado com base em um período diferente/.test(ib), 'a partir de 01/12/2026, o 📥 traz o lembrete de 2027 com a decisão do IBS/CBS e a pergunta aberta do DAS');
-    await p.evaluate(() => { abrirInbox(); });
+    await p.evaluate(() => { (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); });
     await p.click('#genBody [data-acao="pjn-anotei"]'); await p.waitForTimeout(100);
     ok(!(await p.evaluate(() => /2027 na PJ/.test((inboxGrupos().find((g) => g.id === 'pj') || {}).html || ''))), '"Anotei" tira o lembrete');
     ok(await p.evaluate(() => { Comprovantes.ligarTudo(); return ST.comprovantes.find((x) => x.id === 'n1').estado === 'ok' && ST.comprovantes.find((x) => x.id === 'n9').estado !== 'ok'; }), 'no 📥 de comprovantes, a nota emitida pela PJ não pede nada (vai para FiscalONE › PJ); a de outro CNPJ continua');

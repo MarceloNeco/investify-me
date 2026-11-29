@@ -56,14 +56,14 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], recorrentes: 
     const s1 = await p.evaluate(() => PJ.sugestoes().map((s) => s.nome + '|' + s.cnpj));
     ok(s1.length === 1 && s1[0] === 'FULANO EXEMPLO CONSULTORIA LTDA|11222333000181', 'só a fonte com o nome do titular (Fulano): ' + JSON.stringify(s1));
     ok(/Cadastrar esta empresa\? FULANO EXEMPLO CONSULTORIA LTDA · 11\.222\.333\/0001-81/.test(await p.evaluate(() => (inboxGrupos().find((g) => g.id === 'pj') || {}).html || '')), '📥: "Cadastrar esta empresa? FULANO EXEMPLO CONSULTORIA LTDA · 11.222.333/0001-81"');
-    await p.evaluate(() => abrirInbox()); await p.click('#genBody [data-acao="pj-cadastrar"]');
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }))); await p.click('#genBody [data-acao="pj-cadastrar"]');
     const e1 = await p.evaluate(() => (ST.empresas || []).map((e) => e.razao + '|' + e.cnpj));
     ok(e1.length === 1 && e1[0] === 'FULANO EXEMPLO CONSULTORIA LTDA|11222333000181' && (await p.evaluate(() => PJ.sugestoes().length)) === 0, '"Cadastrar" cria no Cofre da empresa e a sugestão some');
 
     console.log('2) de qual empresa é cada conta');
     const c2 = await p.evaluate(() => PJ.contasSemEmpresa().map((x) => x.conta).sort());
     ok(c2.join() === 'BS2 Internacional,BS2 PJ,BS2 PJ antiga', 'contas com lançamento PJ sem empresa: ' + c2.join());
-    await p.evaluate(() => { ST.empresas.push({ id: 'emold', cnpj: '33444555000191', razao: 'FULANO ANTIGA ME', regime: 'simples', contasRobo: [], docs: [] }); ST.empresas[0].regime = 'fator-r'; ST.empresas[0].contador = { nome: 'Contabilidade Modelo' }; render(); fechar('genModal'); abrirInbox(); });
+    await p.evaluate(() => { ST.empresas.push({ id: 'emold', cnpj: '33444555000191', razao: 'FULANO ANTIGA ME', regime: 'simples', contasRobo: [], docs: [] }); ST.empresas[0].regime = 'fator-r'; ST.empresas[0].contador = { nome: 'Contabilidade Modelo' }; render(); fechar('genModal'); (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); });
     for (const conta of ['BS2 PJ', 'BS2 Internacional']) await p.click('#genBody [data-acao="pj-conta"][data-conta="' + conta + '"][data-id="' + (await p.evaluate(() => ST.empresas[0].id)) + '"]');
     await p.click('#genBody [data-acao="pj-conta"][data-conta="BS2 PJ antiga"][data-id="emold"]');
     ok(await p.evaluate(() => ST.empresas[0].contasRobo.sort().join() === 'BS2 Internacional,BS2 PJ' && ST.empresas[1].contasRobo.join() === 'BS2 PJ antiga' && PJ.contasSemEmpresa().length === 0), 'a pessoa escolhe: BS2 PJ e BS2 Internacional → atual; BS2 PJ antiga → antiga');

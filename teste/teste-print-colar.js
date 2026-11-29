@@ -85,7 +85,7 @@ const NOTIF = 'Itaú • agora\nCompra aprovada de R$ 236,00 em LOJA FICTICIA BE
     await p.waitForTimeout(100);
     const inb = await p.evaluate(() => (inboxGrupos().find((g) => g.id === 'confirmar') || {}).html || '');
     ok(/No banco veio como: FC SERVICOS ESTETICOS/.test(inb) && /É o mesmo/.test(inb), 'loja diferente: o 📥 mostra "No banco veio como: FC SERVICOS ESTETICOS" e pede para confirmar o par');
-    await p.evaluate(() => abrirInbox()); await p.click('#genBody [data-acao="pc-par"]'); await p.waitForTimeout(200);
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }))); await p.click('#genBody [data-acao="pc-par"]'); await p.waitForTimeout(200);
     ok(await p.evaluate(() => PrintColar.pendentes().length === 0 && PreAut.doCartao('c1') === 0 && /conferido com o print/.test(ST.gastos.find((g) => g.id === 'rb_x2').obs)), '"É o mesmo": os dois viram um só');
     await p.evaluate(() => fechar('genModal'));
 
@@ -125,7 +125,7 @@ const NOTIF = 'Itaú • agora\nCompra aprovada de R$ 236,00 em LOJA FICTICIA BE
     await p.evaluate(() => { Gasto.add({ id: 'rb_x3', idRobo: 'x3', data: '2026-12-12', valor: 240, desc: 'LOJA FICTICIA BELEZA LTDA', descRobo: 'LOJA FICTICIA BELEZA LTDA', fluxo: 'saida', grupo: 'OUTROS', sub: 'Sem categoria', origem: 'robo', cartaoId: 'c1', conta: 'Itau' }); });
     const s6 = await p.evaluate(() => ({ g: ST.gastos.find((g) => g.id === 'rb_x3'), inb: (inboxGrupos().find((g) => g.id === 'confirmar') || {}).html || '' }));
     ok(!s6.g.divisao && /dividir como da última vez\?/.test(s6.inb) && /corte de cabelo Bia R\$ 120,00 \+ corte de cabelo Duda R\$ 120,00/.test(s6.inb), 'a mesma loja de novo (240): o 📥 sugere "dividir como da última vez?" (120 + 120), sem aplicar sozinho');
-    await p.evaluate(() => abrirInbox()); await p.click('#genBody [data-acao="dv-sugerida"]'); await p.waitForTimeout(150);
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }))); await p.click('#genBody [data-acao="dv-sugerida"]'); await p.waitForTimeout(150);
     ok(await p.evaluate(() => ST.gastos.filter((g) => g.id.indexOf('rb_x3') === 0).map((g) => g.valor + g.paraQuem).join() === '120Bia,120Duda'), '"Dividir assim": 120 Bia + 120 Duda');
     await p.evaluate(() => fechar('genModal'));
     const r6 = await p.evaluate(() => { const ja = ST.gastos.find((g) => g.id === 'rb_x3'); return [MoneyNuvem.corrigirRobo(ja, Object.assign({}, ja, { valor: 240, grupo: 'OUTROS', sub: 'Sem categoria', paraQuem: '' })), ST.gastos.filter((g) => g.id.indexOf('rb_x3') === 0).map((g) => g.valor + g.paraQuem).join()]; });
@@ -142,7 +142,7 @@ const NOTIF = 'Itaú • agora\nCompra aprovada de R$ 236,00 em LOJA FICTICIA BE
     await p.evaluate(() => { Gasto.add({ id: 'rb_x4', idRobo: 'x4', data: '2026-11-16', valor: 12.5, desc: 'PADARIA INVENTADA', descRobo: 'PADARIA INVENTADA', fluxo: 'saida', grupo: 'OUTROS', sub: 'Sem categoria', origem: 'robo', cartaoId: 'c1', conta: 'Itau' }); });
     const i7 = await p.evaluate(() => (inboxGrupos().find((g) => g.id === 'confirmar') || {}).html || '');
     ok(/Loja nova: PADARIA INVENTADA\. O que é\?/.test(i7) && !/A identificar[^<]*PADARIA/.test(i7), 'o 📥: "🏪 Loja nova: PADARIA INVENTADA. O que é?" (no lugar do "A identificar")');
-    await p.evaluate(() => abrirInbox()); await p.click('#genBody [data-acao="ln-abrir"]'); await p.waitForTimeout(100);
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }))); await p.click('#genBody [data-acao="ln-abrir"]'); await p.waitForTimeout(100);
     ok(await p.evaluate(() => !!document.getElementById('lnGrupo') && !!document.getElementById('lnPara') && !!document.querySelector('#genBody [data-acao="ln-dividir"]')), 'a pergunta tem o grupo, a categoria, para quem e "Dividir"');
     await p.evaluate(() => { document.getElementById('lnGrupo').value = 'HABITACAO'; document.getElementById('lnSub').value = 'Padaria'; document.getElementById('lnPara').value = 'Ana'; });
     await p.click('#genBody [data-acao="ln-salvar"]'); await p.waitForTimeout(150);
