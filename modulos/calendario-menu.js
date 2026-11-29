@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/calendario-menu.js — recolher e abrir o calendário do menu   1.2.1 · 22/Nov/2026
+   modulos/calendario-menu.js — recolher e abrir o calendário do menu   1.2.2 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ
      O calendário pequeno no pé do menu (BudgetONE; barra lateral no computador, menu ☰ no celular) ganha um
@@ -7,6 +7,8 @@
      Tocar na etiqueta abre de novo. O padrão é aberto; a escolha fica lembrada neste aparelho.
      Acessível: botões de verdade, aria-expanded, aria-controls, foco visível; depois de trocar, o foco vai para
      o botão que aparece no lugar (quem usa teclado não se perde).
+     1.2.2 (3.151.1): se "Novembro de 2026" não cabe na etiqueta (fonte mais larga que a Inter, mês comprido), mostra "Nov/2026"
+     (o mês em 3 letras, como as datas); o nome inteiro continua no aria-label. Nunca corta com "…".
      1.2.1 (3.97): se o calendário é redesenhado de novo logo depois (ex.: o ajuste da barra lateral no monitor grande) e o
      botão com o foco some, o foco volta para o botão novo (até 2 s depois de o foco ter ido para ele).
      1.1.0 (3.65): abre e fecha com animação de altura (~220 ms, ease) e o chevron gira junto (a seta mostra a ação:
@@ -52,6 +54,10 @@
       if (ler()) {
         alvo.innerHTML = '<button type="button" class="calm-etq" data-calmenu="abrir" aria-expanded="false" aria-controls="navCal" title="' +
           (pt() ? 'Abrir o calendário' : 'Open the calendar') + '" aria-label="' + (pt() ? 'Abrir o calendário' : 'Open the calendar') + ' — ' + esc(rotuloMes()) + '">' + ICONE + '<span class="calm-mes">' + esc(rotuloMes()) + '</span>' + SETA_CIMA + '</button>';
+        /* 1.2.2 (3.151.1): o nome inteiro mal cabe (Inter: "Novembro de 2026" ocupa a largura toda); com outra fonte, ou num mês mais
+           comprido, cortaria com "…". Aí a etiqueta mostra o mês em 3 letras ("Nov/2026"); o nome inteiro fica no aria-label. */
+        var m = alvo.querySelector('.calm-mes');
+        if (m && m.clientWidth && m.scrollWidth > m.clientWidth) m.textContent = I18n.mesAno(Cal.mesAtual());
         return;
       }
       var topo = alvo.querySelector('.cal-topo'); if (!topo) return;
@@ -84,6 +90,6 @@
     if (novo) novo.focus({ preventScroll: true });   /* o botão foi redesenhado: o foco vai para o que ficou no lugar, sem pular a página */
   });
 
-  MoneyModulos.registrar({ id: 'calendario-menu', versao: '1.2.1' });
+  MoneyModulos.registrar({ id: 'calendario-menu', versao: '1.2.2' });
   window.CalendarioMenu = API;
 })();
