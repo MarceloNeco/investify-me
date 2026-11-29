@@ -28296,6 +28296,7 @@ function inboxItens(){
    Os módulos entram pelo ponto inbox.grupos: [{id, n, html}] (id = um dos grupos abaixo; html = os itens, com os botões).
    O contador do sino é a soma dos itens (os avisos só enquanto não forem vistos). inboxItens() continua (lista simples). */
 const INBOX_GRUPOS = [
+  ['declaracao', '📄', 'Declaração do IR', 'Tax return', 'Chegou do robô: confira o que entra no patrimônio.', 'Arrived from the robot: check what goes into your net worth.'],   /* 3.149: um cartão próprio, sempre à vista */
   ['saldo', '📉', 'Conta vai ficar negativa', 'Account will go negative', 'O saldo previsto da conta fica abaixo de zero: resgate antes do dia.', 'The forecast balance drops below zero: redeem before the day.'],
   ['confirmar', '✅', 'Confirmar classificação', 'Confirm categories', 'O que o banco mandou e o app não tem certeza da categoria: confirme ou corrija aqui mesmo.', 'What the bank sent and the app is unsure about: confirm or fix right here.'],
   ['atrasadas', '⚠️', 'Contas atrasadas', 'Overdue bills', 'Passaram do vencimento e ninguém marcou: se já pagou, marque; senão, pague.', 'Past due and unmarked: if paid, mark it; if not, pay it.'],
@@ -28327,7 +28328,7 @@ function inboxGrupos(){
       (x.status === 'confirmar' ? '<button class="btn sm primary" data-acao="or-confirmar-grupo" data-chave="' + esc(x.chave) + '">✓ ' + esc(pt ? 'Confirmar' : 'Confirm') + '</button>' : '') +
       '<button class="btn sm" data-acao="or-mudar" data-id="' + esc(x.itens[0].id) + '">' + esc(pt ? 'Corrigir' : 'Fix') + '</button></span></li>'));
   }
-  Gasto.todos().filter(g => g.revisar).slice(0, 40).forEach(g => add('confirmar', 1, '<li class="inb-item"><div><b>🚩 ' + esc(g.sub || '') + ' · ' + fmt(g.valor) + '</b><span class="t-sub">' +
+  Gasto.todos().filter(g => g.revisar).sort((a, b) => String(b.data || '').localeCompare(String(a.data || ''))).slice(0, 40).forEach(g => add('confirmar', 1, '<li class="inb-item"><div><b>🚩 ' + esc(g.sub || '') + ' · ' + fmt(g.valor) + '</b><span class="t-sub">' +
     esc((g.data ? I18n.data(g.data) + ' · ' : '') + String(g.desc || '').slice(0, 60)) + '</span></div><span class="inb-acoes">' +
     '<button class="btn sm primary" data-grev="' + esc(g.id) + '">✓ ' + esc(pt ? 'Conferido' : 'Checked') + '</button><button class="btn sm" data-acao="or-mudar" data-id="' + esc(g.id) + '">' + esc(pt ? 'Corrigir' : 'Fix') + '</button></span></li>'));
   /* contas atrasadas, com a mesma linha (e os mesmos botões) da agenda */
@@ -28373,7 +28374,14 @@ function renderInboxN(){
 
 /* 3.144 (desempenho): cada grupo do 📥 mostra os 50 primeiros itens e "Mostrar mais"; desenhar mais de mil de uma vez travava.
    inboxPartes separa os <li> de fora (os de dentro de um item ficam com ele); InboxMais guarda quantos cada grupo já mostra. */
-const INBOX_PASSO = 50, InboxMais = {}, InboxResto = {};
+const INBOX_PASSO = 50, InboxMais = {}, InboxResto = {}, InboxAbertos = new Set();   /* 3.149: os grupos que a pessoa abriu (o resto fica fechado) */
+document.addEventListener('toggle', ev => { const d = ev.target; if(!d || !d.matches || !d.matches('#genBody details.inb-grupo')) return; if(d.open) InboxAbertos.add(d.dataset.inbgrupo); else InboxAbertos.delete(d.dataset.inbgrupo); }, true);
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-inbir]'); if(!b) return;
+  const alvo = document.querySelector('#genBody [data-inbgrupo="' + b.dataset.inbir + '"]'); if(!alvo) return;
+  if(alvo.tagName === 'DETAILS'){ alvo.open = true; InboxAbertos.add(b.dataset.inbir); }
+  alvo.scrollIntoView({block: 'start', behavior: 'smooth'});
+});
 function inboxPartes(html){
   const out = [], rx = /<li[\s>]|<\/li>/gi; let fundo = 0, ini = 0, m;
   while((m = rx.exec(html))){
@@ -28410,7 +28418,14 @@ function abrirInbox(){
     h += '<p class="small muted">' + esc(pt ? 'Nada pendente. O que precisar de você (confirmar uma categoria, uma conta atrasada, um documento) aparece aqui.'
                                            : 'Nothing pending. Whatever needs you (confirm a category, an overdue bill, a document) shows up here.') + '</p>';
   }else{
-    h += gs.map(g => '<details class="inb-grupo" data-inbgrupo="' + g.id + '" open><summary><span>' + g.ico + ' <b>' + esc(g.titulo) + '</b></span>' +
+    /* 3.149 (dono: "o 📥 é uma lista gigante"): o índice dos grupos no topo (tocar leva ao grupo), os grupos FECHADOS (título e
+       contagem; abre ao tocar) e a declaração do IR como cartão próprio, sempre à vista */
+    const poucos = gs.reduce((t, g) => t + (g.id === 'declaracao' ? 0 : g.n), 0) <= 10;   /* com até 10 itens, tudo aberto; mais que isso, fechado */
+    h += '<nav class="inb-indice" aria-label="' + esc(I18n.tr('Grupos do 📥', 'Inbox groups', 'Grupos del 📥')) + '">' + gs.map(g =>
+      '<button type="button" class="chip inb-ir" data-inbir="' + g.id + '">' + g.ico + ' ' + esc(g.titulo) + ' <b>(' + g.n + ')</b></button>').join('') + '</nav>';
+    h += gs.map(g => g.id === 'declaracao'
+      ? '<div class="card inb-dec" data-inbgrupo="declaracao"><ul class="inb-lista">' + g.html + '</ul></div>'
+      : '<details class="inb-grupo" data-inbgrupo="' + g.id + '"' + (InboxAbertos.has(g.id) || poucos ? ' open' : '') + '><summary><span>' + g.ico + ' <b>' + esc(g.titulo) + '</b></span>' +
       '<span class="inb-n">' + g.n + '</span></summary><p class="tiny muted inb-explica">' + esc(g.explica) + '</p><ul class="inb-lista">' + inboxListaHtml(g) + '</ul></details>').join('');
   }
   h += '<div class="f-actions" style="margin-top:12px">' +
@@ -28431,10 +28446,8 @@ document.addEventListener('click', ev => {
     if(!gm || gm.classList.contains('hidden') || !corpo || corpo.dataset.inbox !== '1') return;
     const abertos = [...corpo.querySelectorAll('details.inb-grupo[open]')].map(d => d.dataset.inbgrupo);
     const vistos = [...corpo.querySelectorAll('details.inb-grupo')].map(d => d.dataset.inbgrupo);
-    abrirInbox();
-    corpo.dataset.vistos = vistos.join(',');
-    const antes = corpo.dataset.vistos ? corpo.dataset.vistos.split(',') : [];
-    corpo.querySelectorAll('details.inb-grupo').forEach(d => { if(antes.indexOf(d.dataset.inbgrupo) >= 0 && abertos.indexOf(d.dataset.inbgrupo) < 0) d.open = false; });
+    abertos.forEach(id => InboxAbertos.add(id)); vistos.forEach(id => { if(abertos.indexOf(id) < 0) InboxAbertos.delete(id); });
+    abrirInbox();   /* 3.149: os grupos abertos continuam abertos (InboxAbertos) */
     renderInboxN();
   }, 120);
 });
@@ -28455,7 +28468,7 @@ function ligarTopoPadrao(){
     document.addEventListener('keydown', ev => { if(ev.key === 'Escape') fecharPerfilMenu(); });
   }
   const bi = $('#btnInbox');
-  if(bi && !bi.dataset.ligado){ bi.dataset.ligado = '1'; bi.addEventListener('click', () => { fecharPerfilMenu(); Object.keys(InboxMais).forEach(k => delete InboxMais[k]); abrirInbox(); });   /* 3.144: abre de novo com 50 por grupo */ }
+  if(bi && !bi.dataset.ligado){ bi.dataset.ligado = '1'; bi.addEventListener('click', () => { fecharPerfilMenu(); Object.keys(InboxMais).forEach(k => delete InboxMais[k]); InboxAbertos.clear(); abrirInbox(); });   /* 3.144: abre de novo com 50 por grupo */ }
   document.addEventListener('mt:entrou', () => { renderPerfilTopo(); renderPerfilMenu(); });
   document.addEventListener('mt:saiu', () => { renderPerfilTopo(); renderPerfilMenu(); });
   renderPerfilTopo();
@@ -30467,8 +30480,8 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/recebi-dinheiro.js?v=1.0.0"></script>
 <script src="modulos/canhotos.js?v=1.4.1"></script>
 <script src="modulos/rachai.js?v=1.1.1"></script>
-<script src="modulos/comprovantes.js?v=1.8.0"></script>
-<script src="modulos/irpf-dec.js?v=1.0.2"></script>
+<script src="modulos/comprovantes.js?v=1.9.0"></script>
+<script src="modulos/irpf-dec.js?v=1.0.3"></script>
 <script src="modulos/repetidos.js?v=1.0.0"></script>
 <script src="modulos/importacoes.js?v=1.0.0"></script>
 <script src="modulos/compra-itens.js?v=1.0.0"></script>

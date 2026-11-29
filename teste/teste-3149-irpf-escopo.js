@@ -33,7 +33,7 @@ async function entrar(page, uid) {
 }
 const subir = (pg) => pg.evaluate(async () => { const S = MoneyNuvem._teste.Sinc; Store.salvar(); await S.registrar(); await S.enviar(); return S.fila.size; });
 const vivos = () => db.money_docs.filter((r) => /irpf-2026/.test(r.id) && !r.apagado_em && r.dados_cifrado).map((r) => r.id + ':' + r.escopo).sort().join(',');
-const estado = (pg) => pg.evaluate(() => { const x = Comprovantes.lista().find((c) => c.id === 'evid-irpf-2026'); return { tem: !!x, escopo: x && x.escopo, inbox: inboxGrupos().some((g) => g.id === 'comprovantes' && /Chegou a sua declaração do IR 2026/.test(g.html)) }; });
+const estado = (pg) => pg.evaluate(() => { const x = Comprovantes.lista().find((c) => c.id === 'evid-irpf-2026'); return { tem: !!x, escopo: x && x.escopo, inbox: inboxGrupos().some((g) => g.id === 'declaracao' && /Chegou a sua declaração do IR 2026/.test(g.html)) }; });
 const item = { v: 1, tipo: 'comprovante', id: 'evid-irpf-2026', subtipo: 'declaracao_ir', loja: 'Receita Federal', descricao: 'Declaração do IR 2026', ir: 'Declaração IRPF', declaracao: ESPERADO };
 
 (async () => {
@@ -51,7 +51,7 @@ const item = { v: 1, tipo: 'comprovante', id: 'evid-irpf-2026', subtipo: 'declar
     const item0 = JSON.parse(JSON.stringify(item)); item0.id = 'evid-irpf-2025'; item0.declaracao.exercicio = '2025'; item0.descricao = 'Declaração do IR 2025';
     X.depositar('reservado', 'evid-irpf-2025', await X.pacoteRobo(pub0, item0));
     await A.evaluate(() => MoneyNuvem._teste.Caixa.esvaziar()); await A.waitForTimeout(500); await subir(A);
-    const a0 = await A.evaluate(() => { const x = Comprovantes.lista().find((c) => c.id === 'evid-irpf-2025'); return { tem: !!x, inbox: inboxGrupos().some((g) => g.id === 'comprovantes' && /Chegou a sua declaração do IR 2025/.test(g.html)) }; });
+    const a0 = await A.evaluate(() => { const x = Comprovantes.lista().find((c) => c.id === 'evid-irpf-2025'); return { tem: !!x, inbox: inboxGrupos().some((g) => g.id === 'declaracao' && /Chegou a sua declaração do IR 2025/.test(g.html)) }; });
     ok(a0.tem && a0.inbox, 'sem a visão da casa: a declaração chega e aparece no 📥 (' + JSON.stringify(a0) + ')');
     ok(db.money_docs.some((r) => r.id === 'evid-irpf-2025' && !r.apagado_em && r.dados_cifrado), 'e fica na nuvem como sempre (um cofre só; nada some)');
     await A.evaluate(() => { const x = Comprovantes.lista().find((c) => c.id === 'evid-irpf-2025'); x.estado = 'ok'; Store.estado.tax = Store.estado.tax || {}; Store.estado.tax.declaracoes = [{ id: 'd2025', origem: 'dec', exercicio: 2025, robo: 'evid-irpf-2025' }]; });

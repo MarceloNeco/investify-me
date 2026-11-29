@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.8.0 · 29/Nov/2026
+   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.9.0 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, "adiante tudo do e-mail"; sem IA)
      · A caixa do robô (nuvem.js, money_entrada) traz um tipo novo de item, tipo "comprovante", tirado dos e-mails lidos
@@ -107,6 +107,15 @@
     var f = x.ficha || {}, v = Number(x.valor);
     if (f.declaracao || f.consorcio || f.aluguel != null || f.investimento_exterior || x.subtipo === 'extrato_investimentos') return false;
     return v > 1000000 || (!quem(x) && !(v > 0));
+  }
+  /* 1.9.0 (3.149, dono): e-mail SEM INFORMAÇÃO (sem valor, sem loja, sem produto e sem nenhum dado útil na ficha) não aparece:
+     sai sozinho ("dispensado automático") e fica só como contagem discreta no fim da lista */
+  var TRIVIAL = ['v', 'observacao', 'descricao', 'assunto', 'origem_evidencia', 'arquivo', 'arquivos', 'remetente', 'loja', 'data', 'corpo', 'resumo', 'links',
+    'fotos_a_ler', 'tipo', 'subtipo', 'id', 'confianca', 'opcoes', 'moeda', 'valor'];
+  function semInfo(x) {
+    if (!x || (Number(x.valor) > 0) || quem(x) || x.produto || (x.itens && x.itens.length) || (x.fotos_a_ler && x.fotos_a_ler.length && !x.fotosLidas) || x.gastoId || x.vencimento) return false;
+    var f = x.ficha || {};
+    return !Object.keys(f).some(function (k) { var v = f[k]; return TRIVIAL.indexOf(k) < 0 && v != null && v !== '' && !(Array.isArray(v) && !v.length); });
   }
   function deDeclaracao(x) { return !!(x.ficha && x.ficha.declaracao); }
   function chegou(x) { return x.recebidoEm ? tr('chegou em ', 'arrived on ', 'llegó el ') + I18n.data(String(x.recebidoEm).slice(0, 10)) : ''; }
@@ -290,6 +299,7 @@
   function nfUsados() { if (passada && passada.nf) return passada.nf; var o = {}; lista().forEach(function (y) { if (y.nfGastoId) o[y.nfGastoId] = y; }); if (passada) passada.nf = o; return o; }
   function pagoUsados() { if (passada && passada.pg) return passada.pg; var o = {}; lista().forEach(function (y) { if (y.pagoId) o[y.pagoId] = y; }); if (passada) passada.pg = o; return o; }
   function processar(x) {
+    if (x.estado === 'novo' && semInfo(x)) { x.estado = 'dispensado'; x.semInfo = true; return; }   /* 1.9.0 (3.149) */
     if (x.estado === 'dispensado') return;
     if (x.avisoEnvio || x.subtipo === 'extrato_investimentos') { x.estado = 'ok'; return; }   /* 1.6.0 (3.137): o extrato da corretora é informação; as posições vêm à parte (modulos/invest-banco.js) */   /* 1.4.0 (3.135): "Enviado/Entregue" é a mesma compra: não concilia, não pede nada */
     if (x.ficha && x.ficha.aluguel != null && x.ficha.valor == null && x.valor != null) x.ficha.valor = x.valor;   /* 1.8.0 (3.149): os que já chegaram sem o líquido na ficha */
@@ -481,7 +491,8 @@
       (todos.length ? '<div id="cpLista">' + decH +
         bloco(tr('Precisa de você', 'Needs you', 'Te necesita'), acao, true) +
         bloco(tr('Não consegui ler', 'Could not read', 'No pude leer'), ruim, true) +
-        bloco(tr('Só informação', 'Just information', 'Solo información'), info, false) + '</div>'
+        bloco(tr('Só informação', 'Just information', 'Solo información'), info, false) +
+        (function () { var si = lista().filter(function (x) { return x.semInfo && x.estado === 'dispensado'; }).sort(porChegada); return si.length ? '<details class="cp-seminfo small muted"><summary>' + esc(si.length + tr(' e-mails sem informação (ver)', ' e-mails with no information (see)', ' correos sin información (ver)')) + '</summary><ul class="inb-lista">' + si.map(function (x) { return '<li class="small">' + esc([I18n.data(String(x.recebidoEm || x.data || '').slice(0, 10)), x.assunto || x.descricao || x.arquivo || x.id].filter(Boolean).join(' · ')) + '</li>'; }).join('') + '</ul></details>' : ''; })() + '</div>'
         : '<p class="small muted">' + esc(tr('Nenhum comprovante.', 'No receipts.', 'Ningún comprobante.')) + '</p>'));
     abrir('genModal');
   }
@@ -489,7 +500,7 @@
   function achar(el) { return lista().find(function (y) { return y.id === el.dataset.id; }); }
 
   MoneyModulos.registrar({
-    id: 'comprovantes', versao: '1.8.0', colecoes: [COL],
+    id: 'comprovantes', versao: '1.9.0', colecoes: [COL],
     pontos: {
       'lancamentos.topo': function () {
         var n = API.abertos().length; if (!n) return '';
@@ -503,7 +514,7 @@
       },
       'inbox.grupos': function () {
         API.ligarTudo();
-        var l = API.pendencias(); if (!l.length) return [];
+        var l = API.pendencias().slice().sort(function (a, b) { return String(b.recebidoEm || b.data || '').localeCompare(String(a.recebidoEm || a.data || '')); }); if (!l.length) return [];   /* 1.9.0: mais novos primeiro */
         return [{ id: 'comprovantes', n: l.length, html: l.map(function (x) { return linha(x, 'li'); }).join('') }];
       }
     },

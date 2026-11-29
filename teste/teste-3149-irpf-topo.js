@@ -1,5 +1,5 @@
 /* =====================================================================
-   teste/teste-3149-irpf-topo.js — 3.149: "Chegou a sua declaração do IR" fica no TOPO do grupo "Comprovantes a conferir".
+   teste/teste-3149-irpf-topo.js — 3.149: "Chegou a sua declaração do IR" é um cartão próprio no topo do 📥, os grupos vêm fechados e há um índice dos grupos.
    Causa do sumiço na 3.148: com mais de 50 comprovantes a conferir, a declaração era o último item do grupo e ficava escondida
    atrás do "Mostrar mais N". Dados fictícios (a declaração inventada do teste-3146-irpf.js).
    Uso (na pasta raiz): node teste/teste-3149-irpf-topo.js
@@ -27,11 +27,15 @@ const ESPERADO = {"ano": "2025", "bens": [{"cnpj_instituicao": "", "de_dependent
         Comprovantes.receber({ id: 'evid-irpf-2026', tipo: 'comprovante', subtipo: 'declaracao_ir', loja: 'Receita Federal', descricao: 'Declaração', declaracao: dc });
         abrirApp('budget'); abrirInbox();
         const g = [...document.querySelectorAll('#genBody .inb-grupo')].find((d) => /Comprovantes/.test(d.textContent));
-        const itens = g ? [...g.querySelectorAll('.inb-lista > li')] : [];
-        return { n: Comprovantes.pendencias().length, primeiro: itens[0] ? itens[0].textContent : '', visivel: !!(g && /Chegou a sua declaração do IR 2026/.test(g.textContent)), mais: !!(g && /Mostrar mais/.test(g.textContent)) };
+        const dec = document.querySelector('#genBody .inb-dec');
+        const filho = document.querySelector('#genBody').firstElementChild, ind = document.querySelector('#genBody .inb-indice');
+        return { n: Comprovantes.pendencias().length, primeiro: dec ? dec.textContent : '', visivel: !!(dec && dec.offsetParent && /Chegou a sua declaração do IR 2026/.test(dec.textContent)), mais: !!(g && /Mostrar mais/.test(g.textContent)),
+          fechado: !!(g && !g.open), indice: ind ? ind.textContent : '', antesDosGrupos: !!(dec && g && (dec.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING)) };
       }, ESPERADO);
       ok(r.n >= 70 && r.mais, vp.width + ' px: 70 comprovantes a conferir: o grupo tem "Mostrar mais"');
-      ok(r.visivel && /Chegou a sua declaração do IR 2026/.test(r.primeiro), vp.width + ' px: a declaração é o primeiro item do grupo, à vista sem "Mostrar mais"');
+      ok(r.visivel && r.antesDosGrupos, vp.width + ' px: a declaração é um cartão próprio, à vista, antes dos grupos');
+      ok(r.fechado, vp.width + ' px: os grupos vêm fechados (título e contagem)');
+      ok(/Declaração do IR \(1\)/.test(r.indice) && /Comprovantes a conferir \(\d+\)/.test(r.indice), vp.width + ' px: o índice no topo: ' + r.indice.slice(0, 90));
       ok(!erros.length, vp.width + ' px: sem erro de página' + (erros.length ? ': ' + erros.join(' | ') : ''));
       await ctx.close();
     }

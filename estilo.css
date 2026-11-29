@@ -2755,3 +2755,9 @@ html[data-theme="light"] .topbar{background:rgba(251,247,236,.92)}
 
 /* 3.149 (dono): no computador, as abas de Configurações numa linha só, colunas iguais (no celular continuam quebrando) */
 @media (min-width:1024px){ .cfg-abas{grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr)} }
+
+/* 3.149 (dono): o 📥 com o índice dos grupos no topo (tocar leva ao grupo), os grupos fechados e a declaração como cartão próprio */
+.inb-indice{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px}
+.inb-indice .chip{font-size:.8rem}
+.inb-dec{margin:0 0 10px; border-color:var(--accent)}
+.inb-dec .inb-lista{margin:0}

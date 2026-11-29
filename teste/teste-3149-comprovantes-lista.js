@@ -44,13 +44,14 @@ const ESPERADO = {"ano": "2025", "bens": [{"cnpj_instituicao": "", "de_dependent
       const body = document.getElementById('genBody');
       const grupo = (t) => { const d = [...body.querySelectorAll('details.cp-grupo')].find((x) => x.querySelector('summary').textContent.indexOf(t) === 0); return d ? [...d.querySelectorAll('.cp-item')].map((li) => ({ id: li.dataset.cp, t: li.textContent, bts: [...li.querySelectorAll('button')].map((b) => b.textContent.trim()) })) : []; };
       return { dec: !!body.querySelector('[data-acao="ird-ver"][data-id="evid-irpf-2026"]'), acao: grupo('Precisa de você'), ruim: grupo('Não consegui ler'), info: grupo('Só informação'),
-        pend: Comprovantes.pendencias().map((x) => x.id), descDec: Comprovantes.lista().find((x) => x.id === 'evid-irpf-2026').ficha.declaracao.bens[0].descricao, cotas: Consorcio.cotas().map((c) => c.grupo).sort().join(','), renda: (ST.recorrentes || []).some((x) => x.origem === 'aluguel'), qa: Comprovantes.lista().find((x) => x.id === 'qa-1').estado };
+        pend: Comprovantes.pendencias().map((x) => x.id), seminfo: (body.querySelector('.cp-seminfo li') ? body.querySelectorAll('.cp-seminfo li').length : 0), vaz: Comprovantes.lista().find((x) => x.id === 'vaz-1').estado, descDec: Comprovantes.lista().find((x) => x.id === 'evid-irpf-2026').ficha.declaracao.bens[0].descricao, cotas: Consorcio.cotas().map((c) => c.grupo).sort().join(','), renda: (ST.recorrentes || []).some((x) => x.origem === 'aluguel'), qa: Comprovantes.lista().find((x) => x.id === 'qa-1').estado };
     }, ESPERADO);
     const ids = (l) => l.map((x) => x.id).sort().join(',');
     ok(/FIM$/.test(r.descDec) && r.descDec.length > 400, 'a declaração guarda a discriminação longa de cada bem (' + r.descDec.length + ' letras)');
     ok(r.dec, 'a declaração aparece em cima, com "Ver e confirmar" (não como "Outro · Receita Federal")');
     ok(ids(r.acao) === 'eml-1,out-1', '"Precisa de você": só os que pedem ação (' + ids(r.acao) + ')');
-    ok(ids(r.ruim) === 'abs-1,vaz-1', '"Não consegui ler": o valor absurdo e o vazio (' + ids(r.ruim) + ')');
+    ok(ids(r.ruim) === 'abs-1', '"Não consegui ler": o valor absurdo (' + ids(r.ruim) + ')');
+    ok(r.seminfo === 1 && r.vaz === 'dispensado', 'o e-mail sem informação (sem valor, sem loja, nada útil) sai sozinho e fica só na contagem discreta "1 e-mails sem informação (ver)"');
     ok(r.ruim.every((x) => !x.bts.some((t) => /Já paguei/.test(t))) && !r.pend.includes('abs-1') && !r.pend.includes('vaz-1'), 'sem "Já paguei" e fora do 📥');
     ok(r.ruim.every((x) => !/@|gmail/.test(x.t)) && !(r.acao.find((x) => x.id === 'eml-1') || { t: '@' }).t.includes('@'), 'e-mail de pessoa nunca aparece como loja');
     const qa = r.info.find((x) => x.id === 'qa-1') || { t: '', bts: [] };

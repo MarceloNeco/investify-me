@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/irpf-dec.js — o arquivo .DEC da declaração do IR, lido no app (3.146)        1.0.2 · 29/Nov/2026
+   modulos/irpf-dec.js — o arquivo .DEC da declaração do IR, lido no app (3.146)        1.0.3 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono e do chat principal, 28/Nov/2026)
      · Porta para JS do leitor do robô (financas-robo, leitores/irpf.py): AS MESMAS posições e A MESMA saída
@@ -203,13 +203,13 @@
 
   var API = { eh: eh, ler: ler, paraApp: paraApp, resumo: resumo, doRobo: doRobo, abertosDoRobo: abertosDoRobo, ver: ver };
   MoneyModulos.registrar({
-    id: 'irpf-dec', versao: '1.0.2',
+    id: 'irpf-dec', versao: '1.0.3',
     pontos: {
       /* no grupo "Comprovantes a conferir" do 📥 (o comprovantes.js deixa este de fora da lista dele) */
       'inbox.grupos': function () {
         var l = abertosDoRobo(); if (!l.length) return [];
         /* 1.0.2 (3.149): no TOPO do grupo; com mais de 50 comprovantes ela ficava escondida atrás do "Mostrar mais" */
-        return [{ id: 'comprovantes', n: l.length, primeiro: true, html: l.map(function (x) {
+        return [{ id: 'declaracao', n: l.length, html: l.map(function (x) {   /* 3.149: grupo próprio (o 📥 mostra como cartão no topo) */
           var dc = x.ficha.declaracao, n = (dc.bens || []).filter(function (b) { return !b.encerrado; }).length;
           return '<li class="inb-item ird-item"><div><b>📄 ' + esc(tr('Chegou a sua declaração do IR ', 'Your tax return arrived: ', 'Llegó tu declaración de la renta ') + dc.exercicio + ': ' + n +
             tr(' bens, ', ' assets, ', ' bienes, ') + fmt(dc.total_bens || 0)) + '</b><span class="t-sub">' +

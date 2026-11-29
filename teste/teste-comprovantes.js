@@ -58,7 +58,7 @@ const C = (id, subtipo, extra) => Object.assign({ id: 'evid-' + id, tipo: 'compr
     await p.evaluate(() => { ST.cartao_pendentes = []; Gasto.add({ id: 'rb_g8', idRobo: 'g8', data: '2026-11-17', valor: 59.9, desc: 'HOTMART*PRODUTO FICTICIO', descRobo: 'HOTMART*PRODUTO FICTICIO', fluxo: 'saida', grupo: 'OUTROS', sub: 'Sem categoria', origem: 'robo', cartaoId: 'c1' }); MoneyModulos.emitir ? MoneyModulos.emitir('gasto.novo', {}) : Comprovantes.ligarTudo(); });
     await p.evaluate(() => Comprovantes.ligarTudo());
     ok((await cp('hot')).gastoId === 'rb_g8', 'o lançamento definitivo chegou: a compra liga a ele');
-    await p.evaluate(() => { abrirInbox(); });
+    await p.evaluate(() => { abrirInbox(); document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }); });
     await p.click('#genBody [data-cp="evid-kvn"] [data-acao="cp-cat"]'); await p.waitForTimeout(300);
     ok((await g('rb_g1')).grupo === 'PESSOAL' && (await cp('kvn')).estado === 'ok' && !/Curso Ficticio de Exemplo/.test(await inbox()), '"Usar Pessoal · Cursos" no 📥: aplica no lançamento e sai do 📥');
     await p.evaluate(() => fechar('genModal'));
@@ -69,7 +69,7 @@ const C = (id, subtipo, extra) => Object.assign({ id: 'evid-' + id, tipo: 'compr
     await rec(C('inc', 'compra', { data: '2026-11-18', valor: 512.87, confianca: 'baixa', loja: 'Supermercado Ficticio', final: '1234' }));
     x = await cp('inc');
     ok(!x.gastoId && x.perto.join() === 'rb_g11' && /No banco tem R\$\s?512,78 nesse dia: é este\?/.test(await inbox()) && /Valor incerto: confira olhando o comprovante/.test(await inbox()), 'valor com confiança baixa (512,87): não casa sozinho; "No banco tem R$ 512,78 nesse dia: é este?"');
-    await p.evaluate(() => abrirInbox());
+    await p.evaluate(() => { abrirInbox(); document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }); });
     await p.click('#genBody [data-cp="evid-inc"] [data-acao="cp-esse"]'); await p.waitForTimeout(300);
     x = await cp('inc');
     ok(x.gastoId === 'rb_g11' && x.valor === 512.78 && (await g('rb_g11')).ficha.cid === 'evid-inc', '"É este": liga e vale o valor do banco (512,78)');
@@ -113,7 +113,7 @@ const C = (id, subtipo, extra) => Object.assign({ id: 'evid-' + id, tipo: 'compr
     await rec(C('foto', 'compra', { data: '2026-11-15', valor: 77.7, loja: 'Loja Ficticia', fotos_a_ler: ['foto-canhoto-1.jpg'] }));
     let ib = await inbox();
     ok(/Outro ·/.test(ib) && /data-acao="cp-tipo"/.test(ib) && /Foto a ler: abrir (&quot;|")Foto de nota ou recibo(&quot;|")/.test(ib) && /data-acao="cn-abrir"/.test(ib), '"outro" pede para dizer o que é; a foto a ler abre o 🧾 Conferir canhotos');
-    await p.evaluate(() => abrirInbox());
+    await p.evaluate(() => { abrirInbox(); document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }); });
     await p.click('#genBody [data-cp="evid-out"] [data-acao="cp-tipo"][data-v="boleto"]'); await p.waitForTimeout(300);
     ok((await cp('out')).subtipo === 'boleto', 'a pessoa diz que é boleto e ele passa a ser tratado como boleto');
     await p.click('#genBody [data-cp="evid-foto"] [data-acao="cp-foto-ok"]'); await p.waitForTimeout(300);

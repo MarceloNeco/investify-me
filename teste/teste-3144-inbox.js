@@ -39,7 +39,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos, recor
       const bt = d.querySelector('[data-inbmais]'); return { itens: d.querySelectorAll(':scope > ul > li.inb-item').length, n: d.querySelector('.inb-n').textContent, bt: bt ? bt.textContent : '' }; });
 
     console.log('1) 130 itens: 50 de cada vez');
-    await p.click('#btnInbox');
+    await p.click('#btnInbox'); await p.evaluate(() => document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }));
     let e = await estado();
     ok(e && e.itens === 50 && e.n === '130' && /Mostrar mais 50 \(faltam 80\)/.test(e.bt), 'abre com 50 e "Mostrar mais 50 (faltam 80)"; o grupo diz 130: ' + JSON.stringify(e));
     ok(await p.evaluate(() => document.getElementById('inboxN').textContent === '99+'), 'o número do topo continua 99+');
