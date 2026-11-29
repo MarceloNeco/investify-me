@@ -2893,6 +2893,10 @@ html[data-tom="perola"] .perfil-tema-seg button.active{background:var(--ouro); c
 /* 3.151.1 (dono): a conferência da declaração com as seções fechadas e o índice no topo */
 .dec-indice{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px}
 .dec-indice .chip{font-size:.8rem}
+/* 3.151.1: o chip do índice — a caixinha e o nome na mesma pílula, o nome sem cara de botão do navegador */
+.dec-indice .dec-ir{display:inline-flex; align-items:center; gap:6px; padding:2px 10px 2px 8px}
+.dec-indice .dec-ir-ck{width:18px; height:18px; margin:0; flex:0 0 auto}
+.dec-indice .dec-ir-nome{background:none; border:0; color:inherit; font:inherit; padding:4px 0; cursor:pointer; white-space:nowrap}
 .dec-esc details.dec-sec > summary{list-style:none; cursor:pointer}
 .dec-esc details.dec-sec > summary::-webkit-details-marker{display:none}
 .dec-esc details.dec-sec > summary::before{content:'▸'; margin-right:6px; color:var(--txt3)}
@@ -2903,3 +2907,10 @@ html[data-tom="perola"] .perfil-tema-seg button.active{background:var(--ouro); c
 /* 3.151.1: os subtítulos dentro de um grupo do 📥 ("Pedidos em aberto", "Parece estorno?") e o pedido em foco na tela A receber */
 #genBody .inb-sub{list-style:none; margin:8px 0 2px; text-transform:none}
 .ar-foco{outline:2px solid var(--accent); outline-offset:2px; border-radius:8px}
+
+/* 3.151.1 (dono: "o celular é tão importante quanto o computador"): área de toque de 44 px nos controles novos */
+@media (max-width: 700px){
+  .bf-item, .bf-arv-seta, .bf-ordem, .bf-todos .linkinho, .jf-pergunta .btn, select.sp-sai, select.sp-fixa, #inbOrdem, .dec-indice .dec-ir, .ar-inbox .btn, .re-linha .btn{min-height:44px}
+  .bf-todos .linkinho{display:inline-flex; align-items:center; padding:0 6px}
+  select.sp-sai{max-width:100%}
+}

@@ -131,7 +131,7 @@ function dec(exe, retif, comPalavra) {
     await p.evaluate(() => fechar('assetModal'));
     await p.evaluate(() => { document.querySelector('#btnInbox') && abrirInbox(); document.querySelector('#genBody .inb-dec [data-acao="ird-ver"]').click(); }); await p.waitForSelector('#assetModalBody .dec-esc');
     const lv = await p.evaluate(() => { const d = document.querySelector('#assetModalBody details.dec-levar'); return d ? { aberto: d.open, marcados: [...d.querySelectorAll('[data-txprop]')].filter((c) => c.checked).length, n: d.querySelectorAll('[data-txprop]').length, txt: d.textContent } : null; });
-    ok(lv && !lv.aberto && lv.marcados === 0 && /O app não tem os seus lançamentos de 2025/.test(lv.txt) && /Cada linha vira UM lançamento em 31\/12\/2025/.test(lv.txt), '"Levar para o BudgetONE de 2025": fechado, nada marcado, com as frases: ' + JSON.stringify(lv && { aberto: lv.aberto, m: lv.marcados, n: lv.n }));
+    ok(lv && !lv.aberto && lv.marcados === 0 && /O app não tem os seus lançamentos de 2025/.test(lv.txt) && /Cada linha vira UM lançamento em 31\/Dez\/2025/.test(lv.txt), '"Levar para o BudgetONE de 2025": fechado, nada marcado, com as frases: ' + JSON.stringify(lv && { aberto: lv.aberto, m: lv.marcados, n: lv.n }));
     await p.click('[data-detudo="0"]'); for (const k of ['01', '02', 'CONS']) await p.click('.dec-ir-ck[data-decsec="' + k + '"]');
     const antes = await p.evaluate(() => ({ il: (ST.patrimonio_iliquido || []).length, pos: (ST.posicoes || []).length, g: Gasto.todos().length }));
     await p.click('[data-acao="tx-dec-salvar"]'); await p.waitForTimeout(500);

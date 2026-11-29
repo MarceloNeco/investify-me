@@ -127,7 +127,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
 
     console.log('2) seções pelo código da Receita (CA-2)');
     ok(t.secoes.join() === '01,02,CONS,03,06', 'a ordem: 01, 02, Consórcios, 03, 06 (' + t.secoes.join() + ')');
-    ok(t.cabs.every((c) => /em 31\/12\/2025/.test(c) && /marcar tudo/.test(c) && /desmarcar tudo/.test(c)) && /^🏠 01 · Imóveis 1 item · R\$\s?210\.000,00 em 31\/12\/2025/.test(t.cabs[0]), 'cada seção com código, nome, quantidade, total "em 31/12/2025" e marcar/desmarcar tudo: ' + JSON.stringify(t.cabs));
+    ok(t.cabs.every((c) => /em 31\/Dez\/2025/.test(c) && /marcar tudo/.test(c) && /desmarcar tudo/.test(c)) && /^🏠 01 · Imóveis 1 item · R\$\s?210\.000,00 em 31\/Dez\/2025/.test(t.cabs[0]), 'cada seção com código, nome, quantidade, total "em 31/Dez/2025" (3.151.1: o mês em letras)" e marcar/desmarcar tudo: ' + JSON.stringify(t.cabs));
     await p.click('#assetModalBody [data-desec="06"][data-v="0"]');
     ok(await p.evaluate(() => [...document.querySelectorAll('.dec-sec[data-sec="06"] .de-pos')].every((c) => !c.checked)), '"desmarcar tudo" desmarca a seção');
     await p.click('#assetModalBody [data-desec="06"][data-v="1"]');
@@ -135,7 +135,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     console.log('3) o carro pelo RENAVAM (CA-3) · 4) o imóvel com valor mais novo (CA-4)');
     const carro = item(t, /CARRO EXEMPLO/), apto = item(t, /APARTAMENTO EXEMPLO/);
     ok(carro.selo === 'atualiza' && carro.ok === true, 'o carro que já existe (mesmo RENAVAM) vem "atualiza", marcado');
-    ok(apto.selo === 'pula' && apto.ok === false && /o app tem um valor mais novo \(15\/01\/2026\)/.test(apto.t), 'o imóvel com valor de 15/01/2026: "pula", desmarcado, "o app tem um valor mais novo (15/01/2026)"');
+    ok(apto.selo === 'pula' && apto.ok === false && /o app tem um valor mais novo \(15\/Jan\/2026\)/.test(apto.t), 'o imóvel com valor de 15/01/2026: "pula", desmarcado, "o app tem um valor mais novo (15/01/2026)"');
 
     console.log('5) e 6) dívidas (CA-5, CA-6) · 8) fontes (CA-8)');
     const dvs = t.itens.filter((x) => /Financiamento|Financiación|Consórcio 1234\/56/.test(x.t) && /Seguro/.test(x.t));
@@ -208,10 +208,10 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     console.log('10) idiomas e celular (CA-10)');
     await p.evaluate(() => { fechar('assetModal'); I18n.atual = 'en'; abrirDeclaracao(Object.assign({}, txDec), true); });
     t = await tela(p);
-    ok(/on 12\/31\/2025/.test(t.cabs[0]) && /tick all/.test(t.cabs[0]) && t.itens.some((x) => /updates|skips|new/.test(x.selo)), 'EN: "on 12/31/2025", "tick all" e os selos em inglês');
+    ok(/on Dec 31, 2025/.test(t.cabs[0]) && /tick all/.test(t.cabs[0]) && t.itens.some((x) => /updates|skips|new/.test(x.selo)), 'EN: "on Dec 31, 2025", "tick all" e os selos em inglês');
     await p.evaluate(() => { fechar('assetModal'); I18n.atual = 'es'; abrirDeclaracao(Object.assign({}, txDec), true); });
     t = await tela(p);
-    ok(/a 31\/12\/2025/.test(t.cabs[0]) && /marcar todo/.test(t.cabs[0]) && /Seguro que la cancela/.test(t.itens.map((x) => x.t).join(' ')), 'ES: "a 31/12/2025", "marcar todo" e o seguro em espanhol');
+    ok(/a 31\/Dic\/2025/.test(t.cabs[0]) && /marcar todo/.test(t.cabs[0]) && /Seguro que la cancela/.test(t.itens.map((x) => x.t).join(' ')), 'ES: "a 31/Dic/2025", "marcar todo" e o seguro em espanhol');
     ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros.join(' | ') : ''));
 
     const m = await abrirPagina(390);

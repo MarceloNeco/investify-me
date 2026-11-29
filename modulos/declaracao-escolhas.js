@@ -87,7 +87,7 @@
   function anoDe(d) { return d.anoCalendario || ((d.exercicio || new Date().getFullYear()) - 1); }
   function fimAno(d) { return anoDe(d) + '-12-31'; }
   /* RN-14: "em 31/12/AAAA" escrito sempre (EN no formato de lá) */
-  function data3112(d) { return I18n && I18n.atual === 'en' ? '12/31/' + anoDe(d) : '31/12/' + anoDe(d); }
+  function data3112(d) { return I18n.data(anoDe(d) + '-12-31'); }   /* 3.151.1: o mês em letras */
   function em3112(d) { return tr('em ', 'on ', 'a ') + data3112(d); }
   function dataBr(iso) { var s = String(iso || ''); return /^\d{4}-\d{2}-\d{2}/.test(s) ? I18n.data(s.slice(0, 10)) : s; }   /* 3.151.1: o mês em letras */
   /* RN-25: R$ com ponto de milhar, também ao digitar (o campo formata ao sair) */

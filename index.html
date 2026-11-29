@@ -22859,7 +22859,7 @@ function abrirDeclaracao(d, nova){
     const g = {};
     bensD.forEach(b => { const k = Tax.GRUPOS_BENS[b.grupo] ? b.grupo : '99'; g[k] = g[k] || {n: 0, antes: 0, depois: 0}; g[k].n++; g[k].antes += b.antes || 0; g[k].depois += b.depois || 0; });
     h += '<h4 class="bl-sub">' + T('Bens e direitos (' + bensD.length + ' itens)', 'Assets (' + bensD.length + ' items)', 'Bienes y derechos (' + bensD.length + ' elementos)') + '</h4>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th class="num">31/12/' + (A ? A - 1 : '') + '</th><th class="num">31/12/' + A + '</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th class="num">' + I18n.data(((A ? A - 1 : '')) + '-12-31') + '</th><th class="num">' + I18n.data((A) + '-12-31') + '</th></tr></thead><tbody>' +
       Object.keys(g).sort().map(k => '<tr><td>' + Tax.GRUPOS_BENS[k].ico + ' ' + esc(Tax.GRUPOS_BENS[k][pt ? 'pt' : (es ? 'es' : 'en')]) + ' <span class="t-sub">' + g[k].n + '</span></td>' +
         '<td class="num">' + fmt(g[k].antes) + '</td><td class="num">' + fmt(g[k].depois) + '</td></tr>').join('') +
       '</tbody></table></div>' +
@@ -22891,9 +22891,9 @@ function abrirDeclaracao(d, nova){
       (semDadosAno ? '<p class="small">' + T('O app não tem os seus lançamentos de ' + cmp.ano + '. Marque só se quiser ver os totais de ' + cmp.ano + ' no BudgetONE.',
         'The app does not have your ' + cmp.ano + ' entries. Tick only if you want to see the ' + cmp.ano + ' totals in BudgetONE.',
         'La app no tiene tus movimientos de ' + cmp.ano + '. Marca solo si quieres ver los totales de ' + cmp.ano + ' en el BudgetONE.') + '</p>' : '') +
-      '<p class="tiny muted" style="margin:0 0 6px">' + T('Cada linha vira UM lançamento em 31/12/' + cmp.ano + ' com o total do ano. Os que o BudgetONE já tem parecidos estão indicados, para não contar duas vezes.',
-        'Each line becomes ONE entry on 12/31/' + cmp.ano + ' with the year total. Those BudgetONE already has something similar to are flagged, so nothing counts twice.',
-        'Cada línea se convierte en UN movimiento el 31/12/' + cmp.ano + ' con el total del año. Los que el BudgetONE ya tiene parecidos están señalados, para no contar dos veces.') + '</p>' +
+      '<p class="tiny muted" style="margin:0 0 6px">' + T('Cada linha vira UM lançamento em ' + I18n.data((cmp.ano) + '-12-31') + ' com o total do ano. Os que o BudgetONE já tem parecidos estão indicados, para não contar duas vezes.',
+        'Each line becomes ONE entry on ' + I18n.data(cmp.ano + '-12-31') + ' with the year total. Those BudgetONE already has something similar to are flagged, so nothing counts twice.',
+        'Cada línea se convierte en UN movimiento el ' + I18n.data((cmp.ano) + '-12-31') + ' con el total del año. Los que el BudgetONE ya tiene parecidos están señalados, para no contar dos veces.') + '</p>' +
       cmp.propostas.map((p, i) => '<label class="linha-check small"><input type="checkbox" data-txprop="' + i + '"' + (p.marcado ? ' checked' : '') + '> ' +
         esc(p.g.desc) + ' · <b>' + fmt(p.g.valor) + '</b>' + (p.jaTem ? ' <span class="muted">(' + T('o BudgetONE já tem ', 'BudgetONE has ', 'el BudgetONE ya tiene ') + p.jaTem +
         T(' parecido' + (p.jaTem > 1 ? 's' : ''), ' similar', ' parecido' + (p.jaTem > 1 ? 's' : '')) + ')</span>' : '') + '</label>').join('') + '</details>';
@@ -23254,7 +23254,7 @@ function blocoPatrimonioIR(){
   const grupos = Object.keys(Tax.GRUPOS_BENS).filter(k => ult.some(a => a.grupos[k]));
   const temDiv = ult.some(a => a.dividas);
   let h = '<div class="card"><div class="card-head"><h3>' + (pt ? 'Patrimônio declarado no IR' : 'Net worth in tax returns') + '</h3>' + info('patrimonio-ir') + '</div>' +
-    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th></th>' + ult.map(a => '<th class="num">31/12/' + a.ano + '</th>').join('') + '</tr></thead><tbody>' +
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th></th>' + ult.map(a => '<th class="num">' + I18n.data((a.ano) + '-12-31') + '</th>').join('') + '</tr></thead><tbody>' +
     grupos.map(k => '<tr><td>' + Tax.GRUPOS_BENS[k].ico + ' ' + esc(Tax.GRUPOS_BENS[k][pt ? 'pt' : 'en']) + '</td>' +
       ult.map(a => '<td class="num">' + (a.grupos[k] ? fmt(a.grupos[k]) : '—') + '</td>').join('') + '</tr>').join('') +
     '<tr><td><b>' + (pt ? 'Bens e direitos' : 'Assets') + '</b></td>' + ult.map(a => '<td class="num"><b>' + fmt(a.total) + '</b></td>').join('') + '</tr>' +
@@ -24412,8 +24412,8 @@ function viewTDocs(){
 
   /* ---- bens, dívidas, consórcios ---- */
   if(r.saldos.length || r.ativos.length || r.dividas.length || r.consorcios.length){
-    h += '<div class="card"><div class="card-head"><h3>🏦 ' + (pt ? 'Bens, contas e dívidas em 31/12' : 'Assets and debts at 31/12') + '</h3></div><div class="tbl-wrap"><table class="tbl doc-conf"><thead><tr><th></th><th class="num">31/12/' + (A - 1) +
-      '</th><th class="num">31/12/' + A + '</th></tr></thead><tbody>' +
+    h += '<div class="card"><div class="card-head"><h3>🏦 ' + (pt ? 'Bens, contas e dívidas em 31/Dez' : 'Assets and debts at Dec 31') + '</h3></div><div class="tbl-wrap"><table class="tbl doc-conf"><thead><tr><th></th><th class="num">' + I18n.data(((A - 1)) + '-12-31') +
+      '</th><th class="num">' + I18n.data((A) + '-12-31') + '</th></tr></thead><tbody>' +
       r.saldos.map(x => '<tr><td><span class="t-main">' + esc(x.fonte) + '</span><div class="t-sub">' + esc(x.rotulo + (x.pessoa ? ' · ' + DocIR.apelido(x.pessoa) : '')) + '</div></td>' +
         '<td class="num">' + (x.antes != null ? (x.moeda === 'USD' ? 'US$ ' + pnum(x.antes, 2) : fmt(x.antes)) : '—') + '</td><td class="num">' + (x.depois != null ? (x.moeda === 'USD' ? 'US$ ' + pnum(x.depois, 2) : fmt(x.depois)) : '—') + '</td></tr>').join('') +
       (r.ativos.length ? '<tr><td><span class="t-main">' + esc(r.ativos[0].fonte) + '</span><div class="t-sub">' + r.ativos.length + (pt ? ' ações e ETFs (custo em reais)' : ' stocks (cost in BRL)') + '</div></td><td class="num">—</td><td class="num">' + fmt(r.ativos.reduce((s, a) => s + (a.valor || 0), 0)) + '</td></tr>' : '') +
@@ -24545,7 +24545,7 @@ function editarDocIR(id){
       : 'The return has ' + fmt(dp.valor) + ' for this provider.') + '</p>';
     if(k.k === 'despesa') h += txt(k, i, 'prestador', pt ? 'Profissional ou clínica' : 'Provider') + txt(k, i, 'paciente', pt ? 'Paciente' : 'Patient') +
       txt(k, i, 'data', pt ? 'Data' : 'Date', 'date') + num(k, i, 'valor', pt ? 'Valor pago' : 'Amount') + num(k, i, 'reembolso', pt ? 'Reembolso do plano' : 'Plan refund');
-    else if(k.k === 'saldo') h += txt(k, i, 'rotulo', pt ? 'Conta / aplicação' : 'Account') + num(k, i, 'antes', '31/12/' + ((d.ano || 0) - 1)) + num(k, i, 'depois', '31/12/' + (d.ano || ''));
+    else if(k.k === 'saldo') h += txt(k, i, 'rotulo', pt ? 'Conta / aplicação' : 'Account') + num(k, i, 'antes', I18n.data(((d.ano || 0) - 1) + '-12-31')) + num(k, i, 'depois', I18n.data((d.ano || '') + '-12-31'));
     else if(k.k === 'trib') h += num(k, i, 'valor', pt ? 'Rendimentos' : 'Income') + num(k, i, 'inss', 'INSS') + num(k, i, 'irrf', pt ? 'IR retido' : 'Tax withheld');
     else if(k.k === 'holerite') h += num(k, i, 'bruto', pt ? 'Bruto' : 'Gross') + num(k, i, 'irrf', 'IRRF') + num(k, i, 'liquido', pt ? 'Líquido' : 'Net') + txt(k, i, 'data', pt ? 'Mês (data)' : 'Month', 'date');
     else if(k.k === 'divida') h += num(k, i, 'depois', pt ? 'Saldo devedor 31/12' : 'Balance 31/12') + num(k, i, 'pagoAno', pt ? 'Pago no ano' : 'Paid');
