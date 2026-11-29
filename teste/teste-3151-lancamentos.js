@@ -38,16 +38,16 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
   try {
     const p = await pagina(1366);
     console.log('1) o cabeçalho e a linha compacta');
-    const c = await p.evaluate(() => ({ th: [...document.querySelectorAll('#view-b-lanc thead th')].map((x) => x.childNodes[0].textContent.trim()),
+    const c = await p.evaluate(() => ({ th: [...document.querySelectorAll('#view-b-lanc thead th')].map((x) => x.getAttribute('aria-label') || x.textContent.trim()),   /* 3.151.1: o nome da coluna está no aria-label (o botão já diz o nome) */
       menus: [...document.querySelectorAll('#view-b-lanc [data-bmenu]')].map((x) => x.dataset.bmenu).join(), mais: !!document.querySelector('#view-b-lanc .bf-mais'),
       busca: !!document.querySelector('#view-b-lanc .bf-compacto #bBusca'), conta: [...document.querySelectorAll('#view-b-lanc td.lanc-conta')].map((x) => x.textContent).join('|') }));
     ok(c.th.join() === 'Data,Categoria,Descrição,Conta,Valor', 'colunas Data · Categoria · Descrição · Conta · Valor: ' + c.th.join());
-    ok(c.menus === 'quem,formas,marca,datas,grupos,subs' && c.busca && !c.mais, 'busca geral e Quem pagou · Como pagou · Marcados na linha compacta; de/até, grupo e categoria no cabeçalho; sem "mais filtros": ' + c.menus);
+    ok(c.menus === 'quem,formas,marca,datas,cat' && c.busca && !c.mais, 'busca geral e Quem pagou · Como pagou · Marcados na linha compacta; De / Até e Categoria (em árvore, 3.151.1) no cabeçalho; sem "mais filtros": ' + c.menus);
     ok(/Banco Exemplo ···1111/.test(c.conta) && /Cartão Exemplo/.test(c.conta), 'a coluna Conta mostra o banco/cartão');
     console.log('2) ordenar');
     ok(await ids(p) === 'l3,l2,l1,l4', 'padrão: mais novo primeiro');
-    await p.click('[data-bord="valor-desc"]'); ok(await ids(p) === 'l4,l2,l1,l3', 'Valor ↓: maior primeiro');
-    await p.click('[data-bord="data-asc"]'); ok(await ids(p) === 'l4,l1,l2,l3', 'Data ↑: mais antigo primeiro');
+    await p.click('th[aria-label="Valor"] .bf-ordem'); ok(await ids(p) === 'l4,l2,l1,l3', 'Valor ↓: maior primeiro (3.151.1: um botão só por coluna)');
+    await p.click('th[aria-label="Data"] .bf-ordem'); await p.click('th[aria-label="Data"] .bf-ordem'); ok(await ids(p) === 'l4,l1,l2,l3', 'Data: um clique volta ao mais novo, outro inverte (mais antigo primeiro)');
     console.log('3) a busca geral');
     const busca = async (t) => { await p.fill('#bBusca', t); await p.waitForTimeout(150); return ids(p); };
     ok((await busca('150')).split(',').sort().join() === 'l1,l2', '"150" acha R$ 150,00 e R$ 150,50');
@@ -56,12 +56,11 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     ok(await busca('···2222') === 'l2', 'acha pela conta');
     await busca('');
     console.log('4) os menus');
-    await p.click('[data-bmenu="formas"] summary'); await p.click('[data-bmenu="formas"] [data-bforma="pix"]');
+    await p.click('[data-bmenu="formas"] summary'); await p.click('[data-bmenu="formas"] [data-bfck="formas"][value="pix"]');
     ok(await ids(p) === 'l1' && await p.evaluate(() => document.querySelector('[data-bmenu="formas"]').open), 'Como pagou → Pix: um lançamento, e o menu continua aberto para marcar mais');
-    await p.click('[data-bmenu="formas"] [data-bforma="pix"]');
-    await p.click('[data-bmenu="grupos"] summary'); await p.click('[data-bmenu="grupos"] [data-bgrupo="DEPENDENTES"]');
-    await p.click('[data-bmenu="subs"] summary');
-    ok(await p.evaluate(() => [...document.querySelectorAll('[data-bmenu="subs"] [data-bsub]')].some((x) => x.dataset.bsub === 'Escola')) && await ids(p) === 'l2', 'Categoria: o grupo marcado traz as categorias dele');
+    await p.click('[data-bmenu="formas"] [data-bfck="formas"][value="pix"]');
+    await p.click('[data-bmenu="cat"] summary'); await p.click('[data-bmenu="cat"] [data-bfcatg="DEPENDENTES"]'); await p.click('[data-bmenu="cat"] [data-bfarv="DEPENDENTES"]');
+    ok(await p.evaluate(() => [...document.querySelectorAll('[data-bmenu="cat"] [data-bfcats="DEPENDENTES"]')].some((x) => x.value === 'Escola' && x.checked)) && await ids(p) === 'l2', 'Categoria em árvore: o grupo marcado traz as categorias dele, marcadas');
     ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros.join(' | ') : ''));
     console.log('5) celular como era');
     const m = await pagina(390);

@@ -7971,7 +7971,7 @@ const Gasto = {
       if(f.de   && (g.data || '') < f.de) return false;
       if(f.ate  && (g.data || '') > f.ate) return false;
       if(f.grupos && f.grupos.length && f.grupos.indexOf(g.grupo) < 0) return false;
-      if(f.subs   && f.subs.length   && f.subs.indexOf(g.sub) < 0) return false;
+      if(f.subs   && f.subs.length   && f.subs.indexOf(g.sub) < 0 && f.subs.indexOf(g.grupo + '|' + g.sub) < 0 && f.subs.indexOf(g.grupo + '|*') < 0) return false;   /* 3.151.1: a árvore grava "GRUPO|categoria" e "GRUPO|*" (o grupo inteiro) */
       if(f.quem   && f.quem.length   && f.quem.indexOf(g.quem) < 0) return false;
       if(f.formas && f.formas.length && f.formas.indexOf(Banco.meioDe(g)) < 0) return false;   /* 3.151: pelo código do meio */
       if(f.fluxo  && g.fluxo !== f.fluxo) return false;
@@ -12262,21 +12262,76 @@ function bMenu(id, rotulo, n, corpo){
 function bSeta(chave, simbolo, titulo){
   return '<button type="button" class="bf-seta' + (((bFiltro.ordem || 'data-desc') === chave) ? ' on' : '') + '" data-bord="' + chave + '" title="' + esc(titulo) + '" aria-label="' + esc(titulo) + '">' + simbolo + '</button>';
 }
-function bCabecalhoColunas(){
-  const T = (p, e, es) => I18n.tr(p, e, es), todos = Gasto.todos(), arv = Gasto.arvore();
+/* 3.151.1 (dono): UM botão por coluna para a ordem — o título com a seta; cada clique inverte. ↓ = mais novo / maior primeiro */
+function bOrdemBt(col, rotulo){
+  const T = (p, e, es) => I18n.tr(p, e, es), o = bFiltro.ordem || 'data-desc', ativo = o.indexOf(col + '-') === 0, desc = !ativo || o === col + '-desc';
+  const prox = ativo ? (desc ? col + '-asc' : col + '-desc') : col + '-desc';
+  const dica = col === 'data' ? (ativo && desc ? T('Mais novo primeiro (toque para inverter)', 'Newest first (tap to reverse)', 'Más reciente primero (toca para invertir)') : ativo ? T('Mais antigo primeiro (toque para inverter)', 'Oldest first (tap to reverse)', 'Más antiguo primero (toca para invertir)') : T('Ordenar pela data', 'Sort by date', 'Ordenar por fecha'))
+    : (ativo && desc ? T('Maior primeiro (toque para inverter)', 'Largest first (tap to reverse)', 'Mayor primero (toca para invertir)') : ativo ? T('Menor primeiro (toque para inverter)', 'Smallest first (tap to reverse)', 'Menor primero (toca para invertir)') : T('Ordenar pelo valor', 'Sort by amount', 'Ordenar por importe'));
+  return '<button type="button" class="bf-ordem' + (ativo ? ' on' : '') + '" data-bord="' + prox + '" title="' + esc(dica) + '">' + esc(rotulo) + ' <span aria-hidden="true">' + (ativo ? (desc ? '↓' : '↑') : '↕') + '</span></button>';
+}
+function bAriaSort(col){ const o = bFiltro.ordem || 'data-desc'; return o.indexOf(col + '-') === 0 ? (o === col + '-desc' ? 'descending' : 'ascending') : 'none'; }
+/* 3.151.1 (dono): a lista vertical com caixinhas (Quem pagou, Como pagou, Marcados): "Marcar todos" e "Limpar" SEMPRE no topo;
+   a busca só com mais de 8 itens; com busca digitada, "Marcar todos" marca só os que aparecem */
+let bListaBusca = {};
+function bListaVertical(id, itens){   /* itens: [{v, txt, on}] */
+  const T = (p, e, es) => I18n.tr(p, e, es), q = (bListaBusca[id] || '').toLowerCase();
+  const vis = itens.filter(x => !q || x.txt.toLowerCase().indexOf(q) >= 0);
+  return (itens.length > 8 ? '<input type="search" class="bf-busca" data-bfbusca="' + id + '" value="' + esc(bListaBusca[id] || '') + '" placeholder="' + esc(T('buscar', 'search', 'buscar')) + '" aria-label="' + esc(T('buscar na lista', 'search the list', 'buscar en la lista')) + '">' : '') +
+    '<div class="bf-todos"><button type="button" class="linkinho" data-bftodos="' + id + '" data-v="1">' + esc(T('Marcar todos', 'Select all', 'Marcar todos')) + '</button> · <button type="button" class="linkinho" data-bftodos="' + id + '" data-v="0">' + esc(T('Limpar', 'Clear', 'Limpiar')) + '</button></div>' +
+    '<div class="bf-lista" role="group">' + vis.map(x => '<label class="bf-item"><input type="checkbox" data-bfck="' + id + '" value="' + esc(x.v) + '"' + (x.on ? ' checked' : '') + '> <span>' + esc(x.txt) + '</span></label>').join('') +
+    (vis.length ? '' : '<p class="tiny muted">' + esc(T('Nada com essa busca.', 'Nothing matches.', 'Nada con esa búsqueda.')) + '</p>') + '</div>';
+}
+/* 3.151.1 (dono): Grupo e Categoria num filtro só, em árvore. O grupo com ☐/☑/− e a setinha; dentro, as categorias. Grava em
+   bFiltro.grupos os grupos marcados e em bFiltro.subs "GRUPO|*" (o grupo inteiro) e "GRUPO|categoria" — vazio quando todos inteiros */
+let bArvAberto = {};
+function bCatSel(){
+  const arv = Gasto.arvore(), sel = {};
+  bFiltro.grupos.forEach(g => {
+    const doG = (arv[g] || []), parc = bFiltro.subs.filter(x => x.indexOf(g + '|') === 0 && x !== g + '|*').map(x => x.slice(g.length + 1))
+      .concat(bFiltro.subs.filter(x => x.indexOf('|') < 0 && doG.indexOf(x) >= 0));
+    sel[g] = bFiltro.subs.length && !bFiltro.subs.some(x => x === g + '|*') && parc.length ? parc : doG.slice();
+  });
+  return sel;
+}
+function bCatGravar(sel){
+  const arv = Gasto.arvore(), gs = Object.keys(sel).filter(g => sel[g].length);
+  const cheio = g => sel[g].length >= (arv[g] || []).length;
+  bFiltro.grupos = gs;
+  bFiltro.subs = gs.every(cheio) ? [] : gs.flatMap(g => cheio(g) ? [g + '|*'] : sel[g].map(sb => g + '|' + sb));
+  bPagina = 0; bProj = null;
+}
+function bCatResumo(){
+  const T = (p, e, es) => I18n.tr(p, e, es), sel = bCatSel(), gs = Object.keys(sel); if(!gs.length) return '';
+  const n = gs.reduce((t, g) => t + sel[g].length, 0);
+  return gs.length <= 2 ? gs.map(g => GRUPOS[g] ? GRUPOS[g].nome : g).join(', ') + ': ' + n : gs.length + T(' grupos · ', ' groups · ', ' grupos · ') + n + T(' categorias', ' categories', ' categorías');
+}
+function bCatArvore(){
+  const T = (p, e, es) => I18n.tr(p, e, es), todos = Gasto.todos(), arv = Gasto.arvore(), sel = bCatSel(), q = (bListaBusca.cat || '').toLowerCase();
   const grupos = ORDEM_GRUPOS.filter(g => todos.some(x => x.grupo === g));
-  const subs = (bFiltro.grupos.length ? bFiltro.grupos : []).flatMap(g => (arv[g] || []).map(sb => ({g, s: sb})));
-  return '<th class="th-filtro">' + esc(T('Data', 'Date', 'Fecha')) + ' ' + bSeta('data-desc', '↓', T('Mais novo primeiro', 'Newest first', 'Más reciente primero')) + bSeta('data-asc', '↑', T('Mais antigo primeiro', 'Oldest first', 'Más antiguo primero')) +
-      bMenu('datas', T('de / até', 'from / to', 'desde / hasta'), (bFiltro.de ? 1 : 0) + (bFiltro.ate ? 1 : 0),
-        '<label>' + esc(t('ft.de')) + ' <input type="date" id="bDe" value="' + esc(bFiltro.de || '') + '"></label><label>' + esc(t('ft.ate')) + ' <input type="date" id="bAte" value="' + esc(bFiltro.ate || '') + '"></label>') + '</th>' +
-    '<th class="th-filtro">' + esc(T('Categoria', 'Category', 'Categoría')) + ' ' +
-      bMenu('grupos', T('grupo', 'group', 'grupo'), bFiltro.grupos.length, '<div class="chips">' + grupos.map(g => '<button class="chip click' + (bFiltro.grupos.indexOf(g) >= 0 ? ' on' : '') + '" data-bgrupo="' + g + '">' + GRUPOS[g].ico + ' ' + esc(GRUPOS[g].nome) + '</button>').join('') + '</div>') +
-      bMenu('subs', T('categoria', 'category', 'categoría'), bFiltro.subs.length, subs.length
-        ? '<div class="chips chips-rolagem">' + subs.map(({s: sb}) => '<button class="chip click' + (bFiltro.subs.indexOf(sb) >= 0 ? ' on' : '') + '" data-bsub="' + esc(sb) + '">' + esc(sb) + '</button>').join('') + '</div>'
-        : '<p class="tiny muted">' + esc(T('Escolha um ou mais grupos para ver as categorias deles.', 'Pick one or more groups to see their categories.', 'Elige uno o más grupos para ver sus categorías.')) + '</p>') + '</th>' +
+  const total = grupos.reduce((t, g) => t + 1 + (arv[g] || []).length, 0);
+  const linhas = grupos.map(g => {
+    const G = GRUPOS[g] || {nome: g}, subs = arv[g] || [], gq = !q || G.nome.toLowerCase().indexOf(q) >= 0, sv = subs.filter(sb => gq || sb.toLowerCase().indexOf(q) >= 0);
+    if(!gq && !sv.length) return '';
+    const m = (sel[g] || []).length, est = !m ? '' : m >= subs.length ? ' checked' : ' data-parcial="1"', aberto = bArvAberto[g] || (q && sv.length);
+    return '<div class="bf-arv-g"><div class="bf-item bf-arv-linha"><button type="button" class="bf-arv-seta" data-bfarv="' + g + '" aria-expanded="' + (aberto ? 'true' : 'false') + '" aria-label="' + esc(T('abrir ', 'open ', 'abrir ') + G.nome) + '">' + (aberto ? '▾' : '▸') + '</button>' +
+      '<label><input type="checkbox" data-bfcatg="' + g + '"' + est + '> <span>' + (G.ico || '') + ' ' + esc(G.nome) + '</span></label></div>' +
+      (aberto ? '<div class="bf-arv-subs">' + sv.map(sb => '<label class="bf-item"><input type="checkbox" data-bfcats="' + g + '" value="' + esc(sb) + '"' + ((sel[g] || []).indexOf(sb) >= 0 ? ' checked' : '') + '> <span>' + esc(sb) + '</span></label>').join('') + '</div>' : '') + '</div>';
+  }).join('');
+  return (total > 8 ? '<input type="search" class="bf-busca" data-bfbusca="cat" value="' + esc(bListaBusca.cat || '') + '" placeholder="' + esc(T('buscar grupo ou categoria', 'search group or category', 'buscar grupo o categoría')) + '" aria-label="' + esc(T('buscar grupo ou categoria', 'search group or category', 'buscar grupo o categoría')) + '">' : '') +
+    '<div class="bf-todos"><button type="button" class="linkinho" data-bftodos="cat" data-v="1">' + esc(T('Marcar todos', 'Select all', 'Marcar todos')) + '</button> · <button type="button" class="linkinho" data-bftodos="cat" data-v="0">' + esc(T('Limpar', 'Clear', 'Limpiar')) + '</button></div>' +
+    '<div class="bf-lista" role="tree">' + (linhas || '<p class="tiny muted">' + esc(T('Nada com essa busca.', 'Nothing matches.', 'Nada con esa búsqueda.')) + '</p>') + '</div>';
+}
+function bCabecalhoColunas(){
+  const T = (p, e, es) => I18n.tr(p, e, es), res = bCatResumo();
+  return '<th class="th-filtro" aria-sort="' + bAriaSort('data') + '" aria-label="' + esc(T('Data', 'Date', 'Fecha')) + '">' + bOrdemBt('data', T('Data', 'Date', 'Fecha')) +
+      bMenu('datas', T('De / Até', 'From / To', 'Desde / Hasta'), (bFiltro.de ? 1 : 0) + (bFiltro.ate ? 1 : 0),
+        '<label class="bf-data">' + esc(t('ft.de')) + ' <input type="date" id="bDe" value="' + esc(bFiltro.de || '') + '"></label><label class="bf-data">' + esc(t('ft.ate')) + ' <input type="date" id="bAte" value="' + esc(bFiltro.ate || '') + '"></label>') + '</th>' +
+    '<th class="th-filtro" aria-label="' + esc(T('Categoria', 'Category', 'Categoría')) + '">' +
+      bMenu('cat', T('Categoria', 'Category', 'Categoría') + (res ? ' (' + res + ')' : ''), 0, bCatArvore()) + '</th>' +
     '<th>' + esc(T('Descrição', 'Description', 'Descripción')) + '</th>' +
     '<th>' + esc(T('Conta', 'Account', 'Cuenta')) + '</th>' +
-    '<th class="num th-filtro" data-principal>' + esc(T('Valor', 'Amount', 'Importe')) + ' ' + bSeta('valor-desc', '↓', T('Maior primeiro', 'Largest first', 'Mayor primero')) + bSeta('valor-asc', '↑', T('Menor primeiro', 'Smallest first', 'Menor primero')) + '</th>';
+    '<th class="num th-filtro" data-principal aria-sort="' + bAriaSort('valor') + '" aria-label="' + esc(T('Valor', 'Amount', 'Importe')) + '">' + bOrdemBt('valor', T('Valor', 'Amount', 'Importe')) + '</th>';
 }
 /* a linha compacta: a busca geral e os três filtros gerais (Quem, Como pagou, Marcados), cada um num menu */
 function bLinhaCompacta(){
@@ -12284,18 +12339,82 @@ function bLinhaCompacta(){
   const nMarc = ['favoritos', 'revisar', 'irpf', 'aconfirmar', 'aidentificar'].filter(k => bFiltro[k]).length;
   return '<div class="bf-compacto">' +
     '<input type="search" id="bBusca" placeholder="' + esc(T('Buscar em tudo: descrição, categoria, quem, como pagou, conta, valor…', 'Search everything: description, category, who, how paid, account, amount…', 'Buscar en todo: descripción, categoría, quién, cómo pagó, cuenta, importe…')) + '" value="' + esc(bFiltro.busca) + '">' +
-    bMenu('quem', T('Quem pagou', 'Who paid', 'Quién pagó'), bFiltro.quem.length, '<div class="chips">' + pessoas.map(p => '<button class="chip click' + (bFiltro.quem.indexOf(p.chave) >= 0 ? ' on' : '') + '" data-bquem="' + esc(p.chave) + '">' + esc(quemVer(p.chave)) + '</button>').join('') + '</div>') +
-    bMenu('formas', T('Como pagou', 'How paid', 'Cómo pagó'), bFiltro.formas.length, '<div class="chips">' + formas.map(f => '<button class="chip click' + (bFiltro.formas.indexOf(f.chave) >= 0 ? ' on' : '') + '" data-bforma="' + esc(f.chave) + '">' + ((FORMA_POR_ID[f.chave] || {}).ico || '') + ' ' + esc(nomeForma(f.chave)) + '</button>').join('') + '</div>') +
-    bMenu('marca', T('Marcados', 'Flagged', 'Marcados'), nMarc, '<div class="chips">' +
-      '<button class="chip click' + (bFiltro.favoritos ? ' on' : '') + '" data-bmarca="favoritos">★ ' + esc(T('Favoritos', 'Favourites', 'Favoritos')) + '</button>' +
-      '<button class="chip click' + (bFiltro.revisar ? ' on' : '') + '" data-bmarca="revisar">🚩 ' + esc(T('Para revisar', 'To review', 'Para revisar')) + '</button>' +
-      '<button class="chip click' + (bFiltro.irpf ? ' on' : '') + '" data-bmarca="irpf">🧾 IRPF</button>' +
-      '<button class="chip click' + (bFiltro.aconfirmar ? ' on' : '') + '" data-bmarca="aconfirmar">' + esc(T('A confirmar', 'To confirm', 'Por confirmar')) + '</button>' +
-      '<button class="chip click' + (bFiltro.aidentificar ? ' on' : '') + '" data-bmarca="aidentificar">' + esc(T('A identificar', 'To identify', 'Por identificar')) + '</button></div>') +
+    bMenu('quem', T('Quem pagou', 'Who paid', 'Quién pagó'), bFiltro.quem.length, bListaVertical('quem', pessoas.map(p => ({v: p.chave, txt: quemVer(p.chave), on: bFiltro.quem.indexOf(p.chave) >= 0})))) +
+    bMenu('formas', T('Como pagou', 'How paid', 'Cómo pagó'), bFiltro.formas.length, bListaVertical('formas', formas.map(f => ({v: f.chave, txt: (((FORMA_POR_ID[f.chave] || {}).ico || '') + ' ' + nomeForma(f.chave)).trim(), on: bFiltro.formas.indexOf(f.chave) >= 0})))) +
+    bMenu('marca', T('Marcados', 'Flagged', 'Marcados'), nMarc, bListaVertical('marca', [['favoritos', '★ ' + T('Favoritos', 'Favourites', 'Favoritos')], ['revisar', '🚩 ' + T('Para revisar', 'To review', 'Para revisar')],
+      ['irpf', '🧾 IRPF'], ['aconfirmar', T('A confirmar', 'To confirm', 'Por confirmar')], ['aidentificar', T('A identificar', 'To identify', 'Por identificar')]].map(x => ({v: x[0], txt: x[1], on: !!bFiltro[x[0]]})))) +
     (bTemFiltro() ? '<button class="linkinho" data-acao="b-limpar-filtro">' + esc(T('limpar tudo', 'clear all', 'limpiar todo')) + '</button>' : '') +
   '</div>';
 }
-document.addEventListener('toggle', ev => { const d = ev.target; if(d && d.dataset && d.dataset.bmenu){ if(d.open) bMenuAberto = d.dataset.bmenu; else if(bMenuAberto === d.dataset.bmenu) bMenuAberto = ''; } }, true);
+document.addEventListener('toggle', ev => { const d = ev.target; if(d && d.dataset && d.dataset.bmenu){
+  if(d.open){ bMenuAberto = d.dataset.bmenu;   /* 3.151.1 (dono): só UM filtro aberto por vez */
+    document.querySelectorAll('details.bf-menu[open]').forEach(o => { if(o !== d) o.open = false; }); bMarcarParciais(d); }
+  else if(bMenuAberto === d.dataset.bmenu) bMenuAberto = ''; } }, true);
+/* 3.151.1: os filtros de lista — a caixinha "parcial" (−), redesenhar só o corpo do menu, fechar fora e no Esc, setas no teclado */
+function bMarcarParciais(raiz){ (raiz || document).querySelectorAll('input[data-parcial]').forEach(c => { c.indeterminate = true; }); }
+function bMenuCorpo(id){
+  const T = (p, e, es) => I18n.tr(p, e, es);
+  if(id === 'cat') return bCatArvore();
+  if(id === 'quem') return bListaVertical('quem', Gasto.pessoas().map(p => ({v: p.chave, txt: quemVer(p.chave), on: bFiltro.quem.indexOf(p.chave) >= 0})));
+  if(id === 'formas') return bListaVertical('formas', Gasto.formas().map(f => ({v: f.chave, txt: (((FORMA_POR_ID[f.chave] || {}).ico || '') + ' ' + nomeForma(f.chave)).trim(), on: bFiltro.formas.indexOf(f.chave) >= 0})));
+  return null;
+}
+function bRedesenharMenu(id, foco){
+  const d = document.querySelector('details.bf-menu[data-bmenu="' + id + '"] .bf-menu-corpo'), h = bMenuCorpo(id);
+  if(!d || h == null){ render(); return; }
+  d.innerHTML = Verter.html(h); bMarcarParciais(d);
+  if(foco){ const f = d.querySelector(foco); if(f){ f.focus(); if(f.type === 'search' && f.value) f.setSelectionRange(f.value.length, f.value.length); } }
+}
+function bAposFiltro(id, foco){ bPagina = 0; bProj = null; render(); bRedesenharMenu(id, foco); }
+document.addEventListener('change', ev => {
+  const el = ev.target; if(!el || !el.dataset) return;
+  if(el.dataset.bfck){
+    const id = el.dataset.bfck, v = el.value;
+    if(id === 'marca') bFiltro[v] = el.checked;
+    else { const arr = id === 'quem' ? bFiltro.quem : bFiltro.formas, i = arr.indexOf(v); if(el.checked && i < 0) arr.push(v); if(!el.checked && i >= 0) arr.splice(i, 1); }
+    bAposFiltro(id, '[data-bfck="' + id + '"][value="' + CSS.escape(v) + '"]'); return;
+  }
+  if(el.dataset.bfcatg){
+    const g = el.dataset.bfcatg, sel = bCatSel(); if(el.checked) sel[g] = (Gasto.arvore()[g] || []).slice(); else delete sel[g];
+    bCatGravar(sel); bAposFiltro('cat', '[data-bfcatg="' + g + '"]'); return;
+  }
+  if(el.dataset.bfcats){
+    const g = el.dataset.bfcats, sel = bCatSel(), l = sel[g] = (sel[g] || []).slice(), i = l.indexOf(el.value);
+    if(el.checked && i < 0) l.push(el.value); if(!el.checked && i >= 0) l.splice(i, 1);
+    bCatGravar(sel); bAposFiltro('cat', '[data-bfcats="' + g + '"][value="' + CSS.escape(el.value) + '"]'); return;
+  }
+});
+document.addEventListener('input', ev => { const el = ev.target; if(el && el.dataset && el.dataset.bfbusca){ bListaBusca[el.dataset.bfbusca] = el.value; bRedesenharMenu(el.dataset.bfbusca, '[data-bfbusca]'); } });
+document.addEventListener('click', ev => {
+  const el = ev.target.closest ? ev.target.closest('[data-bftodos],[data-bfarv]') : null;
+  if(el && el.dataset.bfarv){ ev.preventDefault(); bArvAberto[el.dataset.bfarv] = !bArvAberto[el.dataset.bfarv]; bRedesenharMenu('cat', '[data-bfarv="' + el.dataset.bfarv + '"]'); return; }
+  if(el && el.dataset.bftodos){
+    ev.preventDefault(); const id = el.dataset.bftodos, on = el.dataset.v === '1', q = (bListaBusca[id] || '').toLowerCase();
+    const corpo = el.closest('.bf-menu-corpo');
+    if(id === 'cat'){
+      const sel = on ? bCatSel() : {}, arv = Gasto.arvore();
+      if(on) corpo.querySelectorAll('[data-bfcatg]').forEach(c => { const g = c.dataset.bfcatg, G = GRUPOS[g] || {nome: g};
+        sel[g] = !q || G.nome.toLowerCase().indexOf(q) >= 0 ? (arv[g] || []).slice() : Array.from(new Set((sel[g] || []).concat((arv[g] || []).filter(sb => sb.toLowerCase().indexOf(q) >= 0)))); });
+      bCatGravar(sel);
+    } else corpo.querySelectorAll('[data-bfck="' + id + '"]').forEach(c => {   /* com busca, só os que aparecem */
+      if(id === 'marca'){ bFiltro[c.value] = on; return; }
+      const arr = id === 'quem' ? bFiltro.quem : bFiltro.formas, i = arr.indexOf(c.value);
+      if(on && i < 0) arr.push(c.value); if(!on && i >= 0) arr.splice(i, 1);
+    });
+    if(!on && id !== 'cat' && !q && id !== 'marca'){ if(id === 'quem') bFiltro.quem = []; else bFiltro.formas = []; }
+    bAposFiltro(id); return;
+  }
+  /* fora de qualquer filtro (e fora do calendário): fecha o que estiver aberto */
+  if(!ev.target.closest('details.bf-menu') && !ev.target.closest('.cdt-pop')) document.querySelectorAll('details.bf-menu[open]').forEach(o => { o.open = false; });
+});
+document.addEventListener('keydown', ev => {
+  const aberto = document.querySelector('details.bf-menu[open]'); if(!aberto) return;
+  if(ev.key === 'Escape'){ if(typeof calCampoAberto !== 'undefined' && calCampoAberto){ Cal.fecharCampo(); return; } aberto.open = false; const s0 = aberto.querySelector('summary'); if(s0) s0.focus(); ev.preventDefault(); return; }
+  if((ev.key === 'ArrowDown' || ev.key === 'ArrowUp') && aberto.contains(document.activeElement)){
+    const l = Array.from(aberto.querySelectorAll('.bf-lista input[type="checkbox"], .bf-arv-seta')), i = l.indexOf(document.activeElement);
+    const k = i < 0 ? 0 : Math.max(0, Math.min(l.length - 1, i + (ev.key === 'ArrowDown' ? 1 : -1))); if(l[k]){ l[k].focus(); ev.preventDefault(); }
+  }
+});
 
 function barraFiltros(op){
   op = op || {};
@@ -17264,12 +17383,28 @@ const Cal = {
     calMes = atual.slice(0,7);
     pop.innerHTML = Verter.html(this.htmlCampo(id));
     pop.classList.remove('hidden');
+    this.posicionar(pop);
+  },
+  /* (a camada acompanha a rolagem da página) */
+  _ouvindo: false,
+  /* 3.151.1 (dono): numa camada própria (position:fixed), junto do campo, sem sair da tela — o filtro que o contém não corta */
+  posicionar(pop){
+    const caixa = pop._casa && pop.parentNode === document.body ? pop._casa : pop.closest('.cdt'); if(!caixa) return;
+    if(!this._ouvindo){ this._ouvindo = true; window.addEventListener('scroll', () => { const p2 = calCampoAberto && $('#' + calCampoAberto + 'Pop'); if(p2 && !p2.classList.contains('hidden')) Cal.posicionar(p2); }, true); }
+    pop.classList.add('cdt-camada'); pop.style.left = pop.style.top = pop.style.bottom = '';
+    /* vai para o <body> enquanto está aberto: nenhum pai (filtro com rolagem, cartão com efeito) corta nem prende a camada */
+    if(pop.parentNode !== document.body){ pop._casa = caixa; document.body.appendChild(pop); }
+    if(window.innerWidth <= 700) return;   /* folha de baixo (CSS) */
+    const r = caixa.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    const left = Math.max(8, Math.min(r.left, vw - w - 8)), top = r.bottom + 5 + h <= vh - 8 ? r.bottom + 5 : Math.max(8, r.top - 5 - h);
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
   },
 
   fecharCampo(){
     if(!calCampoAberto) return;
     const pop = $('#' + calCampoAberto + 'Pop');
-    if(pop) pop.classList.add('hidden');
+    if(pop){ pop.classList.add('hidden');
+      if(pop.parentNode === document.body){ if(pop._casa && pop._casa.isConnected) pop._casa.appendChild(pop); else pop.remove(); } }   /* 3.151.1: volta para o campo */
     calCampoAberto = null;
   },
 
@@ -17289,7 +17424,7 @@ const Cal = {
   redesenhar(){
     if(calCampoAberto){
       const pop = $('#' + calCampoAberto + 'Pop');
-      if(pop) pop.innerHTML = Verter.html(this.htmlCampo(calCampoAberto));
+      if(pop){ pop.innerHTML = Verter.html(this.htmlCampo(calCampoAberto)); this.posicionar(pop); }
       return true;
     }
     const alvo = $('#calPrincipal');
