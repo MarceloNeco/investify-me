@@ -25,3 +25,8 @@ Respondidas (29/Nov/2026):
 - #10 → SIM (dono, 29/Nov/2026): "tem que ter uma forma de identificar coisas duplicadas" — o robô manda a impressão digital (md5) do arquivo. (pergunta: (`inbox.md` RN-11, RN-13) Para achar o mesmo comprovante, o robô passa a mandar a impressão digital do arquivo (mudança pequena no robô, com ficha própria). Pode?)
 - #14 → SIM (dono, 29/Nov/2026): os períodos prontos ficam numa linha em cima da tabela; o resto dos filtros vai para o cabeçalho das colunas.
 - #15 → SIM (dono, 29/Nov/2026): "Gastos do dia a dia"; cada gasto continua no seu grupo; projeção pela média com sazonalidade (RN-10b).
+
+## Declaração (versão consolidada, ficha declaracao.md)
+- P-D1 (RN-35a): um bem "de dependente" quando há mais de um dependente e a descrição não diz o nome: qual vem escolhido? Proposta: nenhum pré-escolhido; o seletor pede "escolha" só nesse caso.
+- P-D2 (RN-38): "o app tem só uma parte do ano" = menos de 10 dos 12 meses com algum lançamento. Serve?
+

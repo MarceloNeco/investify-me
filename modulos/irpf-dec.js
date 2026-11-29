@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/irpf-dec.js — o arquivo .DEC da declaração do IR, lido no app (3.146)        1.2.0 · 29/Nov/2026
+   modulos/irpf-dec.js — o arquivo .DEC da declaração do IR, lido no app (3.146)        1.3.0 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono e do chat principal, 28/Nov/2026)
      · Porta para JS do leitor do robô (financas-robo, leitores/irpf.py): AS MESMAS posições e A MESMA saída
@@ -168,6 +168,17 @@
     if (!dec) return null;
     var exe = Number(dec.exercicio) || null, d = { origem: 'dec', exercicio: exe, anoCalendario: Number(dec.ano) || (exe ? exe - 1 : null),
       bens: dec.total_bens, somaConfere: dec.soma_confere, retificadora: dec.retificadora === true };
+    /* 1.3.0 (3.151.1, financas-robo #44; ficha declaracao RN-37): o primeiro nome do declarante (sem CPF), a origem, a entrega, o recibo
+       e o resumo do imposto (nos campos do "Resumo do imposto") */
+    if (dec.titular_primeiro_nome) d.titular = String(dec.titular_primeiro_nome);
+    if (dec.origem === 'pdf') d.origem = 'pdf';
+    if (dec.data_entrega) d.dataEntrega = String(dec.data_entrega).slice(0, 10);
+    if (dec.recibo) d.recibo = String(dec.recibo);
+    var CAMPO = { rend_pj: 'rendPJ', rend_pf_exterior: 'rendPFExterior' };
+    Object.keys(dec.resumo || {}).forEach(function (k) {
+      var v = Number(dec.resumo[k]); if (!isFinite(v)) return;
+      d[CAMPO[k] || k.replace(/_([a-z])/g, function (m, c) { return c.toUpperCase(); })] = v;
+    });
     d.itensBens = (dec.bens || []).map(function (b) {
       var x = { grupo: grupoDe(b), desc: String(b.descricao || '').slice(0, 200), antes: b.valor_ano_anterior || 0, depois: b.valor || 0,
         local: b.exterior ? 'Exterior' : 'Brasil', cnpj: fmtCnpj(b.cnpj_instituicao), tipoBem: b.tipo_bem || '' };
@@ -242,7 +253,7 @@
 
   var API = { eh: eh, ler: ler, paraApp: paraApp, resumo: resumo, doRobo: doRobo, abertosDoRobo: abertosDoRobo, ver: ver };
   MoneyModulos.registrar({
-    id: 'irpf-dec', versao: '1.2.0',
+    id: 'irpf-dec', versao: '1.3.0',
     pontos: {
       /* no grupo "Comprovantes a conferir" do 📥 (o comprovantes.js deixa este de fora da lista dele) */
       'inbox.grupos': function () {

@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.4.0 · 29/Nov/2026
+   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.5.0 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (leitura por texto, como já era; nada de IA)
      Ao importar a declaração (FiscalONE → Declarações), antes de salvar, uma lista de escolhas, cada uma com uma frase:
@@ -189,17 +189,30 @@
     var k = N(nome), w = k.split(' ')[0];
     return Pessoas.ativas().find(function (x) { var l = nomesDe(x); return l.indexOf(k) >= 0 || (w.length >= 3 && l.indexOf(w) >= 0); }) || null;
   }
-  /* de quem é: o nome de alguém do cadastro na descrição; senão "CONJUGE" = a outra pessoa responsável da casa */
-  function donoDe(desc, d) {
+  /* 1.5.0 (3.151.1, ficha declaracao RN-35): quem é o declarante, em qualquer família (nada fixo de ninguém): (1) o primeiro nome do
+     declarante que veio na declaração (d.titular; do robô, titular_primeiro_nome), casado com as pessoas da casa pelo primeiro nome;
+     (2) senão, a pessoa logada, se for da casa; (3) senão, o chefe (o primeiro responsável da casa) */
+  function casaDe() { return window.Pessoas ? Pessoas.ativas().filter(function (p) { return p.tipo === 'casa'; }) : []; }
+  function declarante(d) {
+    var casa = casaDe(); if (!casa.length) return null;
+    var t = N((d && d.titular) || '').split(' ')[0];
+    if (t) { var p1 = casa.find(function (p) { return N(p.nome).split(' ')[0] === t || nomesDe(p).indexOf(t) >= 0; }); if (p1) return p1; }
+    var eu = Pessoas.minhaFicha && Pessoas.minhaFicha(); if (eu && casa.indexOf(eu) >= 0) return eu;
+    return casa.find(function (p) { return p.papel === 'responsavel'; }) || casa[0];
+  }
+  /* de quem é: o nome de alguém do cadastro na descrição; "CONJUGE" = a outra pessoa responsável; bem de dependente = o dependente
+     (pelo nome; com um dependente só, ele); senão, o declarante. Nunca "titular" (RN-35). '' só no bem de dependente sem como saber (P-D1) */
+  function donoDe(desc, d, deDep) {
     if (!window.Pessoas) return '';
-    var t = ' ' + N(desc) + ' ', casa = Pessoas.ativas().filter(function (p) { return p.tipo === 'casa'; });
+    var t = ' ' + N(desc) + ' ', casa = casaDe(), dec = declarante(d);
     var achou = casa.find(function (p) { return nomesDe(p).concat((p.banco || []).map(N)).some(function (n) { return n.length >= 3 && t.indexOf(' ' + n + ' ') >= 0; }); });
     if (achou) return achou.id;
     if (/CONJUGE|CONJUGUE|ESPOSA|MARIDO/i.test(N(desc).toUpperCase())) {
-      var tit = N(d.titular || ''), resp = casa.filter(function (p) { return p.papel === 'responsavel' && N(p.nome).split(' ')[0] !== tit; });
+      var resp = casa.filter(function (p) { return p.papel === 'responsavel' && p !== dec; });
       if (resp.length === 1) return resp[0].id;
     }
-    return '';
+    if (deDep) { var deps = casa.filter(function (p) { return p.papel === 'dependente'; }); return deps.length === 1 ? deps[0].id : ''; }
+    return dec ? dec.id : '';
   }
   function jaNaCarteira(it, b) {
     var ref = decRef(b);
@@ -240,11 +253,13 @@
     secoes: function (d, ps) {
       ps = ps || API.posicoes(d, lerDolar()); var casa = casaOpcoes(), bens = API.bens(d), linhas = {};
       var add = function (k, valor, html) { (linhas[k] = linhas[k] || { n: 0, total: 0, h: [] }); linhas[k].n++; linhas[k].total += valor || 0; linhas[k].h.push(html); };
-      var donoSel = function (cls, attr, atual) { return '<select class="' + cls + '" ' + attr + ' aria-label="' + esc(tr('De quem é', 'Whose', 'De quién es')) + '"><option value="">' + esc(tr('de quem é: titular', 'whose: holder', 'de quién es: titular')) + '</option>' +
-        casa.map(function (p) { return '<option value="' + esc(p.id) + '"' + (atual === p.id ? ' selected' : '') + '>' + esc(Pessoas.rotulo(p)) + '</option>'; }).join('') + '</select>'; };
+      /* 1.5.0 (RN-35): só as pessoas, o rótulo fora da caixa; sem "titular" */
+      var donoSel = function (cls, attr, atual) { return '<label class="small dec-dono-l">' + esc(tr('De quem é', 'Whose', 'De quién es')) + ' <select class="' + cls + '" ' + attr + '>' +
+        (atual ? '' : '<option value="" selected>' + esc(tr('— escolha —', '— choose —', '— elige —')) + '</option>') +
+        casa.map(function (p) { return '<option value="' + esc(p.id) + '"' + (atual === p.id ? ' selected' : '') + '>' + esc(Pessoas.rotulo(p)) + '</option>'; }).join('') + '</select></label>'; };
       var linha = function (ck, nome, sub, tipo, dono, valor, sl, edit, desc) {
         /* 1.4.0 (RN-30): a discriminação inteira da declaração, que abre ao tocar no nome (Enter/Espaço também) */
-        return '<li class="dec-item">' + '<label class="dec-c-ck">' + ck + '</label> <span class="dec-c-nome' + (desc ? ' dec-abre" tabindex="0" role="button" aria-expanded="false" title="' + esc(tr('Toque para ver tudo', 'Tap to see everything', 'Toca para ver todo')) : '') + '">' + esc(nome) + (sub ? ' <span class="tiny muted dec-c-sub">' + esc(sub) + '</span>' : '') +
+        return '<li class="dec-item" data-v="' + (Number(valor) || 0) + '">' + '<label class="dec-c-ck">' + ck + '</label> <span class="dec-c-nome' + (desc ? ' dec-abre" tabindex="0" role="button" aria-expanded="false" title="' + esc(tr('Toque para ver tudo', 'Tap to see everything', 'Toca para ver todo')) : '') + '">' + esc(nome) + (sub ? ' <span class="tiny muted dec-c-sub">' + esc(sub) + '</span>' : '') +
           (desc ? '<span class="tiny muted dec-mais">' + esc(desc) + '</span>' : '') + '</span> ' +
           '<span class="dec-c-tipo small muted">' + esc(tipo) + '</span> <span class="dec-c-dono">' + dono + '</span> <span class="dec-c-valor num"><b>' + fmt(valor) + '</b></span> <span class="dec-c-selo">' + selo(sl) + '</span> ' + (edit || '') + '</li>';
       };
@@ -253,7 +268,7 @@
         var edit = '<details class="dec-c-edit"><summary class="small">' + esc(tr('editar', 'edit', 'editar')) + '</summary><label class="small">' + esc(tr('Nome', 'Name', 'Nombre')) + ' <input type="text" class="de-nome" data-i="' + x.i + '" maxlength="60" value="' + esc(x.nome) + '"></label>' +
           '<label class="small">' + esc(tr('Tipo', 'Type', 'Tipo')) + ' <select class="de-tipo" data-i="' + x.i + '">' + TIPOS_IL.map(function (t) { return '<option value="' + t + '"' + (t === x.tipo ? ' selected' : '') + '>' + esc(rotTipo(t)) + '</option>'; }).join('') + '</select></label></details>';
         add(secaoDe(b), b.depois, linha('<input type="checkbox" class="de-bem" data-i="' + x.i + '"' + (x.marcado ? ' checked' : '') + ' aria-label="' + esc(x.nome) + '">', x.nome,
-          [cod, x.motivo].filter(Boolean).join(' · '), rotTipo(x.tipo), donoSel('de-dono', 'data-i="' + x.i + '"', donoDe(b.desc, d)), b.depois, x.selo, edit, b.desc));
+          [cod, x.motivo].filter(Boolean).join(' · '), rotTipo(x.tipo), donoSel('de-dono', 'data-i="' + x.i + '"', donoDe(b.desc, d, b.deDependente)), b.depois, x.selo, edit, b.desc));
       });
       ps.lista.forEach(function (x, k) {
         var it = x.item || {}, b = x.bem, nome = it.tipo !== 'caixa' && it.ticker && it.nome && it.ticker !== it.nome ? it.ticker + ' · ' + it.nome : (it.nome || it.ticker || nomeBem(b));
@@ -324,7 +339,7 @@
         x.padrao = !x.problema && !x.jaExiste && !investimento(b);   /* 1.2.0: o que viria marcado sem decisão guardada; 1.4.0: investimento nunca */
         x.marcado = !x.problema && !x.jaExiste && marcaInicial(b, x.padrao);   /* já na carteira: "atualizar?" desmarcado (Pular), como era */
         if (x.item && !x.problema) { x.item.decRef = decRef(b); if (b.cnpj) x.item.cnpj = b.cnpj; x.item.escopo = 'reservado'; }
-        x.bem = b; x.dono = donoDe(b.desc, d);
+        x.bem = b; x.dono = donoDe(b.desc, d, b.deDependente);
         return x;
       });
       return { lista: lista, conferir: conferir };
@@ -376,7 +391,11 @@
         '<input id="deDolar" type="text" inputmode="decimal" required style="max-width:120px" value="' + (hoje ? String(Math.round(hoje * 10000) / 10000).replace('.', ',') : '') + '"></label>' +
         '<span class="tiny muted">' + esc(tr('Use a PTAX de ' + data3112(d) + '; o custo em R$ da declaração fica na nota.' + (hoje ? ' Veio preenchido com o dólar de hoje.' : ' Sem internet o app não sabe o dólar: preencha para liberar as posições em moeda estrangeira.'),
           'Use the PTAX rate of ' + data3112(d) + '; the R$ cost on the return stays in the note.', 'Usa la PTAX del ' + data3112(d) + '; el coste en R$ de la declaración queda en la nota.' + (hoje ? ' Viene rellenado con el dólar de hoy.' : ' Sin internet la app no sabe el dólar: rellénalo para liberar las posiciones en moneda extranjera.'))) + '</span></div>';
+      /* 1.5.0 (RN-34): o controle geral, o índice com a caixinha de cada seção e o resumo vivo */
+      h += '<div class="dec-geral"><button type="button" class="btn sm" data-detudo="0">' + esc(tr('Desmarcar tudo', 'Untick all', 'Desmarcar todo')) + '</button> <button type="button" class="btn sm" data-detudo="1">' + esc(tr('Marcar tudo', 'Tick all', 'Marcar todo')) + '</button></div>';
       h += '<nav class="dec-indice" id="decIndice" aria-label="' + esc(tr('Seções da declaração', 'Return sections', 'Secciones de la declaración')) + '"></nav>';   /* 1.4.0 (RN-27): o índice, como no 📥 */
+      h += '<p class="small dec-vai" id="decVai" aria-live="polite"></p>';
+      h += '<p class="tiny muted dec-dono-aviso">' + esc(tr('Já vem como está na declaração; mude só se estiver errado.', 'It comes as it is in the return; change it only if it is wrong.', 'Ya viene como está en la declaración; cámbialo solo si está mal.')) + '</p>';
       h += '<div id="decSecoes">' + API.secoes(d, ps) + '</div>';
       /* RN-26: as dívidas (o saldo em 31/12/AAAA que a pessoa confirma, e o seguro) */
       var dvs = API.dividas(d);
@@ -514,8 +533,11 @@
       }
       return r;
     },
+    /* 1.5.0 (RN-38, RN-39): quantos meses daquele ano têm algum lançamento no app (menos de 10 = o app não tem o ano) */
+    mesesComDados: function (ano) { var m = {}; (typeof Gasto !== 'undefined' ? Gasto.todos() : []).forEach(function (g) { var x = String(g.data || ''); if (x.slice(0, 4) === String(ano)) m[x.slice(5, 7)] = 1; }); return Object.keys(m).length; },
+    semDadosDoAno: function (ano) { return API.mesesComDados(ano) < 10; },
     conferir: function (d) {
-      var ano = String(d.anoCalendario || (d.exercicio - 1)), out = {};
+      var ano = String(d.anoCalendario || (d.exercicio - 1)), out = { ano: ano, semDados: API.semDadosDoAno(ano) };
       ['saude', 'educacao'].forEach(function (k) {
         var dec = (d.pagamentos || []).filter(function (p) { return classe(p.codigo) === k; }).map(function (p) { return { nome: p.nome, valor: (p.valor || 0) - (p.naoDedutivel || 0) }; });
         var app = (typeof Gasto !== 'undefined' ? Gasto.todos() : []).filter(function (g) {
@@ -532,6 +554,15 @@
     /* o resultado da conferência, numa janela depois de salvar */
     mostrarConferencia: function (c) {
       if (!c) return;
+      if (c.semDados) {   /* 1.5.0 (RN-39): sem os lançamentos do ano, não há diferença a mostrar */
+        document.getElementById('genTitle').textContent = tr('Deduções: declaração × app', 'Deductions: return × app', 'Deducciones: declaración × app');
+        var a = Number(c.ano);
+        document.getElementById('genBody').innerHTML = Verter.html('<p class="small">' + esc(tr('O app não tem os lançamentos de ' + a + ' para comparar. Esta conferência serve a partir da declaração de ' + (a + 2) + ' (ano ' + (a + 1) + ').',
+          'The app does not have your ' + a + ' entries to compare. This check works from the ' + (a + 2) + ' return (year ' + (a + 1) + ') on.',
+          'La app no tiene los movimientos de ' + a + ' para comparar. Esta comprobación sirve a partir de la declaración de ' + (a + 2) + ' (año ' + (a + 1) + ').')) + '</p>' +
+          '<div class="f-actions"><button class="btn primary" data-close="genModal">' + esc(tr('Fechar', 'Close', 'Cerrar')) + '</button></div>');
+        abrir('genModal'); return;
+      }
       var bloco = function (k, rot) {
         var x = c[k], dif = Math.round((x.dec - x.app) * 100) / 100;
         return '<h4 class="bl-sub">' + esc(rot) + '</h4><p class="small">' + esc(tr('Declaração ', 'Return ', 'Declaración ') + fmt(x.dec) + tr(' · app (marcados IR) ', ' · app (marked for tax) ', ' · app (marcados para la renta) ') + fmt(x.app)) +
@@ -557,20 +588,46 @@
     var b = ev.target && ev.target.closest && ev.target.closest('[data-desec]'); if (!b) return;
     ev.preventDefault();   /* 1.4.0: o botão fica no título da seção fechada; tocar nele não abre nem fecha a seção */
     var sec = document.querySelector('.dec-sec[data-sec="' + b.dataset.desec + '"]'); if (!sec) return;
-    sec.querySelectorAll('.de-bem, .de-pos').forEach(function (c) { if (!c.disabled) c.checked = b.dataset.v === '1'; });
+    sec.querySelectorAll('.de-bem, .de-pos, .de-dv').forEach(function (c) { if (!c.disabled) c.checked = b.dataset.v === '1'; });
     indice();
   });
   /* 1.4.0 (RN-27): o índice das seções — um chip por seção com a quantidade e ✓ quando tudo está marcado; tocar abre e rola até ela */
   function indice() {
     var nav = document.getElementById('decIndice'); if (!nav) return;
+    var estados = [];
     nav.innerHTML = Array.prototype.map.call(document.querySelectorAll('.dec-esc details.dec-sec'), function (sec) {
-      var cks = sec.querySelectorAll('.de-bem, .de-pos, .de-dv'), on = Array.prototype.filter.call(cks, function (c) { return c.checked; }).length;
+      var cks = Array.prototype.filter.call(sec.querySelectorAll('.de-bem, .de-pos, .de-dv'), function (c) { return !c.disabled; }), on = cks.filter(function (c) { return c.checked; }).length;
       var t = sec.querySelector('summary b'), nome = t ? t.textContent.replace(/^\S+\s/, '').replace(/^\d{2} · /, '') : '';
-      return '<button type="button" class="chip dec-ir' + (cks.length && on === cks.length ? ' on' : '') + '" data-decir="' + sec.dataset.sec + '">' + esc((t ? t.textContent.split(' ')[0] : '') + ' ' + nome) + ' <b>(' + cks.length + ')</b>' + (cks.length && on === cks.length ? ' ✓' : '') + '</button>';
+      estados.push(on && on < cks.length);
+      /* 1.5.0 (RN-34): a caixinha marca/desmarca a seção sem abrir; o nome abre e rola */
+      return '<span class="chip dec-ir' + (cks.length && on === cks.length ? ' on' : '') + '"><input type="checkbox" class="dec-ir-ck" data-decsec="' + sec.dataset.sec + '"' + (cks.length && on === cks.length ? ' checked' : '') + (cks.length ? '' : ' disabled') +
+        ' aria-label="' + esc(tr('Marcar a seção ', 'Tick the section ', 'Marcar la sección ') + nome) + '"><button type="button" class="dec-ir-nome" data-decir="' + sec.dataset.sec + '">' + esc((t ? t.textContent.split(' ')[0] : '') + ' ' + nome) + ' <b>(' + cks.length + ')</b></button></span>';
     }).join('');
+    Array.prototype.forEach.call(nav.querySelectorAll('.dec-ir-ck'), function (c, i) { c.indeterminate = !!estados[i]; });
+    resumoVivo();
   }
+  /* 1.5.0 (RN-34): "Vai entrar: N itens · R$ X" (os bens e investimentos marcados; as dívidas à parte) */
+  function resumoVivo() {
+    var el = document.getElementById('decVai'); if (!el) return;
+    var n = 0, v = 0, dv = 0;
+    document.querySelectorAll('.dec-esc .de-bem:checked, .dec-esc .de-pos:checked').forEach(function (c) { n++; var li = c.closest('li'); v += Number(li && li.dataset.v) || 0; });
+    document.querySelectorAll('.dec-esc .de-dv:checked').forEach(function () { dv++; });
+    el.textContent = tr('Vai entrar: ', 'Going in: ', 'Va a entrar: ') + n + ' ' + (n === 1 ? tr('item', 'item', 'elemento') : tr('itens', 'items', 'elementos')) + ' · ' + fmt(v) +
+      (dv ? ' · ' + dv + ' ' + (dv === 1 ? tr('dívida', 'debt', 'deuda') : tr('dívidas', 'debts', 'deudas')) : '');
+  }
+  document.addEventListener('change', function (ev) {
+    var c = ev.target; if (!c || !c.classList || !c.classList.contains('dec-ir-ck')) return;
+    var sec = document.querySelector('.dec-esc details.dec-sec[data-sec="' + c.dataset.decsec + '"]'); if (!sec) return;
+    sec.querySelectorAll('.de-bem, .de-pos, .de-dv').forEach(function (x) { if (!x.disabled) x.checked = c.checked; });
+    indice();
+  });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest('[data-detudo]'); if (!b) return;
+    document.querySelectorAll('.dec-esc .de-bem, .dec-esc .de-pos, .dec-esc .de-dv').forEach(function (x) { if (!x.disabled) x.checked = b.dataset.detudo === '1'; });
+    indice();
+  });
   API.indice = indice;
-  document.addEventListener('change', function (ev) { if (ev.target && ev.target.closest && ev.target.closest('.dec-esc .dec-sec')) indice(); });
+  document.addEventListener('change', function (ev) { if (ev.target && ev.target.closest && ev.target.closest('.dec-esc .dec-sec') && !ev.target.classList.contains('dec-ir-ck')) indice(); });
   document.addEventListener('click', function (ev) {
     var c = ev.target && ev.target.closest && ev.target.closest('[data-decir]'); if (!c) return;
     var sec = document.getElementById('decSec-' + c.dataset.decir); if (!sec) return;
@@ -584,6 +641,22 @@
   });
 
   /* 1.3.2 (3.151): o "Importar declaração do IR" da Carteira virou o único "Carregar arquivos e fotos" (Partilha → declaração) */
-  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.4.0', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); } } });
+  /* 1.5.0 (RN-36): os bens e posições já guardados da declaração com "titular" (dono vazio) passam a ter o declarante; uma vez só,
+     e o antigo fica em donoAntes31511 (para desfazer) */
+  API.migrarTitular = function () {
+    if (typeof ST === 'undefined' || !ST || !window.Pessoas) return 0;
+    ST.config = ST.config || {}; if (ST.config.donoTitular31511) return 0;
+    var decs = ((ST.tax || {}).declaracoes || []).slice().sort(function (a, b) { return (Number(b.exercicio) || 0) - (Number(a.exercicio) || 0); });
+    var p = declarante(decs[0] || {}), n = 0;
+    if (!p) return 0;
+    (ST.patrimonio_iliquido || []).concat(ST.posicoes || []).forEach(function (x) {
+      if (!x || !x.decRef || x.donoId) return;
+      x.donoAntes31511 = x.dono || ''; x.donoId = p.id; x.dono = Pessoas.rotulo(p); n++;
+    });
+    ST.config.donoTitular31511 = true;
+    return n;
+  };
+  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.5.0', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); } },
+    iniciar: function () { setTimeout(function () { try { if (API.migrarTitular() && typeof Store !== 'undefined') Store.salvar(); } catch (e) { console.warn('declaracao-escolhas', e); } }, 0); } });
   window.DeclEscolhas = API;
 })();

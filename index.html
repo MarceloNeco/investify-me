@@ -22726,14 +22726,21 @@ function abrirDeclaracao(d, nova){
   if(txDec.anoCalendario && (txDec.fontes.length || txDec.pagamentos.length || (txDec.isentos || []).length || (txDec.exclusivos || []).length)){
     const cmp = Tax.comparar(txDec);
     if(nova && window.DeclEscolhas && DeclEscolhas.soHistorico(txDec)) cmp.propostas.forEach(p => { p.marcado = false; });   /* 3.150.2: ano mais velho = só histórico */
+    /* 3.151.1 (ficha declaracao RN-38): o app sem os lançamentos do ano (ou com só uma parte) → fechado e desmarcado; ano passado e
+       fechado → desmarcado. Cada linha vira UM lançamento em 31/12 com o total do ano. */
+    const semDadosAno = !!(window.DeclEscolhas && DeclEscolhas.semDadosDoAno(cmp.ano)), passado = Number(cmp.ano) < Number(hojeISO().slice(0, 4));
+    if(semDadosAno || passado) cmp.propostas.forEach(p => { p.marcado = false; });
     txDec._propostas = cmp.propostas;
-    h += '<h4 class="bl-sub">' + T('Levar para o BudgetONE de ', 'Bring into BudgetONE ', 'Llevar al BudgetONE de ') + cmp.ano + '</h4>' +
-      '<p class="tiny muted" style="margin:0 0 6px">' + T('Totais do ano, lançados em 31/12. Os marcados são os que o BudgetONE ainda não tem; os que ele já tem vêm desmarcados, para não contar duas vezes.',
-        'Year totals dated 31/12. Ticked ones are missing in BudgetONE.',
-        'Totales del año, anotados el 31/12. Los marcados son los que el BudgetONE aún no tiene; los que ya tiene vienen desmarcados, para no contar dos veces.') + '</p>' +
+    h += '<details class="dec-levar"' + (semDadosAno ? '' : ' open') + '><summary><h4 class="bl-sub" style="display:inline">' + T('Levar para o BudgetONE de ', 'Bring into BudgetONE ', 'Llevar al BudgetONE de ') + cmp.ano + '</h4></summary>' +
+      (semDadosAno ? '<p class="small">' + T('O app não tem os seus lançamentos de ' + cmp.ano + '. Marque só se quiser ver os totais de ' + cmp.ano + ' no BudgetONE.',
+        'The app does not have your ' + cmp.ano + ' entries. Tick only if you want to see the ' + cmp.ano + ' totals in BudgetONE.',
+        'La app no tiene tus movimientos de ' + cmp.ano + '. Marca solo si quieres ver los totales de ' + cmp.ano + ' en el BudgetONE.') + '</p>' : '') +
+      '<p class="tiny muted" style="margin:0 0 6px">' + T('Cada linha vira UM lançamento em 31/12/' + cmp.ano + ' com o total do ano. Os que o BudgetONE já tem parecidos estão indicados, para não contar duas vezes.',
+        'Each line becomes ONE entry on 12/31/' + cmp.ano + ' with the year total. Those BudgetONE already has something similar to are flagged, so nothing counts twice.',
+        'Cada línea se convierte en UN movimiento el 31/12/' + cmp.ano + ' con el total del año. Los que el BudgetONE ya tiene parecidos están señalados, para no contar dos veces.') + '</p>' +
       cmp.propostas.map((p, i) => '<label class="linha-check small"><input type="checkbox" data-txprop="' + i + '"' + (p.marcado ? ' checked' : '') + '> ' +
         esc(p.g.desc) + ' · <b>' + fmt(p.g.valor) + '</b>' + (p.jaTem ? ' <span class="muted">(' + T('o BudgetONE já tem ', 'BudgetONE has ', 'el BudgetONE ya tiene ') + p.jaTem +
-        T(' parecido' + (p.jaTem > 1 ? 's' : ''), ' similar', ' parecido' + (p.jaTem > 1 ? 's' : '')) + ')</span>' : '') + '</label>').join('');
+        T(' parecido' + (p.jaTem > 1 ? 's' : ''), ' similar', ' parecido' + (p.jaTem > 1 ? 's' : '')) + ')</span>' : '') + '</label>').join('') + '</details>';
   }
 
   h += '<div class="f-actions">' +
@@ -22779,7 +22786,7 @@ function salvarDeclaracaoTela(){
     (resDec && (resDec.bens + resDec.novos) ? T(' Patrimônio: ', ' Net worth: ', ' Patrimonio: ') + (resDec.bens + resDec.novos) + T(' bem(ns).', ' asset(s).', ' bien(es).') : '') +
     (resDec && resDec.rest ? T(' Restituição prevista.', ' Refund expected.', ' Devolución prevista.') : '') + (resDec && resDec.quotas ? T(' Imposto em ' + resDec.quotas + ' compromisso(s).', ' Tax as commitments.', ' Impuesto en ' + resDec.quotas + ' compromiso(s).') : '') +
     (lote ? T(' Dá para desfazer por 7 dias em Carteira → Importações.', ' You can undo it for 7 days in Portfolio → Imports.', ' Se puede deshacer durante 7 días en Cartera → Importaciones.') : ''));
-  if(resDec && resDec.conf) DeclEscolhas.mostrarConferencia(resDec.conf);
+  if(resDec && resDec.conf && !resDec.conf.semDados) DeclEscolhas.mostrarConferencia(resDec.conf);   /* 3.151.1 (RN-39): só abre sozinha com os lançamentos do ano */
 }
 
 /* aceita vários arquivos de uma vez: a declaração e o recibo de entrega */
@@ -30641,7 +30648,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/cartoes.js?v=1.4.2"></script>
 <script src="modulos/cartao-foto.js?v=1.0.0"></script>
 <script src="modulos/contraparte.js?v=1.0.1"></script>
-<script src="modulos/declaracao-escolhas.js?v=1.4.0"></script>
+<script src="modulos/declaracao-escolhas.js?v=1.5.0"></script>
 <script src="modulos/origem.js?v=1.1.1"></script>
 <script src="modulos/apelido.js?v=1.1.1"></script>
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
@@ -30677,7 +30684,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/canhotos.js?v=1.4.2"></script>
 <script src="modulos/rachai.js?v=1.1.1"></script>
 <script src="modulos/comprovantes.js?v=1.10.0"></script>
-<script src="modulos/irpf-dec.js?v=1.2.0"></script>
+<script src="modulos/irpf-dec.js?v=1.3.0"></script>
 <script src="modulos/repetidos.js?v=1.0.0"></script>
 <script src="modulos/importacoes.js?v=1.0.0"></script>
 <script src="modulos/compra-itens.js?v=1.0.0"></script>
