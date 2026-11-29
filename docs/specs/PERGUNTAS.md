@@ -3,7 +3,6 @@
 Respondida → sai daqui e a regra vira 🟢 (ou 🟡, se a resposta vier com dúvida).
 
 Abertas (fichas da 3.149, 29/Nov/2026):
-- #16 (`custos-e-categorias.md` RN-14, RN-15) O robô passa a receber o pacote "categorias" e a classificar as cartas de imóvel como Consórcio imobiliário: mudança no robô, com ficha própria no `financas-robo`. Pode?
 - #17 (`custos-e-categorias.md` RN-17) Conta fixa que varia: faixa de −30% a +60% da média e janela de −10 a +15 dias do vencimento, com qualquer meio. Está bom?
 - #18 (`custos-e-categorias.md` RN-11) No InvestifyONE, o cartão "Dívidas e consórcios" abrindo a lista de Consórcios basta, ou quer também uma aba lá?
 
@@ -15,6 +14,7 @@ Respondidas (28/Nov/2026):
 Respondidas (29/Nov/2026):
 - #4 → SIM (dono, 29/Nov/2026, pelo chat principal): vários anos; a declaração mais recente vale, as antigas ficam no histórico. (pergunta: (`declaracao.md` RN-13) Várias declarações: a mais recente vale para bens, carteira, rendas e contas fixas, e as antigas só entram no histórico. É isso?)
 - #11 → SIM (dono, 29/Nov/2026, pelo chat principal), "e o app é que tem de fazer isso sozinho". Caso real: a fatura do cartão em débito agendado e o resgate agendado do fundo de liquidez imediata no MESMO dia e MESMO valor, os dois nos futuros do banco, se anulam (a linha não fica negativa); e a fatura ou conta fixa já representada pelo agendamento do banco não entra de novo como estimada. (pergunta: (`saldo-previsto.md` RN-13) O mesmo pagamento: valor em ±1% e data em ±3 dias. Pode ser essa folga?)
+- #16 → SIM (dono, 29/Nov/2026, pelo chat principal): "o nome é consórcio imobiliário, aí tem que trocar tudo, inclusive recorrente". O robô recebe o pacote "categorias" e classifica as cartas de imóvel como Consórcio imobiliário (ficha própria no `financas-robo`, com o chat principal). (pergunta: (`custos-e-categorias.md` RN-14, RN-15) O robô passa a receber o pacote "categorias" e a classificar as cartas de imóvel como Consórcio imobiliário: mudança no robô, com ficha própria no `financas-robo`. Pode?)
 - #13 → SIM à lista nova (dono, 29/Nov/2026, pelo chat principal): Cartão de crédito · Cartão de débito · Pix · Transferência · Boleto · Boleto agendado · Débito automático · Tarifa do banco · Resgate/aplicação · Dinheiro · Vale · Outro; o banco fica na coluna "Conta", à parte; os antigos migram pelo código. Vai na 3.151. (pergunta: (`lancamentos.md` RN-13) a lista de "Como pagou".)
 - #12 → SIM, aviso mais brando (dono, 29/Nov/2026, pelo chat principal): "vamos ver como funciona na prática". (pergunta: (`saldo-previsto.md` RN-14) Se só com o que é estimado a conta fica negativa: aviso mais brando ("pode ficar negativa …") ou nenhum aviso?)
 - #5 → SIM (dono, 29/Nov/2026): o robô e o app leem Dívidas e Ônus e o código do bem, e "tudo o que é relevante para Custos e Dívidas, porque é real". Tudo o que vem da declaração diz "posição em 31/12/AAAA". (pergunta: (`declaracao.md` RN-18, RN-23) Consórcio e financiamento como dívida pedem que o leitor do .DEC leia Dívidas e Ônus e o código de cada bem. Isso muda também o robô (`irpf.py`), com ficha própria no `financas-robo`. Pode mexer no robô junto?)
