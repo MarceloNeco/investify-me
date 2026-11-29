@@ -2804,3 +2804,11 @@ th.num .bf-menu-corpo{left:auto; right:0}
 .bf-seta{border:0; background:none; cursor:pointer; padding:0 3px; opacity:.45; font-size:.9rem}
 .bf-seta.on{opacity:1; color:var(--accent, #3b82f6)}
 .tbl-lanc-col td.lanc-conta{max-width:180px; overflow-wrap:anywhere}
+
+/* 3.151: o 📥 — busca e ordem no topo; no computador, janela larga e cada item numa linha (descrição · ações à direita) */
+.inb-ferramentas{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 10px}
+.inb-ferramentas #inbBusca{flex:1 1 220px; min-width:180px}
+@media (min-width:1024px){
+  #genModal.larga #genBody[data-inbox="1"] li.inb-item{display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:16px; align-items:center}
+  #genModal.larga #genBody[data-inbox="1"] li.inb-item > .inb-acoes{justify-self:end}
+}

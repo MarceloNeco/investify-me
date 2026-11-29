@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.9.1 · 29/Nov/2026
+   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.10.0 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, "adiante tudo do e-mail"; sem IA)
      · A caixa do robô (nuvem.js, money_entrada) traz um tipo novo de item, tipo "comprovante", tirado dos e-mails lidos
@@ -118,7 +118,18 @@
     return !Object.keys(f).some(function (k) { var v = f[k]; return TRIVIAL.indexOf(k) < 0 && v != null && v !== '' && !(Array.isArray(v) && !v.length); });
   }
   function deDeclaracao(x) { return !!(x.ficha && x.ficha.declaracao); }
-  function chegou(x) { return x.recebidoEm ? tr('chegou em ', 'arrived on ', 'llegó el ') + I18n.data(String(x.recebidoEm).slice(0, 10)) : ''; }
+  function chegou(x) { return (x.recebidoEm ? tr('chegou em ', 'arrived on ', 'llegó el ') + I18n.data(String(x.recebidoEm).slice(0, 10)) : '') +
+    (x.vezes > 1 ? ' · ' + tr('chegou ' + x.vezes + ' vezes', 'arrived ' + x.vezes + ' times', 'llegó ' + x.vezes + ' veces') : ''); }   /* 1.10.0 (3.151) */
+  /* 1.10.0 (3.151, ficha inbox RN-11): o mesmo documento é um item só — a mesma linha digitável (boleto), o mesmo número + CNPJ (nota) ou o
+     mesmo arquivo (nome + valor + data). O que chega de novo fica guardado como "repetido de" e a decisão do primeiro vale para ele. */
+  function chaveDoc(x) {
+    var ld = String(x.linha || '').replace(/\D/g, '');
+    if (ld.length >= 40) return 'L:' + ld;
+    var cn = String(x.cnpj || '').replace(/\D/g, ''), nu = String(x.numero || '').replace(/\s+/g, '');
+    if (cn && nu) return 'N:' + cn + '|' + nu;
+    if (x.arquivo && x.valor != null) return 'A:' + String(x.arquivo).toLowerCase() + '|' + x.valor + '|' + (x.data || x.vencimento || '');
+    return '';
+  }
   function valorTxt(x) { return x.valor == null ? '' : (x.moeda === 'USD' ? 'US$ ' + I18n.num(x.valor, 2) : fmt(x.valor)); }
 
   /* a categoria: a regra da loja (modulos/loja-nova.js) ou o que a pessoa já usou para a mesma loja */
@@ -360,13 +371,28 @@
       /* 1.7.2 (3.149): a declaração do IR é sempre reservada (só o chefe vê), venha da caixa que vier */
       var dec = !!(l.declaracao || String(l.subtipo || '').toLowerCase() === 'declaracao_ir');
       if (x && dec) x.escopo = 'reservado';
-      else if (!x) { x = Object.assign({ id: id, escopo: dec || escopo !== 'casa' ? 'reservado' : 'casa', recebidoEm: new Date().toISOString(), estado: 'novo' }, d); lista().push(x); }
+      else if (!x) {
+        x = Object.assign({ id: id, escopo: dec || escopo !== 'casa' ? 'reservado' : 'casa', recebidoEm: new Date().toISOString(), estado: 'novo' }, d);
+        var k = !dec && chaveDoc(x), igual = k ? lista().find(function (y) { return y.id !== id && !y.duplicadoDe && chaveDoc(y) === k; }) : null;
+        if (igual) { x.duplicadoDe = igual.id; x.estado = 'dispensado'; igual.vezes = (igual.vezes || 1) + 1; lista().push(x); return true; }   /* 1.10.0 (3.151) */
+        lista().push(x);
+      }
+      if (x.duplicadoDe) return true;
       processar(x);
       return true;
     },
     /* 3.143 (desempenho): só cruza de novo quando os dados mudaram (antes rodava a cada desenho de tela, pelo contador do 📥) */
     _dias: dias,   /* para o teste (3.143) */
     ligarTudo: function (forcar) {
+      /* 1.10.0 (3.151): os repetidos que já estavam guardados, uma vez (fica o mais antigo; a decisão dele vale) */
+      if (typeof ST !== 'undefined' && ST && ST.config && !ST.config.comprovantesDup3151) {
+        ST.config.comprovantesDup3151 = true; var vistos = {};
+        lista().slice().sort(function (a, b) { return String(a.recebidoEm || '').localeCompare(String(b.recebidoEm || '')); }).forEach(function (y) {
+          if (y.duplicadoDe || (y.ficha && y.ficha.declaracao)) return; var k = chaveDoc(y); if (!k) return;
+          if (!vistos[k]) { vistos[k] = y; return; }
+          y.duplicadoDe = vistos[k].id; if (y.estado === 'novo') y.estado = 'dispensado'; vistos[k].vezes = (vistos[k].vezes || 1) + 1;
+        });
+      }
       var k = [Gasto.todos().length, Store.salvos || 0, lista().length, (ST.pagamentos || []).length, (ST.cartao_pendentes || []).length, window.PreAut ? PreAut.lista().length : 0].join('|');
       if (!forcar && k === API._chave && lista() === API._lista) return;
       passada = {};
@@ -500,7 +526,7 @@
   function achar(el) { return lista().find(function (y) { return y.id === el.dataset.id; }); }
 
   MoneyModulos.registrar({
-    id: 'comprovantes', versao: '1.9.1', colecoes: [COL],
+    id: 'comprovantes', versao: '1.10.0', colecoes: [COL],
     pontos: {
       'lancamentos.topo': function () {
         var n = API.abertos().length; if (!n) return '';

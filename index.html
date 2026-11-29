@@ -28490,6 +28490,10 @@ function renderInboxN(){
 /* 3.144 (desempenho): cada grupo do 📥 mostra os 50 primeiros itens e "Mostrar mais"; desenhar mais de mil de uma vez travava.
    inboxPartes separa os <li> de fora (os de dentro de um item ficam com ele); InboxMais guarda quantos cada grupo já mostra. */
 const INBOX_PASSO = 50, InboxMais = {}, InboxResto = {}, InboxAbertos = new Set();   /* 3.149: os grupos que a pessoa abriu (o resto fica fechado) */
+/* 3.151 (ficha inbox RN-9, RN-10): a busca no 📥 (texto ou valor) e a ordem (fica guardada no aparelho) */
+let InboxBusca = '';
+function inboxOrdem(){ try{ return localStorage.getItem('moneytrio.inboxOrdem') === 'antigos' ? 'antigos' : 'novos'; }catch(e){ return 'novos'; } }
+function inboxNorm(t){ return String(t || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' '); }
 document.addEventListener('toggle', ev => { const d = ev.target; if(!d || !d.matches || !d.matches('#genBody details.inb-grupo')) return; if(d.open) InboxAbertos.add(d.dataset.inbgrupo); else InboxAbertos.delete(d.dataset.inbgrupo); }, true);
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-inbir]'); if(!b) return;
@@ -28527,12 +28531,28 @@ document.addEventListener('click', ev => {
 
 function abrirInbox(){
   const pt = I18n.atual === 'pt';
-  const gs = inboxGrupos();
+  const gs0 = inboxGrupos();
+  /* 3.151: a ordem (os grupos já vêm do mais novo para o mais antigo) e a busca valem dentro de cada grupo; os grupos sem resultado somem */
+  const q = inboxNorm(InboxBusca).trim(), antigos = inboxOrdem() === 'antigos';
+  const total = gs0.reduce((t, g) => t + (g.id === 'declaracao' ? 0 : g.n), 0);
+  const gs = gs0.map(g => {
+    if(g.id === 'declaracao') return q && inboxNorm(g.html).indexOf(q) < 0 ? null : g;
+    let partes = inboxPartes(g.html);
+    if(antigos) partes = partes.slice().reverse();
+    if(q) partes = partes.filter(x => inboxNorm(x).indexOf(q) >= 0);
+    return partes.length ? Object.assign({}, g, {html: partes.join(''), n: q ? partes.length : g.n}) : null;
+  }).filter(Boolean);
+  const achados = gs.reduce((t, g) => t + (g.id === 'declaracao' ? 0 : g.n), 0);
   let h = window.MoneyModulos ? MoneyModulos.html('inbox.topo', {}) : '';   /* 3.87: "📋 Colar print" (modulos/print-colar.js) */
-  if(!gs.length){
+  if(gs0.length) h += '<div class="inb-ferramentas"><input type="search" id="inbBusca" placeholder="' + esc(I18n.tr('Buscar no 📥 (texto ou valor)', 'Search the 📥 (text or amount)', 'Buscar en el 📥 (texto o importe)')) + '" value="' + esc(InboxBusca) + '">' +
+    '<select id="inbOrdem" aria-label="' + esc(I18n.tr('Ordem', 'Order', 'Orden')) + '"><option value="novos"' + (antigos ? '' : ' selected') + '>' + esc(I18n.tr('Mais novos primeiro', 'Newest first', 'Más recientes primero')) + '</option>' +
+    '<option value="antigos"' + (antigos ? ' selected' : '') + '>' + esc(I18n.tr('Mais antigos primeiro', 'Oldest first', 'Más antiguos primero')) + '</option></select>' +
+    (q ? '<span class="small muted inb-contagem">' + esc(achados + I18n.tr(' de ', ' of ', ' de ') + total) + '</span>' : '') + '</div>';
+  if(q && !gs.length) h += '<p class="small muted">' + esc(I18n.tr('Nada no 📥 com "', 'Nothing in the 📥 with "', 'Nada en el 📥 con "') + InboxBusca + '".') + '</p>';
+  if(!gs0.length){
     h += '<p class="small muted">' + esc(pt ? 'Nada pendente. O que precisar de você (confirmar uma categoria, uma conta atrasada, um documento) aparece aqui.'
                                            : 'Nothing pending. Whatever needs you (confirm a category, an overdue bill, a document) shows up here.') + '</p>';
-  }else{
+  }else if(gs.length){
     /* 3.149 (dono: "o 📥 é uma lista gigante"): o índice dos grupos no topo (tocar leva ao grupo), os grupos FECHADOS (título e
        contagem; abre ao tocar) e a declaração do IR como cartão próprio, sempre à vista */
     const poucos = gs.reduce((t, g) => t + (g.id === 'declaracao' ? 0 : g.n), 0) <= 10;   /* com até 10 itens, tudo aberto; mais que isso, fechado */
@@ -28540,7 +28560,7 @@ function abrirInbox(){
       '<button type="button" class="chip inb-ir" data-inbir="' + g.id + '">' + g.ico + ' ' + esc(g.titulo) + ' <b>(' + g.n + ')</b></button>').join('') + '</nav>';
     h += gs.map(g => g.id === 'declaracao'
       ? '<div class="card inb-dec" data-inbgrupo="declaracao"><ul class="inb-lista">' + g.html + '</ul></div>'
-      : '<details class="inb-grupo" data-inbgrupo="' + g.id + '"' + (InboxAbertos.has(g.id) || poucos ? ' open' : '') + '><summary><span>' + g.ico + ' <b>' + esc(g.titulo) + '</b></span>' +
+      : '<details class="inb-grupo" data-inbgrupo="' + g.id + '"' + (InboxAbertos.has(g.id) || poucos || q ? ' open' : '') + '><summary><span>' + g.ico + ' <b>' + esc(g.titulo) + '</b></span>' +
       '<span class="inb-n">' + g.n + '</span></summary><p class="tiny muted inb-explica">' + esc(g.explica) + '</p><ul class="inb-lista">' + inboxListaHtml(g) + '</ul></details>').join('');
   }
   h += '<div class="f-actions" style="margin-top:12px">' +
@@ -28550,7 +28570,19 @@ function abrirInbox(){
   $('#genBody').innerHTML = Verter.html(h);
   abrir('genModal');
   $('#genBody').dataset.inbox = '1';
+  if(window.innerWidth >= 1024) $('#genModal').classList.add('larga');   /* 3.151 (ficha inbox RN-8): no computador, a janela larga */
 }
+/* 3.151: a busca e a ordem do 📥 */
+document.addEventListener('input', ev => {
+  if(!ev.target || ev.target.id !== 'inbBusca') return;
+  InboxBusca = ev.target.value; const pos = ev.target.selectionStart;
+  abrirInbox(); const n = document.getElementById('inbBusca'); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} }
+});
+document.addEventListener('change', ev => {
+  if(!ev.target || ev.target.id !== 'inbOrdem') return;
+  try{ localStorage.setItem('moneytrio.inboxOrdem', ev.target.value); }catch(e){}
+  abrirInbox();
+});
 /* 3.76: a ação feita dentro do 📥 resolve ali mesmo: a lista e o contador se refazem (o grupo aberto continua aberto) */
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('#genBody[data-inbox="1"] [data-acao], #genBody[data-inbox="1"] [data-grev], #genBody[data-inbox="1"] [data-ocestado], #genBody[data-inbox="1"] [data-pgest]');
@@ -28583,7 +28615,7 @@ function ligarTopoPadrao(){
     document.addEventListener('keydown', ev => { if(ev.key === 'Escape') fecharPerfilMenu(); });
   }
   const bi = $('#btnInbox');
-  if(bi && !bi.dataset.ligado){ bi.dataset.ligado = '1'; bi.addEventListener('click', () => { fecharPerfilMenu(); Object.keys(InboxMais).forEach(k => delete InboxMais[k]); InboxAbertos.clear(); abrirInbox(); });   /* 3.144: abre de novo com 50 por grupo */ }
+  if(bi && !bi.dataset.ligado){ bi.dataset.ligado = '1'; bi.addEventListener('click', () => { fecharPerfilMenu(); Object.keys(InboxMais).forEach(k => delete InboxMais[k]); InboxAbertos.clear(); InboxBusca = ''; abrirInbox(); });   /* 3.144: abre de novo com 50 por grupo */ }
   document.addEventListener('mt:entrou', () => { renderPerfilTopo(); renderPerfilMenu(); });
   document.addEventListener('mt:saiu', () => { renderPerfilTopo(); renderPerfilMenu(); });
   renderPerfilTopo();
@@ -30596,7 +30628,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/recebi-dinheiro.js?v=1.0.0"></script>
 <script src="modulos/canhotos.js?v=1.4.2"></script>
 <script src="modulos/rachai.js?v=1.1.1"></script>
-<script src="modulos/comprovantes.js?v=1.9.1"></script>
+<script src="modulos/comprovantes.js?v=1.10.0"></script>
 <script src="modulos/irpf-dec.js?v=1.1.0"></script>
 <script src="modulos/repetidos.js?v=1.0.0"></script>
 <script src="modulos/importacoes.js?v=1.0.0"></script>
