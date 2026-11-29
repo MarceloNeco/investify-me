@@ -35,3 +35,6 @@
 | `modulos/categorias.js` → `renomear()` | custos-e-categorias RN-5 | `teste/teste-tag-pedagio.js`, `teste/teste-origem.js`; o robô saber do nome novo **sem teste** (não existe) |
 | `index.html` → `Pagamento.conciliarAutomatico()`; `ContasMes.item()`; `inb-pago` | custos-e-categorias RN-8 | `teste/teste-contas-auto.js`, `teste/teste-conta-atraso.js`, `teste/teste-inbox.js` |
 | (proposta 3.150) | custos-e-categorias RN-9 a RN-19 | `teste/teste-3150-custos.js` **a escrever** (CA-1 a CA-8) |
+| `modulos/repetidos.js` → `rodar()`, `juntar()`, `desfazer()`, `pares()`, `removido()`; `nuvem.js` 1.19.1 | lancamentos RN-17, RN-18, RN-19 | `teste/teste-3149-repetidos.js` (18 ok), `teste/teste-3149-repetidos-nuvem.js` (6 ok) |
+| `modulos/debito-auto.js` 1.0.2 → `conflito()`, `perguntar()` | (correção 3.149, sem ficha: ajuste de bug) | `teste/teste-3149-debito-auto.js` |
+| `index.html` → `inboxGrupos()` (`primeiro`); `modulos/irpf-dec.js` | inbox RN-3a; declaracao RN-1 | `teste/teste-3149-irpf-topo.js` |

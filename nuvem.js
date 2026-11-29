@@ -1,5 +1,5 @@
 /* =====================================================================
-   nuvem.js — MoneyTRIO na nuvem (usada pelo index.html desde a 3.30)       1.19.0 · 28/Nov/2026
+   nuvem.js — MoneyTRIO na nuvem (usada pelo index.html desde a 3.30)       1.19.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    O que faz, na ordem (igual ao OmniLifeONE — ARQUITETURA.md dele, "Conta", "Cofre", "CloudDriver"):
    1. Conta SolverONE (a mesma de todos os apps): e-mail e senha ou Google, por REST, sem biblioteca.
@@ -89,6 +89,8 @@
   29. 1.19.0 (senhas-arquivos) — Nuvem.intake: a porta da tela comum "Dados para abrir arquivos com senha" (só intake_file_password_
       list/add/delete, nunca _values); o erro do Conta.rest leva o hint do servidor; o robô da família vira leitor do motor-intake
       (Leitor: intake_reader_add ao autorizar, intake_reader_remove ao remover; os antigos entram ao abrir a lista).
+  30. 1.19.1 (3.149) — caixa do robô: tipo "removido" (o banco apagou a transação) vai para modulos/repetidos.js; o id que saiu por
+      ser repetido (ou apagado pelo banco) não é recriado quando o robô manda de novo.
   28. 1.18.0 (3.140) — Nuvem.cotacoes: as cotações dos papéis dos EUA pela função "cotacoes" do servidor (functions/v1/cotacoes, com o
       token da pessoa e a chave pública); só os tickers saem do app (modulos/cotacoes-eua.js). Conta.funcao chama uma função do servidor.
   27. 1.17.0 (3.133) — Nuvem.emails: os e-mails que podem mandar para o MoneyTRIO (Comms Router do solverone-app: comm_inbox_*),
@@ -1972,6 +1974,10 @@
             if (window.Comprovantes && Comprovantes.receber(l, rows[i].escopo)) mudou = true; else ignorados++;
             prontos.push(rows[i].id); continue;
           }
+          if (tp === 'removido') {   /* 1.19.1 (3.149): o banco apagou a transação; o app tira (ou pergunta, se a pessoa mexeu) — modulos/repetidos.js */
+            if (window.Repetidos && Repetidos.removido(l)) mudou = true; else ignorados++;
+            prontos.push(rows[i].id); continue;
+          }
           if (l && !this.TIPOS[tp]) {              /* tipo que este app não conhece: anota e deixa de lado */
             this.desconhecidos.push({ tipo: tp.slice(0, 30), id: String(l.id || '').slice(0, 80), em: new Date().toISOString() });
             if (this.desconhecidos.length > 50) this.desconhecidos.shift();
@@ -1999,6 +2005,8 @@
           if (g && l._resgate) g.resgate = true;
           if (g === null) { ignorados++; prontos.push(rows[i].id); continue; }
           var ja = ids[g.id];
+          /* 1.19.1 (3.149): o id que saiu por ser repetido (ou que o banco apagou) não volta */
+          if (!ja && window.Repetidos && Repetidos.saiu(g.id)) { prontos.push(rows[i].id); this.andamento(1); continue; }
           if (!ja) { if (g.confianca) g.revisar = true; ids[g.id] = Gasto.add(g); novos++; }   /* palpite só marca para conferir quando é NOVO */
           else {                                  /* 3.39 (N24): o robô corrigiu um lançamento que já existe */
             var r = this.corrigir(ja, g);
