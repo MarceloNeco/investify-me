@@ -72,11 +72,11 @@
     /* 1.1.0 (3.150): as posições do leiaute oficial da Receita (Reg 27, posições 1-based no PDF; aqui 0-based): o código do bem
        dentro do grupo (CD_BEM 14-15) e as chaves fortes (RN-19 da ficha declaracao.md). NR_CPF (3-13) e NR_CPF_BENEFIC (1090-1100)
        nunca são lidos. */
-    var cod = l.slice(13, 15); if (dig(cod)) b.codigo = cod;
+    var cod = l.slice(13, 15); if (dig(cod)) b.codigo_receita = cod;   /* o mesmo nome do irpf.py (financas-robo#41) */
     var campo = function (a, z) { return l.length >= z ? l.slice(a, z).replace(/\s+/g, ' ').trim() : ''; };
     var mat = campo(739, 779), ren = campo(932, 962), iptu = campo(1055, 1085), ag = campo(1022, 1026), dv = campo(1039, 1041), conta = campo(1103, 1123);
     if (mat && mat.replace(/0/g, '')) b.matricula = limpo(mat);
-    if (ren && ren.replace(/0/g, '')) b.renavam = ren.replace(/\D/g, '');
+    if (ren && ren.replace(/0/g, '')) b.renavam = ren.replace(/\D/g, '').replace(/^0+/, '');   /* só dígitos, sem zeros à esquerda (como o robô) */
     if (iptu && iptu.replace(/0/g, '')) b.iptu = limpo(iptu);
     if (b.banco && conta && conta.replace(/0/g, '')) { b.agencia = ag.replace(/^0+(?=\d)/, ''); b.conta = conta.replace(/^0+(?=\d)/, '') + (dv ? '-' + dv : ''); }
     var gc = /GRUPO\s*:?\s*(\d{2,6})\D{1,12}?COTA\s*:?\s*(\d{1,5})/i.exec(desc);
@@ -171,7 +171,7 @@
       x.codigo = codigoDe({ grupo: x.grupo, ticker: b.ticker, descricao: x.desc });
       /* 1.1.0 (3.150): o código que o arquivo traz (CD_BEM) vai à parte: o deduzido continua em x.codigo, porque a chave dos bens já
          guardados (decRef) e o tipo da carteira dependem dele; mudar quebraria o "já existe" e criaria repetidos */
-      if (b.codigo && b.codigo !== '00') x.codigoReceita = b.codigo;
+      if (b.codigo_receita && b.codigo_receita !== '00') x.codigoReceita = b.codigo_receita;
       ['matricula', 'renavam', 'iptu', 'banco', 'agencia', 'conta', 'cota'].forEach(function (k) { if (b[k]) x[k] = b[k]; });
       if (b.grupo_consorcio) x.grupoConsorcio = b.grupo_consorcio;
       if (b.saldo_devedor_texto) x.saldoDevedor = num(b.saldo_devedor_texto);

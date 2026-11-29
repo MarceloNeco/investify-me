@@ -57,7 +57,7 @@ function dec(exe, f) {
 }
 const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142: 1 }, posicoes: [], recorrentes: [], cartoes: [], gastos: [],
   /* o carro já cadastrado (sem FIPE) com o mesmo RENAVAM do .DEC; o imóvel com valor de 15/01/2026 (mais novo que 31/12/2025) */
-  patrimonio_iliquido: [{ id: 'ilCarro', nome: 'Meu carro', tipo: 'carro', inst: '', valor: 47000, data: '2025-06-30', renavam: '00011122233' },
+  patrimonio_iliquido: [{ id: 'ilCarro', nome: 'Meu carro', tipo: 'carro', inst: '', valor: 47000, data: '2025-06-30', renavam: '11122233' },
     { id: 'ilAp', nome: 'Apartamento da praia', tipo: 'imovel', inst: '', valor: 220000, data: '2026-01-15', matricula: 'MAT-0001' }],
   /* a cota do consórcio que veio do extrato antes */
   dividas: [{ id: 'dvCons', nome: 'Consórcio 1234/56', tipo: 'consorcio', grupo: '1234', cota: '56', saldo: 21000, pctPago: 10, parcela: 900, atualizadoEm: '2025-06-30', historico: [{ data: '2025-06-30', saldo: 21000, pctPago: 10, fonte: 'manual' }], pagas: [] }] };
@@ -68,11 +68,22 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
   require(path.join(RAIZ, 'modulos/irpf-dec.js'));
   const lido = global.IrpfDec.ler(dec(2026)), app = global.IrpfDec.paraApp(lido);
   const ap = lido.bens[0], car = lido.bens[1], cons = lido.bens[2];
-  ok(ap.codigo === '11' && ap.matricula === 'MAT-0001' && car.codigo === '01' && car.renavam === '00011122233', 'o código do bem (CD_BEM) e as chaves fortes: matrícula e RENAVAM');
+  ok(ap.codigo_receita === '11' && ap.matricula === 'MAT-0001' && car.codigo_receita === '01' && car.renavam === '11122233', 'o código do bem (CD_BEM, codigo_receita como no robô) e as chaves fortes: matrícula e RENAVAM (só dígitos, sem zeros à esquerda)');
   ok(cons.grupo_consorcio === '1234' && cons.cota === '56' && cons.saldo_devedor_texto === '20.000,00', 'o consórcio: grupo 1234, cota 56 e o saldo devedor escrito (R$ 20.000,00)');
   ok(lido.dividas.length === 1 && lido.dividas[0].codigo === '12' && lido.dividas[0].valor === 25000 && lido.dividas[0].pago_no_ano === 6000 && /\*\*\*/.test(lido.dividas[0].descricao), 'o registro 28: código 12, R$ 25.000 em 31/12, R$ 6.000 pagos no ano; o CPF do texto vira ***');
   ok(lido.bens[3].cnpj_instituicao === '11222333000181' && lido.bens[4].cnpj_instituicao === '' && !/00011144477735|111\.444\.777-35/.test(JSON.stringify(lido)), 'o CNPJ válido sai; o CPF no campo de CNPJ nunca sai');
   ok(app.itensBens[0].codigo === '01' && app.itensBens[0].codigoReceita === '11' && app.dividas[0].depois === 25000, 'no app: o código deduzido continua (chaves antigas), o da Receita vai em codigoReceita; a dívida no formato da prévia');
+  /* o exemplo do robô (financas-robo#41, o mesmo do evidencias.py): o app e o irpf.py dão os mesmos campos novos */
+  const conta = (() => { let l = b27({ cod: '01', desc: 'CONTA EXEMPLO', v1: 100, v2: 200, grupo: '06', cnpj: '11222333000181' }); l = l.slice(0, 1022) + '1234' + l.slice(1026); l = l.slice(0, 1039) + '5 ' + l.slice(1041);
+    l = l.slice(0, 1085) + '341' + l.slice(1088); return l.slice(0, 1103) + pad('98765', 20) + l.slice(1123); })();
+  const rob = global.IrpfDec.ler(['IRPF    20262025', b27({ cod: '01', desc: 'CARRO EXEMPLO', v1: 1, v2: 2, grupo: '02', renavam: '12345678901' }), conta,
+    b27({ cod: '01', desc: 'CONTA COM CPF', v1: 1, v2: 2, grupo: '06', cnpj: '00012345678909' }),
+    b27({ cod: '05', desc: 'CONSORCIO EXEMPLO GRUPO 1234 COTA 56 SALDO DEVEDOR EM 31/12/2025 R$ 10.000,00', v1: 1, v2: 2, grupo: '99' }),
+    r28('11', 'DIVIDA EXEMPLO', 2000000, 1500000, 500000)].join('\r\n'));
+  const [rc, rk, rp, rs] = rob.bens, rd = rob.dividas[0] || {};
+  ok(rc.grupo === '02' && rc.codigo_receita === '01' && rc.renavam === '12345678901' && rk.agencia === '1234' && rk.conta === '98765-5' && rk.cnpj_instituicao === '11222333000181' && rp.cnpj_instituicao === '' &&
+    rs.grupo_consorcio === '1234' && rs.cota === '56' && rs.saldo_devedor_texto === '10.000,00' && rd.codigo === '11' && rd.valor_ano_anterior === 20000 && rd.valor === 15000 && rd.pago_no_ano === 5000,
+    'o exemplo do robô (financas-robo#41): os mesmos campos e valores do irpf.py');
   delete global.window; delete global.MoneyModulos; delete global.IrpfDec;
 
   const arq25 = path.join(os.tmpdir(), 'declaracao-ficticia-2025.DEC'), arq26 = path.join(os.tmpdir(), 'declaracao-ficticia-2026.DEC');

@@ -63,7 +63,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
   require(path.join(RAIZ, 'modulos/irpf-dec.js'));
   const lido = global.IrpfDec.ler(dec());
   /* 3.150 (irpf-dec 1.1.0): os campos novos (leiaute da Receita) vêm a mais; o robô alinha com o mesmo formato (chat principal) */
-  const NOVOS = ['codigo', 'matricula', 'renavam', 'iptu', 'agencia', 'conta', 'grupo_consorcio', 'cota', 'saldo_devedor_texto'];
+  const NOVOS = ['codigo_receita', 'matricula', 'renavam', 'iptu', 'agencia', 'conta', 'grupo_consorcio', 'cota', 'saldo_devedor_texto'];
   const comum = JSON.parse(JSON.stringify(lido)); delete comum.dividas; comum.bens.forEach((b) => NOVOS.forEach((k) => { if (!(k in (ESPERADO.bens.find((e) => e.descricao === b.descricao) || {}))) delete b[k]; }));
   ok(JSON.stringify(ord(comum)) === JSON.stringify(ord(ESPERADO)), 'a mesma saída, campo a campo (bens, pagamentos, rendimentos, dependentes, total e soma)');
   ok(global.IrpfDec.eh(dec()) && !global.IrpfDec.eh('IRPF sem bens'), 'reconhece o .DEC (começa com IRPF e tem linha 27)');
