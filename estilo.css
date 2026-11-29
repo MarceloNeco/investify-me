@@ -2935,3 +2935,6 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .cp-parte:focus-visible{outline:2px solid var(--accent2); outline-offset:2px}
 .cp-linha{margin:0 0 12px}
 @media (max-width:420px){ .cp-partes{gap:6px} .cp-parte{padding:6px 8px} .cp-parte .cp-nome{font-size:.85rem} .cp-parte .cp-total{font-size:.78rem} }
+/* 3.152 — Bruto · Líquido no gráfico do patrimônio (modulos/patrimonio-mes.js) */
+.pm-modo{margin-left:auto; flex:0 0 auto} .pm-modo button{min-height:32px}
+@media (pointer:coarse){ .pm-modo button{min-height:44px} }

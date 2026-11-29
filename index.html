@@ -12587,7 +12587,7 @@ function viewBFluxo(){
   const pt = I18n.atual === 'pt', casa = !!(window.Escopo && Escopo.soCasa && Escopo.soCasa());
   if(window.PatrimonioMes && !casa){ const antes = JSON.stringify(ST.patrimonio_mes || []); PatrimonioMes.registrar(); if(JSON.stringify(ST.patrimonio_mes || []) !== antes) Store.salvar(); }
   const real = casa ? null : patrimonioHoje();
-  const pat = (window.PatrimonioMes && !casa) ? PatrimonioMes.serie(serie) : [];
+  const pat = (window.PatrimonioMes && !casa) ? PatrimonioMes.aplicarModo(PatrimonioMes.serie(serie)) : [];   /* 3.152 (RN-6): bruto, ou líquido pelo botão */
   const temReal = pat.some(p => p.real);
   const extra = {}; lista.forEach(g => { if(rendaExtra(g)){ const m = (g.data || '').slice(0, 7); extra[m] = (extra[m] || 0) + (Number(g.valor) || 0); } });
   const soma = k => serie.reduce((t, m) => t + (m[k] || 0), 0);
@@ -12615,6 +12615,7 @@ function viewBFluxo(){
   }
 
   h += '<div class="card"><div class="card-head"><h3>' + (casa ? (pt ? 'O que entra e sai' : 'What comes in and goes out') : (pt ? 'O que você tem, e o que entra e sai' : 'What you own, and what comes in and goes out')) + '</h3>' +
+       (window.PatrimonioMes && !casa ? PatrimonioMes.botao() : '') +   /* 3.152 (RN-6): Bruto · Líquido, só com dívida */
        '<button class="info-dot" data-info="fluxo-patrimonio">i</button></div>' +
        vizFluxoPatrimonio(serie, {pat: pat, casa: casa, extra: extra, areaInvest: !casa && PatrimonioMes.temCarteira() && pat.some(p => p.invest != null)}) +
        '<p class="tiny muted" style="margin-top:12px">' + (casa
@@ -25294,14 +25295,16 @@ function viewPainel(){
   h += (window.MoneyModulos ? MoneyModulos.html('investify.painel', {}) : '');
 
   /* evolução do patrimônio */
-  const fotos = (ST.fotos || []).map(f => ({t: f[0], v: f[1]}));
+  /* 3.152 (RN-6, P-2): também aqui o botão Bruto · Líquido (líquido = cada dia menos a dívida daquele mês) */
+  const liq = !!(window.PatrimonioMes && PatrimonioMes.liquido());
+  const fotos = (ST.fotos || []).map(f => ({t: f[0], v: liq ? Math.round(f[1] - Dividas.emMes(String(f[0]).slice(0, 7))) : f[1]}));
   if(fotos.length >= 2){
     const ini = fotos[0].v, fimF = fotos[fotos.length-1].v;
     const dif = fimF - ini, difPct = ini ? dif/ini*100 : 0;
     h += blocoInfo('Evolução do patrimônio', 'evolucao-patrimonio',
       '<div class="graf-topo"><div><div class="graf-preco">' + fmt(fimF) + '</div>' +
       '<div class="small ' + cls(dif) + '">' + (dif >= 0 ? '+' : '') + fmt(dif) + ' (' + fmtPct(difPct, true) + ') desde ' +
-      fmtData(fotos[0].t) + '</div></div><div class="small muted">' + fotos.length + ' dias registrados</div></div>' +
+      fmtData(fotos[0].t) + '</div></div><div class="small muted">' + fotos.length + ' dias registrados</div>' + (window.PatrimonioMes ? PatrimonioMes.botao() : '') + '</div>' +
       vizLinhaTempo(fotos, {moeda: ST.moedaBase, altura: 200, cor: 'var(--accent)', fmt: v => fmtCurto(v)}),
       true);
   }else{
@@ -30839,7 +30842,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/orcamento.js?v=1.2.0"></script>
 <script src="modulos/fluxo-categorias.js?v=1.0.0"></script>
 <script src="modulos/invest-banco.js?v=1.3.1"></script>
-<script src="modulos/patrimonio-mes.js?v=1.1.1"></script>
+<script src="modulos/patrimonio-mes.js?v=1.2.0"></script>
 <script src="modulos/dividas.js?v=1.3.0"></script>
 <script src="modulos/carteira-partes.js?v=1.0.0"></script>
 <script src="modulos/seguros.js?v=1.0.3"></script>

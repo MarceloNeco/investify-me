@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/patrimonio-mes.js — o patrimônio de verdade, mês a mês, para o Fluxo (3.69)        1.1.1 · 26/Nov/2026
+   modulos/patrimonio-mes.js — o patrimônio de verdade, mês a mês, para o Fluxo (3.69)        1.2.0 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 13/Nov/2026)
      · Uma foto por mês do patrimônio de hoje (a mesma conta do patrimonioHoje(): saldos das contas + carteira do
@@ -14,10 +14,16 @@
        Aplicar em investimento não muda o patrimônio; rendimento não entra (por isso "estimado, sem rendimentos").
        Sem nenhum ponto real: só a estimativa, a partir de zero, e o aviso de que falta a carteira ou os saldos.
      · 1.1.0 (3.73): as dívidas (modulos/dividas.js) saem do valor: o de hoje já vem sem elas; o remontado tira a dívida daquele mês.
+     · 1.2.0 (3.152, dono #18; ficha carteira RN-6 e RN-6a): o valor é o BRUTO (o que a pessoa tem), igual ao "Patrimônio de hoje"
+       desde a 3.150.1; antes o remontado ainda tirava a dívida (dois números para a mesma coisa). O líquido fica num botão
+       "Bruto · Líquido" (só com dívida cadastrada; a escolha fica neste aparelho, 'moneytrio.patrimonio.modo'): cada mês menos a
+       dívida daquele mês (Dividas.emMes). As fotos do mês tiradas entre a 3.73 e a 3.150 já vinham sem a dívida (não dá para saber).
      · Visão da casa: nada disso (ela não vê patrimônio nem investimento); a foto nem é tirada no aparelho dela.
    API (window.PatrimonioMes)
      registrar() → foto do mês (ou null) · realDe(mes) → {valor, caixa, invest, fonte} | null
      serie(meses) → [{t, valor, real: bool, invest|null}] · temCarteira() · temReal(serie)
+     1.2.0: liquido() → bool (o botão está em Líquido e há dívida) · aplicarModo(serie de {t, valor}) → a mesma série, líquida se for o
+       caso · botao() → html do "Bruto · Líquido" ('' sem dívida)
    DADOS
      Store.estado.patrimonio_mes = [{id: 'AAAA-MM', mes, valor, caixa, invest, em: 'AAAA-MM-DD'}]   (a nuvem guarda cada
      um no money_docs; do cofre reservado: Escopo.de devolve 'reservado' para coleção que não é da casa)
@@ -74,8 +80,8 @@
         if (v == null) falta = true; else invest += v;
       });
       if (falta) return null;
-      var div = window.Dividas ? Dividas.emMes(mes) : 0;   /* 1.1.0: as dívidas daquele mês saem, como no patrimônio de hoje */
-      return { valor: n0(caixa + invest - div), caixa: n0(caixa), invest: n0(invest), fonte: 'fontes' };
+      /* 1.2.0 (3.152, RN-6a): o bruto, como o patrimônio de hoje (3.150.1); o líquido é o botão (aplicarModo) */
+      return { valor: n0(caixa + invest), caixa: n0(caixa), invest: n0(invest), fonte: 'fontes' };
     },
     /* meses: a série do Gasto.serieMensal ({t, entrada, saida}); devolve o patrimônio de cada mês, real ou estimado */
     serie: function (meses) {
@@ -87,9 +93,26 @@
       for (var j = 1; j < out.length; j++) if (out[j].valor == null) out[j].valor = Math.round(out[j - 1].valor + sobra(j));
       return out;
     },
-    temReal: function (s) { return (s || []).some(function (x) { return x.real; }); }
+    temReal: function (s) { return (s || []).some(function (x) { return x.real; }); },
+    /* 1.2.0 (3.152, RN-6): Bruto (o padrão) · Líquido = bruto − a dívida daquele mês. Só com dívida cadastrada. */
+    temDivida: function () { return !casa() && !!(window.Dividas && Dividas.lista().length); },
+    liquido: function () { if (!API.temDivida()) return false; try { return localStorage.getItem(MODO) === 'liquido'; } catch (e) { return false; } },
+    aplicarModo: function (s) {
+      if (!API.liquido()) return s;
+      return (s || []).map(function (x) { var y = {}; for (var k in x) y[k] = x[k]; if (y.valor != null) y.valor = n0(y.valor - Dividas.emMes(String(y.t).slice(0, 7))); return y; });
+    },
+    botao: function () {
+      if (!API.temDivida()) return '';
+      var l = API.liquido(), b = function (v, on, txt, dica) { return '<button type="button" class="' + (on ? 'active' : '') + '" aria-pressed="' + on + '" data-acao="pm-modo" data-v="' + v + '" title="' + esc(dica) + '">' + esc(txt) + '</button>'; };
+      return '<div class="seg pm-modo" role="group" aria-label="' + esc(tr('Patrimônio bruto ou líquido', 'Gross or net worth', 'Patrimonio bruto o neto')) + '">' +
+        b('bruto', !l, tr('Bruto', 'Gross', 'Bruto'), tr('O que você tem', 'What you own', 'Lo que tienes')) +
+        b('liquido', l, tr('Líquido', 'Net', 'Neto'), tr('O que você tem menos a dívida de cada mês', 'What you own minus the debt of each month', 'Lo que tienes menos la deuda de cada mes')) + '</div>';
+    }
   };
+  var MODO = 'moneytrio.patrimonio.modo';
+  function tr(a, b, c) { return I18n.atual === 'pt' ? a : (c != null && I18n.atual === 'es' ? c : b); }
 
-  MoneyModulos.registrar({ id: 'patrimonio-mes', versao: '1.1.1', colecoes: [COL] });
+  MoneyModulos.registrar({ id: 'patrimonio-mes', versao: '1.2.0', colecoes: [COL],
+    acoes: { 'pm-modo': function (el) { try { if (el.dataset.v === 'liquido') localStorage.setItem(MODO, 'liquido'); else localStorage.removeItem(MODO); } catch (e) {} render(); } } });
   window.PatrimonioMes = API;
 })();
