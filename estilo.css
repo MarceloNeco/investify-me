@@ -2752,3 +2752,6 @@ html[data-theme="light"] .topbar{background:rgba(251,247,236,.92)}
   .cdl-pil input:checked + span, .inb-n){color:#fff}
 :root[data-theme="light"] .badge.est{color:#8A4B00}
 :root[data-theme="light"] .badge.live{color:#0F6249}
+
+/* 3.149 (dono): no computador, as abas de Configurações numa linha só, colunas iguais (no celular continuam quebrando) */
+@media (min-width:1024px){ .cfg-abas{grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr)} }
