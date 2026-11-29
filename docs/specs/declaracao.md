@@ -41,6 +41,7 @@ A declaração do IR já entregue (o .DEC que chega pelo e-mail do robô, ou o .
 | RN-23 | **O leitor do .DEC lê mais**: o código do bem (não só o grupo), Dívidas e Ônus, e os campos das chaves fortes (RENAVAM, matrícula/IPTU, CNPJ, agência/conta, grupo/cota), no robô (`irpf.py`) e no app (`irpf-dec.js`), sempre sem CPF. | 🟡 a confirmar no layout da Receita com o .DEC fictício dos testes | `irpf.py` (ficha do robô à parte, no `financas-robo`), `irpf-dec.js` → `bem()`, `paraApp()` |
 | RN-24 | **Computador**: a partir de 1024 px a tela usa a largura (janela larga) e cada seção vira tabela: ☐ · nome · tipo · de quem · valor em 31/12/AAAA (à direita) · selo · editar. No celular continua em lista. | 🟢 pedido direto | `abrirDeclaracao()` (janela `larga`), `estilo.css` |
 | RN-25 | **Número em R$ com ponto de milhar** em todo campo de valor da tela (ex.: 12.345,67), também ao digitar. | 🟢 pedido direto | `CAMPOS_DEC` (hoje `type=number`), o campo do dólar |
+| RN-26 | **A dívida da declaração** (registro 28 de Dívidas e Ônus, ou o "saldo devedor" escrito na discriminação do bem, que é o caso real: consórcio com grupo/cota no grupo 99 e imóvel financiado no grupo 01) vira uma proposta de dívida em Dívidas, com o valor em 31/12/AAAA que a pessoa confirma, e o campo "seguro que quita no falecimento" (sim/não). Ela aparece abaixo do patrimônio, sem ser descontada sozinha (custos-e-categorias RN-24 e RN-25), e a parcela entra nas projeções do BudgetONE (RN-26 de lá). | 🟢 (dono, #5 e #18, 29/Nov/2026) | `irpf-dec.js` (`saldo_devedor_texto` como no `irpf.py`), `aplicar()`, `dividas.js` |
 
 ## 3. Critérios de aceite (proposta 3.149; teste a escrever com .DEC e PDF fictícios, nomes e valores inventados)
 | # | Dado | Quando | Então | Teste |
@@ -81,5 +82,6 @@ Achados no levantamento (bugs pequenos, entram junto se o dono der o "pode"):
 ## 9. Histórico
 | Data | Versão | O que mudou na regra | Quem pediu |
 |---|---|---|---|
+| 29/Nov/2026 | 3.150 | RN-26: a dívida da declaração (registro 28 ou o saldo devedor escrito no bem) vira proposta em Dívidas, sem desconto automático, com o seguro sim/não (respostas #5 e #18; medição do .DEC real pelo chat principal: sem registro 28) | dono, pelo chat principal |
 | 29/Nov/2026 | 3.149 | Respostas do dono (#5 a #8): ler Dívidas e Ônus e o código do bem, e tudo o que for relevante para Custos e Dívidas, sempre como "posição em 31/12/AAAA" (RN-14, RN-18, RN-23 viram 🟢); o veículo liga ao carro de "Quanto o carro custa", sem criar outro, e no patrimônio o carro vale hoje (FIPE), com a declaração como histórico (RN-20); o valor mais recente sempre vale (RN-17); os bens entram reservados (correção do achado) | dono, pelo chat principal |
 | 29/Nov/2026 | 3.148 | Ficha nasce: extração das regras de hoje (RN-1 a RN-12) e proposta da 3.149 (RN-13 a RN-25) | dono, pelo chat principal |
