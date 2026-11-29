@@ -71,7 +71,7 @@ async function rodar(b, BASE, fam) {
   ok(rep(inb.linhas).length === 0, 'nenhuma linha repetida' + (rep(inb.linhas).length ? ': ' + rep(inb.linhas).join(' | ') : ''));
   ok(inb.receber === 1, 'um "Valores a receber" só');
   if (fam.nome === 'Família Smith') {
-    ok(/Conta Banco Alfa do John ···3333/.test(inb.saldo) && !/Sua conta/.test(inb.saldo) && /Fica negativa em \d{2}\/\w{3}: −R\$ 350,00/.test(inb.saldo) && /Pior dia: \d{2}\/\w{3}\/\d{4}: −R\$ 350,00/.test(inb.saldo.split('Conta Banco Beta')[0]) && /Resgatar R\$ [\d.]+,00 até .+, da Tesouro Selic \(cai no dia seguinte: peça até/.test(inb.saldo), 'o aviso do John no texto novo, uma linha cada: ' + inb.saldo.slice(0, 260));
+    ok(/Conta Banco Alfa do John ···3333/.test(inb.saldo) && !/Sua conta/.test(inb.saldo) && /Fica negativa em \d{2}\/\w{3}: −R\$\s350,00/.test(inb.saldo) && /Pior dia: \d{2}\/\w{3}\/\d{4}: −R\$\s350,00/.test(inb.saldo.split('Conta Banco Beta')[0]) && /Resgatar R\$\s[\d.]+,00 até .+ · origem: Tesouro Selic \(cai no dia seguinte: peça até/.test(inb.saldo), 'o aviso do John no texto novo, uma linha cada: ' + inb.saldo.slice(0, 260));
     ok(/Conta Banco Beta da Mary ···4444/.test(inb.saldo) && /Pode ficar negativa se estes pagamentos saírem desta conta: confira/.test(inb.saldo) && /Academia Ficticia/.test(inb.saldo), 'o aviso da Mary: "Pode ficar negativa… confira", com a academia');
     const mary = inb.saldo.slice(inb.saldo.indexOf('Conta Banco Beta'));
     ok(!/Resgatar/.test(mary.split('Conta Banco Alfa')[0]), 'sem valor de resgate no aviso da Mary');

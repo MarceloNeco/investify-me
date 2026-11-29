@@ -1217,7 +1217,7 @@ details.imp-arq.repetido{border-color:var(--warn)}
 .cdt-pop{position:absolute; z-index:40; top:calc(100% + 5px); left:0; background:var(--card); color:var(--txt);
          border:1px solid var(--line); border-radius:12px; padding:12px; box-shadow:var(--shadow); min-width:260px}
 /* 3.151.1 (dono): o calendário abre numa camada própria, por cima de tudo, fora do filtro (sem ser cortado); no celular, folha de baixo */
-.cdt-pop.cdt-camada{position:fixed; z-index:9999; top:auto; left:auto; max-height:calc(100vh - 16px); overflow:auto}
+.cdt-pop.cdt-camada{position:fixed; z-index:9999; background-color:var(--bg); background-image:linear-gradient(var(--card2, var(--card)), var(--card2, var(--card))); box-shadow:0 12px 32px rgba(0,0,0,.35); top:auto; left:auto; max-height:calc(100vh - 16px); overflow:auto}
 @media (max-width: 700px){ .cdt-pop.cdt-camada{left:0 !important; right:0 !important; bottom:0 !important; top:auto !important; border-radius:16px 16px 0 0} }
 
 /* ===== ocorrências e estados ===== */
@@ -2801,7 +2801,7 @@ html[data-theme="light"] .topbar{background:rgba(251,247,236,.92)}
 .bf-menu[open] > summary{border-color:var(--accent, #3b82f6)}
 .bf-menu .bf-n{background:transparent; color:inherit; border:1px solid currentColor; border-radius:999px; padding:0 6px; font-size:.7rem}
 /* 3.151.1 (dono): o filtro tem o tamanho do conteúdo — sem altura máxima nem rolagem no corpo; só a LISTA rola (vertical, uma vez) */
-.bf-menu-corpo{position:absolute; z-index:30; top:calc(100% + 4px); left:0; min-width:240px; width:max-content; max-width:min(420px, 92vw); background:var(--card, #fff); color:var(--txt); border:1px solid var(--line, rgba(127,127,127,.3)); border-radius:10px; padding:10px; box-shadow:0 8px 24px rgba(0,0,0,.18); font-weight:400; text-transform:none; letter-spacing:0; white-space:normal}
+.bf-menu-corpo{position:absolute; z-index:30; top:calc(100% + 4px); left:0; min-width:240px; width:max-content; max-width:min(420px, 92vw); background-color:var(--bg, #fff); background-image:linear-gradient(var(--card2, var(--card)), var(--card2, var(--card)));   /* opaco: o cartão do tema por cima do fundo sólido */ color:var(--txt); border:1px solid var(--line, rgba(127,127,127,.3)); border-radius:10px; padding:10px; box-shadow:0 8px 24px rgba(0,0,0,.18); font-weight:400; text-transform:none; letter-spacing:0; white-space:normal}
 /* o cartão da tabela corta (overflow:clip) e cria camada (blur): com um filtro aberto, ele deixa o filtro sair e fica por cima */
 .card:has(details.bf-menu[open]){overflow:visible; position:relative; z-index:50}
 .bf-lista{max-height:60vh; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; gap:2px; scrollbar-width:thin; scrollbar-color:var(--line2, var(--line)) transparent}
@@ -2918,3 +2918,9 @@ html[data-tom="perola"] .perfil-tema-seg button.active{background:var(--ouro); c
 /* 3.151.1 (dono): o valor pelo sentido do dinheiro — aplicação, resgate e entre contas em cor NEUTRA (o texto do tema) */
 td.num.neutro, .num.neutro{color:var(--txt)}
 .ve-selo{font-size:.68rem; text-align:right; color:var(--txt3)}
+
+/* 3.151.1 (fotos do dono): o aviso de saldo — só o título em negrito; o "Sai de:" numa linha própria, o seletor na largura toda */
+.sp-frase{font-weight:400} .sp-frase .sp-tit{font-weight:700}
+.sp-confirmar li{margin:4px 0}
+.sp-sai-l{display:block; margin:4px 0 2px; font-weight:400}
+.sp-sai-l select.sp-sai{display:block; width:100%; margin-top:2px}

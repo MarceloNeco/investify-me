@@ -12352,9 +12352,16 @@ function bLinhaCompacta(){
 }
 document.addEventListener('toggle', ev => { const d = ev.target; if(d && d.dataset && d.dataset.bmenu){
   if(d.open){ bMenuAberto = d.dataset.bmenu;   /* 3.151.1 (dono): só UM filtro aberto por vez */
-    document.querySelectorAll('details.bf-menu[open]').forEach(o => { if(o !== d) o.open = false; }); bMarcarParciais(d); }
+    document.querySelectorAll('details.bf-menu[open]').forEach(o => { if(o !== d) o.open = false; }); bMarcarParciais(d); bCaberNaTela(d); }
   else if(bMenuAberto === d.dataset.bmenu) bMenuAberto = ''; } }, true);
 /* 3.151.1: os filtros de lista — a caixinha "parcial" (−), redesenhar só o corpo do menu, fechar fora e no Esc, setas no teclado */
+/* a lista do filtro nunca passa da borda de baixo da tela (no computador; no celular é folha) */
+function bCaberNaTela(d){
+  if(!d || window.innerWidth <= 700) return;
+  const l = d.querySelector('.bf-lista'); if(!l) return;
+  l.style.maxHeight = ''; const r = l.getBoundingClientRect(), fundo = d.querySelector('.bf-menu-corpo').getBoundingClientRect().bottom;
+  if(fundo > window.innerHeight - 8) l.style.maxHeight = Math.max(160, window.innerHeight - 16 - r.top - (fundo - r.bottom)) + 'px';
+}
 function bMarcarParciais(raiz){ (raiz || document).querySelectorAll('input[data-parcial]').forEach(c => { c.indeterminate = true; }); }
 function bMenuCorpo(id){
   const T = (p, e, es) => I18n.tr(p, e, es);
@@ -12366,7 +12373,7 @@ function bMenuCorpo(id){
 function bRedesenharMenu(id, foco){
   const d = document.querySelector('details.bf-menu[data-bmenu="' + id + '"] .bf-menu-corpo'), h = bMenuCorpo(id);
   if(!d || h == null){ render(); return; }
-  d.innerHTML = Verter.html(h); bMarcarParciais(d);
+  d.innerHTML = Verter.html(h); bMarcarParciais(d); bCaberNaTela(d.closest('details.bf-menu'));
   if(foco){ const f = d.querySelector(foco); if(f){ f.focus(); if(f.type === 'search' && f.value) f.setSelectionRange(f.value.length, f.value.length); } }
 }
 function bAposFiltro(id, foco){ bPagina = 0; bProj = null; render(); bRedesenharMenu(id, foco); }
@@ -17400,7 +17407,13 @@ const Cal = {
     if(pop.parentNode !== document.body){ pop._casa = caixa; document.body.appendChild(pop); }
     if(window.innerWidth <= 700) return;   /* folha de baixo (CSS) */
     const r = caixa.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
-    const left = Math.max(8, Math.min(r.left, vw - w - 8)), top = r.bottom + 5 + h <= vh - 8 ? r.bottom + 5 : Math.max(8, r.top - 5 - h);
+    /* 3.151.1 (fotos do dono): nunca por cima do campo. Dentro de um filtro: ao lado do filtro inteiro (direita, senão esquerda);
+       fora: embaixo do campo, senão em cima */
+    const corpo = caixa.closest('.bf-menu-corpo'), ar = corpo ? corpo.getBoundingClientRect() : null;
+    let left, top;
+    if(ar && ar.right + 8 + w <= vw - 8){ left = ar.right + 8; top = Math.max(8, Math.min(r.top, vh - h - 8)); }
+    else if(ar && ar.left - 8 - w >= 8){ left = ar.left - 8 - w; top = Math.max(8, Math.min(r.top, vh - h - 8)); }
+    else { left = Math.max(8, Math.min(r.left, vw - w - 8)); top = r.bottom + 5 + h <= vh - 8 ? r.bottom + 5 : Math.max(8, r.top - 5 - h); }
     pop.style.left = left + 'px'; pop.style.top = top + 'px';
   },
 
@@ -25097,7 +25110,7 @@ function fmt(v, moeda, casas){
   moeda = moeda || ST.moedaBase;
   const c = casas == null ? 2 : casas;
   const n = (v == null || isNaN(v)) ? 0 : v;
-  return (SIMB[moeda] || moeda) + ' ' + n.toLocaleString(loc(), {minimumFractionDigits:c, maximumFractionDigits:c});
+  return (SIMB[moeda] || moeda) + '\u00a0' + n.toLocaleString(loc(), {minimumFractionDigits:c, maximumFractionDigits:c});   /* 3.151.1: espaço que não quebra ("R$ 350,00" nunca parte) */
 }
 function fmtCurto(v){
   const m = SIMB[ST.moedaBase] || ST.moedaBase;
@@ -28626,7 +28639,7 @@ const INBOX_GRUPOS = [
   ['contafixa', '📌', 'Parece conta fixa: cadastrar?', 'Looks like a fixed bill: add it?', 'O mesmo recebedor se repete todo mês. Cadastrando, ele entra na agenda e no previsto.', 'The same payee repeats every month. Adding it puts it in the schedule and the forecast.', 'Parece un pago fijo: ¿registrarlo?', 'El mismo receptor se repite cada mes. Al registrarlo, entra en la agenda y en lo previsto.'],
   ['comprovantes', '🧾', 'Comprovantes a conferir', 'Receipts to check', 'Vieram dos e-mails (pelo robô, sem IA): ligue cada um ao lançamento do banco, diga o que é ou dispense. Nenhum vira lançamento sozinho.', 'From your e-mails (via the robot, no AI): link each to the bank entry, say what it is or dismiss it. None becomes an entry on its own.', 'Comprobantes por revisar', 'Llegaron de los correos (por el robot, sin IA): vincula cada uno al movimiento del banco, di qué es o descártalo. Ninguno se vuelve movimiento solo.'],
   ['recibos', '🧾', 'Recibos esperando o cartão', 'Receipts waiting for the card', 'Recibos que chegaram (e-mail ou print). O app espera o gasto aparecer no cartão para ligar os dois e mostrar o câmbio e o IOF.', 'Receipts that arrived (e-mail or screenshot). The app waits for the charge to show up on the card to link both and show the exchange rate and the IOF tax.', 'Recibos esperando la tarjeta', 'Recibos que llegaron (correo o captura). La app espera que el gasto aparezca en la tarjeta para unir los dos.'],   /* 3.151.1 (dono): grupo próprio, era 'docs' */
-  ['docs', '📄', 'Documentos para subir', 'Documents to upload', 'Arquivos que o app pede de tempos em tempos para manter os números certos.', 'Files the app asks for from time to time to keep the numbers right.', 'Documentos por subir', 'Archivos que la app pide de vez en cuando para mantener los números correctos.'],
+  ['docs', '📄', 'Documentos que o app pede', 'Documents the app asks for', 'Cada item diz qual documento: os que o app pede de tempos em tempos e os que faltam para os números ficarem certos.', 'Files the app asks for from time to time to keep the numbers right.', 'Documentos por subir', 'Archivos que la app pide de vez en cuando para mantener los números correctos.'],
   ['viagem', '🧳', 'Foi viagem?', 'Was it a trip?', 'Combustível acima do normal em poucos dias. Se foi viagem, sai da média.', 'Fuel above normal in a few days. If it was a trip, it leaves the average.', '¿Fue un viaje?', 'Combustible por encima de lo normal en pocos días. Si fue un viaje, sale del promedio.'],
   ['familia', '👪', 'Família e segurança', 'Family and security', 'Os passos, na ordem, para a família usar o app com segurança.', 'The steps, in order, for the family to use the app safely.', 'Familia y seguridad', 'Los pasos, en orden, para que la familia use la app con seguridad.'],
   ['avisos', '🔔', 'Avisos do app', 'App notices', 'Só informação: contas que vencem logo, o que entra hoje.', 'Information only: bills due soon, what lands today.', 'Avisos de la app', 'Solo información: pagos que vencen pronto, lo que entra hoy.']
@@ -30824,7 +30837,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/mes-a-mes.js?v=1.0.2"></script>
 <script src="modulos/parcelados.js?v=1.0.1"></script>
 <script src="modulos/contas-fixas.js?v=1.0.0"></script>
-<script src="modulos/documentos.js?v=1.1.0"></script>
+<script src="modulos/documentos.js?v=1.1.1"></script>
 <script src="modulos/contas-mes.js?v=1.4.1"></script>
 <script src="modulos/contas-auto.js?v=1.1.1"></script>
 <script src="modulos/planejados.js?v=1.0.0"></script>

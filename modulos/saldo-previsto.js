@@ -344,7 +344,7 @@
     s += linha(esc(tr('Fica negativa em ', 'Goes negative on ', 'Queda en negativo el ') + dm(a.dia) + ': −' + fmt(Math.abs(a.valor))));
     s += linha(pior);
     var r = tr('Resgatar ', 'Redeem ', 'Rescatar ') + fmt(a.resgate) + tr(' até ', ' by ', ' hasta el ') + dm(a.ate);
-    if (a.de) r += tr(', da ', ', from ', ', de ') + a.de.nome + ' (' + (a.de.dias === 0 ? tr('cai no mesmo dia', 'lands the same day', 'llega el mismo día') : tr('cai no dia seguinte: peça até ', 'lands the next day: ask by ', 'llega al día siguiente: pídelo hasta el ') + dm(a.pedirAte)) + ')';
+    if (a.de) r += tr(' · origem: ', ' · from: ', ' · origen: ') + a.de.nome + ' (' + (a.de.dias === 0 ? tr('cai no mesmo dia', 'lands the same day', 'llega el mismo día') : tr('cai no dia seguinte: peça até ', 'lands the next day: ask by ', 'llega al día siguiente: pídelo hasta el ') + dm(a.pedirAte)) + ')';
     s += linha(esc(r));
     var cz = window.TransfAgendada ? TransfAgendada.causa(c) : ''; if (cz) s += linha(esc(cz));   /* 1.2.0 (3.91) */
     return s;
@@ -387,7 +387,7 @@
         var l = API.linha(c), a = API.alerta(c), fimS = l[l.length - 1].saldo;
         return '<div class="sp-conta"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(nomeConta(c)) + '</b><span class="small">' +
           esc(tr('hoje ', 'today ') + fmt(c.saldo) + ' · ' + tr('em 45 dias ', 'in 45 days ') + fmt(fimS)) + '</span>' + selo(c) + '</div>' + grafico(l) +
-          (a ? '<div class="aviso-box sp-alerta"><b>⚠ ' + frase(c, a) + '</b>' + porque(c, a) + '</div>' : '') +
+          (a ? '<div class="aviso-box sp-alerta"><div class="sp-frase">⚠ ' + frase(c, a) + '</div>' + porque(c, a) + '</div>' : '') +
           '<p class="tiny muted" style="margin:4px 0 0"><button class="linkinho" data-acao="sp-ajustar" data-id="' + esc(c.id) + '">' + esc(tr('Já resgatei / já agendei', 'Already redeemed / scheduled')) + '</button></p>' +
           (aberto === c.id && aondeForm === 'card' ? formAjuste(c) : '') + '</div>';
       }).join('') + '</div>';
@@ -422,7 +422,7 @@
         var l = alertas(); if (!l.length) return [];
         return [{ id: 'saldo', n: l.length, html: l.map(function (x) {
           var d = API.dados(x.c);
-          return '<li class="inb-item"><div><b>' + frase(x.c, x.a) + '</b>' + porque(x.c, x.a) + (d.txt ? '<span class="t-sub' + (d.velho ? ' sp-velho' : '') + '"' + (d.velho ? ' style="color:var(--warn)"' : '') + '>' + esc(d.txt + (d.velho ? tr(' · pode estar desatualizado', ' · may be out of date') : '')) + '</span>' : '') + '</div><span class="inb-acoes"><button class="btn sm" data-acao="sp-ajustar" data-onde="atencao" data-id="' + esc(x.c.id) + '" data-close="genModal" data-irpara="b-painel">' +
+          return '<li class="inb-item"><div><div class="sp-frase">' + frase(x.c, x.a) + '</div>' + porque(x.c, x.a) + (d.txt ? '<span class="t-sub' + (d.velho ? ' sp-velho' : '') + '"' + (d.velho ? ' style="color:var(--warn)"' : '') + '>' + esc(d.txt + (d.velho ? tr(' · pode estar desatualizado', ' · may be out of date') : '')) + '</span>' : '') + '</div><span class="inb-acoes"><button class="btn sm" data-acao="sp-ajustar" data-onde="atencao" data-id="' + esc(x.c.id) + '" data-close="genModal" data-irpara="b-painel">' +
             esc(tr('Já agendei', 'Already scheduled')) + '</button></span></li>';
         }).join('') }];
       }
