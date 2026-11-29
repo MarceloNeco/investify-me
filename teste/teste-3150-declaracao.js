@@ -55,6 +55,12 @@ function dec(exe, f) {
   linhas.push(pad('21' + '00000000000' + '11222333000181' + pad('EMPRESA EXEMPLO LTDA', 60) + n13(12000000) + n13(1300000) + n13(2500000), 300));
   return linhas.join('\r\n');
 }
+/* um trecho do PDF da declaração (texto fictício, no formato do leitor de PDF) */
+const PDF = ['DECLARACAO DE AJUSTE ANUAL', 'EXERCICIO 2026 ANO-CALENDARIO 2025', 'DECLARACAO DE BENS E DIREITOS', 'GRUPO CODIGO DISCRIMINACAO SITUACAO EM', '31/12/2024 31/12/2025',
+  '99 05 CONSORCIO VEICULO SEGURADORA EXEMPLO - GRUPO AB123 15.000,00 20.000,00', '/ COTA 111 / CONTRATO 999999', '/ SALDO DEVEDOR: 2024 R$ 35.000,00', '/ 2025 R$ 30.000,00', '105 - Brasil',
+  '01 11 APARTAMENTO EXEMPLO 200.000,00 200.000,00', '105 - Brasil', 'RUA EXEMPLO 123 APTO 45', 'IPTU 000.000.000-0 MATRICULA 99999',
+  '02 01 CARRO EXEMPLO 40.000,00 35.000,00', '105 - Brasil', 'RENAVAM: 012345678901',
+  'TOTAL 255.000,00 255.000,00', 'DIVIDAS E ONUS REAIS', 'Sem Informacoes'].join('\n');
 const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142: 1 }, posicoes: [], recorrentes: [], cartoes: [], gastos: [],
   /* o carro já cadastrado (sem FIPE) com o mesmo RENAVAM do .DEC; o imóvel com valor de 15/01/2026 (mais novo que 31/12/2025) */
   patrimonio_iliquido: [{ id: 'ilCarro', nome: 'Meu carro', tipo: 'carro', inst: '', valor: 47000, data: '2025-06-30', renavam: '11122233' },
@@ -86,7 +92,8 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     'o exemplo do robô (financas-robo#41): os mesmos campos e valores do irpf.py');
   delete global.window; delete global.MoneyModulos; delete global.IrpfDec;
 
-  const arq25 = path.join(os.tmpdir(), 'declaracao-ficticia-2025.DEC'), arq26 = path.join(os.tmpdir(), 'declaracao-ficticia-2026.DEC');
+  const arq25 = path.join(os.tmpdir(), 'declaracao-ficticia-2025.DEC'), arq26 = path.join(os.tmpdir(), 'declaracao-ficticia-2026.DEC'), arq24 = path.join(os.tmpdir(), 'declaracao-ficticia-2024.DEC');
+  fs.writeFileSync(arq24, Buffer.from(dec(2024, 0.8) + '\r\n' + b27({ cod: '01', desc: 'TERRENO VENDIDO EXEMPLO', v1: 5000000, v2: 5000000, grupo: '01' }), 'latin1'));
   fs.writeFileSync(arq25, Buffer.from(dec(2025, 0.9), 'latin1')); fs.writeFileSync(arq26, Buffer.from(dec(2026), 'latin1'));
   const srv = http.createServer((q, r) => { const p = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
     if (!p.startsWith(RAIZ) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
@@ -169,6 +176,25 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     await p.evaluate(() => fechar('genModal'));
     const depois = await conta();
     ok(antes === depois, 'nada duplicado (bens, carteira, dívidas, declarações, pessoas, rendas): ' + antes + ' → ' + depois);
+
+    console.log('13) 3.150.2: depois da de 2026, as de 2024 e 2025 de uma vez → só histórico');
+    const conta2 = () => p.evaluate(() => JSON.stringify({ il: PatrimonioIliquido.lista().map((x) => x.id + ':' + x.valor + ':' + x.data).sort(), pos: (ST.posicoes || []).length, dv: Dividas.lista().map((d) => d.id + ':' + d.saldo + ':' + d.atualizadoEm).sort(), rec: Recorrente.todos().length, pes: Pessoas.todas().length, g: Gasto.todos().length }));
+    const antes2 = await conta2();
+    await p.setInputFiles('#txArquivo', [arq24, arq25]);
+    await p.waitForSelector('#assetModalBody .dec-esc', { timeout: 20000 });
+    const h2 = await p.evaluate(() => ({ hist: !!document.querySelector('#assetModalBody .dec-esc[data-historico]'), txt: document.querySelector('#assetModalBody .dec-esc').textContent, cks: document.querySelectorAll('#assetModalBody .de-bem, #assetModalBody .de-pos, #assetModalBody .de-dv').length, props: [...document.querySelectorAll('#assetModalBody [data-txprop]')].filter((c) => c.checked).length }));
+    ok(h2.hist && /Já existe a declaração de 2025, mais nova\. Esta, de 2024, entra só no histórico/.test(h2.txt) && h2.cks === 0 && h2.props === 0, 'a conferência de 2024 vem como "só histórico": nada para marcar, nada marcado (' + h2.txt.slice(0, 120) + ')');
+    await p.click('#assetModalBody [data-acao="tx-dec-salvar"]'); await p.waitForTimeout(400);
+    await p.evaluate(() => { try { fechar('genModal'); } catch (e) {} });
+    ok(await conta2() === antes2, 'nada mudou em bens (nem o terreno vendido entrou), carteira, dívidas, rendas, pessoas e lançamentos');
+    const exs = await p.evaluate(() => ST.tax.declaracoes.map((d) => d.exercicio).sort().join()); ok(exs === '2024,2025,2026', 'as declarações de 2024 e 2025 ficaram no histórico, ao lado da de 2026: ' + exs);
+
+    console.log('14) 3.150.2: o PDF da declaração com os mesmos atributos');
+    const pdf = await p.evaluate((txt) => { const d = Tax.lerDeclaracao(txt); const cons = d.itensBens.find((b) => /CONSORCIO/.test(b.desc)), ap = d.itensBens.find((b) => /APARTAMENTO/.test(b.desc)), car = d.itensBens.find((b) => b.grupo === '02');
+      const dvs = DeclEscolhas.dividas(d); return { cons: cons && [cons.grupo, cons.codigo, cons.saldoDevedor, cons.grupoConsorcio, cons.cota].join('|'), ap: ap && [ap.matricula, ap.iptu, /IPTU|MATRICULA/.test(ap.desc)].join('|'), car: car && car.renavam, dvs: dvs.map((x) => x.nome + ':' + x.valor).join(' ; ') }; }, PDF);
+    ok(pdf.cons === '99|05|30000|AB123|111', 'consórcio pelo PDF: grupo 99, código 05, saldo devedor R$ 30.000 (o de 2025), grupo AB123 / cota 111: ' + pdf.cons);
+    ok(pdf.ap === '99999|000.000.000-0|false' && pdf.car === '12345678901', 'pelo PDF, as linhas depois da localização dão matrícula, IPTU e RENAVAM, fora da discriminação: ' + pdf.ap + ' · ' + pdf.car);
+    ok(/Consórcio AB123\/111:30000/.test(pdf.dvs), 'a dívida do consórcio é proposta também pelo PDF: ' + pdf.dvs);
 
     console.log('9) pelo InvestifyONE (CA-9)');
     await p.evaluate(() => { fechar('assetModal'); abrirApp('investify'); irPara('carteira'); });

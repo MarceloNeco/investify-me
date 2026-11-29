@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.3.0 · 29/Nov/2026
+   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.3.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (leitura por texto, como já era; nada de IA)
      Ao importar a declaração (FiscalONE → Declarações), antes de salvar, uma lista de escolhas, cada uma com uma frase:
@@ -47,6 +47,8 @@
        nos bens sem liquidez, [editar] nome e tipo (lembrados); veículo vira o tipo "Carro ou moto" e liga ao carro que já existe; chaves
        fortes (matrícula, IPTU, RENAVAM); bens reservados; Dívidas (o registro 28 e o "saldo devedor" escrito no bem) com o saldo que a
        pessoa confirma e "seguro que quita no falecimento"; fontes pagadoras desmarcadas; R$ com ponto de milhar; tabela no computador.
+     1.3.1 (3.150.2): declaração de ano mais velho que uma já salva entra só no histórico (soHistorico); o saldo devedor e o grupo/cota
+       tirados também do texto (o PDF não tem esses campos); as chaves fortes comparadas sem pontos, traços nem zeros à esquerda.
    API (window.DeclEscolhas)
      html(d) · ler() · aplicar(d, escolhas) → resumo · conferir(d) → {saude:{dec, app, so*}, educacao:{…}}
      posicoes(d) → {lista (a do ImportarPosicoes, com bem e dono), conferir: [bens sem tipo]} · budget(d) · baseProxima(d)
@@ -107,11 +109,25 @@
   var TIPOS_IL = ['imovel', 'carro', 'outro', 'previdencia', 'empresa'];
   function rotTipo(t) { var x = window.PatrimonioIliquido && PatrimonioIliquido.TIPOS[t]; var r = { imovel: tr('Imóvel', 'Property', 'Inmueble'), carro: tr('Veículo', 'Vehicle', 'Vehículo'), outro: tr('Outro (consórcio…)', 'Other (consortium…)', 'Otro (consorcio…)'), previdencia: tr('Previdência', 'Pension', 'Previsión'), empresa: tr('Participação', 'Company stake', 'Participación') }; return r[t] || (x ? x[pt() ? 'pt' : 'en'] : t); }
   function selo(k) { var r = { novo: tr('novo', 'new', 'nuevo'), atualiza: tr('atualiza', 'updates', 'actualiza'), pula: tr('pula', 'skips', 'omite'), mao: tr('à mão', 'by hand', 'a mano') }; return '<span class="dec-selo dec-selo-' + k + '">' + esc(r[k] || k) + '</span>'; }
+  /* 1.3.1 (3.150.2): o que o leitor do .DEC já tira da discriminação, tirado também do texto (o PDF não tem esses campos) */
+  function completar(b) {
+    var t = String(b.desc || '');
+    if (!(b.saldoDevedor > 0)) {
+      var m = /SALDO DEVEDOR[^0-9R]*(?:\d{4}\s*)?R\$\s*([\d.]+,\d{2})(?:(?:\s*\/\s*\d{4}\s*R\$\s*([\d.]+,\d{2}))*)/i.exec(t), v = '';
+      if (m) { var ult = m[0].match(/R\$\s*([\d.]+,\d{2})/g) || []; v = ult.length ? ult[ult.length - 1].replace(/^R\$\s*/, '') : ''; }
+      else { var m2 = /SALDO DEVEDOR\b.{0,60}?R\$\s*([\d.]+,\d{2})/i.exec(t); if (m2) v = m2[1]; }
+      if (v) b.saldoDevedor = rsLer(v);
+    }
+    if (!b.grupoConsorcio && /CONS[OÓ]RC/i.test(t)) { var gc = /GRUPO\W*([A-Z0-9]{2,8})\b[\s\S]{0,40}?COTA\W*(\d{1,5})/i.exec(t); if (gc) { b.grupoConsorcio = gc[1]; b.cota = gc[2]; } }
+    return b;
+  }
+  /* a mesma chave escrita de jeitos diferentes (pontos, traço, zeros à esquerda) */
+  function chave(x) { return String(x || '').replace(/\W/g, '').replace(/^0+/, '').toUpperCase(); }
   /* RN-19: o mesmo bem por chave forte (matrícula, IPTU, RENAVAM), depois a referência da declaração, depois o nome */
   function acharBem(b, nome, d) {
     if (!window.PatrimonioIliquido) return null;
     var l = PatrimonioIliquido.lista(), ref = decRef(b);
-    var f = l.find(function (x) { return (b.matricula && x.matricula === b.matricula) || (b.iptu && x.iptu === b.iptu) || (b.renavam && x.renavam === b.renavam); }) ||
+    var f = l.find(function (x) { return (b.matricula && chave(x.matricula) === chave(b.matricula)) || (b.iptu && chave(x.iptu) === chave(b.iptu)) || (b.renavam && chave(x.renavam) === chave(b.renavam)); }) ||
       l.find(function (x) { return x.decRef && x.decRef === ref; }) || l.find(function (x) { return N(x.nome) === N(nome) || N(x.nome) === N(nomeBem(b)); });
     /* #6 do dono: o veículo da declaração liga ao carro que já está no app (com FIPE), sem criar outro: um carro só de cada lado */
     if (!f && b.grupo === '02' && d) {
@@ -207,6 +223,7 @@
   var API = {
     rsLer: rsLer, rsCampo: rsCampo,
     bens: function (d) {
+      (d.itensBens || []).forEach(completar);
       return (d.itensBens || []).map(function (b, i) {
         var lem = lembrado(b), tp = lem.tipo || tipoIliq(b); if (!tipoIliq(b) || !(b.depois > 0)) return null;
         var nome = lem.nome || nomeBem(b), ja = acharBem(b, nome, d), dc = decisao(b), novo = maisNovo(ja, d);
@@ -255,6 +272,7 @@
     },
     /* 1.3.0 (RN-26, RN-18): as dívidas propostas — o registro 28 e o "saldo devedor" escrito no bem (o caso real) */
     dividas: function (d) {
+      (d.itensBens || []).forEach(completar);
       var bens = d.itensBens || [], out = [], fim = fimAno(d), existentes = window.Dividas ? Dividas.lista() : [];
       var tipoDv = function (t) { return /CONS[OÓ]RC/i.test(t) ? 'consorcio' : /FINANC|HABITAC|CAIXA|SFH/i.test(t) ? 'financiamento' : 'outro'; };
       (d.dividas || []).forEach(function (v, k) {
@@ -324,8 +342,19 @@
       return { ano: (d.exercicio || (d.anoCalendario + 1)) + 1, bens: (d.itensBens || []).filter(function (b) { return b.depois > 0; }).length,
         dependentes: (d.dependentesNomes || []).length || d.dependentesN || 0, fontes: (d.fontes || []).length };
     },
+    /* 1.3.1 (3.150.2): já existe uma declaração salva de ano mais novo → esta entra só no histórico (nada vira bem, carteira,
+       dívida, renda nem conta fixa). Devolve o ano mais novo, ou 0. */
+    soHistorico: function (d) {
+      var ano = anoDe(d), decs = (typeof ST !== 'undefined' && ST && ST.tax && ST.tax.declaracoes) || [];
+      return decs.reduce(function (mx, x) { var a = x.anoCalendario || (x.exercicio ? x.exercicio - 1 : 0); return a > ano && a > mx ? a : mx; }, 0);
+    },
     html: function (d) {
       if (!d) return '';
+      var novo = API.soHistorico(d);
+      if (novo) return '<div class="card dec-esc" data-historico="1"><div class="card-head"><h3>' + esc(tr('O que fazer com esta declaração', 'What to do with this return', 'Qué hacer con esta declaración')) + '</h3></div>' +
+        '<p class="small dec-intro">' + esc(tr('Já existe a declaração de ' + novo + ', mais nova. Esta, de ' + anoDe(d) + ', entra só no histórico (FiscalONE → Declarações e a evolução do patrimônio): ela não cria nem muda bens, carteira, dívidas, rendas ou contas fixas.',
+          'The ' + novo + ' return, which is newer, is already here. This one, for ' + anoDe(d) + ', only goes into the history (FiscalONE → Returns and the net worth history): it does not create or change assets, portfolio, debts, income or fixed bills.',
+          'Ya existe la declaración de ' + novo + ', más nueva. Esta, de ' + anoDe(d) + ', solo entra en el historial (FiscalONE → Declaraciones y la evolución del patrimonio): no crea ni cambia bienes, cartera, deudas, ingresos ni cuentas fijas.')) + '</p></div>';
       var exe = d.exercicio || (d.anoCalendario ? d.anoCalendario + 1 : new Date().getFullYear()), ano = anoDe(d);
       var h = '<div class="card dec-esc"><div class="card-head"><h3>' + esc(tr('O que fazer com esta declaração', 'What to do with this return', 'Qué hacer con esta declaración')) + '</h3></div>';
       /* 1.3.0 (3.150): uma frase só, e as seções pelo código da Receita (RN-15) */
@@ -377,6 +406,7 @@
     ler: function () {
       var q = function (s) { return document.querySelector(s); };
       if (!q('.dec-esc')) return null;
+      if (q('.dec-esc[data-historico]')) return { historico: true, todosBens: [], bens: [], dividas: [], pos: null, deps: false, fontes: [], comps: [], rest: false, pagar: false, conf: false };
       var bens = [];
       document.querySelectorAll('.de-bem').forEach(function (c) {
         if (!c.checked) return;
@@ -400,6 +430,7 @@
     },
     aplicar: function (d, e) {
       if (!e) return null;
+      if (e.historico || API.soHistorico(d)) return { bens: 0, novos: 0, rest: false, quotas: 0, conf: null, historico: true };
       var r = { bens: 0, novos: 0, rest: false, quotas: 0, conf: null }, todos = API.bens(d), idBem = {};
       /* 1.2.0 (3.146): guarda a decisão de cada bem mostrado (o app lembra no ano que vem) */
       (e.todosBens || []).forEach(function (s0) { var x = todos.find(function (t) { return t.i === s0.i; }); if (!x) return;
@@ -532,7 +563,7 @@
     f.addEventListener('change', function () { if (f.files && f.files.length && typeof importarDeclaracao === 'function') importarDeclaracao(Array.from(f.files), { app: 'investify' }); f.remove(); });
     document.body.appendChild(f); f.click();
   }
-  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.3.0', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); }, 'investify.carteira.topo': function () { return casa() ? '' : botaoInvestify(); } },
+  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.3.1', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); }, 'investify.carteira.topo': function () { return casa() ? '' : botaoInvestify(); } },
     acoes: { 'de-importar': function () { escolherArquivo(); } } });
   window.DeclEscolhas = API;
 })();
