@@ -1722,3 +1722,8 @@ deixaram de ser do MoneyTRIO: vêm do **master** do AssistONE, `balao/visual/` d
 - **Teste:** `node teste/teste-assistone-visual.js` (encaixe no app, celular e computador); o resto (44 px, Esc, movimento, aba
   escondida, tema e idioma com ele aberto) é testado no master (`node teste/rodar.js` no assist-one).
 
+## Trava de testes (3.151.1, 29/Nov/2026, "pode a trava" do dono)
+- **Nenhum merge com a verificação "Testes · resultado" vermelha.**
+- `teste/rodar-todos.js` roda todos os `teste/teste-*.js` (as personas inclusive) e o `teste/assistone-indice.js`, um arquivo por processo, com tempo máximo por arquivo (`LIMITE_S`, padrão 600 s); `--parte N/M` divide pelo peso de cada arquivo; `--listar` mostra as partes; no fim, "N arquivos ok, M falharam: …" e código 1 se algum falhar. Fora da suíte padrão: `teste-fumaca-telas.js` (as fotos de todas as telas). Precisam de rede de verdade: nenhum hoje (cotação, PTAX, FIPE e a nuvem usam respostas falsas dentro do teste; a lista `REDE` fica no arquivo e roda à parte com `--rede`, sem bloquear).
+- `.github/workflows/testes.yml` ("Testes"): em pull_request e push para `main`; ubuntu-latest, Node 20, `playwright@1.63.0` com o Chromium, `poppler-utils` (pdftotext); 5 partes em paralelo; `permissions: contents: read`, sem segredo e sem `pull_request_target`. O job final **"Testes · resultado"** só passa com as 5 partes verdes: é ele que vira a regra obrigatória do repositório.
+
