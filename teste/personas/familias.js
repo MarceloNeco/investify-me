@@ -6,6 +6,7 @@
 
    Família Exemplo — chefe Carlos Exemplo; Ana (responsável); Bia e Clara (dependentes)
      · o mesmo banco duas vezes: Itaú da Ana ···1111 (primeira da lista) e Itaú do Carlos ···2222        (saldo: conta errada)
+     · o cartão Itaú do Carlos: a fatura é sempre paga pela ···2222 (pagamentos de fatura perto do dia 12)   (saldo: fatura "a confirmar")
      · contas fixas com histórico: a escola sai sempre da ···2222; o plano de saúde da ···1111           (saldo: conta errada)
      · a mesma conta no mesmo dia vinda de duas origens: a escola do robô (auto) e a da declaração        (saldo: duplicada)
      · débito automático ("Débito automático Itaú") e lançamento futuro (transferência agendada)          (saldo)
@@ -65,6 +66,8 @@ function exemplo(h) {
   gastos.push({ id: 'vTed', data: mais(h, -4), valor: 1000, grupo: 'OUTROS', sub: 'Outros', desc: 'TED CARLOS EXEMPLO CORRETORA FICTICIA', fluxo: 'saida', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
   gastos.push({ id: 'vFat', data: mais(h, -3), valor: 2300, grupo: 'OUTROS', sub: 'Outros', desc: 'PAG FATURA ITAU CARTAO', fluxo: 'saida', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
   gastos.push({ id: 'vGasto', data: mais(h, -2), valor: 89.9, grupo: 'HABITACAO', sub: 'Luz', desc: 'CONTA DE LUZ FICTICIA', fluxo: 'saida', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
+  /* a fatura do cartão Itaú do Carlos é sempre paga pela conta do Carlos (···2222), perto do dia 12 (dono, 29/Nov) */
+  for (let k = 1; k <= 3; k++) gastos.push({ id: 'pfat' + k, data: diaDoMes(h, 12, -k), valor: 1400 + k * 10, grupo: 'OUTROS', sub: 'Outros', desc: 'PAG FATURA ITAU CARTAO', fluxo: 'saida', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
   gastos.push({ id: 'cred1', data: mais(h, -3), valor: 59.9, grupo: 'OUTROS', sub: 'Outros', desc: 'CREDITO LOJA EXEMPLO ESTORNO', fluxo: 'entrada', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
   return {
     nome: 'Família Exemplo', chefe: 'pC', declarante: 'CARLOS', temAnoPassado: true, anoPassado: passado, exercicio: exe,
@@ -77,7 +80,9 @@ function exemplo(h) {
         { id: 'pB', tipo: 'casa', papel: 'dependente', nome: 'Bia', sobrenome: 'Exemplo', genero: 'f' }, { id: 'pL', tipo: 'casa', papel: 'dependente', nome: 'Clara', sobrenome: 'Exemplo', genero: 'f' }],
       saldos_banco: [
         { id: 'sb_itau-1111', contaId: 'itau-1111', tipo: 'conta', banco: 'Itaú', conta: 'Conta corrente', final: '1111', saldo: 900, data: h, dono: 'Ana', hist: [] },
-        { id: 'sb_itau-2222', contaId: 'itau-2222', tipo: 'conta', banco: 'Itaú', conta: 'Conta corrente 2', final: '2222', saldo: 12000, data: h, dono: 'Carlos', hist: [] }],
+        { id: 'sb_itau-2222', contaId: 'itau-2222', tipo: 'conta', banco: 'Itaú', conta: 'Conta corrente 2', final: '2222', saldo: 12000, data: h, dono: 'Carlos', hist: [] },
+        { id: 'sb_itau-cartao', contaId: 'itau-cartao-9', tipo: 'cartao', banco: 'Itaú', conta: 'Itaú Cartão Fictício', final: '9999', saldo: -1500, data: h, dono: 'Carlos', hist: [],
+          cartao: { fatura: 1500, limiteUsado: 1500, fechada: true, vence: proximo(h, 12), fecha: '', limite: 10000, disponivel: 8500, bandeira: '' } }],
       recorrentes: [
         fixa({ id: 'escAuto', nome: 'COLEGIO EXEMPLO', valor: 2000, dia: 10, grupo: 'DEPENDENTES', sub: 'Escola', auto: true, forma: 'Débito automático Itaú', criadoEm: '2025-03-01' }),
         fixa({ id: 'escDec', nome: 'Colégio Exemplo Ensino', valor: 1990, dia: 10, grupo: 'DEPENDENTES', sub: 'Escola', irpf: true, varia: true, origem: 'dirpf', forma: 'Débito automático Itaú', desde: exe + '-01-01', obs: 'valor de referência: o ano de ' + passado + ' na declaração ÷ 12', criadoEm: h }),

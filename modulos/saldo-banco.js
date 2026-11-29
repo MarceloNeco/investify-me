@@ -71,6 +71,7 @@
       /* 2.2.0 (3.116): o número inteiro como o banco manda (o dono autorizou mostrar; fica no cofre do app) e a agência, se vier */
       var nr = String(it.numero_conta || it.final_conta || '').replace(/[^\dXx-]/g, '').slice(0, 20); if (nr.replace(/\D/g, '').length > 4) r.numero = nr;
       var ag = String(it.agencia || '').replace(/[^\d-]/g, '').slice(0, 10); if (ag) r.agencia = ag;
+      if (it.item_id) r.itemId = String(it.item_id).slice(0, 80);   /* 2.6.4 (3.151.1): a conexão da Pluggy (o mesmo titular), se o robô mandar */
       r.dono = String(it.dono || '').trim().slice(0, 60); r.moeda = String(it.moeda || 'BRL').slice(0, 3);
       /* 2.1.2 (3.86): quando chegaram estes dados (o horário do robô, se ele mandar; senão, o da chegada no app) */
       var em = [it.atualizado_em, it.coletado_em, it.criado_em].filter(function (x) { return x && !isNaN(Date.parse(x)); })[0];

@@ -100,6 +100,28 @@
     if (escrito) { var e = contaPorBanco(escrito); if (e.ok) return e; }
     return { c: contaPara([r.conta, r.forma, r.pagador, r.nome].join(' ')), ok: false };
   }
+  /* 1.5.0 (dono, 29/Nov: "o app deduz, sem perguntar"): a conta que paga a fatura de um cartão → {c, ok}.
+     0) a que a pessoa escolheu ("Sai de:"); a) a que pagou a fatura desse cartão nas últimas vezes: o débito "pagamento de fatura"
+     dos últimos 6 meses, do mesmo banco, perto do dia do vencimento (±5 dias); b) a conta corrente do mesmo titular no banco (a mesma
+     conexão da Pluggy, se o robô mandar item_id, ou o mesmo dono); c) o palpite antigo, "a confirmar" */
+  var RX_FAT = /\bpag(to|amento)? ?(de )?fatura\b|\bfatura (do )?cart|\bpag(to|amento)? ?(de )?cartao\b|\bitau cartao\b|\bpag fat\b/;
+  function diaDe(x) { return /^\d{4}-\d{2}-\d{2}$/.test(String(x || '')) ? Number(String(x).slice(8, 10)) : Number(x) || 0; }
+  function contaDaFatura(k) {
+    var cs = API.contas(); if (cs.length <= 1) return { c: cs[0] || null, ok: true };
+    var esc = ((ST.config || {}).contaFatura || {})[k.id], c0 = esc ? cs.filter(function (c) { return c.id === esc; })[0] : null; if (c0) return { c: c0, ok: true };
+    var bw = primeiraPalavra(k.banco), dia = diaDe(k.cartao && k.cartao.vence), desde = mais(hoje(), -186), conta = {}, melhor = null;
+    (typeof Gasto !== 'undefined' ? Gasto.todos() : []).forEach(function (g) {
+      if (!g.data || g.data < desde || g.cartaoId || !RX_FAT.test(N([g.desc, g.descRobo].join(' ')))) return;
+      if (bw && N([g.desc, g.conta].join(' ')).indexOf(bw) < 0) return;
+      if (dia) { var d = Number(g.data.slice(8, 10)), dd = Math.abs(d - dia); if (Math.min(dd, 31 - dd) > 5) return; }
+      var c = contaDoPagamento(g, cs); if (!c) return; conta[c.id] = (conta[c.id] || 0) + 1; if (!melhor || conta[c.id] > conta[melhor.id]) melhor = c;
+    });
+    if (melhor) return { c: melhor, ok: true };
+    var doBanco = cs.filter(function (c) { return primeiraPalavra(c.banco || c.conta) === bw; });
+    var mesma = doBanco.filter(function (c) { return (k.itemId && c.itemId === k.itemId) || (N(k.dono) && N(c.dono) === N(k.dono)); });
+    if (mesma.length === 1) return { c: mesma[0], ok: true };
+    return contaPorBanco(k.banco + ' ' + (k.conta || ''));
+  }
   /* 1.5.0 (RN-19): de onde veio a conta fixa — o robô (auto), a declaração ou a mão */
   function origemFixa(r) {
     if (r.auto) return 'auto';
@@ -166,13 +188,13 @@
       semRepetidas(fixas).forEach(function (e) { if (e._c !== id) return; ev.push({ data: e.data, valor: e.valor, nome: e.nome, fixa: e.fixa, confirmada: e.confirmada }); });
       /* faturas: a aberta que o robô mandou, no vencimento; depois, os parcelados de cada mês */
       (ST.saldos_banco || []).filter(function (x) { return x.tipo === 'cartao' && x.cartao; }).forEach(function (k) {
-        var cb = contaPorBanco(k.banco + ' ' + (k.conta || '')), c = cb.c; if (!c || c.id !== id) return;
+        var cb = contaDaFatura(k), c = cb.c; if (!c || c.id !== id) return;   /* 1.5.0: deduzida pelos pagamentos e pelo titular */
         /* 1.3.1 (3.131): só a FATURA a pagar (nunca o limite usado, que tem as parcelas futuras); o vencimento vem em data (ou dia) */
         var v = window.SaldoBanco && SaldoBanco.faturaAPagar ? SaldoBanco.faturaAPagar(k) || 0 : 0, iso = /^\d{4}-\d{2}-\d{2}$/.test(String(k.cartao.vence || '')) ? k.cartao.vence : '';
         var dia = iso ? 0 : Number(k.cartao.vence) || 0; if ((!dia && !iso) || !(v > 0)) return;
         var d = iso; if (!d) { d = h.slice(0, 8) + ('0' + dia).slice(-2); if (d <= h) d = mais(d.slice(0, 8) + '01', 32).slice(0, 8) + ('0' + dia).slice(-2); }
         if (d <= h) return;
-        if (d <= fim) ev.push({ data: d, valor: n2(-v), nome: tr('Fatura ', 'Bill ', 'Factura ') + (k.conta || k.banco), confirmada: cb.ok });
+        if (d <= fim) ev.push({ data: d, valor: n2(-v), nome: tr('Fatura ', 'Bill ', 'Factura ') + (k.conta || k.banco), confirmada: cb.ok, fatura: k.id });
       });
       /* 1.0.1 (3.80): as pré-autorizações do cartão (pendente e caução) saem no vencimento da fatura em que caem */
       if (window.PreAut) PreAut.ativos().forEach(function (p) {
@@ -316,7 +338,7 @@
       return s + linha(esc(tr('Pode ficar negativa se estes pagamentos saírem desta conta: confira', 'It may go negative if these payments come out of this account: please check', 'Puede quedar en negativo si estos pagos salen de esta cuenta: revísalo'))) +
         '<ul class="small sp-confirmar" style="margin:2px 0;padding-left:18px">' + a.confirmar.map(function (e) {
           return '<li>' + (e.fixa ? '<button type="button" class="linkinho" data-recedit="' + esc(e.fixa) + '">' + esc(e.nome) + '</button>' : esc(e.nome)) + esc(' · ' + dm(e.data) + ' · −' + fmt(Math.abs(e.valor))) +
-            (e.fixa ? ' <label class="sp-sai-l">' + esc(tr('Sai de:', 'Comes out of:', 'Sale de:')) + ' ' + seletorConta('', 'sp-sai', e.fixa) + '</label>' : '') + '</li>';
+            (e.fixa || e.fatura ? ' <label class="sp-sai-l">' + esc(tr('Sai de:', 'Comes out of:', 'Sale de:')) + ' ' + seletorConta('', 'sp-sai', e.fixa, '', e.fatura) + '</label>' : '') + '</li>';
         }).join('') + '</ul>' + linha(pior);
     }
     s += linha(esc(tr('Fica negativa em ', 'Goes negative on ', 'Queda en negativo el ') + dm(a.dia) + ': −' + fmt(Math.abs(a.valor))));
@@ -328,15 +350,16 @@
     return s;
   }
   /* 1.5.0 (RN-22, P-S2): o seletor de conta (no aviso e no cadastro da conta fixa) */
-  function seletorConta(sel, cls, fixa, id) {
-    return '<select class="' + cls + '"' + (id ? ' id="' + id + '"' : '') + (fixa ? ' data-fixa="' + esc(fixa) + '"' : '') + ' aria-label="' + esc(tr('De que conta sai', 'Which account it comes out of', 'De qué cuenta sale')) + '">' +
+  function seletorConta(sel, cls, fixa, id, fatura) {
+    return '<select class="' + cls + '"' + (id ? ' id="' + id + '"' : '') + (fixa ? ' data-fixa="' + esc(fixa) + '"' : '') + (fatura ? ' data-fatura="' + esc(fatura) + '"' : '') + ' aria-label="' + esc(tr('De que conta sai', 'Which account it comes out of', 'De qué cuenta sale')) + '">' +
       '<option value="">' + esc(tr('— a confirmar —', '— to be confirmed —', '— por confirmar —')) + '</option>' +
       API.contas().map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(API.nome(c)) + '</option>'; }).join('') + '</select>';
   }
   document.addEventListener('change', function (ev) {
-    var el = ev.target; if (!el || !el.classList || !el.classList.contains('sp-sai') || typeof Recorrente === 'undefined') return;
-    var r = Recorrente.achar(el.dataset.fixa); if (!r) return;
-    if (el.value) { r.contaId = el.value; r.contaIdFonte = 'pessoa'; } else { delete r.contaId; delete r.contaIdFonte; }
+    var el = ev.target; if (!el || !el.classList || !el.classList.contains('sp-sai')) return;
+    if (el.dataset.fatura) { ST.config = ST.config || {}; var cf = ST.config.contaFatura = ST.config.contaFatura || {}; if (el.value) cf[el.dataset.fatura] = el.value; else delete cf[el.dataset.fatura]; }
+    else { var r = typeof Recorrente !== 'undefined' ? Recorrente.achar(el.dataset.fixa) : null; if (!r) return;
+      if (el.value) { r.contaId = el.value; r.contaIdFonte = 'pessoa'; } else { delete r.contaId; delete r.contaIdFonte; } }
     Store.salvar(); if (typeof render === 'function') render();
     if (document.getElementById('genModal') && !document.getElementById('genModal').classList.contains('hidden') && typeof abrirInbox === 'function') abrirInbox();
     toast(tr('Guardado: a linha do saldo foi refeita.', 'Saved: the balance line was redone.', 'Guardado: la línea del saldo se rehízo.'));

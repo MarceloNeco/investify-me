@@ -46,6 +46,9 @@ async function rodar(b, BASE, fam) {
     ok(ev(fam.contas.chefe).some((x) => /COLEGIO/.test(x)) && !ev(fam.contas.esposa).some((x) => /col[eé]gio/i.test(x)), 'a escola sai do Itaú do Carlos ···2222 (o histórico), não do primeiro Itaú da lista');
     ok(ev(fam.contas.esposa).some((x) => /Plano/.test(x)) && !ev(fam.contas.chefe).some((x) => /Plano/.test(x)), 'o plano de saúde sai do Itaú da Ana ···1111 (o histórico dele)');
     ok(todos.some((x) => /Colégio Beta/.test(x)), 'a outra escola de verdade (Colégio Beta, da Clara, quase o mesmo valor e um dia depois) continua no saldo: ' + JSON.stringify(escolas));
+    const fat = (id) => s.por[id].ev.filter((e) => /^Fatura/.test(e.nome));
+    ok(fat(fam.contas.chefe).length === 1 && fat(fam.contas.chefe)[0].confirmada === true && fat(fam.contas.esposa).length === 0,
+      'a fatura do cartão Itaú do Carlos sai da conta do Carlos (deduzida pelos pagamentos de fatura, sem perguntar); a conta da Ana não tem a fatura: ' + JSON.stringify(fat(fam.contas.chefe)));
     ok(s.por[fam.contas.esposa].a === null, 'a conta da esposa não fica negativa (o aviso some)');
     const m = s.rec.reduce((o, x) => (o[x.id] = x, o), {});
     ok(s.migr && m.escAuto.contaId === fam.contas.chefe && m.escAuto.antes === '' && m.plano.contaId === fam.contas.esposa && m.escDec.contaId === '', 'a migração (uma vez) grava a conta do histórico e guarda a anterior; a da declaração (sem histórico) fica sem: ' + JSON.stringify(s.rec));

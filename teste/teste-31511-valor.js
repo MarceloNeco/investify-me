@@ -40,7 +40,7 @@ const agora = new Date(), HOJE = new Date(agora.getTime() - agora.getTimezoneOff
         fm.entre.forEach((id) => { out.migr[id] = [g(id).fluxo, g(id).fluxoAntes31511, g(id).lado]; });
         const c = Gasto.caixa(Gasto.todos()), soma = (fl) => Gasto.todos().filter((x) => x.fluxo === fl).reduce((t, x) => t + x.valor, 0);
         out.caixa = { saida: Math.round(c.saida * 100) / 100, esperado: Math.round(soma('saida') * 100) / 100, transf: Math.round(c.transferencia * 100) / 100,
-          entre: Math.round(fm.entre.reduce((t, id) => t + g(id).valor, 0) * 100) / 100 };
+          entre: Math.round(Gasto.todos().filter((x) => x.fluxoAntes31511 != null).reduce((t, x) => t + x.valor, 0) * 100) / 100 };   /* os casos + os pagamentos de fatura da persona */
         abrirApp('budget'); irPara('b-lanc'); bFiltro.periodo = 'tudo'; bFiltro.de = ''; bFiltro.ate = ''; render();
         const lum = (rgb) => { const m = rgb.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
         const fundo = (el) => { while (el) { const cs = getComputedStyle(el).backgroundColor, a = (cs.match(/[\d.]+/g) || []).map(Number); if (a.length === 3 || (a.length === 4 && a[3] > 0.5)) return cs; el = el.parentElement; } return 'rgb(255,255,255)'; };
