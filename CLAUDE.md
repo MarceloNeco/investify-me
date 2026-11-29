@@ -88,6 +88,7 @@ Resumo do que nunca pode ser esquecido (o detalhe está na diretriz):
 - **Trabalho demorado** (foto, OCR, IA, importação, áudio) roda no módulo `Fundo`: nunca morre ao sair da tela,
   Wake Lock, aviso antes de fechar, pílula de andamento, resultado entregue onde a pessoa estiver.
 - **Feedback dos usuários**: pergunta do dia, 💬 em toda tela e no AssistONE, tudo estruturado no RootifyONE.
+- **Trava de testes** (dono, 29/Nov/2026): nenhum merge com a verificação "Testes · resultado" vermelha (`teste/rodar-todos.js`, `.github/workflows/testes.yml`).
 
 ## Aviso do dono (13/Nov/2026): Definition of done da plataforma (12 pontos), até sair a diretriz nova
 

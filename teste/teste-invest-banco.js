@@ -59,7 +59,7 @@ const inv = (id, conta, classe, subtipo, saldo, data, venc) => ({ tipo: 'investi
     const t = await p.evaluate(() => { const q = document.querySelector('.ib-quadro'), v = document.getElementById('view-carteira'), filhos = q ? [...q.parentNode.children] : []; return { selos: document.querySelectorAll('.badge.banco').length, q: q ? q.textContent.replace(/\s+/g, ' ') : '', aberto: q ? q.open : null, topo: q ? filhos.indexOf(q) < 3 : null, fim: q ? !q.nextElementSibling : null }; });
     ok(t.selos >= 2, 'o selo "🏦 veio do banco" nas duas linhas da Carteira (' + t.selos + ')');
     ok(/De onde veio cada número/.test(t.q) && /Open Finance \(2\)/.test(t.q) && /Banco Ficticio/.test(t.q) && t.fim && !t.topo && !t.aberto, '3.139: "De onde veio cada número" no fim da Carteira, recolhido (antes "Veio do banco" no topo): Open Finance (2), do Banco Ficticio');
-    ok(/vence 15\/03\/2028/.test(t.q) && /Liquidez: no vencimento/.test(t.q) && /Liquidez: em 1 dia/.test(t.q), 'com a liquidez (no vencimento; em 1 dia útil para o fundo DI) e o vencimento');
+    ok(/vence 15\/Mar\/2028/.test(t.q) && /Liquidez: no vencimento/.test(t.q) && /Liquidez: em 1 dia/.test(t.q), 'com a liquidez (no vencimento; em 1 dia útil para o fundo DI) e o vencimento');
     await p.screenshot({ path: '/tmp/invest-banco.png', fullPage: false });
     await p.evaluate(() => { I18n.atual = 'en'; });
     ok(await p.evaluate(() => /Open Finance/.test(InvestBanco.selo()) && /statement by e-mail/.test(InvestBanco.selo({ doExtrato: {} }))), 'os selos em inglês: "Open Finance" e "statement by e-mail"');

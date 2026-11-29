@@ -136,7 +136,10 @@ const LOCAL = { v: 1, config: {}, posicoes: [], gastos: [], recorrentes: [], pes
     itensBens: [{ grupo: '01', codigo: '11', desc: 'CASA MINHA CASA MINHA VIDA EM CIDADE EXEMPLO, financiada pela Caixa', antes: 90000, depois: 95000 },
       { grupo: '02', codigo: '01', desc: 'AUTOMOVEL EXEMPLO 2020', antes: 40000, depois: 38000 }, { grupo: '06', codigo: '01', desc: 'CONTA CORRENTE BANCO TESTE', antes: 100, depois: 200 }],
     dividas: [{ codigo: '11', desc: 'FINANCIAMENTO HABITACIONAL CAIXA', antes: 60000, depois: 55000 }] };
-  await p.evaluate((d) => { abrirApp('tax'); Gasto.add({ data: '2025-05-05', valor: 900, grupo: 'SAUDE', sub: 'Consultas', desc: 'CLINICA EXEMPLO SAUDE', irpf: true }); abrirDeclaracao(d, true); }, dec);
+  await p.evaluate((d) => { abrirApp('tax'); Gasto.add({ data: '2025-05-05', valor: 900, grupo: 'SAUDE', sub: 'Consultas', desc: 'CLINICA EXEMPLO SAUDE', irpf: true });
+    /* 3.151.1 (declaração RN-39): as Deduções só abrem sozinhas quando o app tem o ano (10 meses ou mais com lançamento) */
+    for (let m = 1; m <= 12; m++) Gasto.add({ data: '2025-' + ('0' + m).slice(-2) + '-03', valor: 10, grupo: 'ALIMENTACAO', sub: 'Padaria', desc: 'PADARIA EXEMPLO' });
+    abrirDeclaracao(d, true); }, dec);
   await p.waitForTimeout(200);
   const tela = await p.evaluate(() => ({ bens: [...document.querySelectorAll('.de-bem')].map((c) => c.checked).join(','), rest: document.getElementById('deRest').checked, conf: document.getElementById('deConf').checked, liq: /CONTA CORRENTE/.test(document.querySelector('.dec-esc').textContent), div: [...document.querySelectorAll('.de-dv')].map((c) => c.checked + ':' + document.querySelector('.de-dv-valor[data-n="' + c.dataset.n + '"]').value).join() }));
   ok(tela.bens === 'true,true' && !tela.rest && tela.conf && tela.liq && tela.div === 'true:55.000,00', 'escolhas (regra da 3.146): bens novos marcados, restituição DESMARCADA, conferir deduções marcado; conta aparece para conferir; a dívida da Caixa proposta com o saldo 55.000,00 (3.150): ' + tela.div);

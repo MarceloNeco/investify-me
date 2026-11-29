@@ -59,7 +59,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, contasAuto: false /* 3.142: t
       dia: document.getElementById('cfrDia').value, previa: document.getElementById('cfrPrevia').textContent, pjVisivel: (document.getElementById('cfrPJ') || { style: {} }).style.display !== 'none' }));
     ok(j.tipos.join() === 'fixa*,variavel,imposto,frequente,umavez', 'os 5 tipos, um por linha, "Conta fixa" marcado: ' + j.tipos.join());
     ok(j.nome === 'ACADEMIA FICTICIA' && j.v === '120' && j.dia === '5' && !j.pjVisivel, 'nome, valor (média) e dia preenchidos; os campos da empresa escondidos');
-    ok(/Vai criar a conta fixa "ACADEMIA FICTICIA" · R\$ 120,00 · por volta do dia 5 · em aberto/.test(j.previa), 'a prévia: ' + j.previa);
+    ok(/Vai criar a conta fixa "ACADEMIA FICTICIA" · R\$\s120,00 · por volta do dia 5 · em aberto/.test(j.previa), 'a prévia: ' + j.previa);
     await p.click('#genBody input[name="cfrFim"][value="data"]'); await p.evaluate(() => { const e = document.getElementById('cfrFimData'); e.value = '2027-06-30'; e.dispatchEvent(new Event('input', { bubbles: true })); });
     ok(/até 30\/Jun\/2027/.test(await p.evaluate(() => document.getElementById('cfrPrevia').textContent)), '"Até quando": até uma data, na prévia');
     await p.evaluate(() => { ContasMes._desfazerMs = 1500; }); await p.click('#genBody [data-acao="cfs-salvar"]'); await p.waitForTimeout(200);
@@ -101,7 +101,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, contasAuto: false /* 3.142: t
     console.log('4) o contador mudou: "usar o último valor"');
     await p.evaluate(() => { Recorrente.add({ nome: 'Contador · Ficticia', valor: 405, grupo: 'OUTROS', sub: 'Contador (PJ)', dia: 10, regra: 'dia', empresaId: 'e1', pjTipo: 'contador', escopo: 'reservado', desde: '2026-01-01' }); Store.salvar(); });
     const pj = await p.evaluate(() => (inboxGrupos().find((g) => g.id === 'pj') || {}).html || '');
-    ok(/O contador mudou: último R\$ 227,00 \(previsto R\$ 405,00\)/.test(pj) && /Usar o último valor/.test(pj), 'no 📥: "O contador mudou: último R$ 227,00 (previsto R$ 405,00)" com "Usar o último valor"');
+    ok(/O contador mudou: último R\$\s227,00 \(previsto R\$\s405,00\)/.test(pj) && /Usar o último valor/.test(pj), 'no 📥: "O contador mudou: último R$ 227,00 (previsto R$ 405,00)" com "Usar o último valor"');
     await p.evaluate(() => { (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); }); await p.click('#genBody [data-acao="pj-ultimo"]'); await p.waitForTimeout(200);
     ok(await p.evaluate(() => { const r = ST.recorrentes.find((x) => x.pjTipo === 'contador'); return Recorrente.valorEm(r, '2026-12-10') === 227 && !/O contador mudou/.test((inboxGrupos().find((g) => g.id === 'pj') || {}).html || ''); }), 'a previsão passa a R$ 227 e o aviso sai');
     await p.evaluate(() => fechar('genModal'));

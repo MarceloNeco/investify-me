@@ -1,0 +1,60 @@
+# Trava de testes do MoneyTRIO (dono, 29/Nov/2026): a suíte inteira roda a cada mudança; nada é publicado com teste vermelho.
+# Sem segredo nenhum: só lê o código e roda os testes (dados inventados). A regra obrigatória é "Testes · resultado".
+name: Testes
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  partes:
+    name: Testes · parte ${{ matrix.parte }}/5
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Ferramentas que alguns testes usam (pdftotext)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Cache do navegador do Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.63.0-${{ runner.os }}
+      - name: Playwright
+        run: |
+          npm i --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Testes (parte ${{ matrix.parte }} de 5)
+        env:
+          TZ: America/Sao_Paulo
+        run: node teste/rodar-todos.js --parte ${{ matrix.parte }}/5
+
+  resultado:
+    name: Testes · resultado
+    runs-on: ubuntu-latest
+    needs: partes
+    if: always()
+    steps:
+      - name: Todas as partes passaram?
+        run: |
+          if [ "${{ needs.partes.result }}" != "success" ]; then
+            echo "Alguma parte dos testes falhou (${{ needs.partes.result }}). Nada vai para o ar com teste vermelho."
+            exit 1
+          fi
+          echo "Todas as partes passaram."

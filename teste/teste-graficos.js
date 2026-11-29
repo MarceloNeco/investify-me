@@ -69,14 +69,14 @@ function contraste(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) 
     });
     ok(ap.k.a === 'aplicacao' && ap.k.r === 'resgate' && !ap.k.n && ap.k.g === 'aplicacao', 'regra: "APLICACAO …" = aplicação, "RESGATE …" = resgate, grupo INVESTIMENTO sem palavra = aplicação, Pix comum não');
     ok(ap.n === 2 && ap.n2 === 0 && ap.a1 === 'aplicacao|20000|Aplicação' && ap.r1 === 'aplicacao|-5000|Resgate' && ap.tf === 'tf_ok', 'as transferências guardadas migram uma vez: aplicação +20.000 e resgate −5.000 viram aporte; a TED comum fica (' + ap.a1 + ' · ' + ap.r1 + ')');
-    ok(ap.kpi.some((x) => /Foi para investimento\s*R\$ 15\.000,00/.test(x)), '"Foi para investimento" = R$ 15.000,00 (antes R$ 0,00): ' + (ap.kpi.find((x) => /investimento/.test(x)) || ''));
+    ok(ap.kpi.some((x) => /Foi para investimento\s*R\$\s15\.000,00/.test(x)), '"Foi para investimento" = R$ 15.000,00 (antes R$ 0,00): ' + (ap.kpi.find((x) => /investimento/.test(x)) || ''));
     const pat = await p.evaluate(() => {
       ST.saldos_banco = [{ id: 's1', tipo: 'conta', banco: 'Itaú', conta: 'Conta', saldo: 4000, data: '2026-11-10', hist: [] },
         { id: 's2', tipo: 'investimento', banco: 'Itaú', conta: 'CDB TESTE', saldo: 21000, data: '2026-11-10', hist: [] }];
       render(); const k1 = [...document.querySelectorAll('#view-b-fluxo .kpi')].map((x) => x.textContent.replace(/\s+/g, ' ')).find((x) => /Patrimônio de hoje/.test(x));
       return { k1 };
     });
-    ok(/R\$ 25\.000,00/.test(pat.k1) && /saldos das contas \+ investimentos do banco/.test(pat.k1), '"Patrimônio de hoje" pelos saldos (4.000) + investimentos do robô (21.000) = R$ 25.000,00, sem "cadastre a carteira": ' + pat.k1);
+    ok(/R\$\s25\.000,00/.test(pat.k1) && /saldos das contas \+ investimentos do banco/.test(pat.k1), '"Patrimônio de hoje" pelos saldos (4.000) + investimentos do robô (21.000) = R$ 25.000,00, sem "cadastre a carteira": ' + pat.k1);
     await p.close();
 
     console.log('2) gráficos nas três telas e nos dois temas');

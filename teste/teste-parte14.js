@@ -91,7 +91,7 @@ const LOCAL = { v: 1, config: {}, posicoes: [],
       ok(t.chips.join(' | ') === 'Mensalidades ✓ já cadastrado | Período ampliado ✓ já cadastrado | Matrícula ✓ já paga em 30/10', nome + ': resumo em chips: ' + t.chips.join(' | '));
       ok(/^2 cadastros repetidos encontrados \(Escola Ana 2027\)Limpar$/.test(t.faixa), nome + ': faixa separada "2 cadastros repetidos encontrados · Limpar" (' + t.faixa + ')');
       ok(t.abertos.join() === 'false,false,false', nome + ': nada pede decisão, então tudo vem recolhido com "ver detalhes"');
-      ok(t.manter === '' && !t.segVisivel && /^Já cadastrado: Escola Ana 2027 · R\$ 3\.067,00 · dia 10 · ativo$/.test(t.linha0), nome + ': um cadastro só: "Manter" escolhido e o resto escondido em "mudar" (' + t.linha0 + ')');
+      ok(t.manter === '' && !t.segVisivel && /^Já cadastrado: Escola Ana 2027 · R\$\s3\.067,00 · dia 10 · ativo$/.test(t.linha0), nome + ': um cadastro só: "Manter" escolhido e o resto escondido em "mudar" (' + t.linha0 + ')');
       ok(t.dica && t.alerta, nome + ': "valor do documento…" virou ⓘ e "o contrato não diz o dia" virou ⚠ no campo');
       ok(t.sobra <= 1, nome + ': sem rolagem para o lado dentro da janela');
       if (vp.width >= 1024) ok(t.mw >= Math.min(1200, t.W * 0.94) - 2 && t.ladoALado, nome + ': mais largura (' + t.mw + ' px), seções lado a lado');

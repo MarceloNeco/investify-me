@@ -8,7 +8,7 @@ inteiro: entram aqui só as unidades mexidas desde a diretriz (28/Nov/2026).
 | Unidade | Ficha | Estado | Versão base | Data |
 |---|---|---|---|---|
 | Fundo animado (`modulos/fundo-animado.js`) | [fundo-animado.md](fundo-animado.md) | aprovada pelo dono (28/Nov/2026) | 3.148 | 28/Nov/2026 |
-| Tema Joia/Pérola (`index.html` `aplicarTema()`, `estilo.css`) | [tema.md](tema.md) | aprovada pelo dono (28/Nov/2026) | 3.148 | 28/Nov/2026 |
+| Tema Escuro/Pérola/Claro (`index.html` `aplicarTema()`, `estilo.css`) | [tema.md](tema.md) | aprovada pelo dono (28/Nov/2026; três temas 29/Nov/2026) | 3.148 | 29/Nov/2026 |
 | Conferir a declaração do IR (`modulos/declaracao-escolhas.js`, `modulos/irpf-dec.js`, `abrirDeclaracao()`) | [declaracao.md](declaracao.md) | extraída (proposta 3.149 esperando o "pode") | 3.148 | 29/Nov/2026 |
 | 📥 pendências (`index.html` `inboxGrupos()`/`abrirInbox()`, `modulos/comprovantes.js`) | [inbox.md](inbox.md) | extraída (proposta 3.149 esperando o "pode") | 3.148 | 29/Nov/2026 |
 | Saldo previsto da conta (`modulos/saldo-previsto.js`, `modulos/saldo-banco.js`) | [saldo-previsto.md](saldo-previsto.md) | extraída (proposta 3.149 esperando o "pode") | 3.148 | 29/Nov/2026 |
@@ -16,6 +16,11 @@ inteiro: entram aqui só as unidades mexidas desde a diretriz (28/Nov/2026).
 | Custos e categorias (`viewBCustos()`, `modulos/consorcio.js`, `modulos/dividas.js`, `modulos/categorias.js`) | [custos-e-categorias.md](custos-e-categorias.md) | extraída (proposta 3.150 esperando o "pode") | 3.148 | 29/Nov/2026 |
 | Carteira em três partes, bruto × líquido, parcelas na projeção (`viewCarteira()`, `viewBFluxo()`, `viewBFuturo()`, `modulos/patrimonio-mes.js`, `modulos/dividas.js`) | [carteira.md](carteira.md) | proposta 3.152 esperando o "pode" | 3.151 | 29/Nov/2026 |
 | AssistONE (`assistone/`, `modulos/assist-hermes.js`, objeto `AssistOne`) | — | unidade de outra conversa (ASSISTONE): sem ficha aqui | — | — |
+
+**Personas (regra do dono, 29/Nov/2026): todo defeito novo que o dono achar vira um caso numa persona antes da correção.**
+As duas famílias de teste ficam em `teste/personas/familias.js` (Família Exemplo: Carlos, Ana, Bia, Clara; Família Smith: John Doe
+Smith, Mary, Tom; dados inventados) e `teste/teste-personas.js` roda as mesmas conferências nas duas (faz parte da suíte padrão,
+que roda todo `teste/teste-*.js`). O caso entra na persona, o teste falha na versão de antes, a correção o faz passar.
 
 Também: [PERGUNTAS.md](PERGUNTAS.md) (lacunas para o dono) e [RASTREABILIDADE.md](RASTREABILIDADE.md) (arquivo → regra → teste).
 

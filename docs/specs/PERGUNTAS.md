@@ -26,7 +26,20 @@ Respondidas (29/Nov/2026):
 - #14 → SIM (dono, 29/Nov/2026): os períodos prontos ficam numa linha em cima da tabela; o resto dos filtros vai para o cabeçalho das colunas.
 - #15 → SIM (dono, 29/Nov/2026): "Gastos do dia a dia"; cada gasto continua no seu grupo; projeção pela média com sazonalidade (RN-10b).
 
+## Declaração (versão consolidada, ficha declaracao.md)
+- P-D1 (RN-35a): um bem "de dependente" quando há mais de um dependente e a descrição não diz o nome: qual vem escolhido? Proposta: nenhum pré-escolhido; o seletor pede "escolha" só nesse caso. — **🟢 respondida (dono, 29/Nov/2026: "ok todas"): vale a proposta.**
+- P-D2 (RN-38): "o app tem só uma parte do ano" = menos de 10 dos 12 meses com algum lançamento. Serve? — **🟢 respondida (dono, 29/Nov/2026: "ok todas"): vale a proposta.**
+
+## Saldo previsto e contas fixas (versão consolidada)
+- P-S1 (RN-19): "a mesma conta fixa" = nome parecido (uma palavra forte em comum ou a mesma categoria), valor a ±5% e dia a ±3. Serve? Em Contas fixas, juntar as duas sozinho ou perguntar "parece repetida: juntar?" (proposta: perguntar; no saldo previsto já conta uma vez só). — **🟢 respondida (dono, 29/Nov/2026: "ok todas"): vale a proposta.**
+- P-S3 (RN-19a, RN-20a, aberta): (a) duas contas fixas da MESMA origem (ex.: duas escolas da declaração) nunca se juntam; (b) conta corrente só uma, ou o banco escrito no cadastro que bate com uma conta só, conta como "conta certa". Serve?
+- P-S2 (RN-22): a conta fixa "a confirmar" (sem histórico): onde a pessoa diz de que conta sai? Proposta: no próprio aviso do 📥, um seletor de conta em cada uma, e também no cadastro da conta fixa. — **🟢 respondida (dono, 29/Nov/2026: "ok todas"): vale a proposta.**
+
+## 📥 (versão consolidada)
+- P-I1 (RN-23): no "Escolher o lançamento" do recibo que não casou, a lista mostra as saídas de qualquer conta ou cartão com o mesmo valor (±1%) em ±15 dias. Serve? — **🟢 respondida (dono, 29/Nov/2026: "ok todas"): vale a proposta.**
+
 ## Carteira (3.152, ficha carteira.md)
-- P-1: a parcela de cada dívida entra como conta certa no Painel do BudgetONE (Projeção do mês, Próximos meses) até acabar, a não ser que já exista conta fixa ligada? (proposta: sim)
-- P-2: o botão Bruto · Líquido também no gráfico "Evolução do patrimônio" do Painel do InvestifyONE? (proposta: sim)
-- P-3: na Projeção, a parcela sem IPCA, com o aviso "valor de hoje, sem a correção anual do consórcio"? (proposta: sim)
+- P-1: a parcela de cada dívida entra como conta certa no Painel do BudgetONE (Projeção do mês, Próximos meses) até acabar, a não ser que já exista conta fixa ligada? (proposta: sim) — **🟢 respondida (dono, 29/Nov/2026): sim, com a parcela "quase fixa" (RN-7c/7d).**
+- P-2: o botão Bruto · Líquido também no gráfico "Evolução do patrimônio" do Painel do InvestifyONE? (proposta: sim) — **🟢 respondida (dono, 29/Nov/2026): sim.**
+- P-3: na Projeção, a parcela sem IPCA, com o aviso "valor de hoje, sem a correção anual do consórcio"? (proposta: sim) — **🟢 respondida (dono, 29/Nov/2026): COM correção anual (RN-7e).**
+

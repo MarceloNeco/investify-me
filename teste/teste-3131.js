@@ -70,8 +70,8 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], recorrentes: 
       await p.evaluate(() => { irPara('b-painel'); render(); });
       await p.waitForTimeout(200);
       const t = await p.evaluate(() => { const c = document.querySelector('.sb-card'); return c ? c.textContent.replace(/\s+/g, ' ') : ''; });
-      ok(/Fatura a pagar R\$\s?3\.700,00 \(vence 10\/12\)/.test(t) && /Limite usado R\$\s?9\.000,00 \(inclui parcelas futuras\)/.test(t) && /Limite usado R\$\s?6\.700,00/.test(t) && !/Fatura a pagar R\$\s?6\.700/.test(t) && !/Fatura a pagar R\$\s?9\.000/.test(t),
-        W + ': na Conferência com o banco: "Fatura a pagar R$ 3.700,00 (vence 10/12)" e "Limite usado R$ 9.000,00 (inclui parcelas futuras)"; o cartão sem fatura fechada só mostra o limite usado');
+      ok(/Fatura a pagar R\$\s?3\.700,00 \(vence 10\/Dez\)/.test(t) && /Limite usado R\$\s?9\.000,00 \(inclui parcelas futuras\)/.test(t) && /Limite usado R\$\s?6\.700,00/.test(t) && !/Fatura a pagar R\$\s?6\.700/.test(t) && !/Fatura a pagar R\$\s?9\.000/.test(t),
+        W + ': na Conferência com o banco: "Fatura a pagar R$ 3.700,00 (vence 10/Dez)" (3.151.1: o mês em letras) e "Limite usado R$ 9.000,00 (inclui parcelas futuras)"; o cartão sem fatura fechada só mostra o limite usado');
       const ev = await p.evaluate(() => { SaldoPrevisto._hoje = '2026-11-27';
         ST.saldos_banco.push({ id: 'sbx', tipo: 'conta', banco: 'Banco Alfa', conta: 'Conta corrente', final: '0001', saldo: 20000, data: '2026-11-27', hist: [] });
         const c = SaldoPrevisto.contas().find((x) => x.id === 'sbx'); return SaldoPrevisto.eventos(c).filter((e) => /^Fatura/.test(e.nome)).map((e) => e.data + ':' + e.valor); });

@@ -35,13 +35,14 @@ async function medir(p) {
 }
 
 
-/* 3.57: o calendário do menu recolhe numa etiqueta e abre de novo; a escolha fica lembrada (recarregar) */
+/* 3.57: o calendário do menu recolhe numa etiqueta e abre de novo; a escolha fica lembrada (recarregar)
+   3.151.1: a etiqueta mostra "Novembro de 2026" quando cabe; senão "Nov/2026" (nunca corta com "…"); o aria-label tem sempre o nome inteiro */
 async function recolherAbrir(p, nome, antesDeMedir) {
   const cal = () => p.evaluate(() => {
     const c = document.getElementById('navCal'), r = c.getBoundingClientRect(), n = document.getElementById('sidenav').getBoundingClientRect();
     const rec = c.querySelector('.calm-rec'), etq = c.querySelector('.calm-etq'), mes = c.querySelector('.calm-mes');
     return { h: Math.round(r.height), top: Math.round(r.top), bot: Math.round(r.bottom), H: innerHeight, navBot: Math.round(n.bottom), grade: !!c.querySelector('.cal-grade'),
-      rec: rec ? rec.getAttribute('aria-expanded') + '|' + rec.getAttribute('aria-label') : '', etq: etq ? etq.getAttribute('aria-expanded') : '', mes: mes ? mes.textContent : '',
+      rec: rec ? rec.getAttribute('aria-expanded') + '|' + rec.getAttribute('aria-label') : '', etq: etq ? etq.getAttribute('aria-expanded') : '', lbl: etq ? etq.getAttribute('aria-label') : '', mes: mes ? mes.textContent : '',
       cortado: mes ? mes.scrollWidth > mes.clientWidth : false, foco: document.activeElement && document.activeElement.className, salvo: localStorage.getItem('moneytrio.calMenu.recolhido') };
   });
   const a = await cal();
@@ -51,7 +52,7 @@ async function recolherAbrir(p, nome, antesDeMedir) {
   /* 3.96: o foco chega à etiqueta logo depois do redesenho; espera por ele (até 2 s) em vez de confiar nos 50 ms */
   await p.waitForFunction(() => document.activeElement && document.activeElement.classList.contains('calm-etq'), null, { timeout: 2000 }).catch(() => {});
   const r = await cal();
-  ok(!r.grade && r.etq === 'false' && /^[A-ZÇ][a-zç]+ de 20\d\d$/.test(r.mes) && !r.cortado && r.h < 60, nome + ': pelo teclado recolhe numa etiqueta "' + r.mes + '" (' + r.h + ' px, aria-expanded=false, sem cortar o texto)');
+  ok(!r.grade && r.etq === 'false' && (/^[A-ZÇ][a-zç]+ de 20\d\d$/.test(r.mes) || /^[A-Z][a-z]{2}\/20\d\d$/.test(r.mes)) && / — [A-ZÇ][a-zç]+ de 20\d\d$/.test(r.lbl) && !r.cortado && r.h < 60, nome + ': pelo teclado recolhe numa etiqueta "' + r.mes + '" (' + r.h + ' px, aria-expanded=false, sem cortar o texto)');
   ok(r.foco === 'calm-etq' && r.salvo === '1', nome + ': o foco vai para a etiqueta e a escolha fica guardada no aparelho' + (r.foco === 'calm-etq' && r.salvo === '1' ? '' : ' (foco: ' + r.foco + ', salvo: ' + r.salvo + ')'));
   ok(r.bot <= r.H + 1 && r.navBot <= r.H + 1, nome + ': recolhido, a etiqueta e a barra cabem na tela (' + r.top + '–' + r.bot + ')');
   await p.reload(); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && (Store.estado.recorrentes || []).length >= 1);

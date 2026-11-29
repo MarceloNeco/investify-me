@@ -49,7 +49,7 @@ const IPCA = JSON.stringify({ s1639: { codigo: 1639, ano: 4, meses: [], em: Date
     const antes = await p.evaluate(() => Previsao.previstoMes('VEICULO', 'Combustível', '2026-11'));
     await p.evaluate(() => { irPara('b-painel'); render(); });
     const card = await p.evaluate(() => { const c = document.querySelector('.pv-atencao'); return c ? c.textContent.replace(/\s+/g, ' ') : ''; });
-    ok(/Precisa da sua atenção/.test(card) && /Parece que teve viagem entre 24\/Out\/2026 e 26\/Out\/2026 \(R\$ 445,00 de combustível\)\. Foi viagem\?/.test(card), 'o Painel pergunta em "Precisa da sua atenção" (' + card.slice(0, 140) + ')');
+    ok(/Precisa da sua atenção/.test(card) && /Parece que teve viagem entre 24\/Out\/2026 e 26\/Out\/2026 \(R\$\s445,00 de combustível\)\. Foi viagem\?/.test(card), 'o Painel pergunta em "Precisa da sua atenção" (' + card.slice(0, 140) + ')');
     const inbox = await p.evaluate(() => inboxItens().filter((x) => x.tipo === 'atencao' && x.ico === '🧳').length);   /* 3.75: o 📥 tem outras perguntas (ex.: "Parece conta fixa") */
     ok(inbox === 1, 'e o 📥 também mostra a pergunta');
     ok(await p.evaluate(() => !Gasto.todos().some((g) => g.evento)), 'nada é marcado sozinho antes da resposta');
@@ -90,7 +90,7 @@ const IPCA = JSON.stringify({ s1639: { codigo: 1639, ano: 4, meses: [], em: Date
     console.log('6) o cartão do Painel');
     await p.evaluate(() => { irPara('b-painel'); render(); });
     const fr = await p.evaluate(() => ({ t: (document.querySelector('.pv-frase') || {}).textContent || '', barras: document.querySelectorAll('.pv-barra').length, ritmo: document.querySelectorAll('.pv-ritmo').length }));
-    ok(/^Previsto para novembro: R\$ [\d.]+,\d\d · já foi R\$ [\d.]+,\d\d · ainda vem R\$ [\d.]+,\d\d \(R\$ [\d.]+,\d\d em contas certas\) · deve (sobrar|faltar) R\$/.test(fr.t), 'a frase: ' + fr.t);
+    ok(/^Previsto para novembro: R\$\s[\d.]+,\d\d · já foi R\$\s[\d.]+,\d\d · ainda vem R\$\s[\d.]+,\d\d \(R\$\s[\d.]+,\d\d em contas certas\) · deve (sobrar|faltar) R\$/.test(fr.t), 'a frase: ' + fr.t);
     ok(fr.barras >= 3 && fr.ritmo >= 1, 'barras empilhadas com o risquinho do ritmo (' + fr.barras + ' barras)');
     const pj = await p.evaluate(() => ({ r: OrcamentoMes.projecao(), t: Previsao.totalMes() }));
     ok(pj.r.entra === 6000 && pj.r.sai === pj.t.previsto, 'a projeção usa o previsto (renda prevista 6.000; sai = o previsto do mês)');

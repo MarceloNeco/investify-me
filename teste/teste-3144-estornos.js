@@ -65,8 +65,8 @@ const CP = (id, subtipo, extra) => Object.assign({ id, tipo: 'comprovante', subt
     const pain = await p.evaluate(() => (document.querySelector('.ar-painel') || {}).innerText || '');
     ok(/Estornos e reembolsos a receber: R\$\s?123,45 · 1 pedido/.test(pain), 'Painel: ' + JSON.stringify(pain));
     await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })));
-    const ib = await p.evaluate(() => (document.querySelector('.ar-inbox-total') || {}).innerText || '');
-    ok(/A receber \(estornos e reembolsos\): R\$\s?123,45 · 1 pedido/.test(ib), '📥: ' + JSON.stringify(ib));
+    const ib = await p.evaluate(() => ((document.querySelector('[data-inbgrupo="receber"] summary') || {}).textContent || '').replace(/\s+/g, ' '));
+    ok(/Valores a receber · R\$\s?123,45 em 1 pedido/.test(ib), '📥 (3.151.1: o grupo Valores a receber): ' + JSON.stringify(ib));
     await p.evaluate(() => { document.querySelectorAll('.modal-wrap:not(.hidden)').forEach((m) => fechar(m.id)); });
 
     console.log('3) o crédito cai um pouco menor (câmbio, IOF): fecha, marca e anula');

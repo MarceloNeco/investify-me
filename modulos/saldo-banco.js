@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/saldo-banco.js — conferência com o banco (3.64; refeita na 3.65)        2.6.2 · 29/Nov/2026 (3.131: fatura a pagar × limite usado; 3.137: ticker e quantidade; 3.139: extrato × Open Finance)
+   modulos/saldo-banco.js — conferência com o banco (3.64; refeita na 3.65)        2.6.4 · 29/Nov/2026 (3.131: fatura a pagar × limite usado; 3.137: ticker e quantidade; 3.139: extrato × Open Finance)
    ---------------------------------------------------------------------
      · 2.6.1 (3.144): o titular aparece pelo nome atual da pessoa (Pessoas.titularVer), nunca o rótulo cru do robô; sem ficha, "É a X?".
    O QUE FAZ
@@ -33,7 +33,7 @@
   function lista() { return (ST[COL] = Array.isArray(ST[COL]) ? ST[COL] : []); }
   function N(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   function menos(iso, dias) { return new Date(Date.parse(iso + 'T12:00:00Z') - dias * 86400000).toISOString().slice(0, 10); }
-  function dm(iso) { return /^\d{4}-\d{2}-\d{2}/.test(String(iso || '')) ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : ''; }
+  function dm(iso) { return /^\d{4}-\d{2}-\d{2}/.test(String(iso || '')) ? (typeof I18n !== 'undefined' && I18n.data ? I18n.data(iso.slice(0, 10), { semAno: true }) : iso.slice(8, 10) + '/' + iso.slice(5, 7)) : ''; }   /* 3.151.1: o mês em letras */
   function num(v) { var n = Number(v); return isFinite(n) ? n : null; }
   function safe(t) { return String(t || '').replace(/[^A-Za-z0-9_.:@-]/g, '_').slice(0, 60); }
   function tipoDe(it) {
@@ -71,6 +71,7 @@
       /* 2.2.0 (3.116): o número inteiro como o banco manda (o dono autorizou mostrar; fica no cofre do app) e a agência, se vier */
       var nr = String(it.numero_conta || it.final_conta || '').replace(/[^\dXx-]/g, '').slice(0, 20); if (nr.replace(/\D/g, '').length > 4) r.numero = nr;
       var ag = String(it.agencia || '').replace(/[^\d-]/g, '').slice(0, 10); if (ag) r.agencia = ag;
+      if (it.item_id) r.itemId = String(it.item_id).slice(0, 80);   /* 2.6.4 (3.151.1): a conexão da Pluggy (o mesmo titular), se o robô mandar */
       r.dono = String(it.dono || '').trim().slice(0, 60); r.moeda = String(it.moeda || 'BRL').slice(0, 3);
       /* 2.1.2 (3.86): quando chegaram estes dados (o horário do robô, se ele mandar; senão, o da chegada no app) */
       var em = [it.atualizado_em, it.coletado_em, it.criado_em].filter(function (x) { return x && !isNaN(Date.parse(x)); })[0];
@@ -180,7 +181,7 @@
       var s = Number(r.abertura.saldo) || 0;
       (ls || API.lancamentos(r)).forEach(function (g) {
         if (!g.data || g.data <= r.abertura.data || g.data > ate) return;
-        s += g.fluxo === 'entrada' ? Math.abs(Number(g.valor) || 0) : -(Number(g.valor) || 0);
+        s += g.fluxo === 'entrada' || (g.fluxo === 'transferencia' && g.lado === 'entra') ? Math.abs(Number(g.valor) || 0) : g.fluxo === 'transferencia' ? -Math.abs(Number(g.valor) || 0) : -(Number(g.valor) || 0);   /* 3.151.1: entre contas move o saldo pelo lado */
       });
       return Math.round(s * 100) / 100;
     },
@@ -249,7 +250,7 @@
 
   MoneyModulos.registrar({
     id: 'saldo-banco',
-    versao: '2.6.2',
+    versao: '2.6.4',
     colecoes: [COL],
     pontos: { 'budget.painel': cartao,
       /* 2.3.0 (3.116): no detalhe do lançamento, a conta (inteira para o dono; o final para os outros) */

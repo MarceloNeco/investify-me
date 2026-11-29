@@ -61,7 +61,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, contasAuto: false /* 3.142: t
     console.log('4) Painel e Futuro');
     await p.evaluate(() => { abrirApp('budget'); irPara('b-painel'); render(); });
     const t4 = await p.evaluate(() => (document.querySelector('#view-b-painel .pc-card') || {}).textContent || '');
-    ok(/Faltam R\$ 2\.590,00 em 11 meses/.test(t4) && /LOJA X/.test(t4) && /4\/10 · última em 07\/2027/.test(t4) && /Quanto cai em cada mês/.test(t4), 'Painel: "Parcelados no cartão: faltam R$ 2.590,00 em 11 meses", a lista e o total por mês');
+    ok(/Faltam R\$\s2\.590,00 em 11 meses/.test(t4) && /LOJA X/.test(t4) && /4\/10 · última em 07\/2027/.test(t4) && /Quanto cai em cada mês/.test(t4), 'Painel: "Parcelados no cartão: faltam R$ 2.590,00 em 11 meses", a lista e o total por mês');
     await p.evaluate(() => { irPara('b-custos'); custosSecao = 'planejados'; planejadosParte = 'parcelados'; render(); });   /* 3.76: saiu do Futuro */
     ok(await p.evaluate(() => !!document.querySelector('#view-b-custos .pc-card')), 'o mesmo cartão em Contas fixas → Gastos planejados → Parcelados');
 

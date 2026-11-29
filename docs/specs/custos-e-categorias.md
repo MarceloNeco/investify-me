@@ -44,6 +44,7 @@ Mostrar para onde vai o dinheiro que sai todo mês (contas fixas, gastos que se 
 | RN-25 | **Seguro que quita no falecimento**: cada dívida tem o campo sim/não "Tem seguro que quita a dívida no falecimento" (o seguro prestamista do consórcio e do financiamento), visível na lista. É só informação: não muda nenhuma conta. | 🟢 (dono, #18, 29/Nov/2026) | `dividas.js` |
 | RN-26 | **Dívidas nas projeções do BudgetONE**: a parcela mensal de cada dívida (consórcio, financiamento) entra como custo previsto em cada mês até o fim do prazo. | 🟢 (dono, #18, 29/Nov/2026) | `dividas.js`, `previsao.js` / a projeção do BudgetONE |
 | RN-19 | **Aprende com a ligação à mão**: ao ligar um lançamento a uma conta fixa (pela RN-18 ou pelo lançamento), o app guarda quem recebeu (a origem do lançamento) na conta fixa; da próxima vez, pagamento para a mesma origem liga sozinho. | 🟢 pedido direto | conta fixa (`origens[]`), `Origem.origemDe`, `conciliarAutomatico()` |
+| RN-27 | **O consórcio vem do EXTRATO** (dono, 29/Nov/2026): cada cota do extrato que o robô lê (consorcio.js) cria ou atualiza UMA dívida pela chave grupo+cota (sem zeros à esquerda); saldo = o que falta pagar, com o % pago, a parcela e a data no histórico (fonte `extrato`). O extrato mais recente manda; a declaração e o CSV usam a mesma chave e só conferem (a declaração com valor mais velho fica "pula"), nunca duplicam. Contemplada OU NÃO, é dívida (não está 100% paga); a etiqueta "contemplada"/"não contemplada" é só informação. | 🟢 (dono, 29/Nov/2026) | `dividas.js` (`doExtrato`, `porCota`), `declaracao-escolhas.js` (`dividas`) |
 
 ## 3. Critérios de aceite (proposta; teste a escrever, nomes e valores inventados)
 | # | Dado | Quando | Então | Teste |
@@ -59,6 +60,7 @@ Mostrar para onde vai o dinheiro que sai todo mês (contas fixas, gastos que se 
 | CA-9 | Conta fixa "IPTU" com 9 lançamentos ligados | renomeio e marco "aplicar aos 9 lançamentos" | a conta e os 9 lançamentos com o nome novo; sem marcar, só a conta | idem |
 | CA-10 | IPTU em 10 parcelas de fev a nov, 9 pagas no banco | abro a conta | "pagas 9 de 10, a última em DD/Mmm" e "Vale até 30/Nov" sugerido; em dezembro, uma cobrança igual vira lançamento e o 📥 pergunta "Renovar a conta fixa?" | idem |
 | CA-8 | A mesma conta, com o pagamento fora da faixa | toco "Já paguei" e escolho o lançamento | fica paga e ligada; no mês seguinte, o Pix para a mesma origem liga sozinho | idem |
+| CA-11 | Extratos da Porto: imóvel contemplado 001234/056 (falta R$ 232.500) e auto não contemplado 7788/9 (falta R$ 66.000); a declaração traz 1234/56 com o saldo de 31/12 | abro o Painel do InvestifyONE e confiro a declaração | 2 dívidas (uma por cota), fonte extrato, total R$ 298.500, com "contemplada"/"não contemplada"; a declaração acha a mesma cota e pula; sincronizar de novo não duplica | `teste/teste-personas.js` (as duas famílias) |
 
 ## 4. Telas e fluxo
 Menu → Custos → abas. InvestifyONE → Painel → cartão "Dívidas e consórcios". Configurações → 🏷️ Renomear categoria (e "Separar consórcio"). EN "Costs"; ES "Gastos" (rascunho, revisar).
@@ -78,6 +80,7 @@ Ver `PERGUNTAS.md` #15 a #18.
 ## 9. Histórico
 | Data | Versão | O que mudou na regra | Quem pediu |
 |---|---|---|---|
+| 29/Nov/2026 | 3.151.1 | RN-27 🟢 (dono): consórcio pelo extrato, por grupo+cota; contemplado ou não é dívida; CA-11 nas personas | dono, pelo chat principal |
 | 29/Nov/2026 | 3.150 | Respostas do dono à #17 (RN-17 🟢: o app reconhece sozinho, parâmetros internos, janela até +20 dias) e à #18 (RN-11 (d), RN-24 patrimônio bruto com a dívida à parte e botão no gráfico, RN-25 seguro que quita no falecimento, RN-26 parcelas das dívidas nas projeções) | dono, pelo chat principal |
 | 29/Nov/2026 | 3.150 | Resposta do dono à #16: RN-14 e RN-15 viram 🟢 (o robô recebe as categorias e chama as cartas de imóvel de Consórcio imobiliário, inclusive nas contas fixas) | dono, pelo chat principal |
 | 29/Nov/2026 | 3.149 | Respostas do dono: "Gastos do dia a dia" aprovado; cada gasto continua no grupo dele (farmácia = Saúde, posto = Veículo, mercado = Habitação) e a aba junta por "acontece todo mês e varia"; a projeção usa a média respeitando a SAZONALIDADE (o mesmo mês do ano anterior pesa) — RN-10b. "Consórcio imobiliário" aprovado, trocando em tudo, inclusive nas contas fixas (RN-15 vira 🟢) | dono, pelo chat principal |

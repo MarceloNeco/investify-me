@@ -53,7 +53,9 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
 
     console.log('3) o filtro e a linha');
     await p.evaluate(() => { abrirApp('budget'); irPara('b-lanc'); bFiltro.periodo = ''; bFiltro.de = '2026-01-01'; bFiltroAberto = true; render(); });
-    const chips = await p.evaluate(() => [...document.querySelectorAll('[data-bforma]')].map((c) => c.dataset.bforma + '=' + c.textContent.trim()));
+    /* 3.151.1: no computador, "Como pagou" é uma lista vertical com caixinhas (data-bfck="formas"); no celular, os chips de sempre */
+    const chips = await p.evaluate(() => { const l = [...document.querySelectorAll('[data-bforma]')].map((c) => c.dataset.bforma + '=' + c.textContent.trim());
+      return l.length ? l : [...document.querySelectorAll('[data-bfck="formas"]')].map((c) => c.value + '=' + c.closest('label').textContent.trim()); });
     ok(chips.length === 12 && chips.some((c) => c === 'pix=⚡ Pix') && chips.some((c) => /^tarifa=🏦 Tarifa do banco$/.test(c)) && !chips.some((c) => /Debito|manual/.test(c)), 'o filtro mostra os nomes da lista nova (nada de "Debito" ou "manual (canhoto)"): ' + chips.join(', '));
     await p.evaluate(() => { bFiltro.formas = ['pix']; render(); });
     const vis = await p.evaluate(() => Gasto.filtrar(bFiltro).map((g) => g.id).sort().join());

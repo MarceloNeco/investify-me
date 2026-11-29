@@ -84,7 +84,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     await p.setInputFiles('#txArquivo', arq); await p.waitForSelector('#assetModalBody .dec-esc', { timeout: 20000 });
     const es = await p.evaluate(() => ({ t: document.getElementById('assetModalTitle').textContent, b: document.getElementById('assetModalBody').innerText }));
     ok(es.t === 'Revisar la declaración leída' && /Leí el archivo de la declaración: 5 bienes/.test(es.b), 'ES: título e aviso: ' + es.t);
-    ok(/Qué hacer con esta declaración/.test(es.b) && /Todo aquí es la posición a 31\/12\/2025/.test(es.b) && /marcar todo/.test(es.b) && /\bnuevo\b/.test(es.b) && /Ejercicio/.test(es.b) && /Bienes y derechos \(5 elementos\)/.test(es.b) && /Inmuebles/.test(es.b) && /Guardar/.test(es.b),
+    ok(/Qué hacer con esta declaración/.test(es.b) && /Todo aquí es la posición a 31\/Dic\/2025/.test(es.b) && /marcar todo/.test(es.b) && /\bnuevo\b/.test(es.b) && /Ejercicio/.test(es.b) && /Bienes y derechos \(5 elementos\)/.test(es.b) && /Inmuebles/.test(es.b) && /Guardar/.test(es.b),
       'ES: a prévia, os rótulos, os bens por grupo e os botões em espanhol');
     const restoEn = ['What to do with this return', 'Filing year', 'Assets (', 'Real estate', 'Payments made', 'Check deductions against the app'].filter((x) => es.b.indexOf(x) >= 0);
     ok(!restoEn.length, 'ES: nada sobrou em inglês nessa tela' + (restoEn.length ? ': ' + restoEn.join(' | ') : ''));

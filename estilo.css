@@ -1,4 +1,4 @@
-/* estilo.css — o visual do MoneyTRIO (InvestifyONE, BudgetONE, TaxONE)   3.151 · 29/Nov/2026
+/* estilo.css — o visual do MoneyTRIO (InvestifyONE, BudgetONE, TaxONE)   3.151.1 · 29/Nov/2026
    Saiu do <style> do index.html na 3.48 (arrumação interna; nada mudou na tela).
    Mudou aqui? Troque o ?v= no index.html e no sw.js (teste/teste-modulos.js confere). */
 /* ============ InvestifyONE — estilo ============ */
@@ -1201,7 +1201,7 @@ details.imp-arq.repetido{border-color:var(--warn)}
         border:1px solid var(--line); border-radius:9px; padding:9px 11px; cursor:pointer; color:var(--txt)}
 .cdt-bt:hover{border-color:var(--accent)}
 .cdt-ico{opacity:.7}
-.cdt-nativo{position:absolute; opacity:0; pointer-events:none; width:1px; height:1px}
+.cdt-nativo{position:absolute; top:0; left:0; opacity:0; pointer-events:none; width:1px; height:1px}   /* 3.151.1: top/left 0 — não empurra rolagem no filtro */
 /* 3.37: campo de data esperto (digita 30/12/27, 3012, 30122027; 📅 abre o mês) */
 .cdt-linha{display:flex; gap:6px; align-items:stretch}
 .cdt-in{flex:1; min-width:0}
@@ -1214,8 +1214,11 @@ details.imp-arq.repetido{border-color:var(--warn)}
 .cal-pulabt:hover{background:var(--chip)}
 .cal-meses{display:grid; grid-template-columns:repeat(4,1fr); gap:6px}
 .cal-meses .chip{justify-content:center; text-transform:capitalize}
-.cdt-pop{position:absolute; z-index:40; top:calc(100% + 5px); left:0; background:var(--card);
+.cdt-pop{position:absolute; z-index:40; top:calc(100% + 5px); left:0; background:var(--card); color:var(--txt);
          border:1px solid var(--line); border-radius:12px; padding:12px; box-shadow:var(--shadow); min-width:260px}
+/* 3.151.1 (dono): o calendário abre numa camada própria, por cima de tudo, fora do filtro (sem ser cortado); no celular, folha de baixo */
+.cdt-pop.cdt-camada{position:fixed; z-index:9999; background-color:var(--bg); background-image:linear-gradient(var(--card2, var(--card)), var(--card2, var(--card))); box-shadow:0 12px 32px rgba(0,0,0,.35); top:auto; left:auto; max-height:calc(100vh - 16px); overflow:auto}
+@media (max-width: 700px){ .cdt-pop.cdt-camada{left:0 !important; right:0 !important; bottom:0 !important; top:auto !important; border-radius:16px 16px 0 0} }
 
 /* ===== ocorrências e estados ===== */
 .oc-lista{display:flex; flex-direction:column; gap:2px}
@@ -2628,7 +2631,7 @@ svg .gl, .viz .gl{stroke:var(--viz-grade)}
 .pjo-dre .pjo-res td, .pjo-dre .pjo-rec td{font-weight:700}
 .pjo-pre{white-space:pre-wrap; font-size:.85em; max-height:45vh; overflow:auto; background:var(--card2); padding:10px; border-radius:8px}
 /* 3.115: a versão na tela inicial, discreta e à direita (o toque abre as Novidades) */
-.hub-versao{text-align:right; margin:4px 0 0; opacity:.75}
+.hub-versao{text-align:center; margin:4px 0 0; opacity:.75}   /* 3.151.1 (dono): centralizada, logo abaixo da frase dos dados */
 .hub-versao .linkinho{color:inherit; text-decoration:none}
 .hub-versao .linkinho:hover,.hub-versao .linkinho:focus-visible{text-decoration:underline}
 
@@ -2797,7 +2800,28 @@ html[data-theme="light"] .topbar{background:rgba(251,247,236,.92)}
 .bf-menu > summary::-webkit-details-marker{display:none}
 .bf-menu[open] > summary{border-color:var(--accent, #3b82f6)}
 .bf-menu .bf-n{background:transparent; color:inherit; border:1px solid currentColor; border-radius:999px; padding:0 6px; font-size:.7rem}
-.bf-menu-corpo{position:absolute; z-index:30; top:calc(100% + 4px); left:0; min-width:240px; max-width:420px; max-height:320px; overflow:auto; background:var(--card, #fff); border:1px solid var(--line, rgba(127,127,127,.3)); border-radius:10px; padding:10px; box-shadow:0 8px 24px rgba(0,0,0,.18); font-weight:400; text-transform:none; letter-spacing:0}
+/* 3.151.1 (dono): o filtro tem o tamanho do conteúdo — sem altura máxima nem rolagem no corpo; só a LISTA rola (vertical, uma vez) */
+.bf-menu-corpo{position:absolute; z-index:30; top:calc(100% + 4px); left:0; min-width:240px; width:max-content; max-width:min(420px, 92vw); background-color:var(--bg, #fff); background-image:linear-gradient(var(--card2, var(--card)), var(--card2, var(--card)));   /* opaco: o cartão do tema por cima do fundo sólido */ color:var(--txt); border:1px solid var(--line, rgba(127,127,127,.3)); border-radius:10px; padding:10px; box-shadow:0 8px 24px rgba(0,0,0,.18); font-weight:400; text-transform:none; letter-spacing:0; white-space:normal}
+/* o cartão da tabela corta (overflow:clip) e cria camada (blur): com um filtro aberto, ele deixa o filtro sair e fica por cima */
+.card:has(details.bf-menu[open]){overflow:visible; position:relative; z-index:50}
+.bf-lista{max-height:60vh; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; gap:2px; scrollbar-width:thin; scrollbar-color:var(--line2, var(--line)) transparent}
+.bf-lista::-webkit-scrollbar{width:8px} .bf-lista::-webkit-scrollbar-track{background:transparent} .bf-lista::-webkit-scrollbar-thumb{background:var(--line2, var(--line)); border-radius:8px}
+.bf-item{display:flex; gap:8px; align-items:center; min-height:36px; padding:2px 4px; border-radius:7px; cursor:pointer}
+.bf-item:hover{background:var(--chip, rgba(127,127,127,.12))}
+.bf-item span{white-space:normal; overflow-wrap:anywhere}
+.bf-item input{width:18px; height:18px; flex:0 0 auto}
+.bf-arv-linha{gap:2px} .bf-arv-linha label{display:flex; gap:8px; align-items:center; flex:1; cursor:pointer}
+.bf-arv-seta{border:0; background:none; color:var(--txt2); cursor:pointer; width:28px; min-height:32px; font-size:.9rem}
+.bf-arv-subs{padding-left:30px; display:flex; flex-direction:column; gap:2px}
+.bf-busca{width:100%; margin:0 0 6px}
+.bf-todos{font-size:.78rem; margin:0 0 6px}
+.bf-data{display:flex; flex-direction:column; gap:4px; align-items:stretch !important; margin:6px 0}
+.bf-ordem{border:0; background:none; color:inherit; font:inherit; font-weight:600; text-transform:inherit; letter-spacing:inherit; cursor:pointer; padding:4px 2px}
+.bf-ordem.on span{color:var(--accent, #3b82f6)}
+@media (max-width: 700px){
+  .bf-menu[open] > .bf-menu-corpo{position:fixed; left:0; right:0; bottom:0; top:auto; width:auto; max-width:none; border-radius:16px 16px 0 0; max-height:85vh; overflow-y:auto; z-index:60}
+  .bf-menu[open] > .bf-menu-corpo .bf-lista{max-height:none; overflow:visible}
+}
 .bf-menu-corpo label{display:flex; gap:6px; align-items:center; margin:4px 0}
 th.th-filtro{white-space:nowrap}
 th .bf-menu{margin-left:4px}
@@ -2807,9 +2831,96 @@ th.num .bf-menu-corpo{left:auto; right:0}
 .tbl-lanc-col td.lanc-conta{max-width:180px; overflow-wrap:anywhere}
 
 /* 3.151: o 📥 — busca e ordem no topo; no computador, janela larga e cada item numa linha (descrição · ações à direita) */
-.inb-ferramentas{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 10px}
-.inb-ferramentas #inbBusca{flex:1 1 220px; min-width:180px}
+.inb-ferramentas{display:flex; flex-wrap:nowrap; gap:8px; align-items:center; margin:0 0 10px}   /* 3.151.1 (dono): busca e ordem na mesma linha */
+.inb-ferramentas #inbBusca{flex:1 1 auto; min-width:0}
+.inb-ferramentas .inb-ordem{flex:0 0 auto; white-space:nowrap}
+.inb-ferramentas .inb-contagem{flex:0 0 auto; white-space:nowrap}
+@media (max-width:420px){ .inb-ordem-txt{display:none} }
+/* 3.151.1 (dono): "A receber" é um cartão próprio no 📥 */
+.inb-ar{display:flex; align-items:center; gap:10px; margin:0 0 10px; padding:10px 12px}
+.inb-ar-abrir{flex:1; display:flex; align-items:center; justify-content:space-between; gap:8px; background:transparent; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; padding:0}
 @media (min-width:1024px){
   #genModal.larga #genBody[data-inbox="1"] li.inb-item{display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:16px; align-items:center}
   #genModal.larga #genBody[data-inbox="1"] li.inb-item > .inb-acoes{justify-self:end}
 }
+
+/* =========================================================
+   3.151.1 (dono, 29/Nov/2026): TRÊS TEMAS — Escuro · Pérola · Claro (ficha docs/specs/tema.md)
+   Pérola e Claro usam data-theme="light" (o CSS claro de sempre e o AssistONE continuam valendo); o Pérola ganha
+   data-tom="perola" e as camadas do AssistONE: cartão #F7F0E0, item interno e campos #EEE4CC, borda #DDD0B0, branco só no
+   destaque (com borda dourada #8F6A1F), menus em champanhe com o item ativo em dourado, fundo #F3EEE3. O Claro é o de antes
+   (cartões brancos); o Escuro não muda.
+   ========================================================= */
+:root[data-theme="light"][data-tom="perola"]{
+  --bg:#F3EEE3; --bg2:#EEE4CC; --card:#F7F0E0; --card2:#EEE4CC; --line:#DDD0B0; --line2:#CFC09C; --chip:#EEE4CC;
+  --ouro:#8F6A1F; --champanhe:#EADFC4; --linha-suave:#DDD0B0;
+  /* sobre as camadas (mais escuras que o branco), o texto e as cores escurecem um pouco para continuar AA */
+  --txt2:#4C505D; --txt3:#504B3E; --accent:#0F6A4E; --up:#0F6A4E; --c-investify:#0F6A4E; --warn:#8A4B00;
+}
+/* os campos: item interno; editando, vira o destaque (branco com a borda dourada) */
+html[data-tom="perola"] :is(input, select, textarea){background:#EEE4CC; border-color:#DDD0B0}
+html[data-tom="perola"] :is(input, select, textarea):focus{background:#fff; border-color:var(--ouro)}
+/* o destaque: branco com a borda dourada (a declaração no 📥, o cartão marcado como destaque) */
+html[data-tom="perola"] :is(.inb-dec, .card.destaque, .ps-tipo-destaque){background:#fff; border-color:var(--ouro)}
+/* menus em champanhe; o item ativo em dourado */
+html[data-tom="perola"]:not(.sem-fundo) .sidenav, html[data-tom="perola"] .sidenav{background:var(--champanhe)}
+html[data-tom="perola"] .perfil-menu{background:var(--champanhe); border-color:var(--line)}
+html[data-tom="perola"] :is(.nav-item:hover, .perfil-op:hover, .perfil-op:focus-visible){background:#E2D4B3; color:var(--txt)}
+html[data-tom="perola"] :is(.nav-item.active, .nav-item.active:hover){background:var(--ouro); color:#fff}
+html[data-tom="perola"] .topbar{background:rgba(243,238,227,.94)}
+
+/* 3.151.1: no menu 👤, os três temas lado a lado */
+.perfil-tema{cursor:default; flex-wrap:wrap}
+.perfil-tema:hover{background:transparent}
+.perfil-tema-seg{margin-left:auto; flex:1 1 210px}
+.perfil-tema-seg button{font-size:.78rem; padding:6px 4px; min-height:32px}
+html[data-tom="perola"] .perfil-tema-seg{background:#E2D4B3}
+html[data-tom="perola"] .perfil-tema-seg button.active{background:var(--ouro); color:#fff}
+
+/* 3.151.1 (dono): a conferência da declaração — nada cortado; a linha compacta mostra 2 linhas e abre ao tocar */
+#assetModal .dec-lista td .t-sub, #assetModal .dec-lista td:first-child .t-sub{white-space:normal; max-width:none; overflow:visible; text-overflow:clip}
+#assetModal .dec-lista .t-main{white-space:normal; overflow-wrap:anywhere}
+.dec-abre{cursor:pointer}
+.dec-abre:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.dec-abre .dec-desc{display:block; overflow-wrap:anywhere}
+.dec-abre:not(.aberta) .dec-desc{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.dec-abre .dec-mais{display:none; margin-top:4px; color:var(--txt2)}
+.dec-abre.aberta .dec-mais{display:block}
+.mini-linha.dec-abre{align-items:flex-start; gap:10px}
+.dec-voltar{margin-left:auto; margin-right:6px}
+.dec-resumo{margin:6px 0 10px; border:1px solid var(--line); border-radius:10px; padding:8px 12px}
+.dec-resumo > summary{cursor:pointer}
+/* 3.151.1 (dono): a conferência da declaração com as seções fechadas e o índice no topo */
+.dec-indice{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px}
+.dec-indice .chip{font-size:.8rem}
+/* 3.151.1: o chip do índice — a caixinha e o nome na mesma pílula, o nome sem cara de botão do navegador */
+.dec-indice .dec-ir{display:inline-flex; align-items:center; gap:6px; padding:2px 10px 2px 8px}
+.dec-indice .dec-ir-ck{width:18px; height:18px; margin:0; flex:0 0 auto}
+.dec-indice .dec-ir-nome{background:none; border:0; color:inherit; font:inherit; padding:4px 0; cursor:pointer; white-space:nowrap}
+.dec-esc details.dec-sec > summary{list-style:none; cursor:pointer}
+.dec-esc details.dec-sec > summary::-webkit-details-marker{display:none}
+.dec-esc details.dec-sec > summary::before{content:'▸'; margin-right:6px; color:var(--txt3)}
+.dec-esc details.dec-sec[open] > summary::before{content:'▾'}
+.dec-esc .dec-inv{margin:6px 0}
+.dec-esc .dec-c-nome .dec-mais{display:none; margin-top:3px; overflow-wrap:anywhere}
+.dec-esc .dec-c-nome.aberta .dec-mais{display:block}
+/* 3.151.1: os subtítulos dentro de um grupo do 📥 ("Pedidos em aberto", "Parece estorno?") e o pedido em foco na tela A receber */
+#genBody .inb-sub{list-style:none; margin:8px 0 2px; text-transform:none}
+.ar-foco{outline:2px solid var(--accent); outline-offset:2px; border-radius:8px}
+
+/* 3.151.1 (dono: "o celular é tão importante quanto o computador"): área de toque de 44 px nos controles novos */
+@media (max-width: 700px){
+  .bf-item, .bf-arv-seta, .bf-ordem, .bf-todos .linkinho, .jf-pergunta .btn, select.sp-sai, select.sp-fixa, #inbOrdem, .dec-indice .dec-ir, .ar-inbox .btn, .re-linha .btn{min-height:44px}
+  .bf-todos .linkinho{display:inline-flex; align-items:center; padding:0 6px}
+  select.sp-sai{max-width:100%}
+}
+
+/* 3.151.1 (dono): o valor pelo sentido do dinheiro — aplicação, resgate e entre contas em cor NEUTRA (o texto do tema) */
+td.num.neutro, .num.neutro{color:var(--txt)}
+.ve-selo{font-size:.68rem; text-align:right; color:var(--txt3)}
+
+/* 3.151.1 (fotos do dono): o aviso de saldo — só o título em negrito; o "Sai de:" numa linha própria, o seletor na largura toda */
+.sp-frase{font-weight:400} .sp-frase .sp-tit{font-weight:700}
+.sp-confirmar li{margin:4px 0}
+.sp-sai-l{display:block; margin:4px 0 2px; font-weight:400}
+.sp-sai-l select.sp-sai{display:block; width:100%; margin-top:2px}

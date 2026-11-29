@@ -146,20 +146,20 @@ async function medir(ctx, png, itens, dpr) {
   }
 
   console.log('4) contraste AA medido nos pixels (cena parada)');
-  for (const [w, h] of [[390, 844], [1366, 768]]) for (const tema of ['dark', 'light']) {
+  for (const [w, h] of [[390, 844], [1366, 768]]) for (const tema of ['dark', 'perola', 'light'])   /* 3.151.1: três temas */ {
     const { ctx, p } = await abrir(w, h, tema, { reducedMotion: 'reduce' });
     await p.evaluate(() => { const C = MoneyNuvem._teste && MoneyNuvem._teste.Caixa;
       [['g1', 'MERCADO EXEMPLO', 123.45, 'ALIMENTACAO', 'Supermercado'], ['g2', 'FARMACIA TESTE', 58.9, 'SAUDE', 'Farmácia'], ['g3', 'POSTO FICTICIO', 210, 'TRANSPORTE', 'Combustível']]
         .forEach(([id, d, v, g, s]) => Gasto.add({ id, data: '2026-11-1' + id.slice(1), valor: v, grupo: g, sub: s, desc: d })); Store.salvar(); });
     for (const [nome, fn] of TELAS) {
-      await p.evaluate((src) => { const m = document.querySelector('.modal-wrap:not(.hidden)'); if (m && typeof fechar === 'function') fechar(m.id); new Function('return (' + src + ')')()(); if (typeof render === 'function' && !/abrirInbox/.test(src)) render(); window.scrollTo(0, 0); }, fn.toString());
+      await p.evaluate((src) => { const m = document.querySelector('.modal-wrap:not(.hidden)'); if (m && typeof fechar === 'function') fechar(m.id); new Function('return (' + src + ')')()(); if (typeof render === 'function' && !/abrirInbox/.test(src)) render(); window.scrollTo(0, 0); document.querySelectorAll('#toasts > *').forEach((t) => t.remove()); }, fn.toString());   /* 3.151.1: os avisos passageiros (somem sozinhos no meio da foto) não são a tela */
       await p.waitForTimeout(350);
       const itens = await p.evaluate(textos);
       const png = await p.screenshot();
       await p.evaluate(() => document.getElementById('semLetra').remove());
       const res = await medir(ctx, png, itens, 1);
       const ruins = res.filter((x) => x.c < (x.grande ? 3 : 4.5));
-      ok(res.length > 5 && !ruins.length, (tema === 'light' ? 'Pérola' : 'escuro') + ' ' + w + ' px, ' + nome + ': ' + res.length + ' textos, todos AA' +
+      ok(res.length > 5 && !ruins.length, ({ dark: 'escuro', perola: 'Pérola', light: 'Claro' }[tema]) + ' ' + w + ' px, ' + nome + ': ' + res.length + ' textos, todos AA' +
         (ruins.length ? ' — abaixo: ' + ruins.slice(0, process.env.TUDO ? 99 : 6).map((x) => '"' + x.txt + '" ' + x.c.toFixed(2) + (process.env.TUDO ? ' [' + x.sel + ' ' + x.cor + ' fundo ' + x.fundo + ']' : '')).join(' · ') : ''));
     }
     ok(p.__erros.length === 0, 'sem erro de página' + (p.__erros.length ? ': ' + p.__erros[0] : ''));

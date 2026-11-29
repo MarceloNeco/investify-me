@@ -59,7 +59,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, veiculo: { consumo: 10, preco
       ok(vg2.dez === 360 + 33.33 && vg2.nov === 33.33, 'com a data (dez): dezembro recebe a viagem (360 de combustível pelo km cadastrado) e a provisão cai para 1 viagem restante (33,33) ' + JSON.stringify(vg2));
       await p.evaluate(() => render());
       const k = await p.evaluate(() => (document.querySelector('#view-b-custos .pl-kpis') || {}).textContent || '');
-      ok(/Combustível\/mês previsto/.test(k) && /real: R\$ 400,00 \(média de 3 meses\)/.test(k), 'com dados, o quadro do topo compara o previsto com o real (média de 3 meses dos abastecimentos)');
+      ok(/Combustível\/mês previsto/.test(k) && /real: R\$\s400,00 \(média de 3 meses\)/.test(k), 'com dados, o quadro do topo compara o previsto com o real (média de 3 meses dos abastecimentos)');
       console.log('4) as outras partes');
       await p.click('#view-b-custos [data-parte="viagens"]'); await p.waitForTimeout(150);
       ok(await p.evaluate(() => /Viagens e eventos/.test((document.querySelector('#view-b-custos .pv-eventos') || {}).textContent || '') && /Cidade Exemplo/.test(document.querySelector('#view-b-custos .pv-eventos').textContent)), '"Viagens e eventos" mora aqui (e mostra a viagem com data)');

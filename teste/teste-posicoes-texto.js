@@ -44,7 +44,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos: [], posicoes: [{ id
     ok(e3 && e3.tipo === 'acao-br' && e3.moeda === 'BRL' && e3.qtd === 1000 && e3.pm === 12.5 && f11 && f11.tipo === 'fii' && f11.pm === 98.4, 'tabela com tab e números brasileiros: EXMP3 ação (1.000 × R$ 12,50) e FUND11 FII (R$ 98,40)');
     const pv = await p.evaluate((t) => PosicoesTexto.ler(t), PREV);
     const p1 = pv.itens.find((x) => x.ticker === 'PLANO 1234'), p2 = pv.itens.find((x) => x.ticker === 'PLANO 5678');
-    ok(pv.inst === 'BTG Pactual' && p1 && p1.tipo === 'previdencia' && p1.pm === 12345.67 && p1.valorAtual === 12345.67 && /Saldo líquido estimado R\$ 11\.000,00 · PGBL · regime regressivo/.test(p1.notas), 'previdência: pm = valor atual = saldo bruto R$ 12.345,67; líquido, PGBL e regime na observação');
+    ok(pv.inst === 'BTG Pactual' && p1 && p1.tipo === 'previdencia' && p1.pm === 12345.67 && p1.valorAtual === 12345.67 && /Saldo líquido estimado R\$\s11\.000,00 · PGBL · regime regressivo/.test(p1.notas), 'previdência: pm = valor atual = saldo bruto R$ 12.345,67; líquido, PGBL e regime na observação');
     ok(p2 && p2.pm === 2000 && /VGBL · regime progressivo/.test(p2.notas), 'o segundo plano (VGBL, progressivo, sem líquido)');
     ok((await p.evaluate((t) => PosicoesTexto.ler(t).itens.length, LIXO)) === 0, 'texto lixo: nada reconhecido');
 
