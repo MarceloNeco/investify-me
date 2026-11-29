@@ -208,7 +208,8 @@
       /* no grupo "Comprovantes a conferir" do 📥 (o comprovantes.js deixa este de fora da lista dele) */
       'inbox.grupos': function () {
         var l = abertosDoRobo(); if (!l.length) return [];
-        return [{ id: 'comprovantes', n: l.length, html: l.map(function (x) {
+        /* 1.0.2 (3.149): no TOPO do grupo; com mais de 50 comprovantes ela ficava escondida atrás do "Mostrar mais" */
+        return [{ id: 'comprovantes', n: l.length, primeiro: true, html: l.map(function (x) {
           var dc = x.ficha.declaracao, n = (dc.bens || []).filter(function (b) { return !b.encerrado; }).length;
           return '<li class="inb-item ird-item"><div><b>📄 ' + esc(tr('Chegou a sua declaração do IR ', 'Your tax return arrived: ', 'Llegó tu declaración de la renta ') + dc.exercicio + ': ' + n +
             tr(' bens, ', ' assets, ', ' bienes, ') + fmt(dc.total_bens || 0)) + '</b><span class="t-sub">' +

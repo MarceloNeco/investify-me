@@ -28317,7 +28317,8 @@ function inboxDadosConta(r){
 }
 function inboxGrupos(){
   const pt = I18n.atual === 'pt', por = {};
-  const add = (id, n, html) => { if(!n) return; por[id] = por[id] || {n: 0, html: ''}; por[id].n += n; por[id].html += html; };
+  /* 3.149: o item de módulo com "primeiro" vai para o topo do grupo (a declaração do IR ficava atrás do "Mostrar mais" com 50+ comprovantes) */
+  const add = (id, n, html, primeiro) => { if(!n) return; por[id] = por[id] || {n: 0, html: ''}; por[id].n += n; por[id].html = primeiro ? html + por[id].html : por[id].html + html; };
   /* confirmar: as origens "A confirmar"/"A identificar" e os marcados para conferir */
   if(window.Origem){
     /* 3.87: a loja nova (modulos/loja-nova.js) pergunta "O que é?" no lugar do "A identificar" dela */
@@ -28341,7 +28342,7 @@ function inboxGrupos(){
     add('avisos', 1, '<li class="inb-item"><div><b>' + x.ico + ' ' + esc(x.nome) + ' · ' + fmt(x.valor) + '</b><span class="t-sub">' + esc((x.data ? I18n.data(x.data) + ' · ' : '') + x.sub) + '</span></div>' +   /* 3.116: sempre com a data */
       '<span class="inb-acoes"><button class="btn sm" data-acao="inb-visto" data-k="' + esc(k) + '">' + esc(pt ? 'ok, entendi' : 'ok, got it') + '</button></span></li>');
   });
-  if(window.MoneyModulos) MoneyModulos.itens('inbox.grupos', {}).forEach(g => g && add(g.id, g.n || 0, g.html || ''));
+  if(window.MoneyModulos) MoneyModulos.itens('inbox.grupos', {}).forEach(g => g && add(g.id, g.n || 0, g.html || '', !!g.primeiro));
   return INBOX_GRUPOS.filter(g => por[g[0]]).map(g => ({id: g[0], ico: g[1], titulo: pt ? g[2] : g[3], explica: pt ? g[4] : g[5], n: por[g[0]].n, html: por[g[0]].html}));
 }
 function inboxContagem(){ return inboxGrupos().reduce((s, g) => s + g.n, 0); }

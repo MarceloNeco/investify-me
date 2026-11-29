@@ -25,7 +25,8 @@ Mostrar para onde vai o dinheiro que sai todo mês (contas fixas, gastos que se 
 | # | Regra proposta | Confiança | Muda o quê |
 |---|---|---|---|
 | RN-9 | **Menu**: "Contas fixas" vira **Custos** (sem a linha "e gastos recorrentes"). Fica Painel · Lançamentos · Custos · Renda · … | 🟢 pedido direto | `TEXTOS nav.custos` (PT/EN/ES) |
-| RN-10 | **Página Custos** com abas: Contas fixas · Gastos recorrentes (o que se repete sem cadastro: mercado, posto, farmácia — hoje "Frequente" dentro de Pontuais) · Planejados · Pontuais · Consórcios · Por categoria (e os agrupamentos, RN-15). O Calendário fica dentro de Contas fixas. A aba escolhida fica guardada. | 🟡 a divisão Gastos recorrentes × Pontuais é proposta | `viewBCustos()` (junta `custosSecao` e `custosAba` numa fila só de abas) |
+| RN-10 | **Página Custos com 4 abas**: **Contas fixas** (valor igual ou quase igual todo mês: aluguel, escola, internet, consórcio, IPTU parcelado; e as que variam um pouco: luz, água, condomínio; o Calendário fica aqui dentro) · **Gastos do dia a dia** (nome a confirmar: o que se repete mas varia bastante, sem cadastro — mercado, combustível, farmácia; mostra a média dos últimos meses e o do mês atual; "mercado é praticamente uma conta fixa, mas varia bastante") · **Planejados** (viagens e eventos, parcelados no cartão, manutenção do carro) · **Pontuais** (o que não se repete). E mais: Consórcios e Por categoria (com os agrupamentos, RN-16). A aba escolhida fica guardada. | 🟢 estrutura do dono (29/Nov/2026); 🟡 o nome "Gastos do dia a dia" | `viewBCustos()` (junta `custosSecao` e `custosAba` numa fila só de abas; os "Frequentes" de Pontuais vão para Gastos do dia a dia) |
+| RN-10a | **Nenhuma aba em branco**: aba sem nada explica o que entra ali, mostra um exemplo e o botão de cadastrar; e cada aba mostra o que o app já sabe (ex.: em Planejados, os parcelados no cartão que já existem; em Gastos do dia a dia, as categorias que já se repetem). Hoje "Gastos planejados" aparece quase vazia, só com o cartão do carro. | 🟢 pedido direto | cada aba de `viewBCustos()`; `planejados.js` (`PARTES`) |
 | RN-11 | **Achar os consórcios**: (a) a aba Consórcios em Custos, com "Consórcios (N)" e cada cota; (b) no InvestifyONE, o cartão "Dívidas e consórcios" abre a mesma lista; (c) Consórcios vira uma tela do módulo com ajuda própria, para a busca do AssistONE achar "consórcio" (o índice é da ASSISTONE; o app só expõe `telas` + `info.ajuda`, que o índice já lê). Nenhum item novo no menu. | 🟢 pedido direto | `consorcio.js` (`telas`), `dividas.js` (cartão) |
 | RN-12 | **Uma lista só de cotas**: a cota lida do extrato (`consorcio.js`) e a cadastrada em Dívidas (`dividas.js`) são a mesma quando têm o mesmo grupo e cota; aparecem uma vez, juntando os dados dos dois. | 🟡 | `consorcio.js`, `dividas.js` |
 | RN-13 | **Contemplada**: cada cota mostra "não contemplada" ou "contemplada em DD/Mmm/AAAA", e a pessoa troca (sim/não e a data). Se o extrato trouxer a informação, o robô lê e o app usa; o que a pessoa marcou vale acima. | 🟢 pedido direto; 🟡 o robô ler depende do extrato (ficha do robô) | cota (`contemplada`, `contempladaEm`, `contempladaFonte: pessoa|robo`) |
@@ -43,6 +44,7 @@ Mostrar para onde vai o dinheiro que sai todo mês (contas fixas, gastos que se 
 ## 3. Critérios de aceite (proposta; teste a escrever, nomes e valores inventados)
 | # | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
+| CA-1b | Família sem viagem e sem conta cadastrada, com 2 compras parceladas no cartão e mercado todo mês | abro cada aba de Custos | nenhuma em branco: Planejados mostra os 2 parcelados; Gastos do dia a dia mostra Mercado com a média e o do mês; as vazias explicam e têm o botão de cadastrar | idem |
 | CA-1 | BudgetONE em PT/EN/ES | abro o menu | "Custos" no lugar de "Contas fixas", sem item novo | `teste/teste-3150-custos.js` (a escrever) |
 | CA-2 | 3 cotas (2 de imóvel, 1 de carro), uma também em Dívidas | Custos → Consórcios / InvestifyONE → Dívidas e consórcios / busca "consórcio" no AssistONE | "Consórcios (3)" com as 3, sem repetir / a mesma lista / a tela aparece na busca | idem |
 | CA-3 | Cota não contemplada | marco "contemplada em 10/Mar/2027" | aparece "contemplada em 10/Mar/2027"; o robô mandando "não contemplada" depois não desfaz | idem |
@@ -72,5 +74,6 @@ Ver `PERGUNTAS.md` #15 a #18.
 ## 9. Histórico
 | Data | Versão | O que mudou na regra | Quem pediu |
 |---|---|---|---|
+| 29/Nov/2026 | 3.148 | RN-10 refeita com a estrutura do dono (Contas fixas · Gastos do dia a dia · Planejados · Pontuais) e RN-10a (nenhuma aba em branco), CA-1b | dono, pelo chat principal |
 | 29/Nov/2026 | 3.148 | RN-20 a RN-23 (renomear conta fixa com os lançamentos, parcelada, "Vale até", boleto agendado) — do caso do "IPTU" | dono, pelo chat principal |
 | 29/Nov/2026 | 3.148 | Ficha nasce: regras de hoje (RN-1 a RN-8) e proposta da 3.150 (RN-9 a RN-19) | dono, pelo chat principal |
