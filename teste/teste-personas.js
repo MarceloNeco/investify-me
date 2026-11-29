@@ -11,6 +11,7 @@
      4) declaração (formato do robô, titular_primeiro_nome): o dono certo de cada bem, nenhuma opção "titular"; "Levar para o
         BudgetONE" diz que o app não tem o ano só na família sem os dados do ano passado
      5) recibos: nenhum sem nome
+     6) (3.151.2) Família Smith: a fatura do cartão sai da conta da mesma conexão da Pluggy (conexao_id do robô; item_id também vale)
    Uso: node teste/teste-personas.js
    ===================================================================== */
 'use strict';
@@ -55,8 +56,7 @@ async function rodar(b, BASE, fam) {
   } else {
     const aj = s.por[fam.contas.chefe].a, am = s.por[fam.contas.esposa].a;
     ok(aj && aj.resgate > 0 && aj.confirmar.length === 0, 'conta do John: luz e internet com histórico na conta → resgate sugerido (' + (aj && aj.resgate) + ')');
-    ok(am && am.resgate === null && am.confirmar.length === 1 && /Academia/.test(am.confirmar[0].nome), 'conta da Mary: a academia não tem histórico → nenhum valor de resgate, a academia na lista "confira"');
-  }
+    ok(am && am.resgate === null && am.confirmar.length === 1 && /Academia/.test(am.confirmar[0].nome), 'conta da Mary: a academia não tem histórico → nenhum valor de resgate, a academia na lista "confira"');  }
 
   console.log('3) 📥');
   const inb = await p.evaluate(() => {
@@ -152,6 +152,20 @@ async function rodar(b, BASE, fam) {
   console.log('5) recibos');
   const rc = await p.evaluate((fm) => { fm.recibos.forEach((x) => Comprovantes.receber(x)); return ReciboExterior.lista().map((x) => x.servico); }, fam);
   ok(rc.length === fam.recibos.length && rc.every((n) => n && String(n).trim()), 'todo recibo tem nome: ' + JSON.stringify(rc));
+  if (fam.conexao) {
+    /* 3.151.2: o robô manda conexao_id (#45); a fatura do cartão sem titular e sem histórico sai da conta da MESMA conexão */
+    const cx = await p.evaluate((x) => {
+      x.contas.concat([x.cartao]).forEach((it) => SaldoBanco.receber(it));
+      const sb = (id) => (ST.saldos_banco || []).filter((r) => r.id === id)[0] || {};
+      const fat = {}; SaldoPrevisto.contas().forEach((c) => { fat[c.id] = SaldoPrevisto.eventos(c).filter((e) => /^Fatura/.test(e.nome)).map((e) => e.confirmada); });
+      const um = SaldoBanco.receber(Object.assign({}, x.cartao, { conexao_id: undefined, item_id: 'item-antigo-1' })) !== false && sb('sb_alfa-cartao-7').itemId;
+      return { ids: [sb('sb_alfa-3333').itemId, sb('sb_alfa-5555').itemId], fat, antigo: um };
+    }, fam.conexao);
+    ok(cx.ids[0] === 'a1b2c3d4e5f6' && cx.ids[1] === 'f6e5d4c3b2a1', 'a conta guarda a conexão que o robô manda (conexao_id): ' + JSON.stringify(cx.ids));
+    ok((cx.fat[fam.conexao.contaCerta] || []).length === 1 && cx.fat[fam.conexao.contaCerta][0] === true && !(cx.fat['sb_alfa-5555'] || []).length,
+      'a fatura do cartão Alfa (sem titular, sem histórico) sai da conta do John pela mesma conexão, sem perguntar: ' + JSON.stringify(cx.fat));
+    ok(cx.antigo === 'item-antigo-1', 'sem conexao_id, o item_id antigo continua valendo: ' + cx.antigo);
+  }
   ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros.join(' | ') : ''));
   await ctx.close();
 }

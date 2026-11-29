@@ -13,6 +13,9 @@ const MUDANCAS = [
     '📌 No Painel do BudgetONE (Projeção do mês e Próximos meses), a parcela de cada dívida entra como conta certa até acabar; se já existe conta fixa para ela, conta uma vez só.',
     '📥 A parcela do consórcio é "quase fixa": até 3% de diferença o app usa a mais recente sozinho; mais que isso, o 📥 pergunta se usa o valor novo; sem dado novo há mais de 6 meses, pergunta se a parcela continua a mesma.'
   ]},
+  {v:'3.151.2', d:'2026-11-29', t:'Saldo previsto: a fatura do cartão pela mesma conexão do banco', itens:[
+    '💳 A fatura do cartão sai da conta certa também quando o cartão não diz de quem é e ainda não há pagamento de fatura no histórico: o app usa a mesma conexão do banco (a do cartão e a da conta) para saber de qual conta ela sai, sem perguntar.'
+  ]},
   {v:'3.151.1', d:'2026-11-29', t:'Três temas, abrir os dados com a porcentagem e a versão no centro', itens:[
     '🎨 Três temas: Escuro, Pérola e Claro. O Pérola é o novo claro em camadas (creme, champanhe e detalhes dourados); o Claro é o de antes, com cartões brancos. Escolha no 👤 ou em Configurações. Quem já usava o claro continua nele.',
     '⏳ Ao abrir os seus dados, uma barra com a porcentagem ("Abrindo os seus dados… 91%") no lugar dos números soltos. O mesmo ao preparar a visão da família.',
