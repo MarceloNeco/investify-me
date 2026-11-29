@@ -11,7 +11,7 @@ let falhas = 0, oks = 0;
 const ok = (c, m) => { if (c) { oks++; console.log('  ✓ ' + m); } else { falhas++; console.log('  ✗ FALHOU: ' + m); } };
 const LOCAL = { v: 1, config: {}, posicoes: [], gastos: [], recorrentes: [], pessoas: [
   { id: 'psA', tipo: 'casa', papel: 'responsavel', nome: 'Carlos', meio: 'de Souza', sobrenome: 'Lima', apelido: 'Cacá', banco: [], aliases: ['Cacá'] },
-  { id: 'psB', tipo: 'casa', papel: 'responsavel', nome: 'Rita', meio: '', sobrenome: 'Lima', apelido: '', banco: [] },
+  { id: 'psB', tipo: 'casa', papel: 'responsavel', nome: 'Fulana', meio: '', sobrenome: 'Lima', apelido: '', banco: [] },
   { id: 'psC', tipo: 'casa', papel: 'dependente', nome: 'Nina', meio: '', sobrenome: 'Lima', apelido: '', banco: [] }], config: { pessoasV: 2 } };
 
 (async () => {
@@ -44,7 +44,7 @@ const LOCAL = { v: 1, config: {}, posicoes: [], gastos: [], recorrentes: [], pes
   ok(det.length === 3 && det.some((t) => /^Mastercard \(Banco Teste\) · finais ••1101, ••2202 e mais 1 virtual · última compra 03\/Out$/.test(t)), '"+ Novo cartão": "Detectados nas suas compras" (' + det.join(' | ') + ')');
   await p.evaluate(() => document.querySelector('.ct-detectados .ct-det').click()); await p.waitForTimeout(200);
   ok(await p.evaluate(() => document.getElementById('ctApelido').value === 'BLACK TESTE MULT' && [...document.querySelectorAll('.ct-f-fim')].map((x) => x.value).join(',') === '1101,2202,3303' && !document.querySelector('.ct-detectados')), 'um toque preenche o cadastro (apelido, conta, os 3 finais) e a lista sai');
-  /* cadastrar pelo "Dar nome": o formulário vem preenchido; Quem usa = Rita no Visa */
+  /* cadastrar pelo "Dar nome": o formulário vem preenchido; Quem usa = Fulana no Visa */
   await p.evaluate(() => { const s = Cartoes.semente(Cartoes.encontrados().find((x) => x.contaId === 'acc-black-1').chave); abrirCartao(null, s); });
   await p.waitForTimeout(200);
   const form = await p.evaluate(() => ({ ap: document.getElementById('ctApelido').value, fins: [...document.querySelectorAll('.ct-f-fim')].map((x) => x.value).join(','), conta: document.getElementById('ctContaId').value, tipos: [...document.querySelectorAll('.ct-f-tipo')].map((x) => x.value).join(',') }));
@@ -53,7 +53,7 @@ const LOCAL = { v: 1, config: {}, posicoes: [], gastos: [], recorrentes: [], pes
   await p.selectOption('#ctFecha', '5'); await p.selectOption('#ctVence', '12');
   await p.selectOption('.ct-final:nth-child(1) .ct-f-tipo', 'fisico');
   await p.click('[data-acao="ct-final-mais"]'); await p.fill('.ct-final:last-child .ct-f-fim', '4455'); await p.selectOption('.ct-final:last-child .ct-f-tipo', 'adicional');
-  await p.fill('.ct-final:last-child .ct-f-tit', 'Rita');
+  await p.fill('.ct-final:last-child .ct-f-tit', 'Fulana');
   await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.waitForTimeout(100);
   await p.locator('[data-acao="cartao-salvar"]').scrollIntoViewIfNeeded();
   await p.click('[data-acao="cartao-salvar"]'); await p.waitForTimeout(200);
@@ -74,24 +74,24 @@ const LOCAL = { v: 1, config: {}, posicoes: [], gastos: [], recorrentes: [], pes
     return { liga: novo.cartaoId === cid, tipo: f && f.tipo + (f.novo ? '+novo' : ''), aviso, adQuem: ad.quem, fat };
   }, c2.id);
   ok(c3.liga && c3.tipo === 'virtual+novo' && /1212.*virtual \(novo\)/.test(c3.aviso), 'final novo da mesma conta entra sozinho como "virtual (novo)", com aviso discreto para confirmar');
-  ok(c3.adQuem === 'Rita', 'compra no adicional (final 4455) vem com "Quem pagou" = a titular do adicional (Rita)');
+  ok(c3.adQuem === 'Fulana', 'compra no adicional (final 4455) vem com "Quem pagou" = a titular do adicional (Fulana)');
   ok(c3.fat >= 100 + 101 + 102 + 30 + 40 - 0.01, 'a fatura soma todos os finais do cartão (' + c3.fat + ')');
   /* final sem conta: pergunta uma vez */
   const q = await p.evaluate(() => ({ q: Cartoes.perguntas().map((x) => x.fim), html: [...document.querySelectorAll('.ct-perguntas .ps-q')].map((x) => x.textContent).join(' ') }));
   ok(q.q.indexOf('7777') >= 0 && /final 7777 é de qual cartão/.test(q.html), 'final sem conta do cartão: pergunta "Este final 7777 é de qual cartão?"');
   await p.evaluate((cid) => { document.querySelector('.ct-q-sel[data-fim="7777"]').value = cid; document.querySelector('[data-acao="ct-final-de"][data-fim="7777"]').click(); }, c2.id);
   ok(await p.evaluate((cid) => Gasto.todos().find((g) => g.idRobo === 'k10').cartaoId === cid && Cartoes.perguntas().indexOf('7777') < 0 && !Cartoes.perguntas().length, c2.id), 'respondeu uma vez: a compra entra no cartão e não pergunta de novo');
-  /* Quem usa (Visa fica com a Rita) e a parcela da natação */
+  /* Quem usa (Visa fica com a Fulana) e a parcela da natação */
   const v = await p.evaluate(() => {
     const s = Cartoes.semente(Cartoes.encontrados().find((x) => x.contaId === 'acc-visa-2').chave);
-    const c = Banco.salvarCartao({ apelido: 'Visa', fim: s.fim, bandeira: 'visa' }); c.contaId = 'acc-visa-2'; c.titular = 'Carlos'; c.usa = 'Rita'; Pessoas.ligar(c, 'titular', 'titularId'); Pessoas.ligar(c, 'usa', 'usaId'); Cartoes.ligarRetro(c);
+    const c = Banco.salvarCartao({ apelido: 'Visa', fim: s.fim, bandeira: 'visa' }); c.contaId = 'acc-visa-2'; c.titular = 'Carlos'; c.usa = 'Fulana'; Pessoas.ligar(c, 'titular', 'titularId'); Pessoas.ligar(c, 'usa', 'usaId'); Cartoes.ligarRetro(c);
     const C = MoneyNuvem._teste.Caixa;
     const g = Gasto.add(C.converter({ id: 'nat8', tipo: 'despesa', data: '2026-11-10', valor: 180, grupo: 'DEPENDENTES', categoria: 'Esportes/Uniformes', descricao: 'ESCOLA DE NATACAO EXEMPLO PARC 08/12', final: '4404', conta_cartao: { id: 'acc-visa-2' }, quem: 'Cacá', para_quem: 'Nina' }));
     const sem = CompromissoDe.doLancamento(g);
     return { quem: g.quem, para: g.paraQuem, antigo: Gasto.todos().find((x) => x.idRobo === 'k9').quem, sem };
   });
-  ok(v.quem === 'Rita' && v.para === 'Nina' && v.antigo === 'Rita', '"Quem usa" (Visa com a Rita): quem pagou = Rita, para quem = Nina (e a compra antiga do Visa também)');
-  ok(v.sem.ate === '2027-03-10' && v.sem.parcelasFaltam === 4 && v.sem.quem === 'Nina' && v.sem.pagador === 'Rita', '"Virar compromisso" da parcela 08/12: mais 4 parcelas até março (' + v.sem.ate + '), para Nina, pago por Rita');
+  ok(v.quem === 'Fulana' && v.para === 'Nina' && v.antigo === 'Fulana', '"Quem usa" (Visa com a Fulana): quem pagou = Fulana, para quem = Nina (e a compra antiga do Visa também)');
+  ok(v.sem.ate === '2027-03-10' && v.sem.parcelasFaltam === 4 && v.sem.quem === 'Nina' && v.sem.pagador === 'Fulana', '"Virar compromisso" da parcela 08/12: mais 4 parcelas até março (' + v.sem.ate + '), para Nina, pago por Fulana');
 
   console.log('contraparte, nomes no banco e MCC');
   const cp = await p.evaluate(() => {
@@ -138,17 +138,17 @@ const LOCAL = { v: 1, config: {}, posicoes: [], gastos: [], recorrentes: [], pes
     dividas: [{ codigo: '11', desc: 'FINANCIAMENTO HABITACIONAL CAIXA', antes: 60000, depois: 55000 }] };
   await p.evaluate((d) => { abrirApp('tax'); Gasto.add({ data: '2025-05-05', valor: 900, grupo: 'SAUDE', sub: 'Consultas', desc: 'CLINICA EXEMPLO SAUDE', irpf: true }); abrirDeclaracao(d, true); }, dec);
   await p.waitForTimeout(200);
-  const tela = await p.evaluate(() => ({ bens: [...document.querySelectorAll('.de-bem')].map((c) => c.checked).join(','), rest: document.getElementById('deRest').checked, conf: document.getElementById('deConf').checked, liq: /CONTA CORRENTE/.test(document.querySelector('.dec-esc').textContent), div: (document.querySelector('.de-div') || {}).value }));
-  ok(tela.bens === 'true,true' && !tela.rest && tela.conf && tela.liq && tela.div === '0', 'escolhas (regra da 3.146): bens novos marcados, restituição DESMARCADA, conferir deduções marcado; conta aparece para conferir; a dívida da Caixa já ao lado da casa');
+  const tela = await p.evaluate(() => ({ bens: [...document.querySelectorAll('.de-bem')].map((c) => c.checked).join(','), rest: document.getElementById('deRest').checked, conf: document.getElementById('deConf').checked, liq: /CONTA CORRENTE/.test(document.querySelector('.dec-esc').textContent), div: [...document.querySelectorAll('.de-dv')].map((c) => c.checked + ':' + document.querySelector('.de-dv-valor[data-n="' + c.dataset.n + '"]').value).join() }));
+  ok(tela.bens === 'true,true' && !tela.rest && tela.conf && tela.liq && tela.div === 'true:55.000,00', 'escolhas (regra da 3.146): bens novos marcados, restituição DESMARCADA, conferir deduções marcado; conta aparece para conferir; a dívida da Caixa proposta com o saldo 55.000,00 (3.150): ' + tela.div);
   await p.screenshot({ path: '/tmp/declaracao-escolhas.png', fullPage: false });
   await p.evaluate(() => { document.querySelectorAll('.de-bem').forEach((c) => { c.checked = true; }); const d = document.querySelector('.de-dono[data-i="0"]'); d.value = 'psB'; document.getElementById('deRest').checked = true; });
   await p.click('[data-acao="tx-dec-salvar"]'); await p.waitForTimeout(300);
   const res = await p.evaluate(() => {
-    const il = (Store.estado.patrimonio_iliquido || []).map((x) => [x.tipo, x.valor, x.dono || '', (x.divida || {}).valor || 0].join(':'));
+    const il = (Store.estado.patrimonio_iliquido || []).map((x) => [x.tipo, x.valor, x.dono || '', Dividas.doBem(x.id).reduce((t, d) => t + d.saldo, 0)].join(':'));   /* 3.150: a dívida vai para Dívidas, ligada ao bem */
     const rest = Recorrente.todos().find((r) => /Restitui/.test(r.nome));
     return { il, rest: rest && [rest.valor, rest.grupo, rest.ate].join(':'), conf: (document.getElementById('genBody') || {}).textContent || '' };
   });
-  ok(res.il.indexOf('imovel:95000:Rita:55000') >= 0 && res.il.some((x) => /^outro:38000/.test(x)), 'patrimônio sem liquidez: a casa da Rita com a dívida do financiamento ao lado, e o carro (' + res.il.join(' | ') + ')');
+  ok(res.il.indexOf('imovel:95000:Fulana:55000') >= 0 && res.il.some((x) => /^carro:38000/.test(x)), 'patrimônio sem liquidez: a casa da Fulana com a dívida do financiamento ligada (Dívidas), e o carro como veículo (' + res.il.join(' | ') + ')');
   ok(res.rest === '1234.56:RENDA:2026-07-31', 'restituição marcada vira renda prevista na data do lote, a confirmar');
   ok(/Saúde/.test(res.conf) && /Só na declaração: ESCOLA DE TESTE/.test(res.conf) && /Educação/.test(res.conf), 'conferência: saúde bate; a escola está só na declaração');
   ok(erros.length === 0, 'sem erro de página' + (erros.length ? ': ' + erros.join(' | ') : ''));

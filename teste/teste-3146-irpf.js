@@ -8,7 +8,7 @@
       com o ticker e a quantidade do .DEC;
    3) desmarcar o carro e salvar: o imóvel entra no patrimônio sem liquidez, o carro não; a declaração fica guardada inteira
       (ST.tax.declaracoes, origem 'dec'); a decisão fica guardada ("entra"/"nao");
-   4) a mesma declaração de novo: o carro vem DESMARCADO, em "Você não quis no patrimônio (1)";
+   4) a mesma declaração de novo: o carro vem DESMARCADO, com o selo "pula" ("você não quis antes", 3.150);
    5) pelo robô: o comprovante (subtipo declaracao_ir → 'outro', ficha.declaracao) aparece no 📥 "Chegou a sua declaração do IR 2026:
       4 bens, R$ …" [Ver e confirmar] e não na lista de comprovantes; o botão abre a mesma prévia; depois de salvar, o item sai do 📥;
    6) EN e ES no item do 📥; 390 px sem rolagem para o lado; nenhum erro de página.
@@ -62,7 +62,10 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
   global.window = global; global.MoneyModulos = { registrar() {} };
   require(path.join(RAIZ, 'modulos/irpf-dec.js'));
   const lido = global.IrpfDec.ler(dec());
-  ok(JSON.stringify(ord(lido)) === JSON.stringify(ord(ESPERADO)), 'a mesma saída, campo a campo (bens, pagamentos, rendimentos, dependentes, total e soma)');
+  /* 3.150 (irpf-dec 1.1.0): os campos novos (leiaute da Receita) vêm a mais; o robô alinha com o mesmo formato (chat principal) */
+  const NOVOS = ['codigo_receita', 'matricula', 'renavam', 'iptu', 'agencia', 'conta', 'grupo_consorcio', 'cota', 'saldo_devedor_texto'];
+  const comum = JSON.parse(JSON.stringify(lido)); delete comum.dividas; comum.bens.forEach((b) => NOVOS.forEach((k) => { if (!(k in (ESPERADO.bens.find((e) => e.descricao === b.descricao) || {}))) delete b[k]; }));
+  ok(JSON.stringify(ord(comum)) === JSON.stringify(ord(ESPERADO)), 'a mesma saída, campo a campo (bens, pagamentos, rendimentos, dependentes, total e soma)');
   ok(global.IrpfDec.eh(dec()) && !global.IrpfDec.eh('IRPF sem bens'), 'reconhece o .DEC (começa com IRPF e tem linha 27)');
   const tudo = JSON.stringify(lido);
   ok(!/000\.000\.000-00|111\.444\.777-35|00000000019/.test(tudo) && lido.pagamentos[1].cpf_final === '19', 'nenhum CPF: o do texto vira ***, o do profissional fica só com os 2 últimos dígitos');
@@ -91,7 +94,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     await p.setInputFiles('#txArquivo', arq);
     let pv = await previa();
     ok(/Li o arquivo da declaração: 5 bens \(a soma confere com o total da Receita\)/.test(pv.aviso), 'o aviso: "Li o arquivo da declaração: 5 bens (a soma confere…)" — ' + pv.aviso.trim().slice(0, 90));
-    ok(item(pv, /^AP EXEMPLO/).ok === true && /\(novo\)/.test(item(pv, /^AP EXEMPLO/).t), 'o imóvel novo vem marcado');
+    ok(item(pv, /^AP EXEMPLO/).ok === true && /\bnovo\b/.test(item(pv, /^AP EXEMPLO/).t), 'o imóvel novo vem marcado, com o selo "novo"');
     ok(item(pv, /^CARRO EXEMPLO/).ok === true, 'o carro novo vem marcado');
     ok(!pv.itens.some((x) => /CONTA ANTIGA/.test(x.t)), 'a conta encerrada (valor 0 em 31/12) não aparece');
     ok(item(pv, /CONTA CORRENTE BANCO EXEMPLO/).ok === false, 'a conta pequena (R$ 800, o banco já traz) vem desmarcada');
@@ -110,9 +113,9 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     await p.setInputFiles('#txArquivo', arq);
     pv = await previa();
     const carro = item(pv, /^CARRO EXEMPLO/);
-    ok(carro.ok === false && carro.nao === true, 'o carro vem desmarcado, dentro de "Você não quis no patrimônio"');
-    ok(await p.evaluate(() => /Você não quis no patrimônio \(1\)/.test(document.querySelector('#assetModalBody .dec-nao summary').textContent)), '"Você não quis no patrimônio (1)" (fechado; dá para marcar de novo)');
-    ok(/já existe: atualizar/.test(item(pv, /^AP EXEMPLO/).t) && item(pv, /^AP EXEMPLO/).ok === true, 'o imóvel já existe: "atualizar", marcado');
+    ok(carro.ok === false && /você não quis antes/.test(carro.t) && /\bpula\b/.test(carro.t), 'o carro vem desmarcado, com o selo "pula" e "você não quis antes" (3.150)');
+    ok(await p.evaluate(() => { const c = [...document.querySelectorAll('#assetModalBody .de-bem')].find((x) => /CARRO EXEMPLO/.test(x.closest('li').textContent)); return !!c && !c.disabled; }), 'dá para marcar de novo');
+    ok(/\batualiza\b/.test(item(pv, /^AP EXEMPLO/).t) && item(pv, /^AP EXEMPLO/).ok === true, 'o imóvel já existe: selo "atualiza", marcado');
     await p.evaluate(() => fechar('assetModal'));
 
     console.log('5) pelo robô: o comprovante com a declaração');
@@ -126,7 +129,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     await p.evaluate(() => { abrirApp('budget'); document.body.insertAdjacentHTML('beforeend', '<button id="tIrd" data-acao="ird-ver" data-id="evid-irpf-2026">x</button>'); });
     await p.evaluate(() => document.getElementById('tIrd').click());   /* o botão do 📥 (o mesmo data-acao) */
     pv = await previa();
-    ok(await p.evaluate(() => ST.appAtual === 'tax') && /Li o arquivo da declaração: 5 bens/.test(pv.aviso) && item(pv, /^CARRO EXEMPLO/).nao === true, '[Ver e confirmar] abre a MESMA prévia no FiscalONE (o carro continua em "não quis")');
+    ok(await p.evaluate(() => ST.appAtual === 'tax') && /Li o arquivo da declaração: 5 bens/.test(pv.aviso) && /você não quis antes/.test(item(pv, /^CARRO EXEMPLO/).t || ''), '[Ver e confirmar] abre a MESMA prévia no FiscalONE (o carro continua "você não quis antes")');
     await p.click('#assetModalBody [data-acao="tx-dec-salvar"]'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => (ST.tax.declaracoes || []).some((d) => d.robo === 'evid-irpf-2026') && !IrpfDec.abertosDoRobo().length), 'salva: a declaração guarda de onde veio e o item sai do 📥');
 

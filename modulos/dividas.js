@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/dividas.js — dívidas, consórcios e a fatura do cartão Porto (3.73)        1.0.0 · 13/Nov/2026
+   modulos/dividas.js — dívidas, consórcios e a fatura do cartão Porto (3.73)        1.1.0 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 13/Nov/2026)
      · Cadastro de dívidas: consórcio, financiamento ou outra. Cada uma tem saldo, % pago, parcela e, se quiser, o bem
@@ -23,7 +23,7 @@
      lerPortoTabela(tabela, nome) · lerPortoTexto(texto, nome) → fatura · consorcios(f) · pagamentoDe(f) · aplicarFatura(f)
    DADOS (no money_docs, cofre RESERVADO: Escopo.de devolve 'reservado' para coleção que não é da casa)
      Store.estado.dividas = [{id, nome, tipo: 'consorcio'|'financiamento'|'outro', instituicao, grupo, cota, contrato, bemRef,
-       pctPago, saldo, parcela, diaVenc, formaPgto, contemplada, atualizadoEm, historico: [{data, saldo, pctPago, fonte}],
+       pctPago, saldo, parcela, diaVenc, formaPgto, contemplada, seguro ('sim'|'nao'|'', 1.1.0), atualizadoEm, historico: [{data, saldo, pctPago, fonte}],
        pagas: [{mes, data, valor, fonte: 'fatura', fatura}]}]
      Store.estado.faturas_cartao = [{id, cartao: 'porto', venc, final, total, totalArquivo, itens: [{data, desc, valor}],
        pagIds: [id], pago, dif, em}]
@@ -114,6 +114,7 @@
         bemRef: x.bemRef || '', pctPago: Math.min(100, Math.max(0, num(x.pctPago) || 0)), saldo: n2(Math.abs(num(x.saldo) || 0)),
         parcela: n2(Math.abs(num(x.parcela) || 0)), diaVenc: Math.min(31, Math.max(0, parseInt(x.diaVenc, 10) || 0)) || '',
         formaPgto: String(x.formaPgto || '').trim().slice(0, 40), contemplada: !!x.contemplada,
+        seguro: x.seguro === 'sim' || x.seguro === 'nao' ? x.seguro : '',   /* 1.1.0 (3.150, #18 do dono): seguro que quita no falecimento (só informação) */
         atualizadoEm: /^\d{4}-\d{2}-\d{2}$/.test(String(x.atualizadoEm || '')) ? x.atualizadoEm : hoje() };
       if (!o.nome) o.nome = o.tipo === 'consorcio' && grupoCota(o) ? tr('Consórcio ', 'Consortium ') + grupoCota(o) : '';
       if (!o.nome) throw new Error(tr('falta o nome', 'missing name'));
@@ -284,7 +285,8 @@
       '<div class="t-sub">' + esc(sub) + '</div>' +
       '<div class="t-sub">' + esc(pc.toString().replace('.', ',') + tr('% pago', '% paid') + (d.parcela ? ' · ' + tr('parcela ', 'instalment ') + fmt(d.parcela) : '') +
         (e.quitaEm ? ' · ' + tr('quita em ~', 'paid off ~') + mmaaaa(e.quitaEm) + tr(' (estimativa)', ' (estimate)') : '') +
-        (e.estimado ? ' · ' + tr('saldo estimado: ', 'estimated balance: ') + e.pagas.length + tr(' parcela(s) paga(s) desde ', ' instalment(s) paid since ') + I18n.data(e.desde) : '')) + '</div></div>';
+        (e.estimado ? ' · ' + tr('saldo estimado: ', 'estimated balance: ') + e.pagas.length + tr(' parcela(s) paga(s) desde ', ' instalment(s) paid since ') + I18n.data(e.desde) : '') +
+        (d.seguro ? ' · ' + (d.seguro === 'sim' ? tr('seguro quita no falecimento', 'insurance pays it off on death', 'el seguro la cancela por fallecimiento') : tr('sem seguro que quita no falecimento', 'no insurance that pays it off on death', 'sin seguro que la cancele por fallecimiento')) : '')) + '</div></div>';
   }
   function prevCsv() {
     if (!csv) return '';
@@ -394,7 +396,7 @@
 
   MoneyModulos.registrar({
     id: 'dividas',
-    versao: '1.0.0',
+    versao: '1.1.0',
     colecoes: [COL, FCOL],
     pontos: {
       'investify.painel': function () { return cartao(); },

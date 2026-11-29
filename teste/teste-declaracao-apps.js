@@ -74,8 +74,8 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos: [], recorrentes: []
     await p.evaluate((dd) => abrirDeclaracao(dd, true), d); await p.waitForTimeout(200);
     const t = await p.evaluate(() => {
       const ps = DeclEscolhas.posicoes(txDec).lista.map((x) => ({ t: x.item.ticker, tipo: x.item.tipo, q: x.item.qtd, pm: x.item.pm, moeda: x.item.moeda, m: x.marcado, ja: x.jaExiste, dono: x.dono, val: x.bem.depois }));
-      const rows = [...document.querySelectorAll('.dec-pos li')].map((tr) => ({ ck: tr.querySelector('.de-pos').checked, txt: tr.textContent, dono: tr.querySelector('.de-pos-dono').value }));
-      return { ps, rows, pos: document.getElementById('dePos') && document.getElementById('dePos').checked, base: (document.querySelector('.dec-base') || {}).textContent, deps: (document.getElementById('deDeps') || {}).checked,
+      const rows = [...document.querySelectorAll('.dec-esc li')].filter((l) => l.querySelector('.de-pos')).map((tr) => ({ ck: tr.querySelector('.de-pos').checked, txt: tr.textContent, dono: tr.querySelector('.de-pos-dono').value }));
+      return { ps, rows, pos: !document.getElementById('dePos') && document.querySelectorAll('.de-pos:checked').length > 0, base: (document.querySelector('.dec-base') || {}).textContent, deps: (document.getElementById('deDeps') || {}).checked,
         fontes: [...document.querySelectorAll('.de-fonte')].map((c) => c.checked), comps: [...document.querySelectorAll('.de-comp')].map((c) => c.checked), conferir: (document.querySelector('.dec-esc') || {}).textContent };
     });
     const by = (tk) => t.ps.find((x) => x.t === tk) || {};
@@ -87,11 +87,11 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos: [], recorrentes: []
     ok(fundo && fundo.pm === 50000 && conta && conta.moeda === 'BRL' && conta.q === 3000 && poup && poup.pm === 8000, 'fundo (50.000), conta corrente (caixa em R$, 3.000) e poupança (renda fixa, 8.000)');
     ok(conta.dono === 'pB' && t.rows.some((r) => /CONTA CORRENTE CONJUGE/.test(r.txt) && r.dono === 'pB'), 'a conta do cônjuge já vem com a Ciclana escolhida em "De quem é"');
     ok(t.ps.length === 6 && !t.ps.some((x) => x.tipo === 'outro'), 'consórcio e apartamento não viram posição (ficam no patrimônio sem liquidez)');
-    ok(t.pos && t.deps && t.fontes.join() === 'true' && t.comps.join() === 'false,false', 'escolhas: carteira, dependentes e a fonte marcados; as contas fixas (escola, plano) desmarcadas');
+    ok(t.pos && t.deps && t.fontes.join() === 'false' && t.comps.join() === 'false,false', 'escolhas: carteira e dependentes marcados; a fonte DESMARCADA (3.150, RN-21: o salário que cai no banco já cria a renda); as contas fixas (escola, plano) desmarcadas');
     ok(/A declaração de 2027 já começa com 12 bens, 2 dependentes e 1 fontes desta/.test(t.base), 'a base da próxima: "' + t.base + '"');
 
     console.log('3) salvar');
-    await p.evaluate(() => { document.querySelectorAll('.de-comp')[0].checked = true; });
+    await p.evaluate(() => { document.querySelectorAll('.de-comp')[0].checked = true; document.querySelectorAll('.de-fonte')[0].checked = true; });   /* 3.150: a fonte, marcada à mão */
     await p.click('[data-acao="tx-dec-salvar"]'); await p.waitForTimeout(300);
     const s1 = await p.evaluate(() => ({ pos: ST.posicoes.map((x) => ({ t: x.ticker, tipo: x.tipo, esc: x.escopo, dono: x.donoId, ref: !!x.decRef })), pess: Pessoas.todas().filter((x) => x.papel === 'dependente').map((x) => x.nome).sort(),
       rec: Recorrente.todos().map((r) => ({ n: r.nome, g: r.grupo, v: r.valor, e: r.escopo })), il: (ST.patrimonio_iliquido || []).length }));
@@ -126,7 +126,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos: [], recorrentes: []
     const tp = await p.evaluate((dd) => DeclEscolhas.bens(dd).map((x) => x.b.grupo + '.' + x.b.codigo + '=' + x.tipo + '|' + x.nome), d);
     const tipo = (pre) => (tp.find((x) => x.indexOf(pre) === 0) || '');
     ok(/^01\.11=imovel\|APARTAMENTO EXEMPLO QUITADO VIA CONSORCIO$/.test(tipo('01.11')) && /^01\.12=imovel\|AP PLANTA$/.test(tipo('01.12')), 'imóvel com "consórcio" na descrição continua imóvel; "AP PLANTA R$ 1.291.315" → "AP PLANTA" (' + tipo('01.12') + ')');
-    ok(/^02\.01=outro\|JEEP RENEGADE 1\.8 PCD 2019-2019$/.test(tipo('02.01')), 'veículo: "JEEP RENEGADE 1.8 PCD 2019-2019" (o ponto do número não corta o nome)');
+    ok(/^02\.01=carro\|JEEP RENEGADE 1\.8 PCD 2019-2019$/.test(tipo('02.01')), 'veículo: "JEEP RENEGADE 1.8 PCD 2019-2019" (o ponto do número não corta o nome), tipo "Carro ou moto" (3.150)');
     ok(/^99\.05=outro\|CONSORCIO VEICULO SEGURADORA EXEMPLO$/.test(tipo('99.05')), 'consórcio (99.05): "CONSORCIO VEICULO SEGURADORA EXEMPLO"');
     const prev = tp.filter((x) => x.indexOf('99.06') === 0);
     ok(prev.some((x) => /=previdencia\|PREVIDENCIA VGBL SEGURADORA EXEMPLO$/.test(x)) && prev.some((x) => /=outro\|OUTROS BENS E DIREITOS \(99\.06\)$/.test(x)), '99.06: com VGBL → previdência; "OUTROS BENS E DIREITOS (99.06) - CONTA…" → outro');
