@@ -1,6 +1,6 @@
 # Ficha: Conferir a declaração do IR lida
 
-App: MoneyTRIO · Unidade: `declaracao` · Versão base da extração: 3.148 (29/Nov/2026) · Estado: **extraída** (as regras "proposta 3.149" esperam o "pode" do dono)
+App: MoneyTRIO · Unidade: `declaracao` · Versão base da extração: 3.148 (29/Nov/2026) · Estado: **implementada na 3.150** (RN-13 a RN-26, com o "pode" do dono pelo chat principal, 29/Nov/2026)
 Arquivos: `modulos/declaracao-escolhas.js` (1.2.x: o card "O que fazer com esta declaração" e o `aplicar`), `modulos/irpf-dec.js` (1.0.1: leitor do .DEC no aparelho e o item do 📥), `index.html` (`abrirDeclaracao()`, `salvarDeclaracaoTela()`, `importarDeclaracao()`, `Tax.lerDeclaracao`, `Tax.juntarDeclaracoes`, `Tax.salvarDeclaracao`, `Tax.patrimonio`), `estilo.css` (`.dec-bens`, `.dec-sub`); no robô: `financas-robo/leitores/irpf.py`, `evidencias.py` → `declaracao_ir()`
 Testes: `teste/teste-3146-irpf.js`, `teste/teste-3148-irpf-antigo.js`, `teste/teste-declaracao-apps.js`, `teste/teste-3147-importacoes.js`, `teste/teste-bens-carregar.js`, `teste/teste-fiscalone.js`
 
@@ -25,7 +25,7 @@ A declaração do IR já entregue (o .DEC que chega pelo e-mail do robô, ou o .
 | RN-11 | Na prévia, a pessoa escolhe de quem é cada item, a dívida do imóvel (só no PDF), o dólar de 31/12 (PTAX), as caixas, as cotas e a data. Não dá para mudar o nome nem o tipo. | 🟢 | `declaracao-escolhas.js` → `html()` |
 | RN-12 | Uma coluna só em qualquer largura; os números de cima são campos `type=number`, sem ponto de milhar. | 🟢 | `estilo.css` (`.dec-bens`, `.dec-sub`); `index.html` → `CAMPOS_DEC` |
 
-### 2.2 Proposta 3.149 (pedidos do dono, pelo chat principal, 28/Nov/2026)
+### 2.2 Feito na 3.150 (pedidos do dono, pelo chat principal, 28 e 29/Nov/2026; proposta escrita na 3.149)
 | # | Regra proposta | Confiança | Muda o quê |
 |---|---|---|---|
 | RN-13 | **Várias declarações de uma vez**: dá para escolher vários .DEC/PDF de anos diferentes. A tela agrupa por ano-calendário; a mais recente vale para bens, carteira, rendas e contas fixas; as mais antigas só entram no histórico (FiscalONE → Declarações e a evolução do patrimônio) e nunca sobrescrevem um valor. | 🟡 | `importarDeclaracao()` (hoje junta tudo numa só), `aplicar()` |
@@ -43,10 +43,10 @@ A declaração do IR já entregue (o .DEC que chega pelo e-mail do robô, ou o .
 | RN-25 | **Número em R$ com ponto de milhar** em todo campo de valor da tela (ex.: 12.345,67), também ao digitar. | 🟢 pedido direto | `CAMPOS_DEC` (hoje `type=number`), o campo do dólar |
 | RN-26 | **A dívida da declaração** (registro 28 de Dívidas e Ônus, ou o "saldo devedor" escrito na discriminação do bem, que é o caso real: consórcio com grupo/cota no grupo 99 e imóvel financiado no grupo 01) vira uma proposta de dívida em Dívidas, com o valor em 31/12/AAAA que a pessoa confirma, e o campo "seguro que quita no falecimento" (sim/não). Ela aparece abaixo do patrimônio, sem ser descontada sozinha (custos-e-categorias RN-24 e RN-25), e a parcela entra nas projeções do BudgetONE (RN-26 de lá). | 🟢 (dono, #5 e #18, 29/Nov/2026) | `irpf-dec.js` (`saldo_devedor_texto` como no `irpf.py`), `aplicar()`, `dividas.js` |
 
-## 3. Critérios de aceite (proposta 3.149; teste a escrever com .DEC e PDF fictícios, nomes e valores inventados)
+## 3. Critérios de aceite (teste `teste/teste-3150-declaracao.js`, com .DEC fictício montado pelo leiaute oficial; nomes e valores inventados)
 | # | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| CA-1 | Dois .DEC fictícios (anos 1 e 2) | importo os dois juntos | os bens ficam com o valor do ano 2; o ano 1 só aparece em Declarações e no histórico | `teste/teste-3149-declaracao.js` (a escrever) |
+| CA-1 | Dois .DEC fictícios (anos 1 e 2) | importo os dois juntos | os bens ficam com o valor do ano 2; o ano 1 só aparece em Declarações e no histórico | `teste/teste-3150-declaracao.js` |
 | CA-2 | Um .DEC com imóvel, veículo, consórcio, conta e aplicação | abro a conferência | as seções vêm na ordem 01, 02, consórcio, …, cada uma com código, quantidade, total "em 31/12/AAAA" e marcar tudo | idem |
 | CA-3 | O carro já cadastrado com a placa/RENAVAM do .DEC | importo | um item "atualiza", nenhum carro a mais | idem |
 | CA-4 | A conta com saldo do banco de 15/01 do ano seguinte | importo | o item vem "pula", desmarcado, com "o app tem um valor mais novo (15/01/AAAA)" | idem |
@@ -82,6 +82,7 @@ Achados no levantamento (bugs pequenos, entram junto se o dono der o "pode"):
 ## 9. Histórico
 | Data | Versão | O que mudou na regra | Quem pediu |
 |---|---|---|---|
+| 29/Nov/2026 | 3.150 | Implementada: RN-13 a RN-26. Leitor pelo leiaute oficial da Receita (Reg 27: CD_BEM em [13:15], matrícula, RENAVAM, IPTU, agência/conta, CNPJ só com DV válido; Reg 28 Dívidas e Ônus); o código deduzido continua sendo a chave dos bens já salvos e o da Receita vai em `codigoReceita`. Achados resolvidos: o botão do 📥 fechava a janela errada; os bens entram reservados. Limites: o [editar] nome e tipo vale para os bens sem liquidez (a carteira mantém o tipo do investimento); "pula" por valor mais novo não vira recusa. | dono, pelo chat principal |
 | 29/Nov/2026 | 3.150 | RN-26: a dívida da declaração (registro 28 ou o saldo devedor escrito no bem) vira proposta em Dívidas, sem desconto automático, com o seguro sim/não (respostas #5 e #18; medição do .DEC real pelo chat principal: sem registro 28) | dono, pelo chat principal |
 | 29/Nov/2026 | 3.149 | Respostas do dono (#5 a #8): ler Dívidas e Ônus e o código do bem, e tudo o que for relevante para Custos e Dívidas, sempre como "posição em 31/12/AAAA" (RN-14, RN-18, RN-23 viram 🟢); o veículo liga ao carro de "Quanto o carro custa", sem criar outro, e no patrimônio o carro vale hoje (FIPE), com a declaração como histórico (RN-20); o valor mais recente sempre vale (RN-17); os bens entram reservados (correção do achado) | dono, pelo chat principal |
 | 29/Nov/2026 | 3.148 | Ficha nasce: extração das regras de hoje (RN-1 a RN-12) e proposta da 3.149 (RN-13 a RN-25) | dono, pelo chat principal |

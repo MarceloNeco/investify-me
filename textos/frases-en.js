@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.149 · 29/Nov/2026
+   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.150 · 29/Nov/2026
    ---------------------------------------------------------------------
    Saiu do index.html na 3.48 (arrumação interna). Cada versão nova acrescenta aqui, no topo, o título e os itens
    das MUDANCAS em inglês e as frases novas da tela. Carregado ANTES do código do app (é uma const global).
@@ -56,6 +56,14 @@ const FRASES_EN = {
   'minutos':'minutes',
   'hora':'hour',
   'horas':'hours',
+  /* 3.150 */
+  'A declaração do IR, conferida item a item':'The tax return, checked item by item',
+  '📄 A conferência da declaração do IR foi refeita: os bens vêm em seções pelo código da Receita (01 Imóveis, 02 Veículos, Consórcios, depois os outros), cada uma com a quantidade, o total "em 31/12/AAAA" e "marcar tudo / desmarcar tudo". No computador, cada item fica numa linha, em colunas.':'📄 The tax return check was redone: assets come in sections by the official code (01 Property, 02 Vehicles, Consortiums, then the others), each with the count, the total "on 12/31/YYYY" and "tick all / untick all". On a computer, each item is one row, in columns.',
+  '🏷️ Cada item diz o que vai acontecer: "novo" entra, "atualiza" troca o valor de 31/12 e "pula" fica como está (você não quis antes, ou o app já tem um valor mais novo, como o carro pela FIPE de hoje). Dá para editar o nome e o tipo de cada bem, e o app lembra no ano seguinte.':'🏷️ Each item says what will happen: "new" is added, "updates" changes the 12/31 value and "skips" stays as it is (you declined it before, or the app already has a newer value, like the car by today\'s FIPE). You can edit the name and type of each asset, and the app remembers next year.',
+  '🚗 O veículo da declaração vira "Carro ou moto" e liga ao carro que já está no app, sem criar outro. Imóvel, carro e conta são reconhecidos pela matrícula, pelo RENAVAM e pela conta, para nunca duplicar.':'🚗 The vehicle on the return becomes "Car or motorbike" and links to the car already in the app, without creating another. Property, car and account are recognised by registry number, RENAVAM and account, so nothing is duplicated.',
+  '💳 Financiamento e consórcio com saldo devedor (da ficha de Dívidas e Ônus ou escrito no bem) viram uma dívida em Dívidas, com o saldo de 31/12 que você confirma e "seguro que quita no falecimento" (sim ou não).':'💳 Financing and consortiums with a balance due (from the Debts section or written on the asset) become a debt in Debts, with the 12/31 balance you confirm and "insurance that pays it off on death" (yes or no).',
+  '📚 Várias declarações de uma vez: a mais recente vale para bens, carteira, rendas e contas fixas; as mais antigas entram só no histórico. E o mesmo importar agora está também no InvestifyONE → Carteira → "Importar declaração do IR".':'📚 Several returns at once: the most recent one counts for assets, portfolio, income and fixed bills; older ones only go into the history. The same import is now also in InvestifyONE → Portfolio → "Import tax return".',
+  '🔢 Os valores em R$ da tela aparecem com ponto de milhar (12.345,67), também quando você digita. As fontes pagadoras vêm desmarcadas (o salário que cai no banco já cria a renda), e os bens da declaração entram reservados, como a carteira.':'🔢 R$ amounts on the screen show the thousands separator (12.345,67), also as you type. Paying sources come unticked (the salary that lands in the bank already creates the income), and the assets from the return are private, like the portfolio.',
   /* 3.149 */
   'Um 📥 mais fácil de percorrer e o mesmo pagamento uma vez só':'An easier 📥 to go through and the same payment only once',
   '📥 No topo do 📥, um índice com cada grupo e quantos itens tem: um toque leva ao grupo. Os grupos vêm fechados quando há muitos itens, e dentro de cada um o mais novo vem primeiro. As datas ficam como "28/Nov 08:40".':'📥 At the top of the 📥, an index with each group and how many items it has: one tap takes you to the group. Groups start closed when there are many items, and inside each one the newest comes first. Dates look like "Nov/28 08:40".',

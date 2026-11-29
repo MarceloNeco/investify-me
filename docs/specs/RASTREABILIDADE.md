@@ -19,7 +19,7 @@
 | `modulos/declaracao-escolhas.js` → `marcaInicial()`, `guardar()`, `separar()` | declaracao RN-4, RN-5 | `teste/teste-3146-irpf.js` |
 | `index.html` → `salvarDeclaracaoTela()`; `declaracao-escolhas.js` → `aplicar()` | declaracao RN-6, RN-7 | `teste/teste-declaracao-apps.js`, `teste/teste-3147-importacoes.js` |
 | `declaracao-escolhas.js` → `tipoIliq()`; `irpf-dec.js` → `paraApp()` | declaracao RN-9, RN-10 | `teste/teste-declaracao-apps.js` |
-| (proposta 3.149) | declaracao RN-13 a RN-25 | `teste/teste-3149-declaracao.js` **a escrever** (CA-1 a CA-12) |
+| `irpf-dec.js` 1.1.0 → `bem()`, `ler()` (Reg 28), `paraApp()`; `declaracao-escolhas.js` 1.3.0 → `bens()`, `dividas()`, `secoes()`, `html()`, `ler()`, `aplicar()`; `index.html` → `importarDeclaracao()` (vários anos), `abrirDeclaracao()` (larga, R$), `salvarDeclaracaoTela()`; `dividas.js` 1.1.0 (`seguro`) | declaracao RN-13 a RN-26 (3.150) | `teste/teste-3150-declaracao.js` (CA-0 a CA-12) |
 | `index.html` → `INBOX_GRUPOS`, `inboxGrupos()`, `abrirInbox()`, `inboxContagem()` | inbox RN-1, RN-2, RN-4 | `teste/teste-inbox.js` |
 | `index.html` → `inboxListaHtml()`, `INBOX_PASSO` | inbox RN-3 | `teste/teste-3144-inbox.js` |
 | `modulos/comprovantes.js` → `receber()` | inbox RN-6 | `teste/teste-comprovantes.js` §7 |
