@@ -47,7 +47,8 @@ const ler = (p) => p.evaluate(() => {
   const linha = (v.querySelector('.cp-linha') || {}).textContent || '';
   return { abas, linha: linha.replace(/\s+/g, ' '), tabela: !!v.querySelector('.tbl-carteira, .cart-cartoes, [data-acoes-ativo]'), bens: !!v.querySelector('.il-card'), divs: !!v.querySelector('.dv-card'),
     novo: !!v.querySelector('[data-acao="nova"]'), item: !!v.querySelector('.il-card [data-acao="bens-novo"]'), dvBot: v.querySelector('.dv-card') ? v.querySelector('.dv-card').textContent.replace(/\s+/g, ' ') : '',
-    sai: [...v.querySelectorAll('.cp-parte')].some((x) => { const r = x.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }) };
+    sai: [...v.querySelectorAll('.cp-parte')].some((x) => { const r = x.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }),
+    cortado: [...v.querySelectorAll('.cp-parte .cp-nome, .cp-parte .cp-total')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent) };
 });
 
 const mesMais = (iso, n) => { const d = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1 + n, 15); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); };
@@ -204,7 +205,7 @@ async function parteD(b, BASE) {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const BASE = 'http://127.0.0.1:' + srv.address().port, b = await chromium.launch();
   try {
-    for (const vp of [{ width: 1366, height: 900 }, { width: 390, height: 844 }]) {
+    for (const vp of [{ width: 1366, height: 900 }, { width: 390, height: 844 }, { width: 360, height: 780 }]) {
       console.log('\n=== Carteira em três partes · ' + vp.width + ' px');
       const { ctx, p } = await abrir(b, BASE, vp);
       const a = await ler(p);
@@ -213,6 +214,7 @@ async function parteD(b, BASE) {
       ok(a.abas[0].on && a.tabela && a.novo && !a.bens && !a.divs, 'CA-1: abre em Investimentos, com a tabela de hoje e "+ Novo investimento", sem o cartão de bens');
       ok(/Patrimônio bruto R\$\s335\.000,00 \(investimentos \+ bens\) · 💳 Dívidas R\$\s30\.000,00 \(à parte, não descontadas\)/.test(a.linha), 'CA-3: ' + a.linha);
       ok(!a.sai, 'as três partes cabem na largura da tela');
+      ok(!a.cortado.length, 'nenhum nome nem total cortado com "…"' + (a.cortado.length ? ': ' + a.cortado.join(' | ') : ''));
       await p.click('.cp-parte[data-parte="bens"]');
       const bn = await ler(p);
       ok(bn.abas[1].on && bn.bens && bn.item && !bn.tabela && /Patrimônio bruto R\$\s335\.000,00/.test(bn.linha), 'CA-2: em Bens, o cartão "Imóveis, carro e outros bens" com "+ Item", e a mesma linha do patrimônio');

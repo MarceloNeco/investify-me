@@ -33,7 +33,7 @@
         abas.map(function (a) {
           var on = a[0] === p;
           return '<button type="button" role="tab" class="cp-parte' + (on ? ' on' : '') + '" aria-selected="' + on + '" data-acao="cp-parte" data-parte="' + a[0] + '">' +
-            '<span class="cp-nome">' + a[1] + ' ' + esc(a[2]) + '</span><span class="cp-total num">' + (a[0] === 'dividas' && a[3] ? '−' : '') + fmt(a[3]) + '</span></button>';
+            '<span class="cp-nome"><span class="cp-ico" aria-hidden="true">' + a[1] + ' </span>' + esc(a[2]) + '</span><span class="cp-total num">' + (a[0] === 'dividas' && a[3] ? '−' : '') + fmt(a[3]) + '</span></button>';
         }).join('') + '</div>' +
         '<p class="small cp-linha"><b>' + esc(tr('Patrimônio bruto', 'Gross net worth', 'Patrimonio bruto')) + ' ' + fmt(totalInvest + bens) + '</b> ' +
         esc(tr('(investimentos + bens)', '(investments + assets)', '(inversiones + bienes)')) +

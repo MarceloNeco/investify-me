@@ -11228,10 +11228,10 @@ function viewBFuturo(){
   });
   if(pd){
     /* 3.152 (RN-7e): cada dívida diz a correção que entra (estimativa) e onde mudar */
-    const sub = pd.itens.map(x => x.nome + ': ' + (x.fonte === 'fixa' ? I18n.tr('parcela fixa', 'fixed instalment', 'cuota fija')
+    const sub = pd.itens.map(x => x.nome + ' — ' + (x.fonte === 'fixa' ? I18n.tr('parcela fixa', 'fixed instalment', 'cuota fija')
       : I18n.tr('parcela corrigida ~', 'instalment adjusted ~', 'cuota corregida ~') + pnum(x.taxa * 100, 1) + I18n.tr('% ao ano', '% a year', '% al año') +
         (x.fonte === 'pessoa' ? I18n.tr(' (você escreveu)', ' (you wrote it)', ' (lo escribiste tú)') : I18n.tr(' (estimativa)', ' (estimate)', ' (estimación)'))) +
-      ' · ' + I18n.tr('até ', 'until ', 'hasta ') + I18n.mesAno(x.quitaEm)).join(' · ');
+      ', ' + I18n.tr('até ', 'until ', 'hasta ') + I18n.mesAno(x.quitaEm)).join('; ');
     tb += linha('💳 ' + esc(I18n.tr('Parcelas de dívidas', 'Debt instalments', 'Cuotas de deudas')), sub + ' — ' + I18n.tr('mude a correção na dívida (Carteira → Dívidas)', 'change the adjustment on the debt (Portfolio → Debts)', 'cambia la corrección en la deuda (Cartera → Deudas)'),
       null, pd.hoje, '__dividas', 'proj-grupo proj-dividas');
   }
