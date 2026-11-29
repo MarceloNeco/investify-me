@@ -255,7 +255,7 @@
         }).join('') }];
       }
     },
-    acoes: { 'ird-ver': function (el) { if (typeof fechar === 'function') try { fechar('inboxModal'); } catch (e) {} ver(el.dataset.id); } }
+    acoes: { 'ird-ver': function (el) { if (typeof fechar === 'function') try { fechar('genModal'); } catch (e) {} ver(el.dataset.id); } }
   });
   window.IrpfDec = API;
 })();

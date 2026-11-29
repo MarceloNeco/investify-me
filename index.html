@@ -22534,8 +22534,10 @@ function abrirDeclaracao(d, nova){
     : T('Não achei os números neste arquivo — preencha à mão com o PDF ao lado.', 'Could not read the figures — fill them in.', 'No encontré los números en este archivo: rellénalos a mano con el PDF al lado.')) + '</p></div>';
   if(nova && window.MoneyModulos) h += MoneyModulos.html('declaracao.escolhas', {d: txDec});   /* 3.65: importar com escolhas, logo no topo (modulos/declaracao-escolhas.js) */
   h += '<div class="grid g2">' + CAMPOS_DEC.map(c => campo(T(c[1], c[2], CAMPOS_DEC_ES[c[0]] || c[2]),
-      '<input type="number" ' + (c[3] === 'ano' ? 'step="1" min="2000" max="2100"' : c[3] === 'pct' ? 'step="0.01"' : 'inputmode="decimal" step="0.01"') + ' data-txc="' + c[0] + '" value="' +
-      (txDec[c[0]] != null ? txDec[c[0]] : '') + '"' + (txDec[c[0]] == null && nova ? ' class="tx-falta"' : '') + '>')).join('') + '</div>' +
+      /* 3.150 (ficha declaracao RN-25): o valor em R$ com ponto de milhar (12.345,67), também ao digitar; ano e % continuam número */
+      (c[3] ? '<input type="number" ' + (c[3] === 'ano' ? 'step="1" min="2000" max="2100"' : 'step="0.01"') + ' data-txc="' + c[0] + '" value="' + (txDec[c[0]] != null ? txDec[c[0]] : '') + '"'
+        : '<input type="text" inputmode="decimal" data-txc="' + c[0] + '" data-rs="1" value="' + (txDec[c[0]] != null && window.DeclEscolhas ? DeclEscolhas.rsCampo(txDec[c[0]]) : (txDec[c[0]] != null ? txDec[c[0]] : '')) + '"') +
+      ' class="' + (c[3] ? '' : 'rs-campo') + (txDec[c[0]] == null && nova ? ' tx-falta' : '') + '">')).join('') + '</div>' +
     '<div class="grid g2">' +
       campo(T('Número do recibo', 'Receipt number', 'Número del recibo'), '<input data-txc="recibo" value="' + esc(txDec.recibo || '') + '">') +
       campo(T('Modelo', 'Model', 'Modelo'), '<select data-txc="simplificada"><option value="0"' + (txDec.simplificada ? '' : ' selected') + '>' + T('Completa', 'Itemised', 'Completa') +
@@ -22599,6 +22601,7 @@ function abrirDeclaracao(d, nova){
     '<button class="btn primary" data-acao="tx-dec-salvar">' + T('Salvar', 'Save', 'Guardar') + '</button></div>';
   $('#assetModalBody').innerHTML = Verter.html(h);
   abrir('assetModal');
+  if(nova) $('#assetModal').classList.add('larga');   /* 3.150 (ficha declaracao RN-24): no computador a conferência usa a largura */
 }
 
 function salvarDeclaracaoTela(){
@@ -22609,6 +22612,7 @@ function salvarDeclaracaoTela(){
     if(el.type === 'checkbox') d[k] = el.checked;
     else if(k === 'simplificada') d[k] = el.value === '1';
     else if(k === 'recibo' || k === 'dataEntrega') d[k] = el.value.trim();
+    else if(el.dataset.rs) d[k] = el.value.trim() === '' ? null : (window.DeclEscolhas ? DeclEscolhas.rsLer(el.value) : Number(el.value));   /* 3.150: 12.345,67 → 12345.67 */
     else d[k] = el.value === '' ? null : Number(el.value);
   });
   if(!d.exercicio){ toast(pt ? 'Informe o exercício (o ano em que foi entregue).' : 'Enter the filing year.', 'warn'); return; }
@@ -30445,7 +30449,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/cartoes.js?v=1.4.2"></script>
 <script src="modulos/cartao-foto.js?v=1.0.0"></script>
 <script src="modulos/contraparte.js?v=1.0.1"></script>
-<script src="modulos/declaracao-escolhas.js?v=1.2.1"></script>
+<script src="modulos/declaracao-escolhas.js?v=1.3.0"></script>
 <script src="modulos/origem.js?v=1.1.1"></script>
 <script src="modulos/apelido.js?v=1.1.1"></script>
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
@@ -30456,7 +30460,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/fluxo-categorias.js?v=1.0.0"></script>
 <script src="modulos/invest-banco.js?v=1.3.0"></script>
 <script src="modulos/patrimonio-mes.js?v=1.1.1"></script>
-<script src="modulos/dividas.js?v=1.0.0"></script>
+<script src="modulos/dividas.js?v=1.1.0"></script>
 <script src="modulos/seguros.js?v=1.0.2"></script>
 <script src="modulos/mes-a-mes.js?v=1.0.2"></script>
 <script src="modulos/parcelados.js?v=1.0.1"></script>
