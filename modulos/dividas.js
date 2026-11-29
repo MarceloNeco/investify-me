@@ -1,5 +1,9 @@
 /* =====================================================================
-   modulos/dividas.js — dívidas, consórcios e a fatura do cartão Porto (3.73)        1.1.1 · 29/Nov/2026
+   modulos/dividas.js — dívidas, consórcios e a fatura do cartão Porto (3.73)        1.2.0 · 29/Nov/2026
+   1.2.0 (3.151.1, dono: "por que não aparece a dívida do consórcio imobiliário?"): cada cota do EXTRATO do consórcio que o robô
+   lê (modulos/consorcio.js) cria ou atualiza UMA dívida pela chave grupo+cota (doExtrato); o extrato mais recente manda sobre o
+   31/12 da declaração e o CSV; a declaração e o CSV usam a mesma chave (porCota) e não duplicam. Contemplada ou não, é dívida
+   (falta pagar); a etiqueta "contemplada"/"não contemplada" é só informação.
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 13/Nov/2026)
      · Cadastro de dívidas: consórcio, financiamento ou outra. Cada uma tem saldo, % pago, parcela e, se quiser, o bem
@@ -58,6 +62,9 @@
   function bens() { return (ST.patrimonio_iliquido || []).filter(function (x) { return x.tipo !== 'fgts'; }); }
   function bemDe(id) { return id ? bens().filter(function (b) { return b.id === id; })[0] || null : null; }
   function grupoCota(d) { return [d.grupo, d.cota].filter(Boolean).join('/'); }
+  /* 1.2.0: a chave da cota sem zeros à esquerda nem espaços ("001234"/"056" = "1234"/"56") */
+  function chave(g, c) { var z = function (t) { return N(t).replace(/\s+/g, '').replace(/^0+(?=\d)/, ''); }; return g ? z(g) + '/' + z(c) : ''; }
+  function dataIsoBr(t) { var m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(t || '')); return m ? m[3] + '-' + m[2] + '-' + m[1] : (/^\d{4}-\d{2}-\d{2}/.test(String(t || '')) ? String(t).slice(0, 10) : ''); }
 
   /* ---------- o saldo de hoje: a última atualização menos as parcelas reconhecidas depois dela ---------- */
   function base(d) {
@@ -109,6 +116,28 @@
       }, 0));
     },
     doBem: function (id) { return lista().filter(function (d) { return d.bemRef === id; }); },
+    /* 1.2.0: a dívida de uma cota (grupo+cota), venha de onde vier */
+    porCota: function (g, c) { var k = chave(g, c); return k ? lista().filter(function (d) { return chave(d.grupo, d.cota) === k; })[0] || null : null; },
+    /* 1.2.0: o extrato do consórcio → a dívida (uma por cota). A data é a do último pagamento do extrato (ou a do e-mail);
+       só atualiza quando é mais nova que a última atualização. Devolve quantas mudaram. */
+    doExtrato: function () {
+      if (casa() || !window.Consorcio || !Consorcio.cotas) return 0;
+      var n = 0, comps = window.Comprovantes ? Comprovantes.lista() : [];
+      Consorcio.cotas().forEach(function (c) {
+        if (!c.grupo || c.falta == null) return;
+        var x = comps.filter(function (y) { return y.id === c.id; })[0] || {}, f = (x.ficha && x.ficha.consorcio) || {};
+        var ult = c.parcelas.map(function (p) { return p.data; }).filter(Boolean).sort().pop() || '';
+        var data = ult || dataIsoBr(x.data) || String(x.recebidoEm || '').slice(0, 10) || hoje();
+        var d = API.porCota(c.grupo, c.cota), b = d ? base(d) : null;
+        if (d && b && String(b.data || '') > data) return;   /* já tem um valor mais novo */
+        var sit = N(f.situacao || f.status || ''), cont = f.contemplada != null ? !!f.contemplada : (/contempl/.test(sit) ? !/nao contempl/.test(sit) : (d ? d.contemplada : false));
+        var dados = Object.assign({}, d || { nome: tr('Consórcio ', 'Consortium ', 'Consorcio ') + (c.tipo === 'auto' ? tr('auto ', 'car ', 'auto ') : tr('imóvel ', 'property ', 'inmueble ')) + c.grupo + '/' + c.cota, tipo: 'consorcio', instituicao: 'Porto Seguro Consórcio' },
+          { grupo: c.grupo, cota: c.cota, saldo: c.falta, pctPago: c.pct != null ? n2(c.pct) : (d ? d.pctPago : 0), parcela: c.atual != null ? c.atual : (d ? d.parcela : 0), contemplada: cont, atualizadoEm: data });
+        if (d && b && b.data === data && Number(b.saldo) === n2(c.falta) && d.fonteCota === c.id) return;
+        var dv = API.salvar(dados, d && d.id, 'extrato'); dv.fonteCota = c.id; if (f.contemplada != null || sit) dv.contempladaSabida = true; dv.escopo = 'reservado'; n++;
+      });
+      return n;
+    },
     arruma: function (x) {
       var o = { nome: String(x.nome || '').trim().slice(0, 80), tipo: TIPOS[x.tipo] ? x.tipo : 'outro', instituicao: String(x.instituicao || '').trim().slice(0, 80),
         grupo: String(x.grupo || '').trim().slice(0, 20), cota: String(x.cota || '').trim().slice(0, 20), contrato: String(x.contrato || '').trim().slice(0, 40),
@@ -152,7 +181,7 @@
         if (pp == null && pf != null) pp = 100 - pf;
         var x = { grupo: g, cota: q, tipo: 'consorcio', bem: v(c.tipo), situacao: sit, pctPago: pp == null ? 0 : n2(pp), saldo: n2(num(v(c.saldo)) || 0),
           parcela: n2(num(v(c.parc)) || 0), contemplada: /contempl/.test(N(sit)) && !/nao contempl/.test(N(sit)) };
-        x.existente = lista().filter(function (d) { return d.grupo === g && String(d.cota) === String(q); })[0] || null;
+        x.existente = API.porCota(g, q);   /* 1.2.0: a mesma chave do extrato e da declaração */
         x.marcada = true;
         return x;
       }).filter(Boolean);
@@ -279,7 +308,7 @@
   }
   function linha(d) {
     var e = API.estado(d), pc = Math.max(0, Math.min(100, e.pctPago));
-    var sub = [TIPOS[d.tipo][pt() ? 0 : 1], d.instituicao, grupoCota(d) ? tr('grupo/cota ', 'group/quota ') + grupoCota(d) : '', d.contemplada ? tr('contemplada', 'awarded') : ''].filter(Boolean).join(' · ');
+    var sub = [TIPOS[d.tipo][pt() ? 0 : 1], d.instituicao, grupoCota(d) ? tr('grupo/cota ', 'group/quota ') + grupoCota(d) : '', d.contemplada ? tr('contemplada', 'awarded', 'adjudicada') : (d.tipo === 'consorcio' && d.contempladaSabida ? tr('não contemplada', 'not yet awarded', 'no adjudicada') : '')].filter(Boolean).join(' · ');
     return '<div class="dv-linha linha-click" data-acao="dv-editar" data-id="' + esc(d.id) + '">' +
       '<div class="dv-topo"><span class="t-main">' + esc(d.nome) + '</span><span class="num dv-saldo">−' + fmt(e.saldo) + '</span></div>' +
       '<div class="dv-barra" role="img" aria-label="' + esc(tr(pc + '% pago', pc + '% paid')) + '"><span class="dv-pago" style="width:' + pc + '%"></span></div>' +
@@ -395,13 +424,16 @@
     }
   });
 
+  /* 1.2.0: o extrato que chegou vira dívida antes de mostrar (e salva só quando mudou) */
+  function sincronizar() { try { if (API.doExtrato() && typeof Store !== 'undefined') Store.salvar(); } catch (e) { console.warn('dividas', e); } }
   MoneyModulos.registrar({
     id: 'dividas',
-    versao: '1.1.1',
+    versao: '1.2.0',
     colecoes: [COL, FCOL],
+    iniciar: function () { setTimeout(sincronizar, 0); },
     pontos: {
-      'investify.painel': function () { return cartao(); },
-      'budget.painel': function () { return cartao(); },
+      'investify.painel': function () { sincronizar(); return cartao(); },
+      'budget.painel': function () { sincronizar(); return cartao(); },
       'iliquido.valor': function (ctx) {
         var x = ctx.item; if (!x || casa() || x.tipo === 'fgts') return [];
         var ds = API.doBem(x.id); if (!ds.length) return [];

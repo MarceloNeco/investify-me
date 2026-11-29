@@ -35,7 +35,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos: [{ id
     const at = await p.evaluate(() => DocsPedidos.atencao().map((x) => x.id));
     ok(at.indexOf('porto-fatura') >= 0 && at.indexOf('porto-cotas') >= 0, 'em 25/11 a fatura (dia 1) e as cotas (dia 23) estão vencidas; o IR (fev) não');
     const card = await p.evaluate(() => { const c = document.querySelector('#view-b-painel .doc-atencao'); return c ? c.textContent.replace(/\s+/g, ' ') : ''; });
-    ok(/Suba a Fatura do cartão Porto/.test(card) && /Suba a Saldo das cotas/.test(card) && /Subir o arquivo/.test(card) && /Copiar o pedido para o Claude in Chrome/.test(card), 'o Painel mostra o passo a passo com "Subir o arquivo" e "Copiar o pedido…"');
+    ok(/Suba o arquivo: Fatura do cartão Porto/.test(card) && /Suba o arquivo: Saldo das cotas do consórcio \(\w{3}\/\d{4}\)/.test(card) && /Subir o arquivo/.test(card) && /Copiar o pedido para o Claude in Chrome/.test(card), 'o Painel mostra o passo a passo com "Subir o arquivo" e "Copiar o pedido…"');
     ok(await p.evaluate(() => inboxItens().filter((x) => /Documento a subir/.test(x.nome)).length) === 2, 'o 📥 mostra os dois');
 
     console.log('2) o prompt é genérico, sem número pessoal');

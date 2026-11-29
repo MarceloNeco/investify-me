@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/invest-banco.js — os investimentos que o robô manda do banco entram na Carteira   1.3.0 · 27/Nov/2026 (3.119; 3.137: extrato da corretora; 3.139: preço médio a informar, de onde veio cada número)
+   modulos/invest-banco.js — os investimentos que o robô manda do banco entram na Carteira   1.3.1 · 27/Nov/2026 (3.119; 3.137: extrato da corretora; 3.139: preço médio a informar, de onde veio cada número)
    ---------------------------------------------------------------------
    O QUE FAZ
      O robô manda {tipo:'investimento', banco, conta (nome do papel), conta_id, classe, subtipo, saldo, data, dono, moeda,
@@ -40,7 +40,7 @@
   function N(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   function safe(t) { return String(t || '').replace(/[^A-Za-z0-9_.:@-]/g, '_').slice(0, 60); }
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function dma(iso) { return /^\d{4}-\d{2}-\d{2}/.test(String(iso || '')) ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; }
+  function dma(iso) { return /^\d{4}-\d{2}-\d{2}/.test(String(iso || '')) ? I18n.data(iso.slice(0, 10)) : ''; }
   function dinheiro(v, m) { return typeof fmt === 'function' ? fmt(v, m || 'BRL') : 'R$ ' + (Number(v) || 0).toFixed(2); }
   function posicoes() { return (ST.posicoes = Array.isArray(ST.posicoes) ? ST.posicoes : []); }
   function invs() {
@@ -222,7 +222,7 @@
   var agendado = false;
   MoneyModulos.registrar({
     id: 'invest-banco',
-    versao: '1.3.0',
+    versao: '1.3.1',
     colecoes: [],
     pontos: {
       'investify.carteira.fim': function () { return API.quadro(); },   /* 1.3.0 (3.139): no fim, recolhido (antes no topo, aberto) */
@@ -232,7 +232,7 @@
         var l = API.sumidos(); if (!l.length) return [];
         return [{ id: 'avisos', n: l.length, html: l.map(function (s) {
           var d = ' data-id="' + e(s.p.id) + '" data-d="' + e(s.data) + '"';
-          return '<li class="inb-item ib-sumido"><div><b>❓ ' + e(s.p.ticker + (s.p.inst ? ' (' + s.p.inst + ')' : '') + ': ' + tr('não está no extrato de ', 'not in the statement of ', 'no está en el extracto del ') + dma(s.data).slice(0, 5) + tr(': vendeu?', ': did you sell it?', ': ¿lo vendiste?')) + '</b>' +
+          return '<li class="inb-item ib-sumido"><div><b>❓ ' + e(s.p.ticker + (s.p.inst ? ' (' + s.p.inst + ')' : '') + ': ' + tr('não está no extrato de ', 'not in the statement of ', 'no está en el extracto del ') + (/^\d{4}-\d{2}-\d{2}/.test(String(s.data || '')) ? I18n.data(String(s.data).slice(0, 10), { semAno: true }) : '') + tr(': vendeu?', ': did you sell it?', ': ¿lo vendiste?')) + '</b>' +
             '<span class="t-sub">' + e(tr('O app não apaga sozinho.', 'The app never deletes it on its own.', 'La app no lo borra sola.')) + '</span></div>' +
             '<span class="inb-acoes"><button type="button" class="btn sm primary" data-acao="ib-tirar"' + d + '>' + e(tr('Sim, tirar', 'Yes, remove', 'Sí, quitar')) + '</button><button type="button" class="btn sm" data-acao="ib-manter"' + d + '>' + e(tr('Manter', 'Keep', 'Mantener')) + '</button></span></li>';
         }).join('') }];

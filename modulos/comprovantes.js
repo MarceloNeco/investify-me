@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.10.0 · 29/Nov/2026
+   modulos/comprovantes.js — COMPROVANTES DO E-MAIL que o robô manda (3.95)        1.11.0 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, "adiante tudo do e-mail"; sem IA)
      · A caixa do robô (nuvem.js, money_entrada) traz um tipo novo de item, tipo "comprovante", tirado dos e-mails lidos
@@ -273,7 +273,9 @@
   var ligando = {};   /* 1.2.0 (3.104): receber() redesenha o 📥, que religa tudo: sem a trava, laço sem fim (recibo em R$, sem a espera da PTAX) */
   function ligarRecibo(x) {
     if (x.reciboId || ligando[x.id] || !window.ReciboExterior || !(x.valor > 0)) return;
-    var r = { servico: quem(x), moeda: x.moeda || 'USD', valorMoeda: n2(x.valor), data: x.data, numero: x.numero || '' };
+    /* 1.11.0 (3.151.1, ficha inbox RN-20/RN-21): nunca sem nome (a loja, o remetente, a descrição ou o arquivo) e de onde veio */
+    var r = { servico: quem(x) || String(x.descricao || '').trim() || String(x.arquivo || '').replace(/\.[a-z0-9]{2,4}$/i, ''), moeda: x.moeda || 'USD', valorMoeda: n2(x.valor), data: x.data, numero: x.numero || '',
+      origem: 'email', arquivo: x.arquivo || '', links: (x.links || []).slice(0, 3), comprovanteId: x.id };
     ligando[x.id] = 1;
     try { ReciboExterior.receber([r], false); } finally { delete ligando[x.id]; }
     var y = ReciboExterior.lista().find(function (z) { return (r.numero && z.numero === r.numero) || (z.servico === r.servico && z.valorMoeda === r.valorMoeda && z.data === r.data); });
@@ -526,7 +528,7 @@
   function achar(el) { return lista().find(function (y) { return y.id === el.dataset.id; }); }
 
   MoneyModulos.registrar({
-    id: 'comprovantes', versao: '1.10.0', colecoes: [COL],
+    id: 'comprovantes', versao: '1.11.0', colecoes: [COL],
     pontos: {
       'lancamentos.topo': function () {
         var n = API.abertos().length; if (!n) return '';

@@ -50,7 +50,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], recorrentes: 
 
     console.log('3) datas e números nos 3 idiomas');
     const d = await p.evaluate(() => { const out = {}; ['pt', 'en', 'es'].forEach((l) => { I18n.atual = l; out[l] = [I18n.data('2026-09-18'), I18n.data('2026-11-17', { semAno: true }), I18n.mesAno('2026-11'), I18n.mesLongo(11), I18n.diaSemana(3), I18n.num(1234.5, 2), I18n.quando(hojeISO().slice(0, 8) + '01') ]; }); I18n.atual = 'es'; return out; });
-    ok(d.pt.slice(0, 3).join() === '18/Set/2026,17/Nov,Nov/2026' && d.en.slice(0, 3).join() === 'Sep/18/2026,Nov/17,Nov/2026' && d.es.slice(0, 3).join() === '18/sep/2026,17/nov,nov/2026', 'datas: 18/Set/2026 · Sep/18/2026 · 18/sep/2026 (o mês em minúsculas no espanhol): ' + JSON.stringify([d.pt[0], d.en[0], d.es[0]]));
+    ok(d.pt.slice(0, 3).join() === '18/Set/2026,17/Nov,Nov/2026' && d.en.slice(0, 2).join() === 'Sep 18, 2026,Nov 17' && d.es.slice(0, 3).join() === '18/Sep/2026,17/Nov,Nov/2026', 'datas: 18/Set/2026 · Sep/18/2026 · 18/sep/2026 (o mês em minúsculas no espanhol): ' + JSON.stringify([d.pt[0], d.en[0], d.es[0]]));
     ok(d.es[3] === 'noviembre' && d.es[4] === 'mié' && d.pt[5] === '1.234,50' && d.en[5] === '1,234.50' && /1234,50|1\.234,50/.test(d.es[5]), 'mês longo, dia da semana e número em es-ES: ' + JSON.stringify([d.es[3], d.es[4], d.es[5]]));
 
     console.log('4) as telas em espanhol de teste: o que não tem ES aparece em inglês');
@@ -67,7 +67,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], recorrentes: 
     const t6 = await p.evaluate(() => ({ atual: I18n.atual, chips: [...document.querySelectorAll('[data-idioma]')].map((x) => x.dataset.idioma).join(), es: /Español/.test((document.getElementById('view-config') || {}).textContent || '') }));
     ok(t6.atual === 'pt' && t6.chips === 'pt,en' && !t6.es, '?lang=pt: volta ao português; o seletor só PT e EN; nenhuma linha do espanhol: ' + JSON.stringify(t6));
     await p.evaluate(() => I18n.definir('en'));
-    ok(await p.evaluate(() => I18n.atual === 'en' && localStorage.getItem(CHAVE_IDIOMA) === 'en' && t('nav.painel') === 'Dashboard' && I18n.data('2026-09-18') === 'Sep/18/2026'), 'em inglês, tudo como antes (guardado como sempre)');
+    ok(await p.evaluate(() => I18n.atual === 'en' && localStorage.getItem(CHAVE_IDIOMA) === 'en' && t('nav.painel') === 'Dashboard' && I18n.data('2026-09-18') === 'Sep 18, 2026'), 'em inglês, a data com o mês em letras (3.151.1: "Sep 18, 2026") (guardado como sempre)');
     ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros[0] : ''));
   } catch (e) { falhas++; console.log('  ✗ ERRO: ' + (e && e.stack || e)); }
   await b.close(); srv.close();

@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoneyTRIO">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=3.151">
+<link rel="stylesheet" href="estilo.css?v=3.151.1">
 <link rel="stylesheet" href="assistone/assistone-visual.css?v=1.2.3">
 </head>
 <body>
@@ -286,7 +286,7 @@ const IDIOMAS = {
 const MESES_CURTOS = {
   pt: ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],
   en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
-  es: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']   /* 3.89: em espanhol o mês vai em minúsculas */
+  es: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']   /* 3.151.1 (dono): com a primeira maiúscula, como no PT */
 };
 
 const MESES_LONGOS = {
@@ -610,7 +610,7 @@ const I18n = {
   },
 
   /* ---------- datas ---------- */
-  /* 18/Set/2026 em português, Sep/18/2026 em inglês, 18/sep/2026 em espanhol (3.89) */
+  /* 18/Set/2026 em português, Sep 18, 2026 em inglês, 18/Sep/2026 em espanhol (3.89; 3.151.1) */
   data(iso, op){
     if(!iso) return '—';
     const s = String(iso).slice(0,10);
@@ -618,9 +618,10 @@ const I18n = {
     if(!m) return s;
     const [ , ano, mes, dia] = m;
     const mmm = MESES_CURTOS[this.atual][Number(mes) - 1];
-    const diaAntes = this.atual !== 'en';
-    if(op && op.semAno) return diaAntes ? (dia + '/' + mmm) : (mmm + '/' + dia);
-    return diaAntes ? (dia + '/' + mmm + '/' + ano) : (mmm + '/' + dia + '/' + ano);
+    /* 3.151.1 (dono): SEMPRE com o mês em 3 letras — PT/ES "01/Nov/2026"; EN (EUA) "Nov 01, 2026" */
+    if(this.atual === 'en') return op && op.semAno ? (mmm + ' ' + dia) : (mmm + ' ' + dia + ', ' + ano);
+    if(op && op.semAno) return dia + '/' + mmm;
+    return dia + '/' + mmm + '/' + ano;
   },
 
   /* só mês e ano: Set/2026 ou Sep/2026 */
@@ -685,8 +686,8 @@ const I18n = {
 const t = (k, v) => I18n.t(k, v);
 
 </script>
-<script src="textos/frases-en.js?v=3.151"></script>
-<script src="textos/frases-es.js?v=3.151"></script>
+<script src="textos/frases-en.js?v=3.151.1"></script>
+<script src="textos/frases-es.js?v=3.151.1"></script>
 <script>
 /* =========================================================
    MoneyTRIO — o resto da tradução
@@ -2675,7 +2676,8 @@ function dataHoraCurta(iso){
   if(isNaN(d)) return '';
   const hoje = new Date();
   const mesmoAno = d.getFullYear() === hoje.getFullYear();
-  const data = d.toLocaleDateString(loc(), mesmoAno ? {day:'2-digit', month:'2-digit'} : {day:'2-digit', month:'2-digit', year:'numeric'});
+  const iso0 = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  const data = I18n.data(iso0, {semAno: mesmoAno});   /* 3.151.1 (dono): o mês em letras */
   const hora = d.toLocaleTimeString(loc(), {hour:'2-digit', minute:'2-digit'});
   return data + ' às ' + hora;
 }
@@ -2693,7 +2695,7 @@ function tempoRelativo(iso){
   const dias = Math.round(h / 24);
   if(dias === 1) return 'ontem';
   if(dias < 7) return 'há ' + dias + ' dias';
-  return d.toLocaleDateString(loc());
+  return I18n.data(d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2));   /* 3.151.1 */
 }
 
 </script>
@@ -3088,7 +3090,8 @@ function vizLinhaTempoDesenho(pontos, op, W, H){
   }
 
   /* datas nas pontas e no meio */
-  const dt = i => new Date(dados[i].t).toLocaleDateString(loc(), {day:'2-digit', month:'2-digit', year:'2-digit'});
+  const isoDe = ms => { const x = new Date(ms); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
+  const dt = i => I18n.data(isoDe(dados[i].t));   /* 3.151.1: o mês em letras */
   [[0,'start'], [Math.floor((n-1)/2),'middle'], [n-1,'end']].forEach(([i,anc]) => {
     g += '<text class="ax" x="' + px(i).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="' + anc + '">' + esc(dt(i)) + '</text>';
   });
@@ -3253,7 +3256,7 @@ function vizLinhasComparadasDesenho(prep, t0, t1, W, H){
          esc(s.nome) + ' ' + pnum(ult.v - 100, 1) + '%</text>';
   });
 
-  const dt = ms => new Date(ms).toLocaleDateString(loc(), {day:'2-digit', month:'2-digit', year:'2-digit'});
+  const dt = ms => { const x = new Date(ms); return I18n.data(x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2)); };   /* 3.151.1 */
   [[t0,'start'], [(t0+t1)/2,'middle'], [t1,'end']].forEach(([x,anc]) => {
     g += '<text class="ax" x="' + px(x).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="' + anc + '">' + esc(dt(x)) + '</text>';
   });
@@ -7763,7 +7766,7 @@ const Importador = {
 };
 
 </script>
-<script src="textos/mudancas.js?v=3.151"></script>
+<script src="textos/mudancas.js?v=3.151.1"></script>
 <script>
 /* =========================================================
    MoneyTrio — versão e histórico de mudanças
@@ -7883,7 +7886,8 @@ const Gasto = {
     if(!r.editadoPessoa) delete r.editadoPessoa;
     r.revisar = !!r.revisar;
     r.fluxo = GRUPOS[r.grupo].fluxo;
-    if(window.Pessoas) Pessoas.ligarTudo(r);   /* 3.64: o texto que bate numa pessoa guarda o ID dela */
+    if(window.Pessoas) Pessoas.ligarTudo(r);
+    if(window.ValorExibido) ValorExibido.ajustar(r);   /* 3.151.1 (dono): entre contas da família não é gasto nem receita */   /* 3.64: o texto que bate numa pessoa guarda o ID dela */
     if(window.Categorias) Categorias.alias(r);  /* 3.65: nome antigo de categoria → o novo (nada recria a velha) */
     return r;
   },
@@ -7971,7 +7975,7 @@ const Gasto = {
       if(f.de   && (g.data || '') < f.de) return false;
       if(f.ate  && (g.data || '') > f.ate) return false;
       if(f.grupos && f.grupos.length && f.grupos.indexOf(g.grupo) < 0) return false;
-      if(f.subs   && f.subs.length   && f.subs.indexOf(g.sub) < 0) return false;
+      if(f.subs   && f.subs.length   && f.subs.indexOf(g.sub) < 0 && f.subs.indexOf(g.grupo + '|' + g.sub) < 0 && f.subs.indexOf(g.grupo + '|*') < 0) return false;   /* 3.151.1: a árvore grava "GRUPO|categoria" e "GRUPO|*" (o grupo inteiro) */
       if(f.quem   && f.quem.length   && f.quem.indexOf(g.quem) < 0) return false;
       if(f.formas && f.formas.length && f.formas.indexOf(Banco.meioDe(g)) < 0) return false;   /* 3.151: pelo código do meio */
       if(f.fluxo  && g.fluxo !== f.fluxo) return false;
@@ -7995,8 +7999,8 @@ const Gasto = {
   /* ---------- números ---------- */
   /* caixa de um período: o que entrou, o que saiu e o que virou investimento */
   caixa(lista){
-    const r = {entrada:0, saida:0, aplicacao:0, n:(lista || []).length};
-    (lista || []).forEach(g => { r[g.fluxo] += g.valor; });
+    const r = {entrada:0, saida:0, aplicacao:0, transferencia:0, n:(lista || []).length};   /* 3.151.1: 'transferencia' = entre contas (fora das somas) */
+    (lista || []).forEach(g => { if(g.fluxo in r) r[g.fluxo] += g.valor; });
     r.sobra = r.entrada - r.saida - r.aplicacao;
     r.sobraSemInvestir = r.entrada - r.saida;
     r.taxaPoupanca = r.entrada ? (r.entrada - r.saida) / r.entrada * 100 : 0;
@@ -8020,8 +8024,8 @@ const Gasto = {
     (lista || []).forEach(g => {
       if(!g.data) return;
       const k = g.data.slice(0,7);
-      const a = m.get(k) || {t:k, entrada:0, saida:0, aplicacao:0, n:0};
-      a[g.fluxo] += g.valor; a.n++; m.set(k, a);
+      const a = m.get(k) || {t:k, entrada:0, saida:0, aplicacao:0, transferencia:0, n:0};
+      if(g.fluxo in a) a[g.fluxo] += g.valor; a.n++; m.set(k, a);
     });
     const arr = Array.from(m.values()).sort((a,b) => a.t.localeCompare(b.t));
     arr.forEach(x => { x.sobra = x.entrada - x.saida - x.aplicacao; });
@@ -9377,7 +9381,7 @@ const FitaBudget = {
         const quando = p.emDias === 0 ? de('hoje', 'today')
                      : p.emDias === 1 ? de('amanhã', 'tomorrow')
                      : de('em ' + p.emDias + ' dias', 'in ' + p.emDias + ' days');
-        const dia = p.data.slice(8,10) + '/' + p.data.slice(5,7);
+        const dia = I18n.data(p.data, {semAno: true});   /* 3.151.1 */
         add(ehEntrada ? '💰' : '📌',
             p.r.nome + ': ' + fmt(p.r.valor) + ' ' +
             (ehEntrada ? de('entra', 'lands') : de('vence', 'due')) + ' ' + quando + ' (' + dia + ')',
@@ -9436,7 +9440,7 @@ const FitaBudget = {
       if(maior && maior.valor > 200)
         add('🏷️', de('Maior gasto do mês: ', 'Biggest expense this month: ') + fmt(maior.valor) +
             de(' em ', ' on ') + maior.sub +
-            (maior.data ? ' (' + maior.data.slice(8,10) + '/' + maior.data.slice(5,7) + ')' : ''));
+            (maior.data ? ' (' + I18n.data(maior.data, {semAno: true}) + ')' : ''));   /* 3.151.1 */
     }
 
     /* --- custo de viver --- */
@@ -10397,7 +10401,7 @@ function viewBLanc(){
           (g.irpf ? ' · <span class="badge-irpf">IRPF</span>' : '') + '</div>' : '') +
         (window.MoneyModulos ? MoneyModulos.html('lancamento.linha', {g: g}) : '') + '</td>' +
       (colunas ? '<td class="small lanc-conta">' + esc(g.conta || '—') + '</td>' : '') +   /* 3.151: a conta numa coluna, à parte do meio */
-      '<td class="num ' + sinal + '">' + (g.fluxo === 'entrada' ? '+' : '') + fmt(g.valor) + Abat.marca(g) + '</td></tr>';
+      (window.ValorExibido ? ValorExibido.celula(g, Abat.marca(g)) : '<td class="num ' + sinal + '">' + (g.fluxo === 'entrada' ? '+' : '') + fmt(g.valor) + Abat.marca(g) + '</td>') + '</tr>';   /* 3.151.1: o sinal e a cor pelo sentido */
   });
   h += '</tbody></table></div>';
 
@@ -12262,21 +12266,76 @@ function bMenu(id, rotulo, n, corpo){
 function bSeta(chave, simbolo, titulo){
   return '<button type="button" class="bf-seta' + (((bFiltro.ordem || 'data-desc') === chave) ? ' on' : '') + '" data-bord="' + chave + '" title="' + esc(titulo) + '" aria-label="' + esc(titulo) + '">' + simbolo + '</button>';
 }
-function bCabecalhoColunas(){
-  const T = (p, e, es) => I18n.tr(p, e, es), todos = Gasto.todos(), arv = Gasto.arvore();
+/* 3.151.1 (dono): UM botão por coluna para a ordem — o título com a seta; cada clique inverte. ↓ = mais novo / maior primeiro */
+function bOrdemBt(col, rotulo){
+  const T = (p, e, es) => I18n.tr(p, e, es), o = bFiltro.ordem || 'data-desc', ativo = o.indexOf(col + '-') === 0, desc = !ativo || o === col + '-desc';
+  const prox = ativo ? (desc ? col + '-asc' : col + '-desc') : col + '-desc';
+  const dica = col === 'data' ? (ativo && desc ? T('Mais novo primeiro (toque para inverter)', 'Newest first (tap to reverse)', 'Más reciente primero (toca para invertir)') : ativo ? T('Mais antigo primeiro (toque para inverter)', 'Oldest first (tap to reverse)', 'Más antiguo primero (toca para invertir)') : T('Ordenar pela data', 'Sort by date', 'Ordenar por fecha'))
+    : (ativo && desc ? T('Maior primeiro (toque para inverter)', 'Largest first (tap to reverse)', 'Mayor primero (toca para invertir)') : ativo ? T('Menor primeiro (toque para inverter)', 'Smallest first (tap to reverse)', 'Menor primero (toca para invertir)') : T('Ordenar pelo valor', 'Sort by amount', 'Ordenar por importe'));
+  return '<button type="button" class="bf-ordem' + (ativo ? ' on' : '') + '" data-bord="' + prox + '" title="' + esc(dica) + '">' + esc(rotulo) + ' <span aria-hidden="true">' + (ativo ? (desc ? '↓' : '↑') : '↕') + '</span></button>';
+}
+function bAriaSort(col){ const o = bFiltro.ordem || 'data-desc'; return o.indexOf(col + '-') === 0 ? (o === col + '-desc' ? 'descending' : 'ascending') : 'none'; }
+/* 3.151.1 (dono): a lista vertical com caixinhas (Quem pagou, Como pagou, Marcados): "Marcar todos" e "Limpar" SEMPRE no topo;
+   a busca só com mais de 8 itens; com busca digitada, "Marcar todos" marca só os que aparecem */
+let bListaBusca = {};
+function bListaVertical(id, itens){   /* itens: [{v, txt, on}] */
+  const T = (p, e, es) => I18n.tr(p, e, es), q = (bListaBusca[id] || '').toLowerCase();
+  const vis = itens.filter(x => !q || x.txt.toLowerCase().indexOf(q) >= 0);
+  return (itens.length > 8 ? '<input type="search" class="bf-busca" data-bfbusca="' + id + '" value="' + esc(bListaBusca[id] || '') + '" placeholder="' + esc(T('buscar', 'search', 'buscar')) + '" aria-label="' + esc(T('buscar na lista', 'search the list', 'buscar en la lista')) + '">' : '') +
+    '<div class="bf-todos"><button type="button" class="linkinho" data-bftodos="' + id + '" data-v="1">' + esc(T('Marcar todos', 'Select all', 'Marcar todos')) + '</button> · <button type="button" class="linkinho" data-bftodos="' + id + '" data-v="0">' + esc(T('Limpar', 'Clear', 'Limpiar')) + '</button></div>' +
+    '<div class="bf-lista" role="group">' + vis.map(x => '<label class="bf-item"><input type="checkbox" data-bfck="' + id + '" value="' + esc(x.v) + '"' + (x.on ? ' checked' : '') + '> <span>' + esc(x.txt) + '</span></label>').join('') +
+    (vis.length ? '' : '<p class="tiny muted">' + esc(T('Nada com essa busca.', 'Nothing matches.', 'Nada con esa búsqueda.')) + '</p>') + '</div>';
+}
+/* 3.151.1 (dono): Grupo e Categoria num filtro só, em árvore. O grupo com ☐/☑/− e a setinha; dentro, as categorias. Grava em
+   bFiltro.grupos os grupos marcados e em bFiltro.subs "GRUPO|*" (o grupo inteiro) e "GRUPO|categoria" — vazio quando todos inteiros */
+let bArvAberto = {};
+function bCatSel(){
+  const arv = Gasto.arvore(), sel = {};
+  bFiltro.grupos.forEach(g => {
+    const doG = (arv[g] || []), parc = bFiltro.subs.filter(x => x.indexOf(g + '|') === 0 && x !== g + '|*').map(x => x.slice(g.length + 1))
+      .concat(bFiltro.subs.filter(x => x.indexOf('|') < 0 && doG.indexOf(x) >= 0));
+    sel[g] = bFiltro.subs.length && !bFiltro.subs.some(x => x === g + '|*') && parc.length ? parc : doG.slice();
+  });
+  return sel;
+}
+function bCatGravar(sel){
+  const arv = Gasto.arvore(), gs = Object.keys(sel).filter(g => sel[g].length);
+  const cheio = g => sel[g].length >= (arv[g] || []).length;
+  bFiltro.grupos = gs;
+  bFiltro.subs = gs.every(cheio) ? [] : gs.flatMap(g => cheio(g) ? [g + '|*'] : sel[g].map(sb => g + '|' + sb));
+  bPagina = 0; bProj = null;
+}
+function bCatResumo(){
+  const T = (p, e, es) => I18n.tr(p, e, es), sel = bCatSel(), gs = Object.keys(sel); if(!gs.length) return '';
+  const n = gs.reduce((t, g) => t + sel[g].length, 0);
+  return gs.length <= 2 ? gs.map(g => GRUPOS[g] ? GRUPOS[g].nome : g).join(', ') + ': ' + n : gs.length + T(' grupos · ', ' groups · ', ' grupos · ') + n + T(' categorias', ' categories', ' categorías');
+}
+function bCatArvore(){
+  const T = (p, e, es) => I18n.tr(p, e, es), todos = Gasto.todos(), arv = Gasto.arvore(), sel = bCatSel(), q = (bListaBusca.cat || '').toLowerCase();
   const grupos = ORDEM_GRUPOS.filter(g => todos.some(x => x.grupo === g));
-  const subs = (bFiltro.grupos.length ? bFiltro.grupos : []).flatMap(g => (arv[g] || []).map(sb => ({g, s: sb})));
-  return '<th class="th-filtro">' + esc(T('Data', 'Date', 'Fecha')) + ' ' + bSeta('data-desc', '↓', T('Mais novo primeiro', 'Newest first', 'Más reciente primero')) + bSeta('data-asc', '↑', T('Mais antigo primeiro', 'Oldest first', 'Más antiguo primero')) +
-      bMenu('datas', T('de / até', 'from / to', 'desde / hasta'), (bFiltro.de ? 1 : 0) + (bFiltro.ate ? 1 : 0),
-        '<label>' + esc(t('ft.de')) + ' <input type="date" id="bDe" value="' + esc(bFiltro.de || '') + '"></label><label>' + esc(t('ft.ate')) + ' <input type="date" id="bAte" value="' + esc(bFiltro.ate || '') + '"></label>') + '</th>' +
-    '<th class="th-filtro">' + esc(T('Categoria', 'Category', 'Categoría')) + ' ' +
-      bMenu('grupos', T('grupo', 'group', 'grupo'), bFiltro.grupos.length, '<div class="chips">' + grupos.map(g => '<button class="chip click' + (bFiltro.grupos.indexOf(g) >= 0 ? ' on' : '') + '" data-bgrupo="' + g + '">' + GRUPOS[g].ico + ' ' + esc(GRUPOS[g].nome) + '</button>').join('') + '</div>') +
-      bMenu('subs', T('categoria', 'category', 'categoría'), bFiltro.subs.length, subs.length
-        ? '<div class="chips chips-rolagem">' + subs.map(({s: sb}) => '<button class="chip click' + (bFiltro.subs.indexOf(sb) >= 0 ? ' on' : '') + '" data-bsub="' + esc(sb) + '">' + esc(sb) + '</button>').join('') + '</div>'
-        : '<p class="tiny muted">' + esc(T('Escolha um ou mais grupos para ver as categorias deles.', 'Pick one or more groups to see their categories.', 'Elige uno o más grupos para ver sus categorías.')) + '</p>') + '</th>' +
+  const total = grupos.reduce((t, g) => t + 1 + (arv[g] || []).length, 0);
+  const linhas = grupos.map(g => {
+    const G = GRUPOS[g] || {nome: g}, subs = arv[g] || [], gq = !q || G.nome.toLowerCase().indexOf(q) >= 0, sv = subs.filter(sb => gq || sb.toLowerCase().indexOf(q) >= 0);
+    if(!gq && !sv.length) return '';
+    const m = (sel[g] || []).length, est = !m ? '' : m >= subs.length ? ' checked' : ' data-parcial="1"', aberto = bArvAberto[g] || (q && sv.length);
+    return '<div class="bf-arv-g"><div class="bf-item bf-arv-linha"><button type="button" class="bf-arv-seta" data-bfarv="' + g + '" aria-expanded="' + (aberto ? 'true' : 'false') + '" aria-label="' + esc(T('abrir ', 'open ', 'abrir ') + G.nome) + '">' + (aberto ? '▾' : '▸') + '</button>' +
+      '<label><input type="checkbox" data-bfcatg="' + g + '"' + est + '> <span>' + (G.ico || '') + ' ' + esc(G.nome) + '</span></label></div>' +
+      (aberto ? '<div class="bf-arv-subs">' + sv.map(sb => '<label class="bf-item"><input type="checkbox" data-bfcats="' + g + '" value="' + esc(sb) + '"' + ((sel[g] || []).indexOf(sb) >= 0 ? ' checked' : '') + '> <span>' + esc(sb) + '</span></label>').join('') + '</div>' : '') + '</div>';
+  }).join('');
+  return (total > 8 ? '<input type="search" class="bf-busca" data-bfbusca="cat" value="' + esc(bListaBusca.cat || '') + '" placeholder="' + esc(T('buscar grupo ou categoria', 'search group or category', 'buscar grupo o categoría')) + '" aria-label="' + esc(T('buscar grupo ou categoria', 'search group or category', 'buscar grupo o categoría')) + '">' : '') +
+    '<div class="bf-todos"><button type="button" class="linkinho" data-bftodos="cat" data-v="1">' + esc(T('Marcar todos', 'Select all', 'Marcar todos')) + '</button> · <button type="button" class="linkinho" data-bftodos="cat" data-v="0">' + esc(T('Limpar', 'Clear', 'Limpiar')) + '</button></div>' +
+    '<div class="bf-lista" role="tree">' + (linhas || '<p class="tiny muted">' + esc(T('Nada com essa busca.', 'Nothing matches.', 'Nada con esa búsqueda.')) + '</p>') + '</div>';
+}
+function bCabecalhoColunas(){
+  const T = (p, e, es) => I18n.tr(p, e, es), res = bCatResumo();
+  return '<th class="th-filtro" aria-sort="' + bAriaSort('data') + '" aria-label="' + esc(T('Data', 'Date', 'Fecha')) + '">' + bOrdemBt('data', T('Data', 'Date', 'Fecha')) +
+      bMenu('datas', T('De / Até', 'From / To', 'Desde / Hasta'), (bFiltro.de ? 1 : 0) + (bFiltro.ate ? 1 : 0),
+        '<label class="bf-data">' + esc(t('ft.de')) + ' <input type="date" id="bDe" value="' + esc(bFiltro.de || '') + '"></label><label class="bf-data">' + esc(t('ft.ate')) + ' <input type="date" id="bAte" value="' + esc(bFiltro.ate || '') + '"></label>') + '</th>' +
+    '<th class="th-filtro" aria-label="' + esc(T('Categoria', 'Category', 'Categoría')) + '">' +
+      bMenu('cat', T('Categoria', 'Category', 'Categoría') + (res ? ' (' + res + ')' : ''), 0, bCatArvore()) + '</th>' +
     '<th>' + esc(T('Descrição', 'Description', 'Descripción')) + '</th>' +
     '<th>' + esc(T('Conta', 'Account', 'Cuenta')) + '</th>' +
-    '<th class="num th-filtro" data-principal>' + esc(T('Valor', 'Amount', 'Importe')) + ' ' + bSeta('valor-desc', '↓', T('Maior primeiro', 'Largest first', 'Mayor primero')) + bSeta('valor-asc', '↑', T('Menor primeiro', 'Smallest first', 'Menor primero')) + '</th>';
+    '<th class="num th-filtro" data-principal aria-sort="' + bAriaSort('valor') + '" aria-label="' + esc(T('Valor', 'Amount', 'Importe')) + '">' + bOrdemBt('valor', T('Valor', 'Amount', 'Importe')) + '</th>';
 }
 /* a linha compacta: a busca geral e os três filtros gerais (Quem, Como pagou, Marcados), cada um num menu */
 function bLinhaCompacta(){
@@ -12284,18 +12343,89 @@ function bLinhaCompacta(){
   const nMarc = ['favoritos', 'revisar', 'irpf', 'aconfirmar', 'aidentificar'].filter(k => bFiltro[k]).length;
   return '<div class="bf-compacto">' +
     '<input type="search" id="bBusca" placeholder="' + esc(T('Buscar em tudo: descrição, categoria, quem, como pagou, conta, valor…', 'Search everything: description, category, who, how paid, account, amount…', 'Buscar en todo: descripción, categoría, quién, cómo pagó, cuenta, importe…')) + '" value="' + esc(bFiltro.busca) + '">' +
-    bMenu('quem', T('Quem pagou', 'Who paid', 'Quién pagó'), bFiltro.quem.length, '<div class="chips">' + pessoas.map(p => '<button class="chip click' + (bFiltro.quem.indexOf(p.chave) >= 0 ? ' on' : '') + '" data-bquem="' + esc(p.chave) + '">' + esc(quemVer(p.chave)) + '</button>').join('') + '</div>') +
-    bMenu('formas', T('Como pagou', 'How paid', 'Cómo pagó'), bFiltro.formas.length, '<div class="chips">' + formas.map(f => '<button class="chip click' + (bFiltro.formas.indexOf(f.chave) >= 0 ? ' on' : '') + '" data-bforma="' + esc(f.chave) + '">' + ((FORMA_POR_ID[f.chave] || {}).ico || '') + ' ' + esc(nomeForma(f.chave)) + '</button>').join('') + '</div>') +
-    bMenu('marca', T('Marcados', 'Flagged', 'Marcados'), nMarc, '<div class="chips">' +
-      '<button class="chip click' + (bFiltro.favoritos ? ' on' : '') + '" data-bmarca="favoritos">★ ' + esc(T('Favoritos', 'Favourites', 'Favoritos')) + '</button>' +
-      '<button class="chip click' + (bFiltro.revisar ? ' on' : '') + '" data-bmarca="revisar">🚩 ' + esc(T('Para revisar', 'To review', 'Para revisar')) + '</button>' +
-      '<button class="chip click' + (bFiltro.irpf ? ' on' : '') + '" data-bmarca="irpf">🧾 IRPF</button>' +
-      '<button class="chip click' + (bFiltro.aconfirmar ? ' on' : '') + '" data-bmarca="aconfirmar">' + esc(T('A confirmar', 'To confirm', 'Por confirmar')) + '</button>' +
-      '<button class="chip click' + (bFiltro.aidentificar ? ' on' : '') + '" data-bmarca="aidentificar">' + esc(T('A identificar', 'To identify', 'Por identificar')) + '</button></div>') +
+    bMenu('quem', T('Quem pagou', 'Who paid', 'Quién pagó'), bFiltro.quem.length, bListaVertical('quem', pessoas.map(p => ({v: p.chave, txt: quemVer(p.chave), on: bFiltro.quem.indexOf(p.chave) >= 0})))) +
+    bMenu('formas', T('Como pagou', 'How paid', 'Cómo pagó'), bFiltro.formas.length, bListaVertical('formas', formas.map(f => ({v: f.chave, txt: (((FORMA_POR_ID[f.chave] || {}).ico || '') + ' ' + nomeForma(f.chave)).trim(), on: bFiltro.formas.indexOf(f.chave) >= 0})))) +
+    bMenu('marca', T('Marcados', 'Flagged', 'Marcados'), nMarc, bListaVertical('marca', [['favoritos', '★ ' + T('Favoritos', 'Favourites', 'Favoritos')], ['revisar', '🚩 ' + T('Para revisar', 'To review', 'Para revisar')],
+      ['irpf', '🧾 IRPF'], ['aconfirmar', T('A confirmar', 'To confirm', 'Por confirmar')], ['aidentificar', T('A identificar', 'To identify', 'Por identificar')]].map(x => ({v: x[0], txt: x[1], on: !!bFiltro[x[0]]})))) +
     (bTemFiltro() ? '<button class="linkinho" data-acao="b-limpar-filtro">' + esc(T('limpar tudo', 'clear all', 'limpiar todo')) + '</button>' : '') +
   '</div>';
 }
-document.addEventListener('toggle', ev => { const d = ev.target; if(d && d.dataset && d.dataset.bmenu){ if(d.open) bMenuAberto = d.dataset.bmenu; else if(bMenuAberto === d.dataset.bmenu) bMenuAberto = ''; } }, true);
+document.addEventListener('toggle', ev => { const d = ev.target; if(d && d.dataset && d.dataset.bmenu){
+  if(d.open){ bMenuAberto = d.dataset.bmenu;   /* 3.151.1 (dono): só UM filtro aberto por vez */
+    document.querySelectorAll('details.bf-menu[open]').forEach(o => { if(o !== d) o.open = false; }); bMarcarParciais(d); bCaberNaTela(d); }
+  else if(bMenuAberto === d.dataset.bmenu) bMenuAberto = ''; } }, true);
+/* 3.151.1: os filtros de lista — a caixinha "parcial" (−), redesenhar só o corpo do menu, fechar fora e no Esc, setas no teclado */
+/* a lista do filtro nunca passa da borda de baixo da tela (no computador; no celular é folha) */
+function bCaberNaTela(d){
+  if(!d || window.innerWidth <= 700) return;
+  const l = d.querySelector('.bf-lista'); if(!l) return;
+  l.style.maxHeight = ''; const r = l.getBoundingClientRect(), fundo = d.querySelector('.bf-menu-corpo').getBoundingClientRect().bottom;
+  if(fundo > window.innerHeight - 8) l.style.maxHeight = Math.max(160, window.innerHeight - 16 - r.top - (fundo - r.bottom)) + 'px';
+}
+function bMarcarParciais(raiz){ (raiz || document).querySelectorAll('input[data-parcial]').forEach(c => { c.indeterminate = true; }); }
+function bMenuCorpo(id){
+  const T = (p, e, es) => I18n.tr(p, e, es);
+  if(id === 'cat') return bCatArvore();
+  if(id === 'quem') return bListaVertical('quem', Gasto.pessoas().map(p => ({v: p.chave, txt: quemVer(p.chave), on: bFiltro.quem.indexOf(p.chave) >= 0})));
+  if(id === 'formas') return bListaVertical('formas', Gasto.formas().map(f => ({v: f.chave, txt: (((FORMA_POR_ID[f.chave] || {}).ico || '') + ' ' + nomeForma(f.chave)).trim(), on: bFiltro.formas.indexOf(f.chave) >= 0})));
+  return null;
+}
+function bRedesenharMenu(id, foco){
+  const d = document.querySelector('details.bf-menu[data-bmenu="' + id + '"] .bf-menu-corpo'), h = bMenuCorpo(id);
+  if(!d || h == null){ render(); return; }
+  d.innerHTML = Verter.html(h); bMarcarParciais(d); bCaberNaTela(d.closest('details.bf-menu'));
+  if(foco){ const f = d.querySelector(foco); if(f){ f.focus(); if(f.type === 'search' && f.value) f.setSelectionRange(f.value.length, f.value.length); } }
+}
+function bAposFiltro(id, foco){ bPagina = 0; bProj = null; render(); bRedesenharMenu(id, foco); }
+document.addEventListener('change', ev => {
+  const el = ev.target; if(!el || !el.dataset) return;
+  if(el.dataset.bfck){
+    const id = el.dataset.bfck, v = el.value;
+    if(id === 'marca') bFiltro[v] = el.checked;
+    else { const arr = id === 'quem' ? bFiltro.quem : bFiltro.formas, i = arr.indexOf(v); if(el.checked && i < 0) arr.push(v); if(!el.checked && i >= 0) arr.splice(i, 1); }
+    bAposFiltro(id, '[data-bfck="' + id + '"][value="' + CSS.escape(v) + '"]'); return;
+  }
+  if(el.dataset.bfcatg){
+    const g = el.dataset.bfcatg, sel = bCatSel(); if(el.checked) sel[g] = (Gasto.arvore()[g] || []).slice(); else delete sel[g];
+    bCatGravar(sel); bAposFiltro('cat', '[data-bfcatg="' + g + '"]'); return;
+  }
+  if(el.dataset.bfcats){
+    const g = el.dataset.bfcats, sel = bCatSel(), l = sel[g] = (sel[g] || []).slice(), i = l.indexOf(el.value);
+    if(el.checked && i < 0) l.push(el.value); if(!el.checked && i >= 0) l.splice(i, 1);
+    bCatGravar(sel); bAposFiltro('cat', '[data-bfcats="' + g + '"][value="' + CSS.escape(el.value) + '"]'); return;
+  }
+});
+document.addEventListener('input', ev => { const el = ev.target; if(el && el.dataset && el.dataset.bfbusca){ bListaBusca[el.dataset.bfbusca] = el.value; bRedesenharMenu(el.dataset.bfbusca, '[data-bfbusca]'); } });
+document.addEventListener('click', ev => {
+  const el = ev.target.closest ? ev.target.closest('[data-bftodos],[data-bfarv]') : null;
+  if(el && el.dataset.bfarv){ ev.preventDefault(); bArvAberto[el.dataset.bfarv] = !bArvAberto[el.dataset.bfarv]; bRedesenharMenu('cat', '[data-bfarv="' + el.dataset.bfarv + '"]'); return; }
+  if(el && el.dataset.bftodos){
+    ev.preventDefault(); const id = el.dataset.bftodos, on = el.dataset.v === '1', q = (bListaBusca[id] || '').toLowerCase();
+    const corpo = el.closest('.bf-menu-corpo');
+    if(id === 'cat'){
+      const sel = on ? bCatSel() : {}, arv = Gasto.arvore();
+      if(on) corpo.querySelectorAll('[data-bfcatg]').forEach(c => { const g = c.dataset.bfcatg, G = GRUPOS[g] || {nome: g};
+        sel[g] = !q || G.nome.toLowerCase().indexOf(q) >= 0 ? (arv[g] || []).slice() : Array.from(new Set((sel[g] || []).concat((arv[g] || []).filter(sb => sb.toLowerCase().indexOf(q) >= 0)))); });
+      bCatGravar(sel);
+    } else corpo.querySelectorAll('[data-bfck="' + id + '"]').forEach(c => {   /* com busca, só os que aparecem */
+      if(id === 'marca'){ bFiltro[c.value] = on; return; }
+      const arr = id === 'quem' ? bFiltro.quem : bFiltro.formas, i = arr.indexOf(c.value);
+      if(on && i < 0) arr.push(c.value); if(!on && i >= 0) arr.splice(i, 1);
+    });
+    if(!on && id !== 'cat' && !q && id !== 'marca'){ if(id === 'quem') bFiltro.quem = []; else bFiltro.formas = []; }
+    bAposFiltro(id); return;
+  }
+  /* fora de qualquer filtro (e fora do calendário): fecha o que estiver aberto */
+  if(!ev.target.closest('details.bf-menu') && !ev.target.closest('.cdt-pop')) document.querySelectorAll('details.bf-menu[open]').forEach(o => { o.open = false; });
+});
+document.addEventListener('keydown', ev => {
+  const aberto = document.querySelector('details.bf-menu[open]'); if(!aberto) return;
+  if(ev.key === 'Escape'){ if(typeof calCampoAberto !== 'undefined' && calCampoAberto){ Cal.fecharCampo(); return; } aberto.open = false; const s0 = aberto.querySelector('summary'); if(s0) s0.focus(); ev.preventDefault(); return; }
+  if((ev.key === 'ArrowDown' || ev.key === 'ArrowUp') && aberto.contains(document.activeElement)){
+    const l = Array.from(aberto.querySelectorAll('.bf-lista input[type="checkbox"], .bf-arv-seta')), i = l.indexOf(document.activeElement);
+    const k = i < 0 ? 0 : Math.max(0, Math.min(l.length - 1, i + (ev.key === 'ArrowDown' ? 1 : -1))); if(l[k]){ l[k].focus(); ev.preventDefault(); }
+  }
+});
 
 function barraFiltros(op){
   op = op || {};
@@ -17264,12 +17394,34 @@ const Cal = {
     calMes = atual.slice(0,7);
     pop.innerHTML = Verter.html(this.htmlCampo(id));
     pop.classList.remove('hidden');
+    this.posicionar(pop);
+  },
+  /* (a camada acompanha a rolagem da página) */
+  _ouvindo: false,
+  /* 3.151.1 (dono): numa camada própria (position:fixed), junto do campo, sem sair da tela — o filtro que o contém não corta */
+  posicionar(pop){
+    const caixa = pop._casa && pop.parentNode === document.body ? pop._casa : pop.closest('.cdt'); if(!caixa) return;
+    if(!this._ouvindo){ this._ouvindo = true; window.addEventListener('scroll', () => { const p2 = calCampoAberto && $('#' + calCampoAberto + 'Pop'); if(p2 && !p2.classList.contains('hidden')) Cal.posicionar(p2); }, true); }
+    pop.classList.add('cdt-camada'); pop.style.left = pop.style.top = pop.style.bottom = '';
+    /* vai para o <body> enquanto está aberto: nenhum pai (filtro com rolagem, cartão com efeito) corta nem prende a camada */
+    if(pop.parentNode !== document.body){ pop._casa = caixa; document.body.appendChild(pop); }
+    if(window.innerWidth <= 700) return;   /* folha de baixo (CSS) */
+    const r = caixa.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    /* 3.151.1 (fotos do dono): nunca por cima do campo. Dentro de um filtro: ao lado do filtro inteiro (direita, senão esquerda);
+       fora: embaixo do campo, senão em cima */
+    const corpo = caixa.closest('.bf-menu-corpo'), ar = corpo ? corpo.getBoundingClientRect() : null;
+    let left, top;
+    if(ar && ar.right + 8 + w <= vw - 8){ left = ar.right + 8; top = Math.max(8, Math.min(r.top, vh - h - 8)); }
+    else if(ar && ar.left - 8 - w >= 8){ left = ar.left - 8 - w; top = Math.max(8, Math.min(r.top, vh - h - 8)); }
+    else { left = Math.max(8, Math.min(r.left, vw - w - 8)); top = r.bottom + 5 + h <= vh - 8 ? r.bottom + 5 : Math.max(8, r.top - 5 - h); }
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
   },
 
   fecharCampo(){
     if(!calCampoAberto) return;
     const pop = $('#' + calCampoAberto + 'Pop');
-    if(pop) pop.classList.add('hidden');
+    if(pop){ pop.classList.add('hidden');
+      if(pop.parentNode === document.body){ if(pop._casa && pop._casa.isConnected) pop._casa.appendChild(pop); else pop.remove(); } }   /* 3.151.1: volta para o campo */
     calCampoAberto = null;
   },
 
@@ -17289,7 +17441,7 @@ const Cal = {
   redesenhar(){
     if(calCampoAberto){
       const pop = $('#' + calCampoAberto + 'Pop');
-      if(pop) pop.innerHTML = Verter.html(this.htmlCampo(calCampoAberto));
+      if(pop){ pop.innerHTML = Verter.html(this.htmlCampo(calCampoAberto)); this.posicionar(pop); }
       return true;
     }
     const alvo = $('#calPrincipal');
@@ -17308,11 +17460,18 @@ const Cal = {
    ========================================================= */
 const DataEsperta = {
   /* 3.149 (diretriz "Idioma e datas"): PT e ES dia/mês (dd/mm/aaaa), só o inglês dos EUA mês/dia */
-  formato(){ return I18n.atual === 'en' ? 'mm/dd/yyyy' : 'dd/mm/aaaa'; },
+  /* 3.151.1 (dono): o campo MOSTRA o mês em letras ("01/Nov/2026"; EN "Nov 01, 2026"); digita-se 01/11/2026, 1/11 ou 01112026 */
+  formato(){ return I18n.atual === 'en' ? 'Nov 01, 2026 · mm/dd/yyyy' : (I18n.atual === 'es' ? '01/Nov/2026 · dd/mm/aaaa' : '01/Nov/2026 · dd/mm/aaaa'); },
   mostrar(iso){
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
     if(!m) return '';
-    return I18n.atual !== 'en' ? m[3] + '/' + m[2] + '/' + m[1] : m[2] + '/' + m[3] + '/' + m[1];
+    return I18n.data(iso);
+  },
+  /* o mês escrito (Jan…Dez, Jan…Dec, Ene…Dic) → número */
+  mesDoNome(t){
+    const n = String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').slice(0, 3); if(!/^[a-z]{3}$/.test(n)) return 0;
+    for(const L of ['pt', 'en', 'es']){ const i = MESES_CURTOS[L].findIndex(x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') === n); if(i >= 0) return i + 1; }
+    return 0;
   },
   /* texto → 'AAAA-MM-DD', '' (vazio) ou null (não entendi) */
   ler(txt, lang, hoje){
@@ -17321,6 +17480,17 @@ const DataEsperta = {
     if(!s) return '';
     if(/^(hoje|today|hoy)$/.test(s)) return hoje;
     let d, m, a;
+    /* 3.151.1: com o mês em letras — "01/Nov/2026", "1 nov 2026", "Nov 01, 2026" (vale em qualquer idioma) */
+    const ml = s.match(/[a-zà-ú]{3,}/);
+    if(ml){
+      const mm = this.mesDoNome(ml[0]); if(!mm) return null;
+      const ns = s.replace(ml[0], ' ').split(/[^0-9]+/).filter(Boolean);
+      d = Number(ns[0]); a = ns[1] != null ? Number(ns[1]) : Number(hoje.slice(0,4)); m = mm;
+      if(String(a).length <= 2) a += 2000;
+      if(!(a >= 1900 && a <= 2200) || !(d >= 1 && d <= 31)) return null;
+      const dt0 = new Date(a, m - 1, d); if(dt0.getMonth() !== m - 1) return null;
+      return a + '-' + ('0'+m).slice(-2) + '-' + ('0'+d).slice(-2);
+    }
     const partes = s.split(/[^0-9]+/).filter(Boolean);
     if(partes.length >= 2){ [d, m, a] = partes; }
     else if(partes.length === 1){
@@ -17735,7 +17905,7 @@ function blocoRecorrentes(){
             (r.favorito ? '<i class="fav-on">★</i>' : '☆') + '</button></td>' +
         '<td><span class="t-main">' + esc(r.nome) + '</span>' +
           (r.aConfirmar ? ' <span class="tag-conf" title="' + esc(r.origem === 'contrato' ? (I18n.atual === 'pt' ? 'criado a partir do contrato: confira valor e dia' : 'created from the contract: check amount and day') : (I18n.atual === 'pt' ? 'criado ao rolar o ano: confira valor e nome' : 'created by rolling the year: check amount and name')) + '">⚠ ' + (I18n.atual === 'pt' ? 'a confirmar' : 'to confirm') + '</span>' : '') +
-          (r.ativo !== false && Recorrente.sobreposicoes(r).length ? ' <span class="tag-rep" title="' + esc((I18n.atual === 'pt' ? 'Parece repetido com: ' : 'Looks repeated with: ') + Recorrente.sobreposicoes(r).map(x => x.r.nome).join(', ')) + '">⚠ ' + (I18n.atual === 'pt' ? 'repetido?' : 'repeated?') + '</span>' : '') +
+          /* 3.151.1: o "repetido?" virou a pergunta "Parece repetida: juntar?" (modulos/juntar-fixas.js, recorrente.linha) */
           '<div class="t-sub">' + (G.ico || '') + ' ' + esc(r.sub) +
           (r.quem ? ' · ' + esc(quemVer(r.quem)) : '') +
           (r.varia ? ' · ' + esc(I18n.atual === 'pt' ? 'valor varia' : 'amount varies') : '') + '</div>' +
@@ -17858,7 +18028,7 @@ function blocoPontuais(){
       '<td><span class="t-main">' + esc(g.sub) + '</span>' +
         '<div class="t-sub">' + (G.ico || '') + ' ' + esc(G.nome || g.grupo) + '</div></td>' +
       '<td class="desc-cel">' + esc((g.desc || '').slice(0,90)) + '</td>' +
-      '<td class="num down">' + fmt(g.valor) + Abat.marca(g) + '</td></tr>';
+      (window.ValorExibido ? ValorExibido.celula(g, Abat.marca(g)) : '<td class="num down">' + fmt(g.valor) + Abat.marca(g) + '</td>') + '</tr>';
   });
   h += '</tbody></table></div>';
   if(lista.length > 80)
@@ -21820,7 +21990,10 @@ const Tax = {
     const ex = /EXERCICIO\s*:?\s*(20\d{2})/i.exec(t), ac = /ANO[- ]?CALENDARIO\s*:?\s*(20\d{2})/i.exec(t);
     d.exercicio = ex ? Number(ex[1]) : (ac ? Number(ac[1]) + 1 : null);
     d.anoCalendario = ac ? Number(ac[1]) : (d.exercicio ? d.exercicio - 1 : null);
-    d.retificadora = /RETIFICADORA/i.test(t);
+    /* 3.151.1 (ficha declaracao RN-31): só o tipo escrito ("Tipo de declaração: retificadora" ou "DECLARAÇÃO RETIFICADORA" no começo da linha);
+       a palavra solta em qualquer lugar do texto não marca */
+    const tipoD = /Tipo\s+de\s+declara[cç][aã]o\s*:?\s*(ORIGINAL|RETIFICADORA)/i.exec(t) || /^\s*DECLARA[CÇ][AÃ]O\s+(ORIGINAL|RETIFICADORA)\b/im.exec(t);
+    d.retificadora = !!tipoD && /retificadora/i.test(tipoD[1]);
     const rec = /RECIBO[^0-9]{0,60}(\d{2}\.\d{2}\.\d{2}\.\d{2}\.\d{2}[-.]\d{2}|\d{10,12})/i.exec(t);
     d.recibo = rec ? rec[1] : '';
     d.simplificada = /DESCONTO\s+SIMPLIFICADO/i.test(t) && !/DEDUCOES\s+LEGAIS/i.test(t)
@@ -22618,6 +22791,30 @@ const CAMPOS_DEC_ES = {exercicio: 'Ejercicio', anoCalendario: 'Año natural', re
   rendIsentos: 'Rendimientos exentos', rendExclusivos: 'Tributación exclusiva (13º, inversiones…)', bensAnterior: 'Bienes y derechos al inicio del año', bens: 'Bienes y derechos al final del año'};
 let txDec = null;
 
+/* 3.151.1 (dono, ficha declaracao RN-29): aberta pelo 📥, a conferência ganha "← Voltar ao 📥" (no topo, ao lado do X), que fecha
+   a conferência e reabre o 📥 no mesmo ponto; o Voltar do celular faz o mesmo. O X continua fechando tudo. */
+const DecVolta = {
+  pedido: false, ativo: false, empurrou: false, rolagem: 0,
+  marcar(){ const b = $('#genBody'); this.rolagem = b ? b.scrollTop : 0; this.pedido = true; },
+  ligar(){
+    if(!this.pedido) return; this.pedido = false; this.ativo = true;
+    const head = $('#assetModal .modal-head');
+    if(head && !$('#decVoltar')){ const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'decVoltar'; bt.className = 'btn sm dec-voltar';
+      bt.textContent = '← ' + I18n.tr('Voltar ao 📥', 'Back to 📥', 'Volver al 📥'); bt.onclick = () => this.voltar(); head.insertBefore(bt, head.querySelector('[data-close]')); }
+    try{ history.pushState({decVolta: 1}, ''); this.empurrou = true; }catch(e){ /* sem histórico */ }
+    window.addEventListener('popstate', this.aoVoltar);
+  },
+  aoVoltar(){ DecVolta.empurrou = false; if(DecVolta.ativo) DecVolta.voltar(); },
+  voltar(){ const r = this.rolagem; this.limpar(); fechar('assetModal'); abrirInbox(); const b = $('#genBody'); if(b) b.scrollTop = r; },
+  limpar(){
+    if(!this.ativo) return; this.ativo = false; window.removeEventListener('popstate', this.aoVoltar);
+    const bt = $('#decVoltar'); if(bt) bt.remove();
+    if(this.empurrou){ this.empurrou = false; try{ history.back(); }catch(e){} }
+  }
+};
+/* 3.151.1 (RN-30): a linha da conferência abre e recolhe ao tocar, com Enter ou Espaço */
+document.addEventListener('click', ev => { const l = ev.target.closest && ev.target.closest('.dec-abre'); if(!l || ev.target.closest('input, select, button, a, label')) return; l.classList.toggle('aberta'); l.setAttribute('aria-expanded', l.classList.contains('aberta')); });
+document.addEventListener('keydown', ev => { if(ev.key !== 'Enter' && ev.key !== ' ') return; const l = ev.target.classList && ev.target.classList.contains('dec-abre') ? ev.target : null; if(!l) return; ev.preventDefault(); l.click(); });
 function abrirDeclaracao(d, nova){
   const pt = ptT(), es = I18n.atual === 'es', T = (p, e, s) => pt ? p : (es ? s : e);   /* 3.147: a tela também em espanhol */
   txDec = Object.assign({fontes: [], pagamentos: []}, d || {});
@@ -22637,11 +22834,16 @@ function abrirDeclaracao(d, nova){
       'I also read the returns for ' + an + '. They only go into the history (FiscalONE → Returns and the net worth history); the most recent one, ' + (txDec.anoCalendario || '') + ', is what counts for assets, portfolio, income and fixed bills.',
       'También leí las declaraciones de ' + an + '. Solo entran en el historial (FiscalONE → Declaraciones y la evolución del patrimonio); la que vale para bienes, cartera, ingresos y cuentas fijas es la más reciente, de ' + (txDec.anoCalendario || '') + '.') + '</p></div>'; }
   if(nova && window.MoneyModulos) h += MoneyModulos.html('declaracao.escolhas', {d: txDec});   /* 3.65: importar com escolhas, logo no topo (modulos/declaracao-escolhas.js) */
-  h += '<div class="grid g2">' + CAMPOS_DEC.map(c => campo(T(c[1], c[2], CAMPOS_DEC_ES[c[0]] || c[2]),
-      /* 3.150 (ficha declaracao RN-25): o valor em R$ com ponto de milhar (1.234,56), também ao digitar; ano e % continuam número */
+  /* 3.151.1 (dono, ficha declaracao RN-28): do .DEC, Exercício e Ano-calendário à vista; o resto num bloco "Resumo do imposto (opcional)", fechado e sem a borda de alerta */
+  const doDec = nova && txDec.origem === 'dec';
+  const campoDec = c => campo(T(c[1], c[2], CAMPOS_DEC_ES[c[0]] || c[2]),
       (c[3] ? '<input type="number" ' + (c[3] === 'ano' ? 'step="1" min="2000" max="2100"' : 'step="0.01"') + ' data-txc="' + c[0] + '" value="' + (txDec[c[0]] != null ? txDec[c[0]] : '') + '"'
         : '<input type="text" inputmode="decimal" data-txc="' + c[0] + '" data-rs="1" value="' + (txDec[c[0]] != null && window.DeclEscolhas ? DeclEscolhas.rsCampo(txDec[c[0]]) : (txDec[c[0]] != null ? txDec[c[0]] : '')) + '"') +
-      ' class="' + (c[3] ? '' : 'rs-campo') + (txDec[c[0]] == null && nova ? ' tx-falta' : '') + '">')).join('') + '</div>' +
+      ' class="' + (c[3] ? '' : 'rs-campo') + (txDec[c[0]] == null && nova && !doDec ? ' tx-falta' : '') + '">');
+  if(doDec) h += '<div class="grid g2">' + CAMPOS_DEC.filter(c => c[3] === 'ano').map(campoDec).join('') + '</div>' +
+    '<details class="dec-resumo"><summary><b>' + T('Resumo do imposto (opcional)', 'Tax summary (optional)', 'Resumen del impuesto (opcional)') + '</b></summary><p class="small muted">' +
+    T('O arquivo .DEC não traz estes números. Eles vêm do PDF da declaração ou do recibo; preencha só se quiser.', 'The .DEC file does not include these figures. They come from the return PDF or the receipt; fill them in only if you want.', 'El archivo .DEC no trae estos números. Vienen del PDF de la declaración o del recibo; rellénalos solo si quieres.') + '</p>';
+  h += '<div class="grid g2">' + CAMPOS_DEC.filter(c => !doDec || c[3] !== 'ano').map(campoDec).join('') + '</div>' + (doDec ? '</details>' : '') +
     '<div class="grid g2">' +
       campo(T('Número do recibo', 'Receipt number', 'Número del recibo'), '<input data-txc="recibo" value="' + esc(txDec.recibo || '') + '">') +
       campo(T('Modelo', 'Model', 'Modelo'), '<select data-txc="simplificada"><option value="0"' + (txDec.simplificada ? '' : ' selected') + '>' + T('Completa', 'Itemised', 'Completa') +
@@ -22656,9 +22858,11 @@ function abrirDeclaracao(d, nova){
   if(txDec.fontes.length) h += '<h4 class="bl-sub">' + T('Fontes pagadoras', 'Employers', 'Fuentes pagadoras') + '</h4><div class="tbl-wrap"><table class="tbl"><tbody>' +
     txDec.fontes.map(f => '<tr><td><span class="t-main">' + esc(f.nome || f.cnpj) + '</span><div class="t-sub">' + esc(f.cnpj) + '</div></td>' +
       '<td class="num">' + fmt(f.rendimentos) + '<div class="t-sub">INSS ' + fmt(f.inss) + ' · IR ' + fmt(f.irrf) + '</div></td></tr>').join('') + '</tbody></table></div>';
-  if(txDec.pagamentos.length) h += '<h4 class="bl-sub">' + T('Pagamentos efetuados', 'Payments made', 'Pagos efectuados') + '</h4><div class="tbl-wrap"><table class="tbl"><tbody>' +
-    txDec.pagamentos.map(p => '<tr><td><span class="t-main">' + esc(p.nome) + '</span><div class="t-sub">' + esc(p.codigo) + ' · ' + esc(p.doc) +
-      (p.para && p.para !== 'titular' ? ' · ' + esc(p.para) : '') + (p.desc ? '<br>' + esc(p.desc.slice(0, 120)) : '') + '</div></td>' +
+  /* 3.151.1 (dono, ficha declaracao RN-30): nada cortado — o texto inteiro está na linha, que quebra; compacta mostra 2 linhas e tocar (ou Enter/Espaço) abre tudo */
+  const abre = T('Toque para ver tudo', 'Tap to see everything', 'Toca para ver todo');
+  if(txDec.pagamentos.length) h += '<h4 class="bl-sub">' + T('Pagamentos efetuados', 'Payments made', 'Pagos efectuados') + '</h4><div class="tbl-wrap"><table class="tbl dec-lista"><tbody>' +
+    txDec.pagamentos.map(p => '<tr class="dec-abre" tabindex="0" role="button" aria-expanded="false" title="' + esc(abre) + '"><td><span class="t-main">' + esc(p.nome) + '</span><div class="t-sub">' + esc(p.codigo) + ' · ' + esc(p.doc) +
+      ' · ' + esc(p.para && p.para !== 'titular' ? p.para : T('titular', 'holder', 'titular')) + (p.desc ? '<span class="dec-desc">' + esc(p.desc) + '</span>' : '') + '</div></td>' +
       '<td class="num">' + fmt(p.valor) + (p.naoDedutivel ? '<div class="t-sub">' + T('reembolso ', 'refunded ', 'reembolso ') + fmt(p.naoDedutivel) + '</div>' : '') + '</td></tr>').join('') +
     '</tbody></table></div>';
 
@@ -22669,35 +22873,44 @@ function abrirDeclaracao(d, nova){
     const g = {};
     bensD.forEach(b => { const k = Tax.GRUPOS_BENS[b.grupo] ? b.grupo : '99'; g[k] = g[k] || {n: 0, antes: 0, depois: 0}; g[k].n++; g[k].antes += b.antes || 0; g[k].depois += b.depois || 0; });
     h += '<h4 class="bl-sub">' + T('Bens e direitos (' + bensD.length + ' itens)', 'Assets (' + bensD.length + ' items)', 'Bienes y derechos (' + bensD.length + ' elementos)') + '</h4>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th class="num">31/12/' + (A ? A - 1 : '') + '</th><th class="num">31/12/' + A + '</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th class="num">' + I18n.data(((A ? A - 1 : '')) + '-12-31') + '</th><th class="num">' + I18n.data((A) + '-12-31') + '</th></tr></thead><tbody>' +
       Object.keys(g).sort().map(k => '<tr><td>' + Tax.GRUPOS_BENS[k].ico + ' ' + esc(Tax.GRUPOS_BENS[k][pt ? 'pt' : (es ? 'es' : 'en')]) + ' <span class="t-sub">' + g[k].n + '</span></td>' +
         '<td class="num">' + fmt(g[k].antes) + '</td><td class="num">' + fmt(g[k].depois) + '</td></tr>').join('') +
       '</tbody></table></div>' +
-      '<details class="tx-detalhe"><summary class="small">' + T('Ver item a item', 'See each item', 'Ver elemento a elemento') + '</summary><div class="tbl-wrap"><table class="tbl"><tbody>' +
-      bensD.map(b => '<tr><td><span class="t-sub">' + esc(b.grupo + '.' + b.codigo) + (b.local && !/^brasil$/i.test(b.local) ? ' · ' + esc(b.local) : '') + '</span><div class="small">' + esc(String(b.desc || '').slice(0, 90)) + '</div></td>' +
+      '<details class="tx-detalhe"><summary class="small">' + T('Ver item a item', 'See each item', 'Ver elemento a elemento') + '</summary><div class="tbl-wrap"><table class="tbl dec-lista"><tbody>' +
+      bensD.map(b => '<tr class="dec-abre" tabindex="0" role="button" aria-expanded="false" title="' + esc(abre) + '"><td><span class="t-sub">' + esc(b.grupo + '.' + b.codigo) + (b.local && !/^brasil$/i.test(b.local) ? ' · ' + esc(b.local) : '') + (b.cnpj ? ' · ' + esc(b.cnpj) : '') + '</span><div class="small dec-desc">' + esc(String(b.desc || '')) + '</div></td>' +
         '<td class="num small">' + fmt(b.antes) + '<div class="t-sub">' + fmt(b.depois) + '</div></td></tr>').join('') +
       '</tbody></table></div></details>';
   }
   if((txDec.dividas || []).length) h += '<h4 class="bl-sub">' + T('Dívidas e ônus', 'Debts', 'Deudas y cargas') + '</h4>' +
-    txDec.dividas.map(x => '<div class="mini-linha small"><span>' + esc(String(x.desc).slice(0, 70)) + '</span><span class="mono">' + fmt(x.depois) + '</span></div>').join('');
+    txDec.dividas.map(x => '<div class="mini-linha small dec-abre" tabindex="0" role="button" aria-expanded="false" title="' + esc(abre) + '"><span class="dec-desc">' + esc(String(x.desc)) + '</span><span class="mono">' + fmt(x.depois) + '</span></div>').join('');
   [['isentos', T('Rendimentos isentos', 'Exempt income', 'Rendimientos exentos')], ['exclusivos', T('Tributação exclusiva', 'Separately taxed', 'Tributación exclusiva')]].forEach(par => {
     const q = txDec[par[0]] || [];
-    if(q.length) h += '<h4 class="bl-sub">' + par[1] + '</h4>' + q.map(x => '<div class="mini-linha small"><span>' + esc(x.codigo + '. ' + x.rotulo) +
-      (x.fontes.length ? ' <span class="t-sub">' + x.fontes.length + T(' fonte', ' source', ' fuente') + (x.fontes.length > 1 ? 's' : '') + '</span>' : '') + '</span><span class="mono">' + fmt(x.total) + '</span></div>').join('');
+    if(q.length) h += '<h4 class="bl-sub">' + par[1] + '</h4>' + q.map(x => '<div class="mini-linha small dec-abre" tabindex="0" role="button" aria-expanded="false" title="' + esc(abre) + '"><span class="dec-desc">' + esc(x.codigo + '. ' + x.rotulo) +
+      (x.fontes.length ? ' <span class="t-sub">' + x.fontes.length + T(' fonte', ' source', ' fuente') + (x.fontes.length > 1 ? 's' : '') + '</span>' : '') +
+      (x.fontes.length ? '<span class="dec-mais">' + x.fontes.map(f => esc(f.nome + ' · ' + f.doc + ' · ' + (f.para === 'dependente' ? T('dependente', 'dependant', 'dependiente') : T('titular', 'holder', 'titular'))) + ' · ' + fmt(f.valor)).join('<br>') + '</span>' : '') +
+      '</span><span class="mono">' + fmt(x.total) + '</span></div>').join('');
   });
 
   /* a declaração contra o BudgetONE daquele ano */
   if(txDec.anoCalendario && (txDec.fontes.length || txDec.pagamentos.length || (txDec.isentos || []).length || (txDec.exclusivos || []).length)){
     const cmp = Tax.comparar(txDec);
     if(nova && window.DeclEscolhas && DeclEscolhas.soHistorico(txDec)) cmp.propostas.forEach(p => { p.marcado = false; });   /* 3.150.2: ano mais velho = só histórico */
+    /* 3.151.1 (ficha declaracao RN-38): o app sem os lançamentos do ano (ou com só uma parte) → fechado e desmarcado; ano passado e
+       fechado → desmarcado. Cada linha vira UM lançamento em 31/12 com o total do ano. */
+    const semDadosAno = !!(window.DeclEscolhas && DeclEscolhas.semDadosDoAno(cmp.ano)), passado = Number(cmp.ano) < Number(hojeISO().slice(0, 4));
+    if(semDadosAno || passado) cmp.propostas.forEach(p => { p.marcado = false; });
     txDec._propostas = cmp.propostas;
-    h += '<h4 class="bl-sub">' + T('Levar para o BudgetONE de ', 'Bring into BudgetONE ', 'Llevar al BudgetONE de ') + cmp.ano + '</h4>' +
-      '<p class="tiny muted" style="margin:0 0 6px">' + T('Totais do ano, lançados em 31/12. Os marcados são os que o BudgetONE ainda não tem; os que ele já tem vêm desmarcados, para não contar duas vezes.',
-        'Year totals dated 31/12. Ticked ones are missing in BudgetONE.',
-        'Totales del año, anotados el 31/12. Los marcados son los que el BudgetONE aún no tiene; los que ya tiene vienen desmarcados, para no contar dos veces.') + '</p>' +
+    h += '<details class="dec-levar"' + (semDadosAno ? '' : ' open') + '><summary><h4 class="bl-sub" style="display:inline">' + T('Levar para o BudgetONE de ', 'Bring into BudgetONE ', 'Llevar al BudgetONE de ') + cmp.ano + '</h4></summary>' +
+      (semDadosAno ? '<p class="small">' + T('O app não tem os seus lançamentos de ' + cmp.ano + '. Marque só se quiser ver os totais de ' + cmp.ano + ' no BudgetONE.',
+        'The app does not have your ' + cmp.ano + ' entries. Tick only if you want to see the ' + cmp.ano + ' totals in BudgetONE.',
+        'La app no tiene tus movimientos de ' + cmp.ano + '. Marca solo si quieres ver los totales de ' + cmp.ano + ' en el BudgetONE.') + '</p>' : '') +
+      '<p class="tiny muted" style="margin:0 0 6px">' + T('Cada linha vira UM lançamento em ' + I18n.data((cmp.ano) + '-12-31') + ' com o total do ano. Os que o BudgetONE já tem parecidos estão indicados, para não contar duas vezes.',
+        'Each line becomes ONE entry on ' + I18n.data(cmp.ano + '-12-31') + ' with the year total. Those BudgetONE already has something similar to are flagged, so nothing counts twice.',
+        'Cada línea se convierte en UN movimiento el ' + I18n.data((cmp.ano) + '-12-31') + ' con el total del año. Los que el BudgetONE ya tiene parecidos están señalados, para no contar dos veces.') + '</p>' +
       cmp.propostas.map((p, i) => '<label class="linha-check small"><input type="checkbox" data-txprop="' + i + '"' + (p.marcado ? ' checked' : '') + '> ' +
         esc(p.g.desc) + ' · <b>' + fmt(p.g.valor) + '</b>' + (p.jaTem ? ' <span class="muted">(' + T('o BudgetONE já tem ', 'BudgetONE has ', 'el BudgetONE ya tiene ') + p.jaTem +
-        T(' parecido' + (p.jaTem > 1 ? 's' : ''), ' similar', ' parecido' + (p.jaTem > 1 ? 's' : '')) + ')</span>' : '') + '</label>').join('');
+        T(' parecido' + (p.jaTem > 1 ? 's' : ''), ' similar', ' parecido' + (p.jaTem > 1 ? 's' : '')) + ')</span>' : '') + '</label>').join('') + '</details>';
   }
 
   h += '<div class="f-actions">' +
@@ -22705,8 +22918,10 @@ function abrirDeclaracao(d, nova){
     '<button class="btn" data-close="assetModal">' + T('Cancelar', 'Cancel', 'Cancelar') + '</button>' +
     '<button class="btn primary" data-acao="tx-dec-salvar">' + T('Salvar', 'Save', 'Guardar') + '</button></div>';
   $('#assetModalBody').innerHTML = Verter.html(h);
+  if(nova && window.DeclEscolhas && DeclEscolhas.indice) DeclEscolhas.indice();   /* 3.151.1: o índice das seções */
   abrir('assetModal');
   if(nova) $('#assetModal').classList.add('larga');   /* 3.150 (ficha declaracao RN-24): no computador a conferência usa a largura */
+  DecVolta.ligar();
 }
 
 function salvarDeclaracaoTela(){
@@ -22739,9 +22954,10 @@ function salvarDeclaracaoTela(){
   const T = (p, e, s) => pt ? p : (I18n.atual === 'es' ? s : e);   /* 3.147: o aviso também em espanhol */
   toast(T('Declaração guardada.', 'Return saved.', 'Declaración guardada.') + (n ? T(' ' + n + ' lançamento' + (n > 1 ? 's' : '') + ' no BudgetONE.', ' ' + n + ' entries in BudgetONE.', ' ' + n + ' movimiento' + (n > 1 ? 's' : '') + ' en el BudgetONE.') : '') +
     (resDec && (resDec.bens + resDec.novos) ? T(' Patrimônio: ', ' Net worth: ', ' Patrimonio: ') + (resDec.bens + resDec.novos) + T(' bem(ns).', ' asset(s).', ' bien(es).') : '') +
-    (resDec && resDec.rest ? T(' Restituição prevista.', ' Refund expected.', ' Devolución prevista.') : '') + (resDec && resDec.quotas ? T(' Imposto em ' + resDec.quotas + ' compromisso(s).', ' Tax as commitments.', ' Impuesto en ' + resDec.quotas + ' compromiso(s).') : '') +
+    (resDec && resDec.rest ? T(' Restituição prevista.', ' Refund expected.', ' Devolución prevista.') : '') +
+    (resDec && resDec.compsJa ? T(' Já existia em Contas fixas (não criei outra): ', ' Already in Fixed bills (not created again): ', ' Ya estaba en Pagos fijos (no creé otra): ') + resDec.compsJaNomes.join(', ') + '.' : '') +   /* 3.151.1 (revisão): nunca some calado */ (resDec && resDec.quotas ? T(' Imposto em ' + resDec.quotas + ' compromisso(s).', ' Tax as commitments.', ' Impuesto en ' + resDec.quotas + ' compromiso(s).') : '') +
     (lote ? T(' Dá para desfazer por 7 dias em Carteira → Importações.', ' You can undo it for 7 days in Portfolio → Imports.', ' Se puede deshacer durante 7 días en Cartera → Importaciones.') : ''));
-  if(resDec && resDec.conf) DeclEscolhas.mostrarConferencia(resDec.conf);
+  if(resDec && resDec.conf && !resDec.conf.semDados) DeclEscolhas.mostrarConferencia(resDec.conf);   /* 3.151.1 (RN-39): só abre sozinha com os lançamentos do ano */
 }
 
 /* aceita vários arquivos de uma vez: a declaração e o recibo de entrega */
@@ -23052,7 +23268,7 @@ function blocoPatrimonioIR(){
   const grupos = Object.keys(Tax.GRUPOS_BENS).filter(k => ult.some(a => a.grupos[k]));
   const temDiv = ult.some(a => a.dividas);
   let h = '<div class="card"><div class="card-head"><h3>' + (pt ? 'Patrimônio declarado no IR' : 'Net worth in tax returns') + '</h3>' + info('patrimonio-ir') + '</div>' +
-    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th></th>' + ult.map(a => '<th class="num">31/12/' + a.ano + '</th>').join('') + '</tr></thead><tbody>' +
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th></th>' + ult.map(a => '<th class="num">' + I18n.data((a.ano) + '-12-31') + '</th>').join('') + '</tr></thead><tbody>' +
     grupos.map(k => '<tr><td>' + Tax.GRUPOS_BENS[k].ico + ' ' + esc(Tax.GRUPOS_BENS[k][pt ? 'pt' : 'en']) + '</td>' +
       ult.map(a => '<td class="num">' + (a.grupos[k] ? fmt(a.grupos[k]) : '—') + '</td>').join('') + '</tr>').join('') +
     '<tr><td><b>' + (pt ? 'Bens e direitos' : 'Assets') + '</b></td>' + ult.map(a => '<td class="num"><b>' + fmt(a.total) + '</b></td>').join('') + '</tr>' +
@@ -24210,8 +24426,8 @@ function viewTDocs(){
 
   /* ---- bens, dívidas, consórcios ---- */
   if(r.saldos.length || r.ativos.length || r.dividas.length || r.consorcios.length){
-    h += '<div class="card"><div class="card-head"><h3>🏦 ' + (pt ? 'Bens, contas e dívidas em 31/12' : 'Assets and debts at 31/12') + '</h3></div><div class="tbl-wrap"><table class="tbl doc-conf"><thead><tr><th></th><th class="num">31/12/' + (A - 1) +
-      '</th><th class="num">31/12/' + A + '</th></tr></thead><tbody>' +
+    h += '<div class="card"><div class="card-head"><h3>🏦 ' + (pt ? 'Bens, contas e dívidas em 31/Dez' : 'Assets and debts at Dec 31') + '</h3></div><div class="tbl-wrap"><table class="tbl doc-conf"><thead><tr><th></th><th class="num">' + I18n.data(((A - 1)) + '-12-31') +
+      '</th><th class="num">' + I18n.data((A) + '-12-31') + '</th></tr></thead><tbody>' +
       r.saldos.map(x => '<tr><td><span class="t-main">' + esc(x.fonte) + '</span><div class="t-sub">' + esc(x.rotulo + (x.pessoa ? ' · ' + DocIR.apelido(x.pessoa) : '')) + '</div></td>' +
         '<td class="num">' + (x.antes != null ? (x.moeda === 'USD' ? 'US$ ' + pnum(x.antes, 2) : fmt(x.antes)) : '—') + '</td><td class="num">' + (x.depois != null ? (x.moeda === 'USD' ? 'US$ ' + pnum(x.depois, 2) : fmt(x.depois)) : '—') + '</td></tr>').join('') +
       (r.ativos.length ? '<tr><td><span class="t-main">' + esc(r.ativos[0].fonte) + '</span><div class="t-sub">' + r.ativos.length + (pt ? ' ações e ETFs (custo em reais)' : ' stocks (cost in BRL)') + '</div></td><td class="num">—</td><td class="num">' + fmt(r.ativos.reduce((s, a) => s + (a.valor || 0), 0)) + '</td></tr>' : '') +
@@ -24343,7 +24559,7 @@ function editarDocIR(id){
       : 'The return has ' + fmt(dp.valor) + ' for this provider.') + '</p>';
     if(k.k === 'despesa') h += txt(k, i, 'prestador', pt ? 'Profissional ou clínica' : 'Provider') + txt(k, i, 'paciente', pt ? 'Paciente' : 'Patient') +
       txt(k, i, 'data', pt ? 'Data' : 'Date', 'date') + num(k, i, 'valor', pt ? 'Valor pago' : 'Amount') + num(k, i, 'reembolso', pt ? 'Reembolso do plano' : 'Plan refund');
-    else if(k.k === 'saldo') h += txt(k, i, 'rotulo', pt ? 'Conta / aplicação' : 'Account') + num(k, i, 'antes', '31/12/' + ((d.ano || 0) - 1)) + num(k, i, 'depois', '31/12/' + (d.ano || ''));
+    else if(k.k === 'saldo') h += txt(k, i, 'rotulo', pt ? 'Conta / aplicação' : 'Account') + num(k, i, 'antes', I18n.data(((d.ano || 0) - 1) + '-12-31')) + num(k, i, 'depois', I18n.data((d.ano || '') + '-12-31'));
     else if(k.k === 'trib') h += num(k, i, 'valor', pt ? 'Rendimentos' : 'Income') + num(k, i, 'inss', 'INSS') + num(k, i, 'irrf', pt ? 'IR retido' : 'Tax withheld');
     else if(k.k === 'holerite') h += num(k, i, 'bruto', pt ? 'Bruto' : 'Gross') + num(k, i, 'irrf', 'IRRF') + num(k, i, 'liquido', pt ? 'Líquido' : 'Net') + txt(k, i, 'data', pt ? 'Mês (data)' : 'Month', 'date');
     else if(k.k === 'divida') h += num(k, i, 'depois', pt ? 'Saldo devedor 31/12' : 'Balance 31/12') + num(k, i, 'pagoAno', pt ? 'Pago no ano' : 'Paid');
@@ -24894,7 +25110,7 @@ function fmt(v, moeda, casas){
   moeda = moeda || ST.moedaBase;
   const c = casas == null ? 2 : casas;
   const n = (v == null || isNaN(v)) ? 0 : v;
-  return (SIMB[moeda] || moeda) + ' ' + n.toLocaleString(loc(), {minimumFractionDigits:c, maximumFractionDigits:c});
+  return (SIMB[moeda] || moeda) + '\u00a0' + n.toLocaleString(loc(), {minimumFractionDigits:c, maximumFractionDigits:c});   /* 3.151.1: espaço que não quebra ("R$ 350,00" nunca parte) */
 }
 function fmtCurto(v){
   const m = SIMB[ST.moedaBase] || ST.moedaBase;
@@ -26938,7 +27154,7 @@ function viewConfig(){
     campo('Moeda base', selectHTML('cMoeda', ['BRL','USD','EUR'], ST.moedaBase), 'moeda-base',
           'Em que moeda você quer ver os totais.') +
     campo('Nível das explicações', selectHTML('cNivel', [['iniciante','Iniciante'],['medio','Médio'],['expert','Expert']], ST.nivel), 'nivel-conhecimento') +
-    campo('Tema', selectHTML('cTema', [['dark','Escuro'],['light','Claro']], ST.tema)) +
+    campo('Tema', selectHTML('cTema', [['dark','Escuro'],['perola','Pérola'],['light','Claro']], ST.tema)) +
     campo('Tema animado', selectHTML('cFundo', [['sim','Ligado'],['nao','Desligado']], ST.fundo === false ? 'nao' : 'sim'),
           null, 'O desenho que se mexe atrás das telas, também na de entrar. Desligado, o fundo fica liso.') +   /* 3.148: o nome que o dono escolheu */
     campo('Tamanho da letra', selectHTML('cLetra', [['normal','Normal'],['grande','Grande'],['maior','Maior']], cfg.letra || 'normal'),
@@ -27901,8 +28117,7 @@ function abrirDia(iso){
       '<table class="tbl"><tbody>' + gastos.map(g =>
         '<tr class="linha-click" data-bid="' + g.id + '"><td><span class="t-main">' + esc(g.sub) + '</span>' +
         '<div class="t-sub">' + esc((g.desc || '').slice(0,60)) + '</div></td>' +
-        '<td class="num ' + (g.fluxo === 'entrada' ? 'up' : 'down') + '">' +
-        (g.fluxo === 'entrada' ? '+' : '') + fmt(g.valor) + '</td></tr>').join('') + '</tbody></table>';
+        (window.ValorExibido ? ValorExibido.celula(g) : '<td class="num ' + (g.fluxo === 'entrada' ? 'up' : 'down') + '">' + (g.fluxo === 'entrada' ? '+' : '') + fmt(g.valor) + '</td>') + '</tr>').join('') + '</tbody></table>';
   }
   if(!h) h = '<p class="small muted">' + de('Nada neste dia.', 'Nothing on this day.') + '</p>';
   h += '<div class="f-actions">' +
@@ -27941,7 +28156,7 @@ function sairDoWizard(idDoModal){
 function abrir(id){ const el = $('#' + id); el.classList.remove('hidden'); el.classList.remove('larga'); if(id === 'assetModal') delete el.dataset.fixo;
   if(id === 'genModal') delete $('#genBody').dataset.inbox;   /* 3.76: só o 📥 marca de novo, logo depois */
   setTimeout(() => { try{ if(typeof UX !== 'undefined'){ UX.envolverTabelas(el); UX.cabecalhoFixo(el, true); } }catch(e){} }, 0); }   /* larga: quem precisa põe depois de abrir */
-function fechar(id){ $('#' + id).classList.add('hidden'); }
+function fechar(id){ $('#' + id).classList.add('hidden'); if(id === 'assetModal' && typeof DecVolta !== 'undefined') DecVolta.limpar(); }
 const MAX_TOASTS = 3;
 
 /* 3.106: toast(texto, {tipo, id, acao, diario}) — a assinatura do DGO.toast do master (pendência #155); toast(texto, 'warn') continua valendo.
@@ -28295,8 +28510,10 @@ function htmlPerfilMenu(){
   h += op('config', '⚙️', pt ? 'Configurações' : 'Settings');
   const nv = window.MoneyNuvem && MoneyNuvem.itemMenu ? MoneyNuvem.itemMenu() : null;   /* 3.65: "☁️ Dados salvos · hh:mm" → Segurança e aparelhos */
   if(nv) h += op('nuvem', nv.ico, nv.txt, '<span class="perfil-sub">' + esc(pt ? 'Segurança e aparelhos' : 'Security and devices') + '</span>', 'nv-est-' + nv.estado);
-  h += op('tema', ST.tema === 'light' ? '☀️' : '🌙', pt ? 'Tema claro' : 'Light theme',
-          '<span class="tog' + (ST.tema === 'light' ? ' on' : '') + '" aria-hidden="true"></span>');
+  /* 3.151.1 (dono): três temas, escolhidos direto no menu */
+  h += '<div class="perfil-op perfil-tema" role="group" aria-label="' + esc(I18n.tr('Tema', 'Theme', 'Tema')) + '"><i>🎨</i><span>' + esc(I18n.tr('Tema', 'Theme', 'Tema')) + '</span>' +
+       '<span class="seg perfil-tema-seg">' + [['dark', '🌙', I18n.tr('Escuro', 'Dark', 'Oscuro')], ['perola', '🦪', I18n.tr('Pérola', 'Pearl', 'Perla')], ['light', '☀️', I18n.tr('Claro', 'Light', 'Claro')]].map(x =>
+         '<button type="button" role="menuitemradio" aria-checked="' + (ST.tema === x[0]) + '" data-perfil="tema-' + x[0] + '"' + (ST.tema === x[0] ? ' class="active"' : '') + '>' + x[1] + ' ' + esc(x[2]) + '</button>').join('') + '</span></div>';
   h += '<button type="button" role="menuitem" class="perfil-op' + (cotacoesAtualizando ? ' spinning' : '') +
        '" id="btnRefresh" data-perfil="atualizar"' + (cotacoesAtualizando ? ' disabled' : '') + '><i class="refresh-icon">⟳</i>' +
        esc(pt ? 'Atualizar cotações' : 'Refresh quotes') + '<span class="perfil-sub" id="refreshTime">' + esc(horaCotacoes()) + '</span></button>';
@@ -28339,8 +28556,10 @@ function acaoPerfil(qual){
       if($('#app').classList.contains('hidden')) abrirApp(ST.appAtual || 'investify');
       irPara('config'); break;
     case 'tema':
-      /* alterna sem sair do menu */
-      ST.tema = ST.tema === 'light' ? 'dark' : 'light'; ST.config.temaEscolhido = true; aplicarTema(); Store.salvar(); break;
+      /* alterna sem sair do menu: Escuro → Pérola → Claro → Escuro (3.151.1) */
+      ST.tema = {dark: 'perola', perola: 'light', light: 'dark'}[ST.tema] || 'dark'; ST.config.temaEscolhido = true; aplicarTema(); Store.salvar(); break;
+    case 'tema-dark': case 'tema-perola': case 'tema-light':   /* 3.151.1: os três temas no menu 👤 */
+      ST.tema = qual.slice(5); ST.config.temaEscolhido = true; aplicarTema(); Store.salvar(); break;
     case 'atualizar':
       atualizarCotacoes(true); renderPerfilMenu(); break;
     case 'ajuda':     /* 3.110 (decisão do dono, 26/Nov/2026): "Ajuda e tutorial" é a segunda porta do mesmo menu do AssistONE,
@@ -28411,18 +28630,19 @@ function inboxItens(){
    Os módulos entram pelo ponto inbox.grupos: [{id, n, html}] (id = um dos grupos abaixo; html = os itens, com os botões).
    O contador do sino é a soma dos itens (os avisos só enquanto não forem vistos). inboxItens() continua (lista simples). */
 const INBOX_GRUPOS = [
-  ['declaracao', '📄', 'Declaração do IR', 'Tax return', 'Chegou do robô: confira o que entra no patrimônio.', 'Arrived from the robot: check what goes into your net worth.'],   /* 3.149: um cartão próprio, sempre à vista */
-  ['saldo', '📉', 'Conta vai ficar negativa', 'Account will go negative', 'O saldo previsto da conta fica abaixo de zero: resgate antes do dia.', 'The forecast balance drops below zero: redeem before the day.'],
-  ['confirmar', '✅', 'Confirmar classificação', 'Confirm categories', 'O que o banco mandou e o app não tem certeza da categoria: confirme ou corrija aqui mesmo.', 'What the bank sent and the app is unsure about: confirm or fix right here.'],
-  ['atrasadas', '⚠️', 'Contas atrasadas', 'Overdue bills', 'Passaram do vencimento e ninguém marcou: se já pagou, marque; senão, pague.', 'Past due and unmarked: if paid, mark it; if not, pay it.'],
-  ['pj', '🏢', 'Empresa (PJ)', 'Company', 'A empresa da declaração, de qual empresa é cada conta e o que transferir para a PJ.', 'The company from your tax return, which company owns each account and what to transfer to it.'],
-  ['receber', '💸', 'Valores a receber', 'Money to receive', 'Estornos e reembolsos: o que caiu, o que atrasou e o que parece estorno.', 'Refunds and reimbursements: what landed, what is late and what looks like a refund.'],
-  ['contafixa', '📌', 'Parece conta fixa: cadastrar?', 'Looks like a fixed bill: add it?', 'O mesmo recebedor se repete todo mês. Cadastrando, ele entra na agenda e no previsto.', 'The same payee repeats every month. Adding it puts it in the schedule and the forecast.'],
-  ['comprovantes', '🧾', 'Comprovantes a conferir', 'Receipts to check', 'Vieram dos e-mails (pelo robô, sem IA): ligue cada um ao lançamento do banco, diga o que é ou dispense. Nenhum vira lançamento sozinho.', 'From your e-mails (via the robot, no AI): link each to the bank entry, say what it is or dismiss it. None becomes an entry on its own.'],
-  ['docs', '📄', 'Documentos para subir', 'Documents to upload', 'Arquivos que o app pede de tempos em tempos para manter os números certos.', 'Files the app asks for from time to time to keep the numbers right.'],
-  ['viagem', '🧳', 'Foi viagem?', 'Was it a trip?', 'Combustível acima do normal em poucos dias. Se foi viagem, sai da média.', 'Fuel above normal in a few days. If it was a trip, it leaves the average.'],
-  ['familia', '👪', 'Família e segurança', 'Family and security', 'Os passos, na ordem, para a família usar o app com segurança.', 'The steps, in order, for the family to use the app safely.'],
-  ['avisos', '🔔', 'Avisos do app', 'App notices', 'Só informação: contas que vencem logo, o que entra hoje.', 'Information only: bills due soon, what lands today.']
+  ['declaracao', '📄', 'Declaração do IR', 'Tax return', 'Chegou do robô: confira o que entra no patrimônio.', 'Arrived from the robot: check what goes into your net worth.', 'Declaración de la renta', 'Llegó del robot: revisa lo que entra en el patrimonio.'],   /* 3.149: um cartão próprio, sempre à vista */
+  ['saldo', '📉', 'Conta vai ficar negativa', 'Account will go negative', 'O saldo previsto da conta fica abaixo de zero: resgate antes do dia.', 'The forecast balance drops below zero: redeem before the day.', 'La cuenta quedará en negativo', 'El saldo previsto de la cuenta baja de cero: rescata antes del día.'],
+  ['confirmar', '✅', 'Confirmar classificação', 'Confirm categories', 'O que o banco mandou e o app não tem certeza da categoria: confirme ou corrija aqui mesmo.', 'What the bank sent and the app is unsure about: confirm or fix right here.', 'Confirmar clasificación', 'Lo que mandó el banco y la app no sabe con certeza la categoría: confirma o corrige aquí mismo.'],
+  ['atrasadas', '⚠️', 'Contas atrasadas', 'Overdue bills', 'Passaram do vencimento e ninguém marcou: se já pagou, marque; senão, pague.', 'Past due and unmarked: if paid, mark it; if not, pay it.', 'Pagos atrasados', 'Pasaron del vencimiento y nadie los marcó: si ya pagaste, márcalo; si no, paga.'],
+  ['pj', '🏢', 'Empresa (PJ)', 'Company', 'A empresa da declaração, de qual empresa é cada conta e o que transferir para a PJ.', 'The company from your tax return, which company owns each account and what to transfer to it.', 'Empresa (PJ)', 'La empresa de la declaración, de qué empresa es cada cuenta y qué transferir a la PJ.'],
+  ['receber', '💸', 'Valores a receber', 'Money to receive', 'Estornos e reembolsos: o que caiu, o que atrasou e o que parece estorno.', 'Refunds and reimbursements: what landed, what is late and what looks like a refund.', 'Valores a recibir', 'Reembolsos y devoluciones: lo que llegó, lo que se atrasó y lo que parece reembolso.'],
+  ['contafixa', '📌', 'Parece conta fixa: cadastrar?', 'Looks like a fixed bill: add it?', 'O mesmo recebedor se repete todo mês. Cadastrando, ele entra na agenda e no previsto.', 'The same payee repeats every month. Adding it puts it in the schedule and the forecast.', 'Parece un pago fijo: ¿registrarlo?', 'El mismo receptor se repite cada mes. Al registrarlo, entra en la agenda y en lo previsto.'],
+  ['comprovantes', '🧾', 'Comprovantes a conferir', 'Receipts to check', 'Vieram dos e-mails (pelo robô, sem IA): ligue cada um ao lançamento do banco, diga o que é ou dispense. Nenhum vira lançamento sozinho.', 'From your e-mails (via the robot, no AI): link each to the bank entry, say what it is or dismiss it. None becomes an entry on its own.', 'Comprobantes por revisar', 'Llegaron de los correos (por el robot, sin IA): vincula cada uno al movimiento del banco, di qué es o descártalo. Ninguno se vuelve movimiento solo.'],
+  ['recibos', '🧾', 'Recibos esperando o cartão', 'Receipts waiting for the card', 'Recibos que chegaram (e-mail ou print). O app espera o gasto aparecer no cartão para ligar os dois e mostrar o câmbio e o IOF.', 'Receipts that arrived (e-mail or screenshot). The app waits for the charge to show up on the card to link both and show the exchange rate and the IOF tax.', 'Recibos esperando la tarjeta', 'Recibos que llegaron (correo o captura). La app espera que el gasto aparezca en la tarjeta para unir los dos.'],   /* 3.151.1 (dono): grupo próprio, era 'docs' */
+  ['docs', '📄', 'Documentos que o app pede', 'Documents the app asks for', 'Cada item diz qual documento: os que o app pede de tempos em tempos e os que faltam para os números ficarem certos.', 'Files the app asks for from time to time to keep the numbers right.', 'Documentos por subir', 'Archivos que la app pide de vez en cuando para mantener los números correctos.'],
+  ['viagem', '🧳', 'Foi viagem?', 'Was it a trip?', 'Combustível acima do normal em poucos dias. Se foi viagem, sai da média.', 'Fuel above normal in a few days. If it was a trip, it leaves the average.', '¿Fue un viaje?', 'Combustible por encima de lo normal en pocos días. Si fue un viaje, sale del promedio.'],
+  ['familia', '👪', 'Família e segurança', 'Family and security', 'Os passos, na ordem, para a família usar o app com segurança.', 'The steps, in order, for the family to use the app safely.', 'Familia y seguridad', 'Los pasos, en orden, para que la familia use la app con seguridad.'],
+  ['avisos', '🔔', 'Avisos do app', 'App notices', 'Só informação: contas que vencem logo, o que entra hoje.', 'Information only: bills due soon, what lands today.', 'Avisos de la app', 'Solo información: pagos que vencen pronto, lo que entra hoy.']
 ];
 function inboxVistos(){ ST.config = ST.config || {}; return (ST.config.inboxVistos = ST.config.inboxVistos || {}); }
 /* 3.86: o aviso que depende do banco diz a conta (com o dono) e de quando são os dados (modulos/saldo-previsto.js) */
@@ -28443,7 +28663,7 @@ function inboxGrupos(){
       (x.status === 'confirmar' ? '<button class="btn sm primary" data-acao="or-confirmar-grupo" data-chave="' + esc(x.chave) + '">✓ ' + esc(pt ? 'Confirmar' : 'Confirm') + '</button>' : '') +
       '<button class="btn sm" data-acao="or-mudar" data-id="' + esc(x.itens[0].id) + '">' + esc(pt ? 'Corrigir' : 'Fix') + '</button></span></li>'));
   }
-  Gasto.todos().filter(g => g.revisar).sort((a, b) => String(b.data || '').localeCompare(String(a.data || ''))).slice(0, 40).forEach(g => add('confirmar', 1, '<li class="inb-item"><div><b>🚩 ' + esc(g.sub || '') + ' · ' + fmt(g.valor) + '</b><span class="t-sub">' +
+  Gasto.todos().filter(g => g.revisar).sort((a, b) => String(b.data || '').localeCompare(String(a.data || ''))).slice(0, 40).forEach(g => add('confirmar', 1, '<li class="inb-item"><div><b>🚩 ' + esc(g.sub || '') + ' · ' + (window.ValorExibido ? esc(ValorExibido.de(g).texto) : fmt(g.valor)) + '</b><span class="t-sub">' +
     esc((g.data ? I18n.data(g.data) + ' · ' : '') + String(g.desc || '').slice(0, 60)) + '</span></div><span class="inb-acoes">' +
     '<button class="btn sm primary" data-grev="' + esc(g.id) + '">✓ ' + esc(pt ? 'Conferido' : 'Checked') + '</button><button class="btn sm" data-acao="or-mudar" data-id="' + esc(g.id) + '">' + esc(pt ? 'Corrigir' : 'Fix') + '</button></span></li>'));
   /* contas atrasadas, com a mesma linha (e os mesmos botões) da agenda */
@@ -28458,8 +28678,9 @@ function inboxGrupos(){
     add('avisos', 1, '<li class="inb-item"><div><b>' + x.ico + ' ' + esc(x.nome) + ' · ' + fmt(x.valor) + '</b><span class="t-sub">' + esc((x.data ? I18n.data(x.data) + ' · ' : '') + x.sub) + '</span></div>' +   /* 3.116: sempre com a data */
       '<span class="inb-acoes"><button class="btn sm" data-acao="inb-visto" data-k="' + esc(k) + '">' + esc(pt ? 'ok, entendi' : 'ok, got it') + '</button></span></li>');
   });
-  if(window.MoneyModulos) MoneyModulos.itens('inbox.grupos', {}).forEach(g => g && add(g.id, g.n || 0, g.html || '', !!g.primeiro));
-  return INBOX_GRUPOS.filter(g => por[g[0]]).map(g => ({id: g[0], ico: g[1], titulo: pt ? g[2] : g[3], explica: pt ? g[4] : g[5], n: por[g[0]].n, html: por[g[0]].html}));
+  if(window.MoneyModulos) MoneyModulos.itens('inbox.grupos', {}).forEach(g => { if(!g) return; add(g.id, g.n || 0, g.html || '', !!g.primeiro); if(g.titulo && por[g.id]) por[g.id].titulo = g.titulo; if(g.explica && por[g.id]) por[g.id].explica = g.explica; });   /* 3.151.1: o módulo pode dar o título (ex.: "Valores a receber · R$ X em 1 pedido") */
+  const es = I18n.atual === 'es';   /* 3.151.1 (revisão): os títulos e as frases também em espanhol */
+  return INBOX_GRUPOS.filter(g => por[g[0]]).map(g => ({id: g[0], ico: g[1], titulo: por[g[0]].titulo || (pt ? g[2] : es && g[6] ? g[6] : g[3]), explica: por[g[0]].explica || (pt ? g[4] : es && g[7] ? g[7] : g[5]), n: por[g[0]].n, html: por[g[0]].html}));
 }
 function inboxContagem(){ return inboxGrupos().reduce((s, g) => s + g.n, 0); }
 /* 3.143 (desempenho): o número do 📥 no topo só é recontado quando os dados mudam (salvar, lançamento novo, outro dia, outro
@@ -28545,8 +28766,10 @@ function abrirInbox(){
   const achados = gs.reduce((t, g) => t + (g.id === 'declaracao' ? 0 : g.n), 0);
   let h = window.MoneyModulos ? MoneyModulos.html('inbox.topo', {}) : '';   /* 3.87: "📋 Colar print" (modulos/print-colar.js) */
   if(gs0.length) h += '<div class="inb-ferramentas"><input type="search" id="inbBusca" placeholder="' + esc(I18n.tr('Buscar no 📥 (texto ou valor)', 'Search the 📥 (text or amount)', 'Buscar en el 📥 (texto o importe)')) + '" value="' + esc(InboxBusca) + '">' +
-    '<select id="inbOrdem" aria-label="' + esc(I18n.tr('Ordem', 'Order', 'Orden')) + '"><option value="novos"' + (antigos ? '' : ' selected') + '>' + esc(I18n.tr('Mais novos primeiro', 'Newest first', 'Más recientes primero')) + '</option>' +
-    '<option value="antigos"' + (antigos ? ' selected' : '') + '>' + esc(I18n.tr('Mais antigos primeiro', 'Oldest first', 'Más antiguos primero')) + '</option></select>' +
+    /* 3.151.1 (dono): a ordem na mesma linha da busca, um botão pequeno que alterna (no celular estreito, só a seta) */
+    (() => { const rot = antigos ? I18n.tr('Mais antigos primeiro', 'Oldest first', 'Más antiguos primero') : I18n.tr('Mais novos primeiro', 'Newest first', 'Más recientes primero');
+      return '<button type="button" class="btn sm inb-ordem" id="inbOrdem" data-ordem="' + (antigos ? 'antigos' : 'novos') + '" title="' + esc(rot) + '" aria-label="' + esc(rot) + '">' + (antigos ? '↑' : '↓') +
+        ' <span class="inb-ordem-txt">' + esc(antigos ? I18n.tr('Mais antigos', 'Oldest', 'Más antiguos') : I18n.tr('Mais novos', 'Newest', 'Más recientes')) + '</span></button>'; })() +
     (q ? '<span class="small muted inb-contagem">' + esc(achados + I18n.tr(' de ', ' of ', ' de ') + total) + '</span>' : '') + '</div>';
   if(q && !gs.length) h += '<p class="small muted">' + esc(I18n.tr('Nada no 📥 com "', 'Nothing in the 📥 with "', 'Nada en el 📥 con "') + InboxBusca + '".') + '</p>';
   if(!gs0.length){
@@ -28578,10 +28801,10 @@ document.addEventListener('input', ev => {
   InboxBusca = ev.target.value; const pos = ev.target.selectionStart;
   abrirInbox(); const n = document.getElementById('inbBusca'); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} }
 });
-document.addEventListener('change', ev => {
-  if(!ev.target || ev.target.id !== 'inbOrdem') return;
-  try{ localStorage.setItem('moneytrio.inboxOrdem', ev.target.value); }catch(e){}
-  abrirInbox();
+document.addEventListener('click', ev => {
+  const b = ev.target && ev.target.closest && ev.target.closest('#inbOrdem'); if(!b) return;
+  try{ localStorage.setItem('moneytrio.inboxOrdem', b.dataset.ordem === 'antigos' ? 'novos' : 'antigos'); }catch(e){}
+  abrirInbox(); const n = document.getElementById('inbOrdem'); if(n) n.focus();
 });
 /* 3.76: a ação feita dentro do 📥 resolve ali mesmo: a lista e o contador se refazem (o grupo aberto continua aberto) */
 document.addEventListener('click', ev => {
@@ -28952,27 +29175,32 @@ document.addEventListener('visibilitychange', () => {
 /* 3.148 (dono, na ficha docs/specs/tema.md): quem nunca escolheu o tema segue o do aparelho (claro → Pérola, escuro ou sem
    informação → Joia); a escolha da pessoa (👤 → Tema claro ou Configurações → Tema) vale acima disso. Quem já tinha escolhido o
    claro antes da 3.148 conta como escolha; o escuro antigo era só o padrão. */
-function temaDoAparelho(){ return window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; }
+/* 3.151.1 (dono): três temas — 'dark' (Escuro), 'perola' (Pérola, o claro em camadas) e 'light' (Claro, o de cartões brancos).
+   Quem nunca escolheu segue o aparelho: claro → Pérola; escuro → Escuro. */
+function temaDoAparelho(){ return window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'perola' : 'dark'; }
 function aplicarTema(){
   ST.config = ST.config || {};
   if(ST.config.temaEscolhido === undefined) ST.config.temaEscolhido = ST.tema === 'light';
   /* o tema mudou desde a última vez, no mesmo estado (não foi um estado novo que chegou da nuvem): foi escolha */
   if(aplicarTema.st === ST && ST.tema !== aplicarTema.ultimo) ST.config.temaEscolhido = true;
   if(!ST.config.temaEscolhido) ST.tema = temaDoAparelho();
+  if(['dark', 'perola', 'light'].indexOf(ST.tema) < 0) ST.tema = 'dark';   /* revisão: antes de lembrar o último (valor estragado não conta como escolha) */
   aplicarTema.st = ST; aplicarTema.ultimo = ST.tema;
   if(!aplicarTema.ouvindo && window.matchMedia){
     aplicarTema.ouvindo = true;
     const mq = matchMedia('(prefers-color-scheme: light)'), muda = () => { if(!ST.config.temaEscolhido) aplicarTema(); };
     if(mq.addEventListener) mq.addEventListener('change', muda); else if(mq.addListener) mq.addListener(muda);
   }
-  document.documentElement.setAttribute('data-theme', ST.tema === 'light' ? 'light' : 'dark');
+  if(['dark', 'perola', 'light'].indexOf(ST.tema) < 0) ST.tema = 'dark';
+  document.documentElement.setAttribute('data-theme', ST.tema === 'dark' ? 'dark' : 'light');   /* Pérola e Claro são "light" para o CSS de sempre e o AssistONE */
+  if(ST.tema === 'perola') document.documentElement.setAttribute('data-tom', 'perola'); else document.documentElement.removeAttribute('data-tom');
   const cfg = ST.config || {};
   document.documentElement.classList.toggle('letra-grande', cfg.letra === 'grande');
   document.documentElement.classList.toggle('letra-maior', cfg.letra === 'maior');
   document.documentElement.classList.toggle('sem-animacao', !!cfg.semAnimacao);
   document.documentElement.classList.toggle('sem-fundo', ST.fundo === false);
   const bt = $('#btnTheme');
-  if(bt) bt.textContent = ST.tema === 'light' ? '☀️' : '🌙';
+  if(bt) bt.textContent = ST.tema === 'dark' ? '🌙' : '☀️';
   if(typeof renderPerfilMenu === 'function') renderPerfilMenu();
 }
 function sincronizarNivel(){
@@ -29109,7 +29337,7 @@ function ligarEventos(){
   /* clicar fora fecha o calendário que estiver aberto */
   document.addEventListener('click', e => {
     if(!calCampoAberto) return;
-    if(e.target.closest('.cdt') || !e.target.isConnected) return;   /* o clique redesenhou o próprio calendário */
+    if(e.target.closest('.cdt') || e.target.closest('.cdt-pop') || !e.target.isConnected) return;   /* o clique redesenhou o próprio calendário (3.151.1: ele fica no <body> enquanto aberto) */
     Cal.fecharCampo();
   });
 
@@ -30568,7 +30796,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/arquivos.js?v=1.1.0"></script>
 <script src="modulos/agendamentos.js?v=1.0.0"></script>
 <script src="modulos/nf-ir.js?v=1.1.0"></script>
-<script src="modulos/profissionais.js?v=1.2.2"></script>
+<script src="modulos/profissionais.js?v=1.2.3"></script>
 <script src="modulos/saude.js?v=1.1.0"></script>
 <script src="modulos/ponte-omnilife.js?v=1.0.0"></script>
 <script src="modulos/carregar-doc.js?v=1.1.1"></script>
@@ -30583,53 +30811,55 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/compromisso-de.js?v=1.7.2"></script>
 <script src="modulos/previsto.js?v=1.0.2"></script>
 <script src="modulos/conciliacao.js?v=1.0.0"></script>
-<script src="modulos/calendario-menu.js?v=1.2.1"></script>
+<script src="modulos/calendario-menu.js?v=1.2.2"></script>
 <script src="modulos/pessoas.js?v=1.10.0"></script>
 <script src="modulos/indicadores.js?v=1.0.0"></script>
-<script src="modulos/saldo-banco.js?v=2.6.2"></script>
+<script src="modulos/saldo-banco.js?v=2.6.4"></script>
 <script src="modulos/espelho.js?v=1.1.2"></script>
 <script src="assistone/assistone-visual.js?v=1.2.3"></script>
 <script src="modulos/tour.js?v=1.1.0"></script>
 <script src="modulos/cartoes.js?v=1.4.2"></script>
 <script src="modulos/cartao-foto.js?v=1.0.0"></script>
 <script src="modulos/contraparte.js?v=1.0.1"></script>
-<script src="modulos/declaracao-escolhas.js?v=1.3.2"></script>
-<script src="modulos/origem.js?v=1.1.1"></script>
+<script src="modulos/declaracao-escolhas.js?v=1.5.2"></script>
+<script src="modulos/origem.js?v=1.1.2"></script>
 <script src="modulos/apelido.js?v=1.1.1"></script>
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
 <script src="modulos/categorias.js?v=1.1.0"></script>
-<script src="modulos/visao-casa.js?v=1.6.1"></script>
+<script src="modulos/visao-casa.js?v=1.6.2"></script>
 <script src="modulos/previsao.js?v=1.2.1"></script>
 <script src="modulos/orcamento.js?v=1.2.0"></script>
 <script src="modulos/fluxo-categorias.js?v=1.0.0"></script>
-<script src="modulos/invest-banco.js?v=1.3.0"></script>
+<script src="modulos/invest-banco.js?v=1.3.1"></script>
 <script src="modulos/patrimonio-mes.js?v=1.1.1"></script>
-<script src="modulos/dividas.js?v=1.1.1"></script>
+<script src="modulos/dividas.js?v=1.2.0"></script>
 <script src="modulos/seguros.js?v=1.0.3"></script>
 <script src="modulos/mes-a-mes.js?v=1.0.2"></script>
 <script src="modulos/parcelados.js?v=1.0.1"></script>
 <script src="modulos/contas-fixas.js?v=1.0.0"></script>
-<script src="modulos/documentos.js?v=1.1.0"></script>
+<script src="modulos/documentos.js?v=1.1.1"></script>
 <script src="modulos/contas-mes.js?v=1.4.1"></script>
 <script src="modulos/contas-auto.js?v=1.1.1"></script>
 <script src="modulos/planejados.js?v=1.0.0"></script>
-<script src="modulos/saldo-previsto.js?v=1.4.0"></script>
+<script src="modulos/saldo-previsto.js?v=1.5.0"></script>
+<script src="modulos/juntar-fixas.js?v=1.0.0"></script>
+<script src="modulos/valor-exibido.js?v=1.0.0"></script>
 <script src="modulos/debito-auto.js?v=1.0.2"></script>
 <script src="modulos/cofre-empresa.js?v=1.3.0"></script>
-<script src="modulos/a-receber.js?v=1.1.0"></script>
+<script src="modulos/a-receber.js?v=1.2.1"></script>
 <script src="modulos/pre-autorizacao.js?v=1.0.2"></script>
 <script src="modulos/dividir.js?v=1.0.0"></script>
-<script src="modulos/print-colar.js?v=1.6.0"></script>
+<script src="modulos/print-colar.js?v=1.6.1"></script>
 <script src="modulos/partilha.js?v=1.2.0"></script>
 <script src="modulos/loja-nova.js?v=1.0.1"></script>
 <script src="modulos/transf-agendada.js?v=1.0.1"></script>
 <script src="modulos/salto-preco.js?v=1.0.0"></script>
-<script src="modulos/recibo-exterior.js?v=1.0.2"></script>
+<script src="modulos/recibo-exterior.js?v=1.1.1"></script>
 <script src="modulos/recebi-dinheiro.js?v=1.0.0"></script>
 <script src="modulos/canhotos.js?v=1.4.2"></script>
 <script src="modulos/rachai.js?v=1.1.1"></script>
-<script src="modulos/comprovantes.js?v=1.10.0"></script>
-<script src="modulos/irpf-dec.js?v=1.1.0"></script>
+<script src="modulos/comprovantes.js?v=1.11.0"></script>
+<script src="modulos/irpf-dec.js?v=1.3.0"></script>
 <script src="modulos/repetidos.js?v=1.0.0"></script>
 <script src="modulos/importacoes.js?v=1.0.0"></script>
 <script src="modulos/compra-itens.js?v=1.0.0"></script>
@@ -30647,7 +30877,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/abrir-no-chrome.js?v=1.2.0"></script>
 <script src="modulos/toast-fechavel.js?v=1.0.0"></script>
 <script src="modulos/folha-editar.js?v=1.0.1"></script>
-<script src="modulos/viagem.js?v=1.0.3"></script>
+<script src="modulos/viagem.js?v=1.0.4"></script>
 <script src="modulos/compra-parcelada.js?v=1.1.0"></script>
 <script src="modulos/veiculos.js?v=1.0.4"></script>
 <script src="modulos/google-drive.js?v=1.0.0"></script>
@@ -30658,9 +30888,9 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/bs2-extrato.js?v=1.0.1"></script>
 <script src="modulos/pj-gestao.js?v=1.0.1"></script>
 <script src="modulos/pj-oportunidades.js?v=1.0.1"></script>
-<script src="modulos/pj-notas.js?v=1.0.0"></script>
+<script src="modulos/pj-notas.js?v=1.0.1"></script>
 <script src="modulos/email-entrada.js?v=1.0.0"></script>
 <script src="modulos/fundo-animado.js?v=1.0.0"></script>
-<script src="nuvem.js?v=1.19.1"></script>
+<script src="nuvem.js?v=1.19.2"></script>
 </body>
 </html>

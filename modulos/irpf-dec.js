@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/irpf-dec.js — o arquivo .DEC da declaração do IR, lido no app (3.146)        1.1.0 · 29/Nov/2026
+   modulos/irpf-dec.js — o arquivo .DEC da declaração do IR, lido no app (3.146)        1.3.0 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono e do chat principal, 28/Nov/2026)
      · Porta para JS do leitor do robô (financas-robo, leitores/irpf.py): AS MESMAS posições e A MESMA saída
@@ -106,6 +106,9 @@
     var ls = linhas(texto), cab = ls[0] || '';
     var exercicio = cab.slice(0, 4) === 'IRPF' ? cab.slice(8, 12) : '';
     var out = { exercicio: exercicio, ano: dig(exercicio) ? String(Number(exercicio) - 1) : '', bens: [], dividas: [], pagamentos: [], rendimentos: [], dependentes: [] };
+    /* 1.2.0 (3.151.1): retificadora pelo campo do cabeçalho IR (IN_RETIFICADORA, posição 21: 0 original, 1 retificadora), nunca pela palavra
+       solta no arquivo. Só aparece quando é retificadora: a saída da original continua igual à do robô (irpf.py) */
+    if (cab.slice(0, 4) === 'IRPF' && cab.charAt(20) === '1') out.retificadora = true;
     ls.forEach(function (l) {
       var tipo = l.slice(0, 2);
       if (tipo === '27' && l.length > 557) out.bens.push(bem(l));
@@ -164,7 +167,18 @@
   function paraApp(dec) {
     if (!dec) return null;
     var exe = Number(dec.exercicio) || null, d = { origem: 'dec', exercicio: exe, anoCalendario: Number(dec.ano) || (exe ? exe - 1 : null),
-      bens: dec.total_bens, somaConfere: dec.soma_confere };
+      bens: dec.total_bens, somaConfere: dec.soma_confere, retificadora: dec.retificadora === true };
+    /* 1.3.0 (3.151.1, financas-robo #44; ficha declaracao RN-37): o primeiro nome do declarante (sem CPF), a origem, a entrega, o recibo
+       e o resumo do imposto (nos campos do "Resumo do imposto") */
+    if (dec.titular_primeiro_nome) d.titular = String(dec.titular_primeiro_nome);
+    if (dec.origem === 'pdf') d.origem = 'pdf';
+    if (dec.data_entrega) d.dataEntrega = String(dec.data_entrega).slice(0, 10);
+    if (dec.recibo) d.recibo = String(dec.recibo);
+    var CAMPO = { rend_pj: 'rendPJ', rend_pf_exterior: 'rendPFExterior' };
+    Object.keys(dec.resumo || {}).forEach(function (k) {
+      var v = Number(dec.resumo[k]); if (!isFinite(v)) return;
+      d[CAMPO[k] || k.replace(/_([a-z])/g, function (m, c) { return c.toUpperCase(); })] = v;
+    });
     d.itensBens = (dec.bens || []).map(function (b) {
       var x = { grupo: grupoDe(b), desc: String(b.descricao || '').slice(0, 200), antes: b.valor_ano_anterior || 0, depois: b.valor || 0,
         local: b.exterior ? 'Exterior' : 'Brasil', cnpj: fmtCnpj(b.cnpj_instituicao), tipoBem: b.tipo_bem || '' };
@@ -239,23 +253,25 @@
 
   var API = { eh: eh, ler: ler, paraApp: paraApp, resumo: resumo, doRobo: doRobo, abertosDoRobo: abertosDoRobo, ver: ver };
   MoneyModulos.registrar({
-    id: 'irpf-dec', versao: '1.1.0',
+    id: 'irpf-dec', versao: '1.3.0',
     pontos: {
       /* no grupo "Comprovantes a conferir" do 📥 (o comprovantes.js deixa este de fora da lista dele) */
       'inbox.grupos': function () {
-        var l = abertosDoRobo(); if (!l.length) return [];
+        var l = abertosDoRobo().slice().sort(function (a, b) { return Number(b.ficha.declaracao.exercicio) - Number(a.ficha.declaracao.exercicio); }); if (!l.length) return [];   /* 1.2.0: a mais nova primeiro */
+        var salvas = (typeof ST !== 'undefined' && ST && ST.tax && ST.tax.declaracoes) || [], maior = Math.max.apply(null, l.map(function (x) { return Number(x.ficha.declaracao.exercicio) || 0; }).concat(salvas.map(function (d) { return Number(d.exercicio) || (Number(d.anoCalendario) + 1) || 0; })));
         /* 1.0.2 (3.149): no TOPO do grupo; com mais de 50 comprovantes ela ficava escondida atrás do "Mostrar mais" */
         return [{ id: 'declaracao', n: l.length, html: l.map(function (x) {   /* 3.149: grupo próprio (o 📥 mostra como cartão no topo) */
           var dc = x.ficha.declaracao, n = (dc.bens || []).filter(function (b) { return !b.encerrado; }).length;
           return '<li class="inb-item ird-item"><div><b>📄 ' + esc(tr('Chegou a sua declaração do IR ', 'Your tax return arrived: ', 'Llegó tu declaración de la renta ') + dc.exercicio + ': ' + n +
-            tr(' bens, ', ' assets, ', ' bienes, ') + fmt(dc.total_bens || 0)) + '</b><span class="t-sub">' +
+            tr(' bens, ', ' assets, ', ' bienes, ') + fmt(dc.total_bens || 0)) + (Number(dc.exercicio) < maior ? ' <span class="ird-hist">' + esc(tr('(entra só no histórico)', '(history only)', '(solo entra en el historial)')) + '</span>' : '') + '</b><span class="t-sub">' +
             esc(tr('Nada entra sozinho: você confirma o que vai para o patrimônio.', 'Nothing goes in by itself: you confirm what goes into net worth.', 'Nada entra solo: tú confirmas lo que va al patrimonio.')) +
             '</span></div><span class="inb-acoes"><button type="button" class="btn sm primary" data-acao="ird-ver" data-id="' + esc(x.id) + '">' +
             esc(tr('Ver e confirmar', 'Review and confirm', 'Ver y confirmar')) + '</button></span></li>';
         }).join('') }];
       }
     },
-    acoes: { 'ird-ver': function (el) { if (typeof fechar === 'function') try { fechar('genModal'); } catch (e) {} ver(el.dataset.id); } }
+    acoes: { 'ird-ver': function (el) { if (typeof DecVolta !== 'undefined') DecVolta.marcar();   /* 1.2.0: a conferência ganha "← Voltar ao 📥" */
+      if (typeof fechar === 'function') try { fechar('genModal'); } catch (e) {} ver(el.dataset.id); } }
   });
   window.IrpfDec = API;
 })();

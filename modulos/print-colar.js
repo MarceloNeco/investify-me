@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/print-colar.js — "📋 Colar print": notificação do banco vira lançamento (3.87)        1.6.0 · 29/Nov/2026
+   modulos/print-colar.js — "📋 Colar print": notificação do banco vira lançamento (3.87)        1.6.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 14/Nov/2026; sem IA)
      · Entradas: colar da área de transferência (Ctrl+V no computador; no celular o botão "Colar", com
@@ -166,7 +166,8 @@
         var pdf = !/^image\//.test(arquivos[i].type || '');
         var txt = pdf ? (typeof PdfTexto !== 'undefined' ? await PdfTexto.extrair(arquivos[i], { linhas: true, aceitaVazio: true }) : '')
           : await (API._ocr || lerImagem)(arquivos[i], function (m) { if (temFundo) Fundo.passo(id, m); });
-        if (window.ReciboExterior && ReciboExterior.ehRecibo(txt)) { var rc = ReciboExterior.ler(txt); if (rc) { recibos.push(rc); continue; } }
+        if (window.ReciboExterior && ReciboExterior.ehRecibo(txt)) { var rc = ReciboExterior.ler(txt); if (rc) { var nmA = arquivos[i].name || '';   /* 1.6.1 (3.151.1): de onde veio o recibo */
+          rc.origem = pdf || (nmA && !/^image\.(png|jpe?g|webp)$/i.test(nmA)) ? 'arquivo' : 'print'; if (rc.origem === 'arquivo') rc.arquivo = nmA; recibos.push(rc); continue; } }
         itens = itens.concat(itensDoTexto(txt));
       }
       if (recibos.length && window.ReciboExterior) {
@@ -399,7 +400,7 @@
   };
 
   MoneyModulos.registrar({
-    id: 'print-colar', versao: '1.6.0',
+    id: 'print-colar', versao: '1.6.1',
     pontos: {
       'lancamentos.topo': function () {
         if (conciliar()) Store.salvar();
@@ -408,7 +409,8 @@
         if (!(window.Escopo && Escopo.soCasa && Escopo.soCasa())) return '';
         return '<div class="row pc-topo" style="gap:8px;flex-wrap:wrap;margin:0 0 8px">' + botoes() + '<span class="tiny muted">' + esc(tr('a notificação do banco vira lançamento (lido no aparelho)', 'the bank notification becomes an entry (read on this device)')) + '</span></div>';
       },
-      'inbox.topo': function () { return '<div class="row pc-topo" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">' + (window.CarregarDoc && !(window.Escopo && Escopo.soCasa && Escopo.soCasa()) ? CarregarDoc.botao() : botoes()) + '</div>'; },
+      /* 1.6.1 (dono): o 📥 mostra o que chegou; não é lugar de carregar. Fora da visão da casa, nada no topo do 📥 */
+      'inbox.topo': function () { return (window.Escopo && Escopo.soCasa && Escopo.soCasa()) ? '<div class="row pc-topo" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">' + botoes() + '</div>' : ''; },
       'inbox.grupos': function () {
         if (conciliar()) Store.salvar();
         var h = '', n = 0;

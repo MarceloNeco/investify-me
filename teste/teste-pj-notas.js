@@ -57,9 +57,9 @@ const COMP = [
     await p.evaluate(() => { ST.empresas[0].baseDas = 'competencia'; Gasto.add({ id: 'dasnov', data: '2026-11-20', valor: 1440, grupo: 'BANCARIOS', sub: 'IRPF / DARF', desc: 'DAS-SIMPLES', fluxo: 'saida', conta: 'BS2 PJ', irTexto: 'PJ', origem: 'robo' }); });
 
     const h = await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = PJNotas.bloco({ e: ST.empresas[0], mes: '2026-10' }); return d.textContent.replace(/\s+/g, ' '); });
-    ok(/Nota 101/.test(h) && /🌎 Estados Unidos/.test(h) && /código 01\.07/.test(h) && /USD 4000,00/.test(h) && /crédito de 05\/11 \(o câmbio do dia\)/.test(h), 'o cartão mostra a nota 101: tomador no exterior, código do serviço, US$ e o crédito de 05/11');
+    ok(/Nota 101/.test(h) && /🌎 Estados Unidos/.test(h) && /código 01\.07/.test(h) && /USD 4000,00/.test(h) && /crédito de 05\/Nov \(o câmbio do dia\)/.test(h), 'o cartão mostra a nota 101: tomador no exterior, código do serviço, US$ e o crédito de 05/11');
     ok(/Exportação: sem PIS\/COFINS; ISS: confirme com o contador\./.test(h) && /IBS\/CBS: 2026 é ano de teste/.test(h), 'exportação "sem PIS/COFINS; ISS: confirme com o contador" e a linha do IBS/CBS de 2026');
-    ok(/DAS da competência 10\/2026: ≈ R\$\s?1\.440,00 · vence 20\/11\/2026 · ✅ pago R\$\s?1\.440,00/.test(h) && /pela competência \(as notas do mês\)/.test(h) && /confirme com o contador/.test(h), 'o DAS da competência com o vencimento e o "pago" que chegou do banco: ' + (h.match(/DAS da competência[^.]*/) || [''])[0]);
+    ok(/DAS da competência Out\/2026: ≈ R\$\s?1\.440,00 · vence 20\/Nov\/2026 · ✅ pago R\$\s?1\.440,00/.test(h) && /pela competência \(as notas do mês\)/.test(h) && /confirme com o contador/.test(h), 'o DAS da competência com o vencimento e o "pago" que chegou do banco: ' + (h.match(/DAS da competência[^.]*/) || [''])[0]);
 
     await p.evaluate(() => { abrirApp('tax'); irPara('t-pj'); render(); });
     await p.waitForTimeout(150);

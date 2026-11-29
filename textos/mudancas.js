@@ -1,11 +1,25 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.151 · 29/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.151.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.151.1', d:'2026-11-29', t:'Três temas, abrir os dados com a porcentagem e a versão no centro', itens:[
+    '🎨 Três temas: Escuro, Pérola e Claro. O Pérola é o novo claro em camadas (creme, champanhe e detalhes dourados); o Claro é o de antes, com cartões brancos. Escolha no 👤 ou em Configurações. Quem já usava o claro continua nele.',
+    '⏳ Ao abrir os seus dados, uma barra com a porcentagem ("Abrindo os seus dados… 91%") no lugar dos números soltos. O mesmo ao preparar a visão da família.',
+    '🏷️ Na tela inicial, a versão do app fica no centro, logo abaixo da frase sobre os dados.',
+    '📥 O 📥 ficou mais limpo: sem o botão de carregar, a busca e a ordem na mesma linha (↓ Mais novos / ↑ Mais antigos) e "Valores a receber" num grupo só: os pedidos em aberto (com Já recebi, Adiar 15 dias e Desistir) e os créditos que parecem estorno.',
+    '🧾 "Recibos esperando o cartão": todo recibo tem nome e diz de onde veio, com o arquivo; o pago por Pix ou débito também é achado; "Não esperar mais" explica que nada muda; depois de 45 dias, "Escolher o lançamento".',
+    '📉 Saldo previsto com os números certos: a mesma conta fixa (do robô e da declaração) conta uma vez só; cada conta fixa sai da conta de onde ela costuma sair; e, sem essa certeza, o aviso pede para conferir em vez de sugerir resgate. O aviso ficou em linhas: a conta, o dia em que fica negativa, o pior dia e quanto resgatar, de onde.',
+    '🏠 Consórcio vem do extrato: cada cota que o robô lê no extrato da Porto vira (ou atualiza) uma dívida, pelo grupo e pela cota; o extrato mais novo manda, e a declaração só confere, sem repetir. Contemplada ou não, é dívida; a etiqueta "contemplada"/"não contemplada" é só para informar.',
+    '🔎 Filtros de Lançamentos no computador: Grupo e Categoria viraram um filtro só, em árvore; Quem pagou, Como pagou e Marcados são listas com caixinhas, com "Marcar todos" e "Limpar"; o calendário abre inteiro, por cima, no tema; só um filtro aberto por vez (Esc ou um clique fora fecha); e a ordem é um botão só por coluna: toque em "Data ↓" para inverter.',
+    '📅 Datas sempre com o mês em letras, em todo o app e também nos campos: "01/Nov/2026" (em inglês, "Nov 01, 2026"). Dá para digitar 01/11/2026, 1/11 ou 01112026: ao sair do campo, vira "01/Nov/2026".',
+    '➕➖ O valor de cada lançamento com o sinal e a cor pelo sentido do dinheiro: gasto −R$ em vermelho, receita +R$ em verde, aplicação e resgate em cor neutra (−R$ ao aplicar, +R$ ao resgatar), estorno +R$ em verde com "estorno". Pix e TED entre as contas da família e o pagamento da fatura viram "entre contas": cor neutra, fora do que entrou e saiu, do custo de viver e do orçamento. Se não for, toque no lançamento e escolha "Não é entre contas".',
+    '✅ Na declaração: "Desmarcar tudo"/"Marcar tudo", uma caixinha por seção e "Vai entrar: N itens · R$ X" ao vivo; "De quem é" já vem com o nome certo (sem "titular"); "Levar para o BudgetONE" e "Deduções" explicam quando o app ainda não tem os lançamentos daquele ano.',
+    '📄 Conferir a declaração: seções fechadas com um índice no topo; investimentos desmarcados (a declaração traz o custo, o valor de hoje vem dos extratos); o resumo do imposto num bloco opcional; nada cortado (toque na linha para ver tudo); e "← Voltar ao 📥" quando ela veio do 📥.'
+  ]},
   {v:'3.151', d:'2026-11-29', t:'Um botão só para carregar, Como pagou novo e filtros no computador', itens:[
     '📎 Um botão só, "Carregar arquivos e fotos", igual no BudgetONE, no InvestifyONE e no FiscalONE. Escolha arquivos, tire uma foto, cole (Ctrl+V no computador) ou arraste: o app diz o que parece ser (nota, boleto, extrato, declaração, apólice…) e leva ao lugar certo. O "?" ao lado explica em uma frase.',
     '🙋 Se ainda não houver leitor para um tipo de documento, o app diz isso com clareza, mostra o arquivo e não grava nem apaga nada.',

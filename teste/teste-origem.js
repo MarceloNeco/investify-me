@@ -143,7 +143,7 @@ const LOCAL = { v: 1, config: { pessoasV: 2 }, posicoes: [], recorrentes: [], ga
       Store.salvar(); irPara('b-painel');
       const c = document.querySelector('.sb-card'), t = c.textContent;
       return { secs: [...c.querySelectorAll('.sb-sec span')].map((x) => x.textContent), alfa: (t.match(/Banco Alfa · Conta corrente ···1234/g) || []).length, poup: /Poupança ···5678/.test(t),
-        fat: /Fatura a pagar R\$\s?22\.725,83 \(vence 25\/11\)/.test(t) && /Limite usado R\$\s?30\.000,00 \(inclui parcelas futuras\)/.test(t) && /Limite usado R\$\s?830,00/.test(t) && !/Fatura a pagar R\$\s?830/.test(t) && /fecha 18\/11/.test(t) && /limite disponível R\$\s?27\.274,17/.test(t), neg: /-22\.725/.test(t), pill: !!c.querySelector('.sb-pill'),
+        fat: /Fatura a pagar R\$\s?22\.725,83 \(vence 25\/Nov\)/.test(t) && /Limite usado R\$\s?30\.000,00 \(inclui parcelas futuras\)/.test(t) && /Limite usado R\$\s?830,00/.test(t) && !/Fatura a pagar R\$\s?830/.test(t) && /fecha 18\/Nov/.test(t) && /limite disponível R\$\s?27\.274,17/.test(t), neg: /-22\.725/.test(t), pill: !!c.querySelector('.sb-pill'),
         semVence: /cadastre o dia no cartão/.test(t), inv: /CDB EXEMPLO 2028/.test(t) && /Ver no InvestifyONE/.test(t) && /Conta Investimento/.test(t.split('Investimentos')[1] || ''), aviso: /o Banco Alfa não compartilhou investimentos pelo Open Finance/.test(t),
         zeradas: !!c.querySelector('.sb-zeradas'), n: ST.saldos_banco.length };
     });

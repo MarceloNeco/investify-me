@@ -110,8 +110,8 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     return p;
   };
   const tela = (p) => p.evaluate(() => ({
-    secoes: [...document.querySelectorAll('#assetModalBody .dec-sec[data-sec]')].map((s) => s.dataset.sec),
-    cabs: [...document.querySelectorAll('#assetModalBody .dec-sec[data-sec] .dec-sec-cab')].map((c) => c.textContent.replace(/\s+/g, ' ').trim()),
+    secoes: [...document.querySelectorAll('#assetModalBody .dec-sec[data-sec]:not([data-sec="DIV"])')].map((s) => s.dataset.sec),
+    cabs: [...document.querySelectorAll('#assetModalBody .dec-sec[data-sec]:not([data-sec="DIV"]) .dec-sec-cab')].map((c) => c.textContent.replace(/\s+/g, ' ').trim()),
     itens: [...document.querySelectorAll('#assetModalBody .dec-item')].map((l) => { const c = l.querySelector('input[type=checkbox]'); return { t: l.textContent.replace(/\s+/g, ' ').trim(), ok: c ? c.checked : null, selo: (l.querySelector('.dec-selo') || {}).textContent }; }),
     aviso: [...document.querySelectorAll('#assetModalBody .aviso-box')].map((x) => x.textContent).join(' | '),
     fontes: [...document.querySelectorAll('#assetModalBody .de-fonte')].map((c) => c.checked) }));
@@ -120,14 +120,14 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     const p = await abrirPagina(1366);
     console.log('1) dois anos de uma vez (CA-1)');
     await p.setInputFiles('#txArquivo', [arq25, arq26]);
-    await p.waitForSelector('#assetModalBody .dec-esc', { timeout: 20000 });
+    await p.waitForSelector('#assetModalBody .dec-esc', { timeout: 20000 }); await p.evaluate(() => document.querySelectorAll('#assetModalBody details.dec-sec, #assetModalBody details.dec-resumo').forEach((x) => { x.open = true; }));   /* 3.151.1: as seções abrem fechadas */
     let t = await tela(p);
     ok(/Também li as declarações de 2024/.test(t.aviso) && /a mais recente, de 2025/.test(t.aviso), 'o aviso: o ano mais antigo (2024) só entra no histórico; vale o mais recente (2025)');
     ok(await p.evaluate(() => txDec.anoCalendario === 2025), 'a conferência é a de 2025');
 
     console.log('2) seções pelo código da Receita (CA-2)');
     ok(t.secoes.join() === '01,02,CONS,03,06', 'a ordem: 01, 02, Consórcios, 03, 06 (' + t.secoes.join() + ')');
-    ok(t.cabs.every((c) => /em 31\/12\/2025/.test(c) && /marcar tudo/.test(c) && /desmarcar tudo/.test(c)) && /^🏠 01 · Imóveis 1 item · R\$\s?210\.000,00 em 31\/12\/2025/.test(t.cabs[0]), 'cada seção com código, nome, quantidade, total "em 31/12/2025" e marcar/desmarcar tudo: ' + JSON.stringify(t.cabs));
+    ok(t.cabs.every((c) => /em 31\/Dez\/2025/.test(c) && /marcar tudo/.test(c) && /desmarcar tudo/.test(c)) && /^🏠 01 · Imóveis 1 item · R\$\s?210\.000,00 em 31\/Dez\/2025/.test(t.cabs[0]), 'cada seção com código, nome, quantidade, total "em 31/Dez/2025" (3.151.1: o mês em letras)" e marcar/desmarcar tudo: ' + JSON.stringify(t.cabs));
     await p.click('#assetModalBody [data-desec="06"][data-v="0"]');
     ok(await p.evaluate(() => [...document.querySelectorAll('.dec-sec[data-sec="06"] .de-pos')].every((c) => !c.checked)), '"desmarcar tudo" desmarca a seção');
     await p.click('#assetModalBody [data-desec="06"][data-v="1"]');
@@ -135,7 +135,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     console.log('3) o carro pelo RENAVAM (CA-3) · 4) o imóvel com valor mais novo (CA-4)');
     const carro = item(t, /CARRO EXEMPLO/), apto = item(t, /APARTAMENTO EXEMPLO/);
     ok(carro.selo === 'atualiza' && carro.ok === true, 'o carro que já existe (mesmo RENAVAM) vem "atualiza", marcado');
-    ok(apto.selo === 'pula' && apto.ok === false && /o app tem um valor mais novo \(15\/01\/2026\)/.test(apto.t), 'o imóvel com valor de 15/01/2026: "pula", desmarcado, "o app tem um valor mais novo (15/01/2026)"');
+    ok(apto.selo === 'pula' && apto.ok === false && /o app tem um valor mais novo \(15\/Jan\/2026\)/.test(apto.t), 'o imóvel com valor de 15/01/2026: "pula", desmarcado, "o app tem um valor mais novo (15/01/2026)"');
 
     console.log('5) e 6) dívidas (CA-5, CA-6) · 8) fontes (CA-8)');
     const dvs = t.itens.filter((x) => /Financiamento|Financiación|Consórcio 1234\/56/.test(x.t) && /Seguro/.test(x.t));
@@ -168,7 +168,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     const conta = () => p.evaluate(() => [PatrimonioIliquido.lista().length, (ST.posicoes || []).length, Dividas.lista().length, ST.tax.declaracoes.length, Pessoas.todas().length, Recorrente.todos().length].join());
     const antes = await conta();
     await p.setInputFiles('#txArquivo', [arq26]);
-    await p.waitForSelector('#assetModalBody .dec-esc', { timeout: 20000 });
+    await p.waitForSelector('#assetModalBody .dec-esc', { timeout: 20000 }); await p.evaluate(() => document.querySelectorAll('#assetModalBody details.dec-sec, #assetModalBody details.dec-resumo').forEach((x) => { x.open = true; }));   /* 3.151.1: as seções abrem fechadas */
     t = await tela(p);
     ok(/Carta de consórcio do terreno/.test(item(t, /Carta de consórcio do terreno/).t || '') && await p.evaluate(() => { const li = [...document.querySelectorAll('.dec-item')].find((l) => /Carta de consórcio do terreno/.test(l.textContent)); return li.querySelector('.de-tipo').value === 'imovel'; }),
       'no ano seguinte o bem vem com o nome e o tipo escolhidos');
@@ -181,7 +181,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     const conta2 = () => p.evaluate(() => JSON.stringify({ il: PatrimonioIliquido.lista().map((x) => x.id + ':' + x.valor + ':' + x.data).sort(), pos: (ST.posicoes || []).length, dv: Dividas.lista().map((d) => d.id + ':' + d.saldo + ':' + d.atualizadoEm).sort(), rec: Recorrente.todos().length, pes: Pessoas.todas().length, g: Gasto.todos().length }));
     const antes2 = await conta2();
     await p.setInputFiles('#txArquivo', [arq24, arq25]);
-    await p.waitForSelector('#assetModalBody .dec-esc', { timeout: 20000 });
+    await p.waitForSelector('#assetModalBody .dec-esc', { timeout: 20000 }); await p.evaluate(() => document.querySelectorAll('#assetModalBody details.dec-sec, #assetModalBody details.dec-resumo').forEach((x) => { x.open = true; }));   /* 3.151.1: as seções abrem fechadas */
     const h2 = await p.evaluate(() => ({ hist: !!document.querySelector('#assetModalBody .dec-esc[data-historico]'), txt: document.querySelector('#assetModalBody .dec-esc').textContent, cks: document.querySelectorAll('#assetModalBody .de-bem, #assetModalBody .de-pos, #assetModalBody .de-dv').length, props: [...document.querySelectorAll('#assetModalBody [data-txprop]')].filter((c) => c.checked).length }));
     ok(h2.hist && /Já existe a declaração de 2025, mais nova\. Esta, de 2024, entra só no histórico/.test(h2.txt) && h2.cks === 0 && h2.props === 0, 'a conferência de 2024 vem como "só histórico": nada para marcar, nada marcado (' + h2.txt.slice(0, 120) + ')');
     await p.click('#assetModalBody [data-acao="tx-dec-salvar"]'); await p.waitForTimeout(400);
@@ -202,21 +202,21 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     await p.click('#view-carteira [data-acao="cd-abrir"]');
     const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#genBody [data-acao="cd-arquivo"]')]);   /* o .DEC vai direto para a declaração, sem perguntar */
     await fc.setFiles([arq26]);
-    await p.waitForSelector('#assetModalBody .dec-esc', { timeout: 20000 });
+    await p.waitForSelector('#assetModalBody .dec-esc', { timeout: 20000 }); await p.evaluate(() => document.querySelectorAll('#assetModalBody details.dec-sec, #assetModalBody details.dec-resumo').forEach((x) => { x.open = true; }));   /* 3.151.1: as seções abrem fechadas */
     ok(await p.evaluate(() => /Conferir a declaração lida/.test(document.getElementById('assetModalTitle').textContent) && ST.appAtual === 'investify'), 'abre a mesma tela, sem sair do InvestifyONE');
 
     console.log('10) idiomas e celular (CA-10)');
     await p.evaluate(() => { fechar('assetModal'); I18n.atual = 'en'; abrirDeclaracao(Object.assign({}, txDec), true); });
     t = await tela(p);
-    ok(/on 12\/31\/2025/.test(t.cabs[0]) && /tick all/.test(t.cabs[0]) && t.itens.some((x) => /updates|skips|new/.test(x.selo)), 'EN: "on 12/31/2025", "tick all" e os selos em inglês');
+    ok(/on Dec 31, 2025/.test(t.cabs[0]) && /tick all/.test(t.cabs[0]) && t.itens.some((x) => /updates|skips|new/.test(x.selo)), 'EN: "on Dec 31, 2025", "tick all" e os selos em inglês');
     await p.evaluate(() => { fechar('assetModal'); I18n.atual = 'es'; abrirDeclaracao(Object.assign({}, txDec), true); });
     t = await tela(p);
-    ok(/a 31\/12\/2025/.test(t.cabs[0]) && /marcar todo/.test(t.cabs[0]) && /Seguro que la cancela/.test(t.itens.map((x) => x.t).join(' ')), 'ES: "a 31/12/2025", "marcar todo" e o seguro em espanhol');
+    ok(/a 31\/Dic\/2025/.test(t.cabs[0]) && /marcar todo/.test(t.cabs[0]) && /Seguro que la cancela/.test(t.itens.map((x) => x.t).join(' ')), 'ES: "a 31/Dic/2025", "marcar todo" e o seguro em espanhol');
     ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros.join(' | ') : ''));
 
     const m = await abrirPagina(390);
     await m.setInputFiles('#txArquivo', [arq26]);
-    await m.waitForSelector('#assetModalBody .dec-esc', { timeout: 20000 });
+    await m.waitForSelector('#assetModalBody .dec-esc', { timeout: 20000 }); await m.evaluate(() => document.querySelectorAll('#assetModalBody details.dec-sec, #assetModalBody details.dec-resumo').forEach((x) => { x.open = true; }));   /* 3.151.1: as seções abrem fechadas */
     const lado = await m.evaluate(() => { const c = document.querySelector('#assetModal .modal') || document.getElementById('assetModal'); return { sw: c.scrollWidth, cw: c.clientWidth, grid: getComputedStyle(document.querySelector('.dec-item')).display }; });
     ok(lado.sw <= lado.cw + 1 && lado.grid !== 'grid', '390: em lista, sem rolagem para o lado (' + lado.sw + ' ≤ ' + lado.cw + ')');
     await m.screenshot({ path: path.join(os.tmpdir(), 'dec-3150-390.png') });

@@ -45,7 +45,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos: [{ id
     console.log('2) o cartão do Painel');
     await p.evaluate(() => { irPara('b-painel'); render(); });
     const c = await p.evaluate(() => { const el = document.querySelector('#view-b-painel .cf-card'); return el ? { txt: el.textContent.replace(/\s+/g, ' '), n: el.querySelectorAll('.cf-prox tr').length, ver: !!el.querySelector('[data-irpara="b-custos"]') } : null; });
-    ok(c && /3 contas fixas · R\$ 4\.120,00 por mês/.test(c.txt), 'o cartão: "3 contas fixas · R$ 4.120,00 por mês" (só as de saída; o salário não)');
+    ok(c && /3 contas fixas · R\$\s4\.120,00 por mês/.test(c.txt), 'o cartão: "3 contas fixas · R$ 4.120,00 por mês" (só as de saída; o salário não)');
     ok(c && c.n === 3 && /Escola/.test(c.txt) && /a pagar/.test(c.txt) && c.ver, 'as 3 próximas a vencer (nome, dia, valor, a pagar) e o botão "Ver todas" para b-custos');
     await p.click('#view-b-painel .cf-card [data-irpara="b-custos"]'); await p.waitForTimeout(150);
     ok(await p.evaluate(() => !document.getElementById('view-b-custos').classList.contains('hidden')), '"Ver todas" leva à tela das contas fixas');

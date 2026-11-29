@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/viagem.js — VIAGEM POR JANELA DE TEMPO (3.98)        1.0.3 · 26/Nov/2026
+   modulos/viagem.js — VIAGEM POR JANELA DE TEMPO (3.98)        1.0.4 · 26/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 22/Nov/2026; sem IA, sem integração)
      · Cadastro "✈️ Viagem" (BudgetONE → ✈️ Viagens): nome, destino(s), início e fim, margem antes/depois (1 dia, editável),
@@ -448,7 +448,7 @@
   function depois() { Store.salvar(); if (typeof render === 'function') render(); if (typeof renderInboxN === 'function') renderInboxN(); }
 
   MoneyModulos.registrar({
-    id: 'viagem', versao: '1.0.3', colecoes: [COL],
+    id: 'viagem', versao: '1.0.4', colecoes: [COL],
     pontos: {
       'inbox.grupos': function () {
         if (casa()) return [];
@@ -477,7 +477,7 @@
           var sg = sugestoes(v), k = sg.length; if (!k) return; n++;
           /* 3.116: o total e o período dos gastos sugeridos (não só as datas da viagem) */
           var ds = sg.map(function (x) { return x.g.data; }).filter(Boolean).sort(), tot = n2(sg.reduce(function (a, x) { return a + Math.abs(Number(x.g.valor) || 0); }, 0));
-          var dd = function (iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); };
+          var dd = function (iso) { return I18n.data(iso, { semAno: true }); };   /* 3.151.1: o mês em letras */
           h += '<li class="inb-item"><div><b>✈️ ' + esc(v.nome + ': ' + k + tr(' gastos para confirmar', ' spendings to confirm', ' gastos por confirmar')) + '</b><span class="t-sub">' + esc(fmt(tot) + (ds.length ? tr(' · de ', ' · from ', ' · del ') + dd(ds[0]) + tr(' a ', ' to ', ' al ') + dd(ds[ds.length - 1]) : '') + ' · ' + tr('viagem: ', 'trip: ', 'viaje: ') + fmtDias(v)) + '</span></div><span class="inb-acoes">' +
             botao('vg-abrir', tr('Confirmar', 'Confirm', 'Confirmar'), ' data-v="' + esc(v.id) + '" data-close="genModal"', 'primary') + '</span></li>';
         });

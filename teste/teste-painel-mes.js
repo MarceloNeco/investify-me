@@ -52,17 +52,17 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos, recor
       const linhas = [...v.querySelectorAll('table.tbl tbody tr')].map((tr) => [...tr.children].map((td) => td.textContent.trim()));
       return { kpis, per, cab, linhas };
     });
-    ok(/Entrou por mês\s*i?R\$ 5\.000,00/.test(a.kpis[0]) && /sem R\$ 30\.000,00 de renda extraordinária/.test(a.kpis[0]), '"Entrou por mês" = R$ 5.000,00, sem a rescisão de R$ 30.000 (dito embaixo): ' + a.kpis[0]);
-    ok(/Saiu por mês\s*i?R\$ 1\.150,00/.test(a.kpis[1]) && /média de 12 meses/.test(a.kpis[1]), '"Saiu por mês" no mesmo período dos blocos (12 meses): ' + a.kpis[1]);
+    ok(/Entrou por mês\s*i?R\$\s5\.000,00/.test(a.kpis[0]) && /sem R\$\s30\.000,00 de renda extraordinária/.test(a.kpis[0]), '"Entrou por mês" = R$ 5.000,00, sem a rescisão de R$ 30.000 (dito embaixo): ' + a.kpis[0]);
+    ok(/Saiu por mês\s*i?R\$\s1\.150,00/.test(a.kpis[1]) && /média de 12 meses/.test(a.kpis[1]), '"Saiu por mês" no mesmo período dos blocos (12 meses): ' + a.kpis[1]);
     ok(a.per.length >= 4 && a.per.filter((x) => /últimos 12 meses/i.test(x)).length >= 3, 'o período aparece no Painel e em cada bloco (' + a.per.length + ' rótulos)');
     const rest = a.linhas.find((l) => /Restaurantes/.test(l[0]));
-    ok(rest && rest[1] === 'R$ 2.400,00' && rest[2] === 'R$ 200,00', '"As dez maiores contas": Restaurantes R$ 2.400,00 no período, R$ 200,00 por mês');
+    ok(rest && rest[1] === 'R$\u00a02.400,00' && rest[2] === 'R$\u00a0200,00', '"As dez maiores contas": Restaurantes R$ 2.400,00 no período, R$ 200,00 por mês');
     /* mês atual: o "por mês" divide por 1, e o rótulo diz "mês atual" */
     const b1 = await p.evaluate(() => { bAplicarPeriodo('mes'); render();
       const v = document.getElementById('view-b-painel'); const tr = [...v.querySelectorAll('table.tbl tbody tr')].find((t) => /Restaurantes/.test(t.textContent));
       return { th: v.querySelector('table.tbl thead').textContent, cel: tr ? [...tr.children].map((td) => td.textContent.trim()) : null, per: v.querySelector('.pn-periodo').textContent };
     }).catch((e) => ({ erro: String(e) }));
-    ok(b1.cel && b1.cel[1] === 'R$ 200,00' && b1.cel[2] === 'R$ 200,00' && /no mês/.test(b1.th) && /mês atual/i.test(b1.per), 'filtro "Mês atual": a tabela diz "no mês", e o "por mês" não divide por 12 (' + JSON.stringify(b1.cel) + ')');
+    ok(b1.cel && b1.cel[1] === 'R$\u00a0200,00' && b1.cel[2] === 'R$\u00a0200,00' && /no mês/.test(b1.th) && /mês atual/i.test(b1.per), 'filtro "Mês atual": a tabela diz "no mês", e o "por mês" não divide por 12 (' + JSON.stringify(b1.cel) + ')');
     await p.evaluate(() => { bAplicarPeriodo('12m'); render(); });
 
     const rg = await p.evaluate(() => ({ extraResg: rendaExtra({ fluxo: 'entrada', grupo: 'RENDA', sub: 'Resgate', desc: 'RESGATE PRIVILEGE' }), extraInv: rendaExtra(Gasto.todos().find((g) => g.id === 'rb_resg')),
@@ -72,7 +72,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos, recor
     console.log('2) drill-down: grupo → categoria → lançamentos');
     await p.click('[data-pngrupo="LAZER"]'); await p.waitForTimeout(150);
     const d1 = await p.evaluate(() => [...document.querySelectorAll('.pn-sub')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
-    ok(d1.length === 2 && /Restaurantes/.test(d1[0]) && /R\$ 2\.400,00/.test(d1[0]) && /Cinema/.test(d1[1]), 'Lazer abre as categorias: ' + d1.join(' | '));
+    ok(d1.length === 2 && /Restaurantes/.test(d1[0]) && /R\$\s2\.400,00/.test(d1[0]) && /Cinema/.test(d1[1]), 'Lazer abre as categorias: ' + d1.join(' | '));
     await p.click('[data-pnsub="Restaurantes"]'); await p.waitForTimeout(250);
     const d2 = await p.evaluate(() => ({ view: !document.getElementById('view-b-lanc').classList.contains('hidden'), g: bFiltro.grupos.join(), s: bFiltro.subs.join(), n: bLista().length, todos: bLista().every((g) => g.sub === 'Restaurantes') }));
     ok(d2.view && d2.g === 'LAZER' && d2.s === 'Restaurantes' && d2.n === 12 && d2.todos, 'Restaurantes leva aos lançamentos dela, no mesmo período (12 iFood)');
@@ -86,15 +86,15 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos, recor
     });
     const resc = mm.linhas.find((l) => /★/.test(l.t)), comum = mm.linhas.find((l) => !/★/.test(l.t));
     /* 3.73: fora da visão da casa, o "Mês a mês" refeito (modulos/mes-a-mes.js): sem parte amarela; ★ no nome; escala 2,5× p75 */
-    ok(resc && /\+R\$ 33\.850,00/.test(resc.t) && !resc.extra && resc.quebra,
+    ok(resc && /\+R\$\s33\.850,00/.test(resc.t) && !resc.extra && resc.quebra,
       'o mês da rescisão: a barra mostra o que sobrou na conta (+R$ 33.850,00), numa cor só, cortada na borda (⫽)');
-    ok(comum && /\+R\$ 3\.850,00/.test(comum.t) && !comum.extra && !comum.quebra, 'os meses comuns continuam com a barra inteira');
-    ok(/★ renda extraordinária/.test(mm.rodape) && /^Entrou R\$ 35\.000,00 · gastou R\$ 1\.150,00 · foi para investimento R\$ 0,00 \(líquido\) · ★ rescisão R\$ 30\.000,00/.test(resc.det),
+    ok(comum && /\+R\$\s3\.850,00/.test(comum.t) && !comum.extra && !comum.quebra, 'os meses comuns continuam com a barra inteira');
+    ok(/★ renda extraordinária/.test(mm.rodape) && /^Entrou R\$\s35\.000,00 · gastou R\$\s1\.150,00 · foi para investimento R\$\s0,00 \(líquido\) · ★ rescisão R\$\s30\.000,00/.test(resc.det),
       'rodapé com a ★; tocar no mês mostra entrou, gastou, investimento e a rescisão (' + resc.det + ')');
     /* o caso do dono (maio): recorrente −37.084,57 e rescisão + FGTS de 137.656 → o mês fica positivo */
     const maio = await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = vizMesAMes([{ nome: '05/2026', rec: -37084.57, extra: 137656, entRec: 11250, saida: 48334.57, aplic: 60000 }, { nome: '04/2026', rec: 2000, extra: 0, entRec: 11000, saida: 9000, aplic: 0 }], fmt);
       const r = d.querySelector('.mm-mes'); return { t: r.querySelector('summary').textContent.replace(/\s+/g, ' '), down: !!r.querySelector('.mm-down'), extra: !!r.querySelector('.mm-extra'), quebra: r.querySelectorAll('.mm-quebra').length, cls: r.querySelector('.mm-valor div').className }; });
-    ok(/\+R\$ 100\.571,43/.test(maio.t) && /sem a rescisão\/FGTS: −R\$ 37\.084,57/.test(maio.t) && maio.down && maio.extra && maio.quebra >= 1 && /up/.test(maio.cls),
+    ok(/\+R\$\s100\.571,43/.test(maio.t) && /sem a rescisão\/FGTS: −R\$\s37\.084,57/.test(maio.t) && maio.down && maio.extra && maio.quebra >= 1 && /up/.test(maio.cls),
       'maio do dono: o total é positivo (+R$ 100.571,43, verde); a parte recorrente negativa em vermelho e a rescisão em amarelo, cortadas na borda; "sem a rescisão/FGTS" com o −37.084,57 (' + maio.t.trim() + ')');
 
     console.log('3b) interruptor "Renda extraordinária" na edição de uma entrada (3.68)');
@@ -122,7 +122,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos, recor
     console.log('4) orçamento por categoria com alerta');
     await p.selectOption('#orcCat', 'LAZER|Restaurantes'); await p.fill('#orcLim', '240'); await p.click('[data-acao="orc-salvar"]'); await p.waitForTimeout(200);
     const o1 = await p.evaluate(() => { const c = document.querySelector('.orc'); return { t: c.textContent.replace(/\s+/g, ' '), cls: c.querySelector('.orc-linha').className, lim: ST.orcamentos.length }; });
-    ok(o1.lim === 1 && /R\$ 200,00 de R\$ [\d.]+,\d\d previsto · meta R\$ 240,00/.test(o1.t) && /orc-perto/.test(o1.cls), 'limite de R$ 240 em Restaurantes: R$ 200 no mês = 83%, "perto do limite" (' + o1.t.slice(0, 120) + ')');
+    ok(o1.lim === 1 && /R\$\s200,00 de R\$\s[\d.]+,\d\d previsto · meta R\$\s240,00/.test(o1.t) && /orc-perto/.test(o1.cls), 'limite de R$ 240 em Restaurantes: R$ 200 no mês = 83%, "perto do limite" (' + o1.t.slice(0, 120) + ')');
     const o2 = await p.evaluate(() => { const ts = []; const orig = window.toast; window.toast = (m) => { ts.push(m); }; Gasto.add({ id: 'rest-extra', data: hojeISO(), valor: 60, grupo: 'LAZER', sub: 'Restaurantes', desc: 'IFOOD NOVO', fluxo: 'saida' }); window.toast = orig; Store.salvar(); render(); return { ts, cls: document.querySelector('.orc-linha').className, alerta: (document.querySelector('.orc-alerta') || {}).textContent || '' }; });
     ok(o2.ts.some((m) => /Restaurantes: estourou o limite do mês/.test(m)) && /orc-estourou/.test(o2.cls) && /Restaurantes 108%/.test(o2.alerta), 'lançamento novo passa do limite: aviso na hora ("' + (o2.ts[0] || '') + '") e a barra fica vermelha');
 

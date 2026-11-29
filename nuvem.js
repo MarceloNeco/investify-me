@@ -1,5 +1,5 @@
 /* =====================================================================
-   nuvem.js — MoneyTRIO na nuvem (usada pelo index.html desde a 3.30)       1.19.1 · 29/Nov/2026
+   nuvem.js — MoneyTRIO na nuvem (usada pelo index.html desde a 3.30)       1.19.2 · 29/Nov/2026
    ---------------------------------------------------------------------
    O que faz, na ordem (igual ao OmniLifeONE — ARQUITETURA.md dele, "Conta", "Cofre", "CloudDriver"):
    1. Conta SolverONE (a mesma de todos os apps): e-mail e senha ou Google, por REST, sem biblioteca.
@@ -91,6 +91,8 @@
       (Leitor: intake_reader_add ao autorizar, intake_reader_remove ao remover; os antigos entram ao abrir a lista).
   30. 1.19.1 (3.149) — caixa do robô: tipo "removido" (o banco apagou a transação) vai para modulos/repetidos.js; o id que saiu por
       ser repetido (ou apagado pelo banco) não é recriado quando o robô manda de novo.
+  31. 1.19.2 (3.151.1, dono) — abrir os dados mostra uma barra com a porcentagem (Portao.progresso: "Abrindo os seus dados… 91%"),
+      sem "3000 / 3307"; a preparação da visão da família (migrar) também dá a porcentagem e a fração para a pílula do Fundo.
   28. 1.18.0 (3.140) — Nuvem.cotacoes: as cotações dos papéis dos EUA pela função "cotacoes" do servidor (functions/v1/cotacoes, com o
       token da pessoa e a chave pública); só os tickers saem do app (modulos/cotacoes-eua.js). Conta.funcao chama uma função do servidor.
   27. 1.17.0 (3.133) — Nuvem.emails: os e-mails que podem mandar para o MoneyTRIO (Comms Router do solverone-app: comm_inbox_*),
@@ -1562,7 +1564,7 @@
         var casa = [], res = [], rastros = [], falhas = 0, total = Sinc.docs.size, n = 0;
         for (var par of Array.from(Sinc.docs)) {
           var k = par[0], d = par[1], c = k.indexOf('|'), col = k.slice(0, c), id = k.slice(c + 1); n++;
-          if (n % 200 === 0) andar(tt('Separando: ', 'Sorting: ') + n + ' / ' + total);
+          if (n % 200 === 0) andar(tt('Separando os dados… ', 'Sorting the data… ', 'Separando los datos… ') + Math.round(n / total * 100) + '%', n / total);   /* 3.151.1 (dono): porcentagem, sem número cru */
           if (RESERVADOS[id]) continue;
           if (!d.cif) { if (d.versao != null && id.slice(0, 2) !== 'r.') rastros.push([col, id]); continue; }
           var env; try { env = JSON.parse(d.cif); } catch (e) { env = null; }
@@ -1573,7 +1575,7 @@
           else res.push({ k: k, colecao: col, id: id, nk: col + '|r.' + id, dados: await Cadeado.selar(txt, col + '|r.' + id) });
         }
         for (var a = 0; a < casa.length; a += 200) {
-          andar(tt('Fechando a parte da casa: ', 'Sealing the household part: ') + Math.min(a + 200, casa.length) + ' / ' + casa.length);
+          andar(tt('Fechando a parte da casa… ', 'Sealing the household part… ', 'Cerrando la parte de la casa… ') + Math.round(Math.min(a + 200, casa.length) / casa.length * 100) + '%', Math.min(a + 200, casa.length) / casa.length);
           var lote = casa.slice(a, a + 200), por = {};
           lote.forEach(function (x) { por[x.colecao + '|' + x.id] = x; });
           var feitos = await Conta.rpc('money_docs_recifrar', { p_grupo: gid, p_itens: lote.map(function (x) { return { colecao: x.colecao, id: x.id, versao: x.versao, dados: x.dados }; }) });
@@ -1584,7 +1586,7 @@
           if ((feitos || []).length !== lote.length) falhas += lote.length - (feitos || []).length;   /* mudou no meio: a próxima rodada pega */
         }
         for (var b2 = 0; b2 < res.length; b2 += 200) {
-          andar(tt('Fechando a parte reservada: ', 'Sealing the private part: ') + Math.min(b2 + 200, res.length) + ' / ' + res.length);
+          andar(tt('Fechando a parte reservada… ', 'Sealing the private part… ', 'Cerrando la parte reservada… ') + Math.round(Math.min(b2 + 200, res.length) / res.length * 100) + '%', Math.min(b2 + 200, res.length) / res.length);
           var lr = res.slice(b2, b2 + 200);
           var rows = await Conta.rest('POST', 'money_docs?on_conflict=grupo_id,colecao,id', lr.map(function (x) { return { grupo_id: gid, colecao: x.colecao, id: 'r.' + x.id, dados_cifrado: x.dados, escopo: 'reservado' }; }), 'return=representation,resolution=ignore-duplicates');
           var veio = {}; (rows || []).forEach(function (r) { veio[r.colecao + '|' + r.id] = r; });
@@ -1602,7 +1604,7 @@
         /* 5) comprovantes */
         var arqs = (Store.estado.arquivos || []).filter(function (m) { return m && m.nuvem; }), ca = 0;
         for (var q = 0; q < arqs.length; q++) {
-          andar(tt('Comprovantes: ', 'Receipts: ') + (q + 1) + ' / ' + arqs.length);
+          andar(tt('Comprovantes… ', 'Receipts… ', 'Comprobantes… ') + Math.round((q + 1) / arqs.length * 100) + '%', (q + 1) / arqs.length);
           try { if (await Arquivos.migrar(arqs[q].id)) ca++; } catch (e) { falhas++; console.warn('nuvem: comprovante', e); }
         }
         /* 6) marcador e o retrato novo (o Sinc volta a funcionar com "r.") */
@@ -2129,7 +2131,7 @@
     '.nv-portao{position:fixed;inset:0;z-index:99990;overscroll-behavior:contain;background:var(--bg,#0b0f14);color:var(--txt,#e7edf5);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}' +
     '.nv-card{width:100%;max-width:440px;background:var(--card,#151c26);border:1px solid var(--line,#243040);border-radius:16px;padding:20px;box-sizing:border-box;margin-top:4vh}' +
     '.nv-card h1{font-size:1.25rem;margin:0 0 6px}.nv-card h2{font-size:1.05rem;margin:14px 0 6px}' +
-    '.nv-card p{margin:8px 0}.nv-muted{color:var(--txt2,#9fb0c4);font-size:.92rem}.nv-tiny{color:var(--txt3,#6f8299);font-size:.82rem}' +
+    '.nv-card p{margin:8px 0}.nv-muted{color:var(--txt2,#9fb0c4);font-size:.92rem}.nv-tiny{color:var(--txt3,#6f8299);font-size:.82rem}.nv-prog{display:block;height:8px;border-radius:99px;background:var(--line2,#2a3442);overflow:hidden;margin:10px 0 4px}.nv-prog>i{display:block;height:100%;background:var(--accent,#3ecf8e);transition:width .2s}' +
     '.nv-fld{display:block;margin:10px 0}.nv-fld span{display:block;font-size:.88rem;color:var(--txt2,#9fb0c4);margin-bottom:4px}' +
     '.nv-fld input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--line2,#2e3c4f);background:var(--bg2,#121821);color:inherit;font-size:16px}' +
     '.nv-btn{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px 14px;border-radius:10px;border:1px solid var(--line2,#2e3c4f);background:var(--card2,#1b2430);color:inherit;font-size:15px;cursor:pointer;text-align:center}' +
@@ -2653,7 +2655,13 @@
       var el = Tela.mostrar(Tela.topo() + '<h2>' + titulo + '</h2><p>' + texto + '</p>' + (botoes || []).map(function (b, i) { return '<button class="nv-btn' + (i ? '' : ' pri') + '" data-i="' + i + '">' + b[0] + '</button>'; }).join(''));
       el.querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { botoes[+b.dataset.i][1](); }; });
     },
-    carregando: function (txt) { Tela.mostrar(Tela.topo() + '<p>⏳ ' + esc(txt) + '</p><p class="nv-tiny" id="nvAnda"></p>'); },
+    carregando: function (txt) { Tela.mostrar(Tela.topo() + '<p>⏳ <span id="nvCarTxt">' + esc(txt) + '</span></p><p class="nv-tiny" id="nvAnda"></p>'); },
+    /* 3.151.1 (dono): a barra com a porcentagem ("Abrindo os seus dados… 91%"), no lugar dos números crus */
+    progresso: function (txt, frac) {
+      var pc = Math.max(0, Math.min(100, Math.round((Number(frac) || 0) * 100))), t = Tela.q('#nvCarTxt'), e = Tela.q('#nvAnda');
+      if (t) t.textContent = txt + ' ' + pc + '%';
+      if (e) e.innerHTML = '<span class="nv-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pc + '" aria-label="' + esc(txt) + '"><i style="width:' + pc + '%"></i></span>';
+    },
     andar: function (txt) { var e = Tela.q('#nvAnda'); if (e) e.textContent = txt; },
     familias: function (lista, aoEscolher) {
       var el = Tela.mostrar(Tela.topo() + '<h2>' + tt('Qual família?', 'Which family?') + '</h2><p class="nv-muted">' + tt('As finanças ficam com a família. Só chefe e responsável veem.', 'Finances belong to the family. Only heads and guardians see them.') + '</p><div class="nv-lista">' +
@@ -3457,7 +3465,7 @@
       try {
         await Sinc.carregar(fam.grupo_id);
         if (navigator.onLine) { try { Portao.andar(tt('Buscando na nuvem…', 'Fetching from the cloud…')); await Sinc.buscar(); } catch (e) { console.warn('nuvem: busca', e); } }
-        var regs = await Sinc.abrirTudo(function (i, n) { Portao.andar(i + ' / ' + n); });
+        var regs = await Sinc.abrirTudo(function (i, n) { Portao.progresso(tt('Abrindo os seus dados…', 'Opening your data…', 'Abriendo tus datos…'), n ? i / n : 1); });   /* 3.151.1 (dono): barra e porcentagem, sem "3000 / 3307" */
         var loc = Portao.dadosLocais(), migrado = await IDB.get('kv', 'migrado|' + fam.grupo_id);
         this.podeLevar = !!loc && Sinc.vivos() === 0 && !migrado;
         if (this.podeLevar && navigator.onLine) {

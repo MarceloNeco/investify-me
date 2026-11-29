@@ -56,19 +56,19 @@ const LOCAL = { v: 1, config: { fitaLigada: false, contasAuto: false /* 3.142: t
     const r1 = await p.evaluate(() => ContasMes.resumo(ContasMes.itens('mes')));
     ok(r1.total === 5420 && r1.pagas === 2800 && r1.faltam === 2620 && r1.atrasadas === 1500, 'resumo: 5.420 · pagas 2.800 · faltam 2.620 · atrasadas 1.500 ' + JSON.stringify(r1));
     const tela = await p.evaluate(() => { const c = document.querySelector('#view-b-custos .cm-card'); return c ? { txt: c.textContent.replace(/\s+/g, ' '), n: c.querySelectorAll('.cm-linha').length, cor: getComputedStyle(c.querySelector('.cm-atrasada')).borderLeftColor, w: c.querySelector('.cm-barra span').style.width } : null; });
-    ok(tela && tela.n === 6 && /Este mês: R\$ 5\.420,00 em contas fixas/.test(tela.txt) && /pagas R\$ 2\.800,00 · faltam R\$ 2\.620,00 · atrasadas R\$ 1\.500,00/.test(tela.txt), 'no topo da tela: o resumo e as 6 contas');
+    ok(tela && tela.n === 6 && /Este mês: R\$\s5\.420,00 em contas fixas/.test(tela.txt) && /pagas R\$\s2\.800,00 · faltam R\$\s2\.620,00 · atrasadas R\$\s1\.500,00/.test(tela.txt), 'no topo da tela: o resumo e as 6 contas');
     ok(tela && /✓ Paga/.test(tela.txt) && /⚠ Atrasada/.test(tela.txt) && /⏰ Vence hoje/.test(tela.txt) && /○ A vencer/.test(tela.txt) && /🔄 Débito automático/.test(tela.txt) && /paga em 10\/Nov\/2026/.test(tela.txt), 'cada status com o ícone e o nome (não só a cor); a paga com a data');
     ok(tela && tela.w === '51.7%' && /rgb/.test(tela.cor), 'a barra 51,7% pago; a faixa da atrasada tem cor');
 
     console.log('2) próximos 45 dias com as atrasadas antigas no topo');
     await p.click('#view-b-custos [data-acao="cm-modo"][data-v="45"]'); await p.waitForTimeout(150);
     const q = await p.evaluate(() => { const c = document.querySelector('#view-b-custos .cm-card'); const ls = [...c.querySelectorAll('.cm-linha')]; return { aviso: (c.querySelector('.cm-antigas') || {}).textContent || '', primeiro: ls[0].textContent, modo: ST.config.contasModo, antigas: ContasMes.atrasadasAntigas().map((x) => x.data) }; });
-    ok(q.modo === '45' && q.antigas.join() === '2026-10-05,2026-11-05' && /2 contas atrasadas · R\$ 3\.000,00/.test(q.aviso) && /05\/Out\/2026/.test(q.primeiro), 'as atrasadas que ficaram para trás (a Escola de outubro e a de 05/11) no topo: "2 contas atrasadas · R$ 3.000,00"');
+    ok(q.modo === '45' && q.antigas.join() === '2026-10-05,2026-11-05' && /2 contas atrasadas · R\$\s3\.000,00/.test(q.aviso) && /05\/Out\/2026/.test(q.primeiro), 'as atrasadas que ficaram para trás (a Escola de outubro e a de 05/11) no topo: "2 contas atrasadas · R$ 3.000,00"');
     console.log('3) por grupo');
     await p.click('#view-b-custos [data-acao="cm-arruma"][data-v="grupo"]'); await p.waitForTimeout(150);
     await p.click('#view-b-custos [data-acao="cm-modo"][data-v="mes"]'); await p.waitForTimeout(150);
     const g = await p.evaluate(() => [...document.querySelectorAll('#view-b-custos .cm-grupo > summary')].map((s) => s.textContent.replace(/\s+/g, ' ').trim()));
-    ok(g.length === 3 && /Habitação ?R\$ 3\.620,00 · pagas 1 de 4/.test(g[0]) && /pagas 0 de 1/.test(g.join('|')) && /pagas 1 de 1/.test(g.join('|')), 'por grupo: Habitação 3.620 (pagas 1 de 4), Dependentes (0 de 1), Saúde (1 de 1): ' + g.join(' | '));
+    ok(g.length === 3 && /Habitação ?R\$\s3\.620,00 · pagas 1 de 4/.test(g[0]) && /pagas 0 de 1/.test(g.join('|')) && /pagas 1 de 1/.test(g.join('|')), 'por grupo: Habitação 3.620 (pagas 1 de 4), Dependentes (0 de 1), Saúde (1 de 1): ' + g.join(' | '));
     await p.reload(); await p.waitForFunction(() => typeof ContasMes !== 'undefined' && Store.estado);
     ok(await p.evaluate(() => ContasMes.modo() === 'mes' && ContasMes.arruma() === 'grupo'), 'as escolhas ficam guardadas depois de recarregar');
 
@@ -81,7 +81,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, contasAuto: false /* 3.142: t
     ok(!s.some((x) => /PIX/.test(x[1])), '"PIX ENVIADO" (descrição genérica do banco) não sugere nada');
     ok(!s.some((x) => /POSTO/.test(x[1])), 'o posto (4 vezes por mês, mesmo valor) não vira conta fixa');
     const card = await p.evaluate(() => (document.querySelector('#view-b-painel .cfs-atencao') || {}).textContent || '');
-    ok(/Parece conta fixa: .*~R\$ 2\.261,67 · todo dia ~10\./.test(card.replace(/\s+/g, ' ')) && /Revisar/.test(card) && /Não acompanhar/.test(card), 'no Painel, em "Precisa da sua atenção": "Parece conta fixa: … · ~R$ 2.261,67 · todo dia ~10." com "Revisar" e "Não acompanhar"');
+    ok(/Parece conta fixa: .*~R\$\s2\.261,67 · todo dia ~10\./.test(card.replace(/\s+/g, ' ')) && /Revisar/.test(card) && /Não acompanhar/.test(card), 'no Painel, em "Precisa da sua atenção": "Parece conta fixa: … · ~R$ 2.261,67 · todo dia ~10." com "Revisar" e "Não acompanhar"');
     await p.locator('#view-b-painel .cfs-atencao [data-acao="cfs-revisar"]').first().click(); await p.waitForTimeout(200);
     const form = await p.evaluate(() => ({ aberto: !document.getElementById('genModal').classList.contains('hidden'), v: (document.getElementById('cfrV') || {}).value }));
     ok(form.aberto && /^2261\.67$/.test(form.v), '"Revisar" abre a janela já preenchida (valor médio, nome editável)');

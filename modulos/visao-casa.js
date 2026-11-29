@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/visao-casa.js — "dois cofres": o que é da casa e o que é reservado (3.66)        1.6.1 · 28/Nov/2026
+   modulos/visao-casa.js — "dois cofres": o que é da casa e o que é reservado (3.66)        1.6.2 · 29/Nov/2026
    ---------------------------------------------------------------------
      · 1.6.1 (3.147): ST.config.senhasArquivosN (só a quantidade cadastrada em "Dados para abrir arquivos com senha") é da casa.
      · 1.6.0 (3.144): toda a Família (tipo casa) entra na parte da casa, sem opção de tirar; as Pessoas próximas nunca entram (dono, 28/Nov/2026).
@@ -281,7 +281,7 @@
   }
 
   MoneyModulos.registrar({
-    id: 'visao-casa', versao: '1.6.1', colecoes: [COL],
+    id: 'visao-casa', versao: '1.6.2', colecoes: [COL],
     pontos: {
       'budget.painel': function () { return API.soCasa() ? gastosDaFamilia() : ''; },
       /* 1.1.0 (3.75): no 📥, o que se pede e por quê, numa linha; o botão abre o cartão sem trocar de app */
@@ -338,7 +338,7 @@
         var n = nv(); if (!n || n.estado().rodando) return;
         Fundo.comecar({ id: 'vc-preparar', titulo: tr('Preparando a visão da família', 'Preparing the family view') });
         try {
-          var c = await n.migrar(function (msg) { Fundo.passo('vc-preparar', msg); });
+          var c = await n.migrar(function (msg, f) { Fundo.passo('vc-preparar', msg, f); });   /* 1.6.2 (3.151.1): a pílula com a barra */
           Fundo.terminar('vc-preparar', c.ok && c.concluida
             ? tr('Pronto: a parte da casa e a reservada estão separadas (' + c.casa + ' + ' + c.reservado + '). Agora libere quem vai ver.', 'Done: household and private parts separated. Now grant access.')
             : tr('Quase: alguns registros não ficaram prontos. Toque em "Preparar" de novo para continuar.', 'Almost: some records were not ready. Tap "Prepare" again to continue.'));

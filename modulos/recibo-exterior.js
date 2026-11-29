@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/recibo-exterior.js — RECIBO DE SERVIÇO DO EXTERIOR × CARTÃO (3.91)        1.0.2 · 28/Nov/2026
+   modulos/recibo-exterior.js — RECIBO DE SERVIÇO DO EXTERIOR × CARTÃO (3.91)        1.1.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 18/Nov/2026; sem IA)
      · "📋 Colar print" e "Escolher arquivo" (modulos/print-colar.js) também leem o recibo de um serviço do exterior (imagem
@@ -74,7 +74,7 @@
         return ws.some(function (w) { return b.indexOf(w) >= 0; }) || !!(window.PrintColar && PrintColar.lojaParecida(rec.servico, g.descRobo || g.desc));
       };
       var brl = rec.moeda === 'BRL';
-      var cs = Gasto.todos().filter(function (g) { return g.fluxo === 'saida' && g.cartaoId && !usados[g.id] && !/\biof\b/i.test(g.desc || '') && rec.data && Math.abs(dias(g.data, rec.data)) <= JANELA && (brl ? Math.abs(Number(g.valor) - rec.valorMoeda) <= 0.011 : parece(g)); })
+      var cs = Gasto.todos().filter(function (g) { return g.fluxo === 'saida' && (g.cartaoId || brl) && !usados[g.id] && !/\biof\b/i.test(g.desc || '') && rec.data && Math.abs(dias(g.data, rec.data)) <= JANELA && (brl ? Math.abs(Number(g.valor) - rec.valorMoeda) <= 0.011 : parece(g)); })
         .sort(function (a, b) { return (brl ? (parece(b) ? 1 : 0) - (parece(a) ? 1 : 0) : 0) || Math.abs(dias(a.data, rec.data)) - Math.abs(dias(b.data, rec.data)); });
       if (!cs.length) return null;
       /* em reais: o mesmo valor basta quando é um só; com mais de um, só o que tem o nome do serviço */
@@ -105,6 +105,13 @@
   };
   var chaveLigar = '', listaLigar = null;
   function ligar(x) { if (x.gastoId || x.semCasar) return; var c = API.casar(x); if (c) { x.gastoId = c.g.id; x.iofId = c.iof ? c.iof.id : ''; } }
+  /* 1.1.0 (3.151.1, ficha inbox RN-20/RN-21): nunca sem nome; de onde veio; com o arquivo, o link */
+  function nomeDe(x) { var ms = x.moeda === 'BRL' ? 'R$ ' : x.moeda === 'USD' ? 'US$ ' : (x.moeda || '') + ' ';
+    return x.servico || x.loja || x.remetente || x.arquivo || tr('Recibo de ', 'Receipt for ', 'Recibo de ') + ms + I18n.num(x.valorMoeda || 0, 2); }
+  function origemDe(x) { return ({ email: tr('do e-mail', 'from e-mail', 'del correo'), print: tr('de um print colado', 'from a pasted screenshot', 'de una captura pegada'), arquivo: tr('de um arquivo', 'from a file', 'de un archivo') })[x.origem] || ''; }
+  function linkDe(x) { var u = (x.links || [])[0]; return u && /^https?:\/\//.test(u) ? ' <a class="small" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(tr('ver arquivo', 'see file', 'ver archivo')) + '</a>' : ''; }
+  function hojeISOre() { return typeof hojeISO === 'function' ? hojeISO() : new Date().toISOString().slice(0, 10); }
+  function velho(x) { return !x.gastoId && x.data && dias(hojeISOre(), x.data) > 45; }
   function gasto(id) { return id ? Gasto.todos().find(function (g) { return g.id === id; }) : null; }
   function frase(x) {
     var g = gasto(x.gastoId), iof = gasto(x.iofId), ms = x.moeda === 'USD' ? 'US$ ' : x.moeda === 'EUR' ? '€ ' : x.moeda === 'BRL' ? 'R$ ' : x.moeda + ' ';
@@ -122,13 +129,15 @@
     if (e) e.tipo = tipo; else ST.pj_cpf.push({ id: k, nome: x.servico || g.desc || '', tipo: tipo });
   }
   function linha(x) {
-    return '<div class="re-item" style="padding:8px 0;border-top:1px solid var(--line)"><b>🧾 ' + esc((x.servico || tr('Serviço do exterior', 'Foreign service', 'Servicio del exterior')) + ' · ' + I18n.data(x.data) + (x.numero ? ' · nº ' + x.numero : '')) + '</b>' +
+    return '<div class="re-item" style="padding:8px 0;border-top:1px solid var(--line)"><b>🧾 ' + esc(nomeDe(x) + ' · ' + I18n.data(x.data) + (x.numero ? ' · nº ' + x.numero : '')) + '</b>' +
       '<p class="small" style="margin:4px 0">' + esc(frase(x)) + '</p><div class="row" style="gap:6px;flex-wrap:wrap">' +
       '<button class="btn sm' + (x.marca === 'negocio' ? ' primary' : '') + '" data-acao="re-marca" data-id="' + esc(x.id) + '" data-v="negocio">💼 ' + esc(tr('Do negócio', 'Business', 'Del negocio')) + '</button>' +
       '<button class="btn sm' + (x.marca === 'casa' ? ' primary' : '') + '" data-acao="re-marca" data-id="' + esc(x.id) + '" data-v="casa">🏠 ' + esc(tr('Da casa', 'Household', 'De casa')) + '</button>' +
       (x.gastoId ? '<button class="btn sm" data-acao="re-naoe" data-id="' + esc(x.id) + '">' + esc(tr('Não é este lançamento', 'Not this entry', 'No es este movimiento')) + '</button>' : '<button class="btn sm" data-acao="re-procurar" data-id="' + esc(x.id) + '">' + esc(tr('Procurar de novo', 'Look again', 'Buscar de nuevo')) + '</button>') +
-      '<button class="btn sm" data-acao="re-tirar" data-id="' + esc(x.id) + '">' + esc(tr('Tirar', 'Remove', 'Quitar')) + '</button></div></div>';
+      botaoNaoEsperar(x) + '</div></div>';
   }
+  function botaoNaoEsperar(x) { var t = tr('o recibo sai desta lista; nenhum lançamento muda', 'the receipt leaves this list; no entry changes', 'el recibo sale de esta lista; ningún movimiento cambia');
+    return '<button class="btn sm" data-acao="re-tirar" data-id="' + esc(x.id) + '" title="' + esc(t) + '">' + esc(tr('Não esperar mais', 'Stop waiting', 'No esperar más')) + '</button>'; }
   function abrirRecibos(l) {
     $('#genTitle').textContent = tr('Recibo × cartão', 'Receipt × card', 'Recibo × tarjeta');
     $('#genBody').innerHTML = Verter.html('<div id="reLista">' + l.map(linha).join('') + '</div>' +
@@ -140,7 +149,7 @@
   function depois() { Store.salvar(); render(); if (typeof renderInboxN === 'function') renderInboxN(); }
 
   MoneyModulos.registrar({
-    id: 'recibo-exterior', versao: '1.0.2', colecoes: [COL],
+    id: 'recibo-exterior', versao: '1.1.1', colecoes: [COL],
     pontos: {
       'inbox.grupos': function () {
         if (casa()) return [];
@@ -148,10 +157,17 @@
         var k = [Gasto.todos().length, Store.salvos || 0, lista().length].join('|');
         if (k !== chaveLigar || lista() !== listaLigar) { lista().forEach(ligar); chaveLigar = k; listaLigar = lista(); }
         var l = lista().filter(function (x) { return !x.gastoId || !x.marca; }); if (!l.length) return [];
-        return [{ id: 'docs', n: l.length, html: l.map(function (x) {
-          return '<li class="inb-item"><div><b>🧾 ' + esc((x.servico || '') + ' · ' + I18n.data(x.data)) + '</b><span class="t-sub">' + esc(frase(x) + (x.gastoId ? tr(' · do negócio ou da casa?', ' · business or household?', ' · ¿del negocio o de casa?') : '')) + '</span></div><span class="inb-acoes">' +
+        /* 1.1.0 (3.151.1, ficha inbox RN-19 a RN-23): grupo próprio "Recibos esperando o cartão"; nome, origem e arquivo; "Não esperar mais";
+           depois de 45 dias sem casar, a pergunta */
+        return [{ id: 'recibos', n: l.length, html: l.map(function (x) {
+          var orig = origemDe(x), v = velho(x);
+          return '<li class="inb-item"><div><b>🧾 ' + esc(nomeDe(x) + ' · ' + I18n.data(x.data)) + '</b><span class="t-sub">' + esc(frase(x) + (x.gastoId ? tr(' · do negócio ou da casa?', ' · business or household?', ' · ¿del negocio o de casa?') : '') + (orig ? ' · ' + orig : '')) + linkDe(x) +
+            (v ? '<br><b>' + esc(tr('Não achei no cartão. Foi pago em outro cartão ou conta?', 'Not found on the card. Was it paid with another card or account?', 'No lo encontré en la tarjeta. ¿Se pagó con otra tarjeta o cuenta?')) + '</b>' : '') +
+            '<br><span class="tiny muted">' + esc(tr('"Não esperar mais": o recibo sai desta lista; nenhum lançamento muda', '"Stop waiting": the receipt leaves this list; no entry changes', '"No esperar más": el recibo sale de esta lista; ningún movimiento cambia')) + '</span></span></div><span class="inb-acoes">' +
+            (v ? '<button class="btn sm primary" data-acao="re-escolher" data-id="' + esc(x.id) + '">' + esc(tr('Escolher o lançamento', 'Pick the entry', 'Elegir el movimiento')) + '</button>' : '') +
+            (!x.gastoId && !v ? '<button class="btn sm" data-acao="re-procurar" data-id="' + esc(x.id) + '">' + esc(tr('Procurar no cartão de novo', 'Look on the card again', 'Buscar en la tarjeta de nuevo')) + '</button>' : '') +
             (x.gastoId ? '<button class="btn sm" data-acao="re-marca" data-id="' + esc(x.id) + '" data-v="negocio">💼 ' + esc(tr('Negócio', 'Business', 'Negocio')) + '</button><button class="btn sm" data-acao="re-marca" data-id="' + esc(x.id) + '" data-v="casa">🏠 ' + esc(tr('Casa', 'Household', 'Casa')) + '</button>' : '') +
-            '<button class="btn sm" data-acao="re-tirar" data-id="' + esc(x.id) + '">' + esc(tr('Tirar', 'Remove', 'Quitar')) + '</button></span></li>';
+            botaoNaoEsperar(x) + '</span></li>';
         }).join('') }];
       }
     },
@@ -159,7 +175,26 @@
       're-marca': function (el) { var x = lista().find(function (y) { return y.id === el.dataset.id; }); if (!x) return; marcar(x, el.dataset.v); depois(); var b = document.getElementById('reLista'); if (b) b.innerHTML = Verter.html(lista().filter(function (y) { return y.id === x.id; }).map(linha).join('')); },
       're-naoe': function (el) { var x = lista().find(function (y) { return y.id === el.dataset.id; }); if (!x) return; x.gastoId = ''; x.iofId = ''; x.semCasar = true; depois(); fechar('genModal'); },
       're-procurar': function (el) { var x = lista().find(function (y) { return y.id === el.dataset.id; }); if (!x) return; delete x.semCasar; ligar(x); depois(); if (!x.gastoId) toast(tr('O cartão ainda não mostrou.', 'Not on the card yet.', 'Aún no aparece en la tarjeta.')); },
-      're-tirar': function (el) { ST[COL] = lista().filter(function (y) { return y.id !== el.dataset.id; }); depois(); }
+      /* 1.1.0 (RN-23, P-I1): as saídas de qualquer conta ou cartão com o mesmo valor (±1%; com câmbio, ±10%) em ±15 dias */
+      're-escolher': function (el) {
+        var x = lista().find(function (y) { return y.id === el.dataset.id; }); if (!x) return;
+        var alvo = x.moeda === 'BRL' ? x.valorMoeda : (x.cambio ? x.valorMoeda * x.cambio : 0), tol = x.moeda === 'BRL' ? 0.01 : 0.10;
+        var usados = {}; lista().forEach(function (y) { if (y.gastoId) usados[y.gastoId] = 1; });
+        /* revisão: moeda sem a cotação (só o dólar tem PTAX) → as saídas no cartão perto da data, sem filtrar o valor */
+        var semCot = !(alvo > 0);
+        var cs = Gasto.todos().filter(function (g) { return g.fluxo === 'saida' && !usados[g.id] && x.data && Math.abs(dias(g.data, x.data)) <= 15 &&
+            (semCot ? !!(g.cartaoId || g.finalCartao || g.cartaoNome) : Math.abs(Number(g.valor) - alvo) <= alvo * tol); })
+          .sort(function (a, b) { return Math.abs(dias(a.data, x.data)) - Math.abs(dias(b.data, x.data)); }).slice(0, 12);
+        $('#genTitle').textContent = tr('Qual lançamento é este recibo?', 'Which entry is this receipt?', '¿Qué movimiento es este recibo?');
+        $('#genBody').innerHTML = Verter.html('<p class="small">' + esc(nomeDe(x) + ' · ' + I18n.data(x.data)) + '</p>' +
+          (semCot ? '<p class="tiny muted">' + esc(tr('Sem a cotação dessa moeda: aparecem as compras no cartão perto da data.', 'No exchange rate for this currency: showing card purchases near the date.', 'Sin la cotización de esa moneda: aparecen las compras con tarjeta cerca de la fecha.')) + '</p>' : '') + (cs.length ? '<ul class="inb-lista">' + cs.map(function (g) {
+          return '<li class="inb-item"><div><b>' + esc(g.desc || g.sub || '') + '</b><span class="t-sub">' + esc(I18n.data(g.data) + ' · ' + fmt(g.valor)) + '</span></div><span class="inb-acoes"><button class="btn sm primary" data-acao="re-este" data-id="' + esc(x.id) + '" data-gid="' + esc(g.id) + '">' + esc(tr('É este', 'This one', 'Es este')) + '</button></span></li>';
+        }).join('') + '</ul>' : '<p class="small muted">' + esc(tr('Nenhuma saída com esse valor perto dessa data.', 'No outflow with that amount near that date.', 'Ninguna salida con ese importe cerca de esa fecha.')) + '</p>') +
+          '<div class="f-actions">' + botaoNaoEsperar(x) + '<button class="btn" data-close="genModal">' + esc(tr('Fechar', 'Close', 'Cerrar')) + '</button></div>');
+        delete $('#genBody').dataset.inbox; abrir('genModal');
+      },
+      're-este': function (el) { var x = lista().find(function (y) { return y.id === el.dataset.id; }); if (!x) return; x.gastoId = el.dataset.gid; delete x.semCasar; depois(); fechar('genModal'); if (typeof abrirInbox === 'function') abrirInbox(); },
+      're-tirar': function (el) { ST[COL] = lista().filter(function (y) { return y.id !== el.dataset.id; }); depois(); if (!$('#genModal').classList.contains('hidden') && !$('#genBody').dataset.inbox) fechar('genModal'); }
     }
   });
   window.ReciboExterior = API;
