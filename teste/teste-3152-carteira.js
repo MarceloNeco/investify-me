@@ -233,6 +233,12 @@ async function parteD(b, BASE) {
       ok(/Patrimônio bruto R\$\s335\.000,00 \(investimentos \+ bens\) · 💳 Dívidas R\$\s30\.000,00 \(à parte, não descontadas\)/.test(a.linha), 'CA-3: ' + a.linha);
       ok(!a.sai, 'as três partes cabem na largura da tela');
       ok(!a.cortado.length, 'nenhum nome nem total cortado com "…"' + (a.cortado.length ? ': ' + a.cortado.join(' | ') : ''));
+      /* o total sempre inteiro, também com números grandes (milhões) */
+      const g = await p.evaluate(() => { const d = Dividas.lista()[0], s0 = d.saldo, h0 = d.historico; d.saldo = 1298500.55; d.historico = [{ data: hojeISO(), saldo: 1298500.55, pctPago: 25 }]; render();
+        const v = document.querySelector('#view-carteira') || document.body, c = [...v.querySelectorAll('.cp-parte .cp-nome, .cp-parte .cp-total')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent),
+          t = (v.querySelectorAll('.cp-parte .cp-total')[2] || {}).textContent || '', fora = [...v.querySelectorAll('.cp-parte')].some((x) => x.getBoundingClientRect().right > innerWidth + 1);
+        d.saldo = s0; d.historico = h0; render(); return { c, t, fora }; });
+      ok(!g.c.length && !g.fora && /1\.298\.500,55/.test(g.t), 'um total de milhões (' + g.t + ') também cabe inteiro' + (g.c.length ? ': ' + g.c.join(' | ') : ''));
       await p.click('.cp-parte[data-parte="bens"]');
       const bn = await ler(p);
       ok(bn.abas[1].on && bn.bens && bn.item && !bn.tabela && /Patrimônio bruto R\$\s335\.000,00/.test(bn.linha), 'CA-2: em Bens, o cartão "Imóveis, carro e outros bens" com "+ Item", e a mesma linha do patrimônio');
