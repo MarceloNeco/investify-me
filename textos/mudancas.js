@@ -1,11 +1,15 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.151 · 29/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.151.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.151.1', d:'2026-11-29', t:'Abrir os dados com a porcentagem e a versão no centro', itens:[
+    '⏳ Ao abrir os seus dados, uma barra com a porcentagem ("Abrindo os seus dados… 91%") no lugar dos números soltos. O mesmo ao preparar a visão da família.',
+    '🏷️ Na tela inicial, a versão do app fica no centro, logo abaixo da frase sobre os dados.'
+  ]},
   {v:'3.151', d:'2026-11-29', t:'Um botão só para carregar, Como pagou novo e filtros no computador', itens:[
     '📎 Um botão só, "Carregar arquivos e fotos", igual no BudgetONE, no InvestifyONE e no FiscalONE. Escolha arquivos, tire uma foto, cole (Ctrl+V no computador) ou arraste: o app diz o que parece ser (nota, boleto, extrato, declaração, apólice…) e leva ao lugar certo. O "?" ao lado explica em uma frase.',
     '🙋 Se ainda não houver leitor para um tipo de documento, o app diz isso com clareza, mostra o arquivo e não grava nem apaga nada.',

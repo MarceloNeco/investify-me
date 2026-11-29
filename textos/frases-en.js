@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.151 · 29/Nov/2026
+   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.151.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    Saiu do index.html na 3.48 (arrumação interna). Cada versão nova acrescenta aqui, no topo, o título e os itens
    das MUDANCAS em inglês e as frases novas da tela. Carregado ANTES do código do app (é uma const global).
@@ -56,6 +56,10 @@ const FRASES_EN = {
   'minutos':'minutes',
   'hora':'hour',
   'horas':'hours',
+  /* 3.151.1 */
+  'Abrir os dados com a porcentagem e a versão no centro':'Opening your data with a percentage, and the version centered',
+  '⏳ Ao abrir os seus dados, uma barra com a porcentagem ("Abrindo os seus dados… 91%") no lugar dos números soltos. O mesmo ao preparar a visão da família.':'⏳ When your data opens, a bar with the percentage ("Opening your data… 91%") instead of loose numbers. The same when preparing the family view.',
+  '🏷️ Na tela inicial, a versão do app fica no centro, logo abaixo da frase sobre os dados.':'🏷️ On the home screen, the app version now sits in the center, right below the note about your data.',
   /* 3.151 */
   '🙂 No tema claro, o AssistONE continua com a bolinha escura, e o rosto fica bem visível.':'🙂 In the light theme, AssistONE keeps its dark bubble, so its face stays easy to see.',
   '👉 O "Me mostra" do AssistONE leva ao botão certo da tela em que você está.':'👉 AssistONE\'s "Show me" takes you to the right button on the screen you\'re on.',

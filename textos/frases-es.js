@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.151 · 29/Nov/2026
+   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.151.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    Mesmo esquema do textos/frases-en.js: a chave é a frase em português, o valor é a frase em espanhol. O que não estiver
    aqui aparece em INGLÊS (FRASES_EN). O espanhol ainda é ESCONDIDO: só o interruptor de teste ?lang=es liga, e ele
@@ -332,6 +332,10 @@ const FRASES_ES = {
   'minutos':'minutos',
   'hora':'hora',
   'horas':'horas',
+  /* 3.151.1 Novidades (rascunho, revisar) */
+  'Abrir os dados com a porcentagem e a versão no centro':'Abrir los datos con el porcentaje y la versión centrada',
+  '⏳ Ao abrir os seus dados, uma barra com a porcentagem ("Abrindo os seus dados… 91%") no lugar dos números soltos. O mesmo ao preparar a visão da família.':'⏳ Al abrir tus datos, una barra con el porcentaje ("Abriendo tus datos… 91%") en lugar de números sueltos. Lo mismo al preparar la vista de la familia.',
+  '🏷️ Na tela inicial, a versão do app fica no centro, logo abaixo da frase sobre os dados.':'🏷️ En la pantalla de inicio, la versión de la app queda en el centro, justo debajo de la frase sobre los datos.',
   /* 3.151 Novidades (rascunho, revisar) */
   '🙂 No tema claro, o AssistONE continua com a bolinha escura, e o rosto fica bem visível.':'🙂 En el tema claro, AssistONE mantiene la burbuja oscura y la cara se ve bien.',
   '👉 O "Me mostra" do AssistONE leva ao botão certo da tela em que você está.':'👉 El "Enséñame" de AssistONE te lleva al botón correcto de la pantalla en la que estás.',
