@@ -46,13 +46,13 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos, recor
     console.log('1) a barra = entrou − gastou − investimento líquido');
     const a = await linhas(); const de = (t) => a.l.find((x) => x.t.indexOf(nome(t)) === 0);
     ok(a && a.modo === 'conta', 'abre em "Sobrou na conta"');
-    ok(/\+R\$ 32\.000,00/.test(de(MR).t) && /−R\$ 98\.000,00/.test(de(MI).t) && /\+R\$ 4\.000,00/.test(de(MG).t) && /\+R\$ 2\.000,00/.test(de(mm(-1)).t),
+    ok(/\+R\$\s32\.000,00/.test(de(MR).t) && /−R\$\s98\.000,00/.test(de(MI).t) && /\+R\$\s4\.000,00/.test(de(MG).t) && /\+R\$\s2\.000,00/.test(de(mm(-1)).t),
       'rescisão: 10.000 + 30.000 − 8.000 = +32.000; investimento: 10.000 − 8.000 − 100.000 = −98.000; resgate desconta: +4.000; mês comum +2.000');
     ok(!a.l.some((x) => x.extra), 'nenhuma parte amarela');
     console.log('2) as marcas e a linha do toque');
     ok(/★/.test(de(MR).t) && /🔗/.test(de(MR).t) && !/📈/.test(de(MR).t) && /📈/.test(de(MI).t) && /🔗/.test(de(MI).t) && !/[★📈🔗]/.test(de(mm(-1)).t), '★ e 🔗 no mês da rescisão; 📈 e 🔗 no do investimento; nada no mês comum');
     ok(/rescisão investida no mês seguinte/.test(de(MR).det) && /investimento da rescisão do mês anterior/.test(de(MI).det), 'a frase "rescisão investida no mês seguinte" (e, no outro mês, "investimento da rescisão do mês anterior")');
-    ok(/^Entrou R\$ 40\.000,00 · gastou R\$ 8\.000,00 · foi para investimento R\$ 0,00 \(líquido\) · ★ rescisão R\$ 30\.000,00 · 🔗/.test(de(MR).det) && /📈 investiu mais que a renda média do mês \(R\$ 12\.500,00\)/.test(de(MI).det),
+    ok(/^Entrou R\$\s40\.000,00 · gastou R\$\s8\.000,00 · foi para investimento R\$\s0,00 \(líquido\) · ★ rescisão R\$\s30\.000,00 · 🔗/.test(de(MR).det) && /📈 investiu mais que a renda média do mês \(R\$\s12\.500,00\)/.test(de(MI).det),
       'uma linha só ao tocar: entrou, gastou, investiu e as marcas (' + de(MI).det + ')');
     console.log('3) a escala: 2,5× o p75 e ⫽');
     ok(de(MI).quebra && !de(MR).quebra && !de(mm(-1)).quebra, 'só o mês do investimento grande passa da escala e é cortado com ⫽');
@@ -60,7 +60,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos, recor
     console.log('4) Dia a dia, guardado');
     await p.click('#view-b-painel [data-acao="mm-modo"][data-m="dia"]'); await p.waitForTimeout(150);
     const d = await linhas(); const dd = (t) => d.l.find((x) => x.t.indexOf(nome(t)) === 0);
-    ok(d.modo === 'dia' && /\+R\$ 2\.000,00/.test(dd(MR).t) && /\+R\$ 2\.000,00/.test(dd(MI).t) && /^Entrou recorrente R\$ 10\.000,00 · gastou R\$ 8\.000,00/.test(dd(MR).det),
+    ok(d.modo === 'dia' && /\+R\$\s2\.000,00/.test(dd(MR).t) && /\+R\$\s2\.000,00/.test(dd(MI).t) && /^Entrou recorrente R\$\s10\.000,00 · gastou R\$\s8\.000,00/.test(dd(MR).det),
       'Dia a dia: a renda recorrente menos o gasto (+2.000 no mês da rescisão e no do investimento)');
     ok(/sem renda extraordinária e sem investimento/.test(d.rod), 'o rodapé explica a vista');
     await p.reload(); await p.waitForFunction(() => typeof MesAMes !== 'undefined' && Store.estado);
@@ -68,7 +68,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos, recor
     ok((await linhas()).modo === 'dia', 'a escolha fica guardada depois de recarregar');
     console.log('5) a pergunta da ★');
     const q = await p.evaluate(() => ({ ids: MesAMes.perguntas().map((g) => g.id), card: (document.querySelector('#view-b-painel .mm-atencao') || {}).textContent || '', inbox: inboxItens().filter((x) => /renda extraordinária\?/.test(x.nome)).length }));
-    ok(q.ids.join() === 'bonus' && /Precisa da sua atenção/.test(q.card) && /R\$ 25\.000,00/.test(q.card) && q.inbox === 1, 'o crédito de 25.000 (> 2× os 10.000 de sempre) pergunta no Painel e no 📥; a rescisão (já ★) não');
+    ok(q.ids.join() === 'bonus' && /Precisa da sua atenção/.test(q.card) && /R\$\s25\.000,00/.test(q.card) && q.inbox === 1, 'o crédito de 25.000 (> 2× os 10.000 de sempre) pergunta no Painel e no 📥; a rescisão (já ★) não');
     await p.click('#view-b-painel [data-acao="mm-extra-sim"]'); await p.waitForTimeout(150);
     const r5 = await p.evaluate(() => ({ g: Gasto.todos().find((x) => x.id === 'bonus').extra, q: MesAMes.perguntas().length }));
     const it = await p.evaluate((t) => MesAMes.itens(Gasto.todos()).find((m) => m.t === t), MB);

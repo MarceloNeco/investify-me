@@ -65,7 +65,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos: [], recorrentes: []
     const d = await p.evaluate((t) => Tax.lerDeclaracao(t), TEXTO);
     const cons = d.itensBens.find((x) => x.grupo === '99');
     ok(d.itensBens.length === 13, '13 bens lidos');
-    ok(/SALDO DEVEDOR: 2023 R\$ 40\.000,00 \/ 2024 R\$ 35\.000,00 \/ 2025 R\$ 30\.000,00 - VALOR ATUAL CREDITO R\$ 50\.000,00$/.test(cons.desc) && cons.local === 'Brasil', 'a discriminação de 8 linhas veio inteira (até o valor do crédito): …' + cons.desc.slice(-90));
+    ok(/SALDO DEVEDOR: 2023 R\$\s40\.000,00 \/ 2024 R\$\s35\.000,00 \/ 2025 R\$\s30\.000,00 - VALOR ATUAL CREDITO R\$\s50\.000,00$/.test(cons.desc) && cons.local === 'Brasil', 'a discriminação de 8 linhas veio inteira (até o valor do crédito): …' + cons.desc.slice(-90));
     const ap = d.itensBens.find((x) => x.grupo === '01');
     ok(!/RUA|IPTU|MATRICULA/.test(ap.desc), 'o endereço, o IPTU e a matrícula depois da localização não entram');
     ok(d.dependentesNomes.join() === 'Beltrano,Sicrana' && d.fontes.length === 1, '2 dependentes e 1 fonte');

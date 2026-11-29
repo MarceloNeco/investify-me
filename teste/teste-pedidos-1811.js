@@ -54,7 +54,7 @@ const RECIBO = 'Receipt from Anthropic, PBC\nReceipt number 2345-6789\nDate paid
     console.log('A) transferência agendada com prazo');
     await dia('2026-10-10');
     const sug = await p.evaluate(() => TransfAgendada.sugestoes().map((s) => s.valor + '|' + s.dia));
-    ok(sug.join() === '650|5' && /Parece um agendamento: R\$ 650,00/.test(await inbox('avisos')), '3 meses seguidos da mesma transferência (650, dia 5) → "Parece um agendamento: cadastrar o prazo?"');
+    ok(sug.join() === '650|5' && /Parece um agendamento: R\$\s650,00/.test(await inbox('avisos')), '3 meses seguidos da mesma transferência (650, dia 5) → "Parece um agendamento: cadastrar o prazo?"');
     await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }))); await p.click('#genBody [data-acao="tg-da-sug"]'); await p.waitForTimeout(100);
     ok(await p.evaluate(() => document.getElementById('tgValor').value === '650' && document.getElementById('tgDia').value === '5' && document.getElementById('tgDe').value === 'sbA'), '"Cadastrar" abre o formulário preenchido (valor, dia, a conta de origem)');
     await p.evaluate(() => fechar('genModal'));
@@ -64,26 +64,26 @@ const RECIBO = 'Receipt from Anthropic, PBC\nReceipt number 2345-6789\nDate paid
     await p.click('#genBody [data-acao="tg-salvar"]'); await p.waitForTimeout(100);
     const a1 = await p.evaluate(() => { const a = TransfAgendada.lista()[0]; return [TransfAgendada.primeira(a), TransfAgendada.ultima(a)].join(); });
     ok(a1 === '2025-12-05,2026-11-05', 'cadastrado: 1ª em 05/12/2025, a última dentro dos 12 meses em 05/11/2026: ' + a1);
-    ok(/O agendamento de R\$ 700,00 para a conta Caixa Imaginaria da Beltrana ···2222 acaba em 05\/Nov\/2026\. Renove no app do banco\./.test(await inbox('avisos')), '30 dias antes: "O agendamento de R$ 700,00 para a conta Caixa Imaginaria da Beltrana ···2222 acaba em 05/Nov/2026. Renove no app do banco."');
+    ok(/O agendamento de R\$\s700,00 para a conta Caixa Imaginaria da Beltrana ···2222 acaba em 05\/Nov\/2026\. Renove no app do banco\./.test(await inbox('avisos')), '30 dias antes: "O agendamento de R$ 700,00 para a conta Caixa Imaginaria da Beltrana ···2222 acaba em 05/Nov/2026. Renove no app do banco."');
     const ev = await p.evaluate(() => [SaldoPrevisto.eventos(ST.saldos_banco[0]).filter((e) => /Agendado/.test(e.nome)).map((e) => e.data + '=' + e.valor).join(), SaldoPrevisto.eventos(ST.saldos_banco[1]).filter((e) => /Agendado/.test(e.nome)).map((e) => e.data + '=' + e.valor).join()]);
     ok(ev[0] === '2026-11-05=-700' && ev[1] === '2026-11-05=700', 'o saldo previsto conta a transferência no prazo (sai de uma, entra na outra) e nada depois do fim: ' + JSON.stringify(ev));
     await dia('2026-10-30');
     ok(/acaba em 05\/Nov\/2026/.test(await inbox('avisos')), '7 dias antes avisa de novo');
     await dia('2026-12-02'); await p.evaluate(() => { ST.saldos_banco[1].saldo = 300; });
     const fr = await p.evaluate(() => { const c = ST.saldos_banco[1], a = SaldoPrevisto.alerta(c); return { a: !!a, inb: (inboxGrupos().find((g) => g.id === 'saldo') || {}).html || '' }; });
-    ok(fr.a && /Causa provável: o agendamento de R\$ 700,00 vindo da conta Banco Ficticio do Fulano ···1111 acabou em 05\/Nov\/2026/.test(fr.inb), 'acabou e não chegou: o aviso de saldo da conta de destino cita a causa provável');
+    ok(fr.a && /Causa provável: o agendamento de R\$\s700,00 vindo da conta Banco Ficticio do Fulano ···1111 acabou em 05\/Nov\/2026/.test(fr.inb), 'acabou e não chegou: o aviso de saldo da conta de destino cita a causa provável');
     ok(/acabou em 05\/Nov\/2026/.test(await inbox('avisos')), 'o 📥 continua até renovar');
     await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }))); await p.click('#genBody [data-acao="tg-renovei"]'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => !!document.querySelector('#genBody [id^="tgNovo"]')), '"Renovei" abre o campo da nova data e ele não some quando o 📥 se refaz');
     await p.evaluate(() => { document.querySelector('#genBody [id^="tgNovo"]').value = '2026-12-02'; }); await p.click('#genBody [data-acao="tg-renovar-ok"]'); await p.waitForTimeout(100);
-    ok(await p.evaluate(() => TransfAgendada.ultima(TransfAgendada.lista()[0]) === '2027-11-05' && !/O agendamento de R\$ 700/.test((inboxGrupos().find((g) => g.id === 'avisos') || {}).html || '')), '"Renovei" com a nova data de início: acaba em 05/11/2027 e o aviso sai');
+    ok(await p.evaluate(() => TransfAgendada.ultima(TransfAgendada.lista()[0]) === '2027-11-05' && !/O agendamento de R\$\s700/.test((inboxGrupos().find((g) => g.id === 'avisos') || {}).html || '')), '"Renovei" com a nova data de início: acaba em 05/11/2027 e o aviso sai');
     await p.evaluate(() => fechar('genModal'));
 
     console.log('B) salto de preço');
     await dia('2026-11-20');
     let av = await inbox('avisos');
-    ok(/NET Ficticia: R\$ 150,00, 43% acima da média \(R\$ 105,00\)/.test(av) && /Esperado \(novo valor\)/.test(av) && /Contestar\/ver/.test(av) && /Ignorar desta vez/.test(av), 'conta fixa: "NET Ficticia: R$ 150,00, 43% acima da média (R$ 105,00)" com os 3 botões');
-    ok(/ACADEMIA INVENTADA: R\$ 120,00, 33% acima da média \(R\$ 90,00\)/.test(av), 'gasto que se repete todo mês (a mesma origem): "ACADEMIA INVENTADA: R$ 120,00, 33% acima"');
+    ok(/NET Ficticia: R\$\s150,00, 43% acima da média \(R\$\s105,00\)/.test(av) && /Esperado \(novo valor\)/.test(av) && /Contestar\/ver/.test(av) && /Ignorar desta vez/.test(av), 'conta fixa: "NET Ficticia: R$ 150,00, 43% acima da média (R$ 105,00)" com os 3 botões');
+    ok(/ACADEMIA INVENTADA: R\$\s120,00, 33% acima da média \(R\$\s90,00\)/.test(av), 'gasto que se repete todo mês (a mesma origem): "ACADEMIA INVENTADA: R$ 120,00, 33% acima"');
     ok(!/Plano Saude/.test(av), 'o plano de saúde com reajuste anual marcado em novembro não assusta');
     await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }))); await p.click('#genBody [data-acao="sp2-esperado"]'); await p.waitForTimeout(100);
     ok(await p.evaluate(() => !/NET Ficticia/.test((inboxGrupos().find((g) => g.id === 'avisos') || {}).html || '') && Recorrente.valorEm(Recorrente.achar('rNet'), '2026-12-10') === 150), '"Esperado": vira a nova base e a previsão da conta passa a R$ 150');
@@ -95,7 +95,7 @@ const RECIBO = 'Receipt from Anthropic, PBC\nReceipt number 2345-6789\nDate paid
 
     console.log('C) despesa médica e nota fiscal');
     let dc = await inbox('docs');
-    ok(/Terapia ocupacional da Bia, 17\/Nov, R\$ 370,00 \(Pix\): falta a nota fiscal/.test(dc) && !/Farmácia|DROGARIA/.test(dc), '📥: "Terapia ocupacional da Bia, 17/Nov, R$ 370,00 (Pix): falta a nota fiscal" (farmácia não entra)');
+    ok(/Terapia ocupacional da Bia, 17\/Nov, R\$\s370,00 \(Pix\): falta a nota fiscal/.test(dc) && !/Farmácia|DROGARIA/.test(dc), '📥: "Terapia ocupacional da Bia, 17/Nov, R$ 370,00 (Pix): falta a nota fiscal" (farmácia não entra)');
     ok(await p.evaluate(() => NfIr.nomeSugerido(ST.gastos.find((g) => g.id === 'to1')) === '2026-11-17 Bia - terapia ocupacional - sessão.pdf'), 'o nome no padrão: "2026-11-17 Bia - terapia ocupacional - sessão.pdf"');
     await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }))); await p.click('#genBody [data-acao="nf2-pedi"]'); await p.waitForTimeout(100);
     ok(!/Terapia ocupacional da Bia/.test(await inbox('docs')), '"Pedi a nota": sai do 📥…');
@@ -118,7 +118,7 @@ const RECIBO = 'Receipt from Anthropic, PBC\nReceipt number 2345-6789\nDate paid
     await p.evaluate((t) => { ReciboExterior._ptax = async () => ({ '2026-11-14': 5.5 }); PrintColar._ocr = async () => t; irPara('b-lanc'); render(); PrintColar.processar([new File([new Uint8Array([1])], 'recibo.png', { type: 'image/png' })]); }, RECIBO);
     await p.waitForFunction(() => /Recibo × cartão/.test(document.getElementById('genTitle').textContent), null, { timeout: 10000 });
     const rx = await p.evaluate(() => document.getElementById('genBody').textContent.replace(/\s+/g, ' '));
-    ok(/Recibo US\$ 700,00 \(≈ R\$ 3\.850,00\) × cartão R\$ 4\.066,01 \+ IOF R\$ 142,31/.test(rx), 'pelo "📋 Colar print": "Recibo US$ 700,00 (≈ R$ 3.850,00) × cartão R$ 4.066,01 + IOF R$ 142,31"');
+    ok(/Recibo US\$ 700,00 \(≈ R\$\s3\.850,00\) × cartão R\$\s4\.066,01 \+ IOF R\$\s142,31/.test(rx), 'pelo "📋 Colar print": "Recibo US$ 700,00 (≈ R$ 3.850,00) × cartão R$ 4.066,01 + IOF R$ 142,31"');
     await p.click('#genBody [data-acao="re-marca"][data-v="negocio"]'); await p.waitForTimeout(100);
     ok(await p.evaluate(() => (ST.pj_cpf || []).some((x) => x.tipo === 'negocio' && /ANTHROPIC/.test(x.id))), '"Do negócio": a origem entra em "Custos do negócio pagos no CPF"');
     await p.evaluate(() => { fechar('genModal'); return ReciboExterior.receber([{ servico: 'Nuvem Ficticia Ltd', moeda: 'USD', valorMoeda: 20, data: '2026-11-18', numero: 'NF-0001' }], false); });

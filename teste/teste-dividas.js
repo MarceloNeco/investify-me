@@ -54,15 +54,15 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos, recorrentes: [],
     console.log('2) o patrimônio é o bruto; a dívida numa linha abaixo, sem descontar (3.150.1, dono)');
     await p.evaluate(() => { abrirApp('investify'); irPara('painel'); render(); });
     const inv = await p.evaluate(() => { const v = document.querySelector('.kpi.hero') || document.querySelector('.kpi'); return v ? v.textContent.replace(/\s+/g, ' ') : ''; });
-    ok(/180\.000,00/.test(inv) && !/152\.000,00/.test(inv) && /💳 Dívidas: R\$ 28\.000,00 \(não descontadas do total\)/.test(inv), 'Painel do InvestifyONE: 100.000 + 80.000 sem liquidez = 180.000 (bruto), com "💳 Dívidas: R$ 28.000,00 (não descontadas do total)" logo abaixo (' + inv.slice(0, 200) + ')');
+    ok(/180\.000,00/.test(inv) && !/152\.000,00/.test(inv) && /💳 Dívidas: R\$\s28\.000,00 \(não descontadas do total\)/.test(inv), 'Painel do InvestifyONE: 100.000 + 80.000 sem liquidez = 180.000 (bruto), com "💳 Dívidas: R$ 28.000,00 (não descontadas do total)" logo abaixo (' + inv.slice(0, 200) + ')');
     const card = await p.evaluate(() => { const c = document.querySelector('.dv-card'); return c ? { txt: c.textContent.replace(/\s+/g, ' '), w: c.querySelector('.dv-pago').style.width, n: c.querySelectorAll('.dv-linha').length } : null; });
     ok(card && card.n === 1 && card.w === '44%', 'cartão "Dívidas" no InvestifyONE com a barra (44% cheia)');
-    ok(card && /−R\$ 28\.000,00/.test(card.txt) && /parcela R\$ 1\.000,00/.test(card.txt) && /quita em ~03\/2029 \(estimativa\)/.test(card.txt), 'saldo, parcela e "quita em ~03/2029 (estimativa)"');
-    ok(card && /Carro Exemplo R\$ 80\.000,00 − R\$ 28\.000,00 = R\$ 52\.000,00 parte sua/.test(card.txt), 'agrupado pelo bem: "valor − dívida = parte sua"');
+    ok(card && /−R\$\s28\.000,00/.test(card.txt) && /parcela R\$\s1\.000,00/.test(card.txt) && /quita em ~03\/2029 \(estimativa\)/.test(card.txt), 'saldo, parcela e "quita em ~03/2029 (estimativa)"');
+    ok(card && /Carro Exemplo R\$\s80\.000,00 − R\$\s28\.000,00 = R\$\s52\.000,00 parte sua/.test(card.txt), 'agrupado pelo bem: "valor − dívida = parte sua"');
     const il = await p.evaluate(() => { const n = document.querySelector('.il-nota'); return n ? n.textContent : ''; });
-    ok(/R\$ 80\.000,00 − R\$ 28\.000,00 de dívida = R\$ 52\.000,00 parte sua/.test(il), 'o bem no "Sem liquidez" mostra a parte sua (' + il + ')');
+    ok(/R\$\s80\.000,00 − R\$\s28\.000,00 de dívida = R\$\s52\.000,00 parte sua/.test(il), 'o bem no "Sem liquidez" mostra a parte sua (' + il + ')');
     const ph = await p.evaluate(() => patrimonioHoje());
-    ok(ph && ph.dividas === 28000 && ph.valor === 100000 && /dívidas \(à parte, não descontadas\): R\$ 28\.000,00/.test(ph.sub), 'patrimonioHoje é o bruto, com a dívida à parte: ' + JSON.stringify(ph && [ph.valor, ph.sub]));
+    ok(ph && ph.dividas === 28000 && ph.valor === 100000 && /dívidas \(à parte, não descontadas\): R\$\s28\.000,00/.test(ph.sub), 'patrimonioHoje é o bruto, com a dívida à parte: ' + JSON.stringify(ph && [ph.valor, ph.sub]));
     await p.evaluate(() => { abrirApp('budget'); irPara('b-painel'); render(); });
     ok(await p.evaluate(() => !!document.querySelector('#view-b-painel .dv-card .dv-linha')), 'o cartão também aparece no Painel do BudgetONE');
 
@@ -88,8 +88,8 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos, recorrentes: [],
     await p.setInputFiles('#dvFatArq', path.join(AM, 'Fatura_Porto_Seguro_2026-11-05.xlsx'));
     await p.waitForSelector('#dvFat', { timeout: 15000 });
     const f5 = await p.evaluate(() => ({ txt: document.getElementById('dvFat').textContent.replace(/\s+/g, ' '), sel: Array.from(document.querySelectorAll('[data-dvcota]')).map((s) => s.value) }));
-    ok(/6 linhas · total R\$ 1\.928,00/.test(f5.txt), 'lidas as 6 linhas, total 1.928,00 (sem o PAGAMENTO; o estorno desconta)');
-    ok(/PORTOSEG SA CR/.test(f5.txt) && /R\$ 1\.900,00/.test(f5.txt) && /Diferença: \+R\$ 28,00/.test(f5.txt), 'vira detalhe do pagamento PORTOSEG dividido em dois (1.900) e mostra a diferença +28,00');
+    ok(/6 linhas · total R\$\s1\.928,00/.test(f5.txt), 'lidas as 6 linhas, total 1.928,00 (sem o PAGAMENTO; o estorno desconta)');
+    ok(/PORTOSEG SA CR/.test(f5.txt) && /R\$\s1\.900,00/.test(f5.txt) && /Diferença: \+R\$\s28,00/.test(f5.txt), 'vira detalhe do pagamento PORTOSEG dividido em dois (1.900) e mostra a diferença +28,00');
     ok(f5.sel.length === 2 && f5.sel[0] === 'dA' && f5.sel[1] === '' && /A confirmar/.test(f5.txt), 'consórcio: 1.005 vai para a cota de 1.000 (±3%); 777 fica "A confirmar" com a escolha');
     const nG = await p.evaluate(() => Gasto.todos().length);
     await p.selectOption('[data-dvcota="1"]', { index: 2 });
@@ -106,7 +106,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos, recorrentes: [],
     await p.setInputFiles('#dvFatArq', path.join(AM, 'fatura-porto-exemplo.pdf'));
     await p.waitForSelector('#dvFat', { timeout: 20000 });
     const f6 = await p.evaluate(() => document.getElementById('dvFat').textContent.replace(/\s+/g, ' '));
-    ok(/6 linhas · total R\$ 1\.928,00/.test(f6) && /Diferença: \+R\$ 28,00/.test(f6), 'o PDF dá o mesmo: 6 linhas, 1.928,00, diferença +28,00');
+    ok(/6 linhas · total R\$\s1\.928,00/.test(f6) && /Diferença: \+R\$\s28,00/.test(f6), 'o PDF dá o mesmo: 6 linhas, 1.928,00, diferença +28,00');
     await p.click('[data-acao="dv-fat-fora"]');
     const y6 = await p.evaluate(() => Dividas.lerPortoTabela([['', '', 'Crédito', 'Débito', 'Total', 'Cartão'], ['TITULAR EXEMPLO', '', '', '', '', 'Final 4321'], ['28/12', 'LOJA EXEMPLO', '', '50'], ['03/01', 'LOJA EXEMPLO', '', '10']], 'Fatura_Porto_Seguro_2026-01-05.xlsx').itens.map((i) => i.data));
     ok(y6[0] === '2025-12-28' && y6[1] === '2026-01-03', 'dezembro numa fatura de janeiro fica no ano anterior: ' + y6.join(', '));

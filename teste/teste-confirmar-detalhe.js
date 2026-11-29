@@ -55,8 +55,8 @@ const LOCAL = { v: 1, config: { pessoasV: 2 }, posicoes: [], recorrentes: [], ga
       return { tf: um('tf1'), mc: um('mc1'), pl: um('pl1'), pa: um('pa1'), vg: um('vg1'), cd: um('cd1') };
     });
     console.log('1) total, período, último valor e a lista');
-    ok(/3 lançamento\(s\) · R\$ 37,00 · de 01\/Nov a 10\/Nov · último R\$ 15,00/.test(g.tf.det), 'o grupo diz total, quantos, de quando a quando e o último: ' + g.tf.det.slice(0, 90));
-    ok(/10\/Nov · R\$ 15,00 · Banco Ficticio · TARIFA EXEMPLO PACOTE/.test(g.tf.det) && /ver os lançamentos/.test(g.tf.det), 'a lista: data, valor, conta e a descrição original');
+    ok(/3 lançamento\(s\) · R\$\s37,00 · de 01\/Nov a 10\/Nov · último R\$\s15,00/.test(g.tf.det), 'o grupo diz total, quantos, de quando a quando e o último: ' + g.tf.det.slice(0, 90));
+    ok(/10\/Nov · R\$\s15,00 · Banco Ficticio · TARIFA EXEMPLO PACOTE/.test(g.tf.det) && /ver os lançamentos/.test(g.tf.det), 'a lista: data, valor, conta e a descrição original');
     console.log('2) a sugestão legível e por quê');
     ok(g.tf.sug === 'Bancários > Tarifa de cartão' && /Sugestão: Bancários > Tarifa de cartão \(o robô sugeriu pela descrição do banco\)/.test(g.tf.det), '"Sugestão: Bancários > Tarifa de cartão (o robô sugeriu pela descrição do banco)"');
     ok(g.mc && g.mc.mot === 'mcc' && /tipo de loja/.test(g.mc.det), 'pelo tipo de loja que o banco informa (MCC): ' + (g.mc && g.mc.mot));

@@ -57,7 +57,7 @@ const MESA = { id: 'm1', nome: 'Aniversário fictício', local: 'Bar Inventado',
 
     console.log('3) a mensagem e o lançamento da família');
     const msg = await p.evaluate(() => RachAI.mensagem(ST.rachai_mesas[0]));
-    ok(/Aniversário fictício · Bar Inventado/.test(msg) && /Fulano: R\$ 75,40/.test(msg) && /Bia → Fulano: R\$ 49,00/.test(msg), 'a mensagem pronta: a mesa, quanto cada um deve e os Pix');
+    ok(/Aniversário fictício · Bar Inventado/.test(msg) && /Fulano: R\$\s75,40/.test(msg) && /Bia → Fulano: R\$\s49,00/.test(msg), 'a mensagem pronta: a mesa, quanto cada um deve e os Pix');
     const l = await p.evaluate(() => { const g = RachAI.lancarFamilia(ST.rachai_mesas[0]); const de = ST.gastos.filter((x) => x.id === g.id || (x.divisao && x.divisao.id === g.id)); return { partes: de.map((x) => x.valor + '|' + x.paraQuem + '|' + x.grupo + '|' + x.sub).sort(), de2: RachAI.lancarFamilia(ST.rachai_mesas[0]) }; });
     ok(l.partes.join() === '49|Bia|LAZER|Restaurantes,75.4|Fulano|LAZER|Restaurantes' && l.de2 === null, 'a parte da família (124,40) vira lançamento em Lazer › Restaurantes, dividido por pessoa; não lança duas vezes');
 
@@ -75,7 +75,7 @@ const MESA = { id: 'm1', nome: 'Aniversário fictício', local: 'Bar Inventado',
     await p.locator('#view-b-rachai .ra-item').nth(1).locator('[data-acao="ra-mais"]').nth(1).click(); await p.waitForTimeout(60);
     await p.click('#view-b-rachai [data-acao="ra-pagoutudo"]'); await p.waitForTimeout(100);
     const tela = await p.evaluate(() => ({ m: RachAI.calcMesa(ST.rachai_mesas[1]), txt: document.querySelector('#view-b-rachai .ra-fecha').textContent }));
-    ok(tela.m.total === 59.4 && /Quem paga para quem \(1 Pix\)/.test(tela.txt) && /Fulano → Amigo X: R\$ 22,00/.test(tela.txt), 'com toques: a porção dividida entre todos e 2 refrigerantes para o Amigo X; ele pagou tudo → 1 Pix de R$ 22,00: ' + tela.m.total);
+    ok(tela.m.total === 59.4 && /Quem paga para quem \(1 Pix\)/.test(tela.txt) && /Fulano → Amigo X: R\$\s22,00/.test(tela.txt), 'com toques: a porção dividida entre todos e 2 refrigerantes para o Amigo X; ele pagou tudo → 1 Pix de R$ 22,00: ' + tela.m.total);
 
     console.log('5b) planejar viagem (rateio proporcional)');
     const V = { id: 'v1', nome: 'Praia fictícia', inicio: '2026-12-27', fim: '2027-01-01', pesoCrianca: 0.5,
@@ -93,7 +93,7 @@ const MESA = { id: 'm1', nome: 'Aniversário fictício', local: 'Bar Inventado',
     await p.evaluate(() => { irPara('b-rachai'); render(); });
     await p.click('#view-b-rachai [data-acao="ra-voltar"]').catch(() => {});
     await p.evaluate(() => RachAI.abrirViagem('v1'));
-    ok(await p.evaluate(() => /Rateio · R\$ 4\.900,00/.test(document.querySelector('#view-b-rachai .ra-vfecha').textContent) && /2 Pix/.test(document.querySelector('#view-b-rachai .ra-vfecha').textContent)), 'a tela da viagem: o rateio e os 2 Pix');
+    ok(await p.evaluate(() => /Rateio · R\$\s4\.900,00/.test(document.querySelector('#view-b-rachai .ra-vfecha').textContent) && /2 Pix/.test(document.querySelector('#view-b-rachai .ra-vfecha').textContent)), 'a tela da viagem: o rateio e os 2 Pix');
     ok(await p.evaluate(() => Escopo.de('rachai_viagens', ST.rachai_viagens[0]) === 'reservado'), 'a viagem também é de quem criou (reservada)');
 
     console.log('5) visão da casa');
