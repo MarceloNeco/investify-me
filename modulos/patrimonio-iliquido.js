@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/patrimonio-iliquido.js — patrimônio SEM LIQUIDEZ (InvestifyONE)   1.2.0 · 27/Nov/2026 (3.140: o cadastro é o guiado de modulos/bens.js)
+   modulos/patrimonio-iliquido.js — patrimônio SEM LIQUIDEZ (InvestifyONE)   1.3.0 · 29/Nov/2026 (3.152: o cartão mora na parte Bens da Carteira)
    ---------------------------------------------------------------------
    O QUE FAZ
      Guarda o que é da família mas não dá para sacar quando quiser: saldo de FGTS por empregador,
@@ -82,12 +82,12 @@
 
   MoneyModulos.registrar({
     id: 'patrimonio-iliquido',
-    versao: '1.2.0',
+    versao: '1.3.0',
     colecoes: [COL],
     pontos: {
       'patrimonio.extra': function () { var v = API.total(); return v ? [{ valor: v, rotulo: pt() ? 'sem liquidez' : 'not liquid' }] : []; },
       'investify.painel': function () { return lista().length ? cartao('painel') : ''; },
-      'investify.carteira.topo': function () { return cartao('carteira'); }
+      'investify.carteira.topo': function () { return window.CarteiraPartes && CarteiraPartes.ativa() ? '' : cartao('carteira'); }   /* 1.3.0 (3.152): com as partes, o cartão mora em Bens */
     },
     acoes: {
       'iliq-novo': function () { if (window.Bens) Bens.abrir(); },   /* 1.2.0 (3.140): o cadastro guiado (modulos/bens.js) */
@@ -95,5 +95,6 @@
       'iliq-zeradas': function () { verZeradas = !verZeradas; render(); }
     }
   });
+  API.cartao = cartao;   /* 1.3.0 (3.152): a parte Bens da Carteira (modulos/carteira-partes.js) */
   window.PatrimonioIliquido = API;
 })();

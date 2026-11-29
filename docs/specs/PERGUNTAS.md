@@ -38,3 +38,8 @@ Respondidas (29/Nov/2026):
 ## 📥 (versão consolidada)
 - P-I1 (RN-23): no "Escolher o lançamento" do recibo que não casou, a lista mostra as saídas de qualquer conta ou cartão com o mesmo valor (±1%) em ±15 dias. Serve? — **🟢 respondida (dono, 29/Nov/2026: "ok todas"): vale a proposta.**
 
+## Carteira (3.152, ficha carteira.md)
+- P-1: a parcela de cada dívida entra como conta certa no Painel do BudgetONE (Projeção do mês, Próximos meses) até acabar, a não ser que já exista conta fixa ligada? (proposta: sim) — **🟢 respondida (dono, 29/Nov/2026): sim, com a parcela "quase fixa" (RN-7c/7d).**
+- P-2: o botão Bruto · Líquido também no gráfico "Evolução do patrimônio" do Painel do InvestifyONE? (proposta: sim) — **🟢 respondida (dono, 29/Nov/2026): sim.**
+- P-3: na Projeção, a parcela sem IPCA, com o aviso "valor de hoje, sem a correção anual do consórcio"? (proposta: sim) — **🟢 respondida (dono, 29/Nov/2026): COM correção anual (RN-7e).**
+

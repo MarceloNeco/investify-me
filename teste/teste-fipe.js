@@ -66,7 +66,7 @@ const FIPE = 'https://fipe.parallelum.com.br/api/v2';
     await p.click('[data-acao="bens-salvar"]'); await p.waitForTimeout(100);
     const c1 = await carro();
     ok(c1 && c1.valor === 50000 && c1.carro.fipe.codigo === '999999-9' && c1.carro.fipe.ano === '2022-1' && c1.carro.fipe.tipo === 'cars' && c1.carro.fipe.mes === '2026-11' && !c1.valorManual, 'guarda o código FIPE (999999-9, ano 2022-1) e o valor do bem é o da FIPE ' + JSON.stringify(c1 && c1.carro.fipe));
-    await p.evaluate(() => { irPara('carteira'); render(); });
+    await p.evaluate(() => { localStorage.setItem('moneytrio.carteira.parte', 'bens'); irPara('carteira'); render(); });   /* 3.152: os bens moram na parte Bens */
     ok(/Tabela FIPE de novembro de 2026/.test(await p.evaluate(() => document.querySelector('.il-card').textContent)), 'na lista dos bens: "Tabela FIPE de novembro de 2026"');
 
     console.log('2) uma vez por mês, ao abrir');
@@ -91,7 +91,7 @@ const FIPE = 'https://fipe.parallelum.com.br/api/v2';
     await p.evaluate(() => Fipe.atualizarTodos());
     const c3 = await carro();
     ok(c3.valor === 47000 && c3.data === '2027-01-02' && c3.carro.fipe.falhou === '2027-02-10', 'limite (429): fica 47.000,00 com a data dele (02/01/2027), nunca zera');
-    await p.evaluate(() => { irPara('carteira'); render(); });
+    await p.evaluate(() => { localStorage.setItem('moneytrio.carteira.parte', 'bens'); irPara('carteira'); render(); });   /* 3.152: os bens moram na parte Bens */
     const l3 = await p.evaluate(() => document.querySelector('.il-card').textContent);
     ok(/Tabela FIPE de janeiro de 2027 · não atualizou em 10\/Fev\/2027/.test(l3) && /valor de 02\/Jan\/2027/.test(l3), 'a lista diz "não atualizou em 10/Fev/2027" e "valor de 02/Jan/2027" ' + (l3.match(/Tabela FIPE[^R]*/) || [''])[0]);
     porCodigo = { status: 500 };
@@ -108,7 +108,7 @@ const FIPE = 'https://fipe.parallelum.com.br/api/v2';
     n = pedidos.length; await p.evaluate(() => Fipe.atualizarTodos());
     const c4 = await carro();
     ok(c4.valor === 45000 && c4.valorManual === true && pedidos.length === n, 'com "o valor que eu acho": fica 45.000,00 e o app não consulta a FIPE');
-    await p.evaluate(() => { irPara('carteira'); render(); });
+    await p.evaluate(() => { localStorage.setItem('moneytrio.carteira.parte', 'bens'); irPara('carteira'); render(); });   /* 3.152: os bens moram na parte Bens */
     ok(!/Tabela FIPE/.test(await p.evaluate(() => document.querySelector('.il-card').textContent)), 'e a lista não diz mais "Tabela FIPE"');
     await p.evaluate((id) => Bens.abrir(null, { id: id }), c3.id);
     await p.uncheck('#bnManual'); await p.waitForTimeout(50);

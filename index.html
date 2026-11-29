@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoneyTRIO">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=3.151.1">
+<link rel="stylesheet" href="estilo.css?v=3.152">
 <link rel="stylesheet" href="assistone/assistone-visual.css?v=1.2.3">
 </head>
 <body>
@@ -686,8 +686,8 @@ const I18n = {
 const t = (k, v) => I18n.t(k, v);
 
 </script>
-<script src="textos/frases-en.js?v=3.151.2"></script>
-<script src="textos/frases-es.js?v=3.151.2"></script>
+<script src="textos/frases-en.js?v=3.152"></script>
+<script src="textos/frases-es.js?v=3.152"></script>
 <script>
 /* =========================================================
    MoneyTRIO — o resto da tradução
@@ -7766,7 +7766,7 @@ const Importador = {
 };
 
 </script>
-<script src="textos/mudancas.js?v=3.151.2"></script>
+<script src="textos/mudancas.js?v=3.152"></script>
 <script>
 /* =========================================================
    MoneyTrio — versão e histórico de mudanças
@@ -9797,7 +9797,8 @@ const Orcamento = {
   projetar(anos, series, ate){
     anos = anos || 5;
     const janela = Gasto.janela(ate);
-    const doze = Gasto.filtrar({de: janela.de, ate: janela.ate, fluxo:'saida'});
+    /* 3.152 (ficha carteira RN-7a): as parcelas que o app reconhece como de uma dívida saem da média do grupo; entram na linha das dívidas */
+    const doze = Gasto.filtrar({de: janela.de, ate: janela.ate, fluxo:'saida'}).filter(g => !(window.Dividas && Dividas.ehParcelaDeAlguma(g)));
     const porGrupo = Gasto.porChave(doze, 'grupo');
 
     const linhas = porGrupo.map(x => {
@@ -9812,13 +9813,15 @@ const Orcamento = {
               fim: serie[serie.length-1].valor};
     });
 
-    const hoje = linhas.reduce((t,l) => t + l.anual, 0);
-    const fim  = linhas.reduce((t,l) => t + l.fim, 0);
     const cheia = series[433] ? series[433].ano / 100 : null;
+    /* 3.152 (RN-7, RN-7e): as parcelas das dívidas, cada ano até acabar, com a correção anual de cada uma */
+    const dividas = window.Dividas ? Dividas.projecao(anos, cheia || 0) : null;
+    const hoje = linhas.reduce((t,l) => t + l.anual, 0) + (dividas ? dividas.hoje * 12 : 0);
+    const fim  = linhas.reduce((t,l) => t + l.fim, 0) + (dividas ? dividas.ano[anos] * 12 : 0);
     const seCheia = cheia == null ? null : hoje * Math.pow(1 + cheia, anos);
 
     return {
-      anos: anos, janela: janela, linhas: linhas,
+      anos: anos, janela: janela, linhas: linhas, dividas: dividas && dividas.itens.length ? dividas : null,
       hoje: hoje, hojeMensal: hoje / 12,
       fim: fim, fimMensal: fim / 12,
       alta: hoje ? (fim / hoje - 1) * 100 : 0,
@@ -11157,6 +11160,7 @@ function viewBRenda(){
    BudgetONE — Futuro (projeção pelo IPCA de cada grupo)
    ========================================================= */
 let bProj = null, bAnos = 5;
+let projDivInfo = false;   /* 3.152: o ⓘ das parcelas de dívidas na Projeção */
 
 /* 3.76: "Futuro" virou "Projeção" (id b-futuro mantido) e ficou só a projeção de longo prazo.
    · IPCA automático: a tela projeta na hora com o que está guardado; se o guardado tiver mais de 7 dias (ou faltar um grupo)
@@ -11187,7 +11191,8 @@ function viewBFuturo(){
   }
 
   const p = bProj, anoAtual = Number(hojeISO().slice(0, 4)), mesAtual = Number(hojeISO().slice(5, 7));
-  const em12 = p.linhas.reduce((s2, l) => s2 + projValor(l.mensal, l.taxa, 1), 0);
+  const pd = p.dividas;   /* 3.152 (RN-7): a linha "💳 Parcelas de dívidas" */
+  const em12 = p.linhas.reduce((s2, l) => s2 + projValor(l.mensal, l.taxa, 1), 0) + (pd ? pd.ano[1] : 0);
   const ref = (p.series && (p.series[433] || Object.values(p.series)[0])) || null;
   const mesIpca = ref && ref.ultimo ? (pt ? 'IPCA de ' : 'IPCA as of ') + ref.ultimo.slice(3) : '';
   h += '<div class="kpis kpis-3">' +
@@ -11203,13 +11208,16 @@ function viewBFuturo(){
   const mostraParcial = !celular || projMaisCol, mostraIpca = !celular || projMaisCol;
   const fator = projModo === 'ano' ? 12 : 1;
   /* o ano corrente: o que já foi (este ano, até hoje) + o mês de hoje até dezembro */
-  const realAno = {}; Gasto.todos().forEach(g => { if(g.fluxo === 'saida' && String(g.data || '').slice(0, 4) === String(anoAtual)) realAno[g.grupo] = (realAno[g.grupo] || 0) + (Number(g.valor) || 0); });
+  const realAno = {}; Gasto.todos().forEach(g => { if(g.fluxo === 'saida' && String(g.data || '').slice(0, 4) === String(anoAtual) && !(pd && Dividas.ehParcelaDeAlguma(g))) realAno[g.grupo] = (realAno[g.grupo] || 0) + (Number(g.valor) || 0); });
   const parcial = (grupo, mensal) => ((realAno[grupo] || 0) + mensal * (12 - mesAtual)) / 12;
   const cel = v => '<td class="num">' + fmt(v * fator) + '</td>';
   const linha = (rot, sub, taxa, mensal, grupo, cls, attrs) => '<tr class="' + (cls || '') + '"' + (attrs || '') + '><th scope="row" class="proj-col1">' + rot + (sub ? '<div class="t-sub">' + esc(sub) + '</div>' : '') + '</th>' +
     (mostraIpca ? '<td class="num">' + (taxa == null ? '<span class="muted">—</span>' : pnum(taxa * 100, 2) + '%') + '</td>' : '') +
-    cel(mensal) + (mostraParcial ? cel(grupo === '__total' ? p.linhas.reduce((s2, l) => s2 + parcial(l.grupo, l.mensal), 0) : (cls === 'proj-sub' ? mensal : parcial(grupo, mensal))) : '') +
-    anos.map(k => cel(grupo === '__total' ? p.linhas.reduce((s2, l) => s2 + projValor(l.mensal, l.taxa, k), 0) : projValor(mensal, taxa, k))).join('') + '</tr>';
+    cel(mensal) + (mostraParcial ? cel(grupo === '__total' ? p.linhas.reduce((s2, l) => s2 + parcial(l.grupo, l.mensal), 0) + (pd ? divParcial(pd) : 0) : divDe(grupo) ? divParcial(divDe(grupo)) : (cls === 'proj-sub' ? mensal : parcial(grupo, mensal))) : '') +
+    anos.map(k => cel(grupo === '__total' ? p.linhas.reduce((s2, l) => s2 + projValor(l.mensal, l.taxa, k), 0) + (pd ? pd.ano[k] : 0) : divDe(grupo) ? divDe(grupo).ano[k] : projValor(mensal, taxa, k))).join('') + '</tr>';
+  /* 3.152 (chat principal): a dívida (ou todas) daquela linha; o "parcial" POR MÊS é a parcela do mês (fixa), POR ANO é o que já foi pago este ano + o que falta até dezembro */
+  function divDe(g){ return !pd || !g || String(g).indexOf('__div') !== 0 ? null : g === '__dividas' ? pd : pd.itens.find(x => '__div:' + x.id === g) || null; }
+  function divParcial(x){ return projModo === 'ano' ? x.ano[0] : x.hoje; }
   let tb = '<div class="tbl-wrap proj-wrap"><table class="tbl proj-tbl"><thead><tr><th class="proj-col1">' + esc(pt ? 'Grupo' : 'Group') + '</th>' +
     (mostraIpca ? '<th class="num">' + esc(pt ? 'IPCA 12m' : 'IPCA 12m') + '</th>' : '') + '<th class="num">' + esc(pt ? 'Hoje' : 'Today') + '</th>' +
     (mostraParcial ? '<th class="num">' + anoAtual + '<div class="t-sub">' + esc(pt ? 'parcial' : 'partial') + '</div></th>' : '') +
@@ -11222,7 +11230,29 @@ function viewBFuturo(){
     if(aberto) Gasto.porChave(doze.filter(g => g.grupo === l.grupo), 'sub').sort((a, b) => String(a.chave).localeCompare(String(b.chave), 'pt', {sensitivity:'base'})).forEach(c =>   /* 3.118: em ordem alfabética */
       tb += linha('<span class="proj-cat">' + esc(c.chave) + '</span>', '', l.taxa, c.valor / 12, l.grupo, 'proj-sub'));
   });
+  if(pd){
+    /* 3.152 (RN-7e; chat principal): um agrupamento como os outros: fechado, o resumo e o ⓘ; ▸ abre uma linha por dívida */
+    const aberto = !!projAbertos.__dividas, fixas = pd.itens.every(x => x.fonte === 'fixa'), tx = pd.itens.filter(x => x.fonte !== 'fixa').map(x => Math.round(x.taxa * 1000) / 10);
+    const est = pd.itens.some(x => x.fonte === 'historico' || x.fonte === 'ipca'), mesma = tx.length && tx.every(v => v === tx[0]);
+    const resumo = pd.itens.length + I18n.tr(pd.itens.length === 1 ? ' dívida' : ' dívidas', pd.itens.length === 1 ? ' debt' : ' debts', pd.itens.length === 1 ? ' deuda' : ' deudas') + ' · ' +
+      (fixas ? I18n.tr('parcelas fixas', 'fixed instalments', 'cuotas fijas')
+        : (mesma ? I18n.tr('corrigidas ~', 'adjusted ~', 'corregidas ~') + pnum(tx[0], 1) + I18n.tr('%/ano', '%/year', '%/año')
+          : I18n.tr('corrigidas de ~', 'adjusted from ~', 'corregidas de ~') + pnum(Math.min.apply(null, tx), 1) + I18n.tr('% a ~', '% to ~', '% a ~') + pnum(Math.max.apply(null, tx), 1) + I18n.tr('%/ano', '%/year', '%/año')) +
+          (est ? ' ' + I18n.tr('(estimativa)', '(estimate)', '(estimación)') : ''));
+    tb += linha('<button type="button" class="linkinho proj-g" data-acao="proj-grupo" data-g="__dividas" aria-expanded="' + aberto + '">' + (aberto ? '▾ ' : '▸ ') + '💳 ' + esc(I18n.tr('Parcelas de dívidas', 'Debt instalments', 'Cuotas de deudas')) + '</button>' +
+      ' <button type="button" class="info-dot proj-div-i" data-acao="proj-div-info" aria-expanded="' + !!projDivInfo + '" aria-label="' + esc(I18n.tr('Como a parcela é corrigida', 'How the instalment is adjusted', 'Cómo se corrige la cuota')) + '">i</button>',
+      resumo, null, pd.hoje, '__dividas', 'proj-grupo proj-dividas');
+    if(aberto) pd.itens.forEach(x => {
+      tb += linha('<span class="proj-cat">' + esc(x.nome + ' · ' + I18n.tr('até ', 'until ', 'hasta ') + I18n.mesAno(x.quitaEm)) + '</span>', '', x.fonte === 'fixa' ? null : x.taxa, x.hoje, '__div:' + x.id, 'proj-sub proj-div-item');
+    });
+  }
   tb += '</tbody><tfoot>' + linha('<b>' + esc(pt ? 'Total' : 'Total') + '</b>', '', null, p.hojeMensal, '__total', 'proj-total') + '</tfoot></table></div>';
+  if(pd && projDivInfo) tb += '<div class="card2-box proj-div-exp" style="margin:8px 14px 0"><p class="small" style="margin:0">' + pd.itens.map(x => esc(x.nome + ': ' + (x.fonte === 'fixa' ? I18n.tr('parcela fixa no contrato', 'fixed in the contract', 'cuota fija en el contrato')
+      : I18n.tr('parcela corrigida ~', 'instalment adjusted ~', 'cuota corregida ~') + pnum(x.taxa * 100, 1) + I18n.tr('% ao ano', '% a year', '% al año') + ' ' +
+        ({pessoa: I18n.tr('(você escreveu)', '(you wrote it)', '(lo escribiste tú)'), historico: I18n.tr('(estimativa: o reajuste visto na cota)', '(estimate: the increase seen on the quota)', '(estimación: el reajuste visto en la cuota)'),
+          ipca: I18n.tr('(estimativa: o IPCA, até ter histórico)', '(estimate: IPCA, until there is history)', '(estimación: el IPCA, hasta tener historial)')}[x.fonte] || '')))).join('<br>') + '</p>' +
+      '<p class="small" style="margin:6px 0 0"><button type="button" class="linkinho" data-acao="proj-ir-dividas">' + esc(I18n.tr('Mudar a correção em Carteira → Dívidas', 'Change the adjustment in Portfolio → Debts', 'Cambiar la corrección en Cartera → Deudas')) + '</button></p></div>';
+  if(pd && projModo === 'ano' && mostraParcial) tb += '<p class="tiny muted proj-div-nota" style="margin:6px 14px 0">' + esc(I18n.tr('Parcelas de dívidas, parcial: o que já foi pago este ano + o que falta até dezembro.', 'Debt instalments, partial: what was already paid this year + what is left until December.', 'Cuotas de deudas, parcial: lo que ya se pagó este año + lo que falta hasta diciembre.')) + '</p>';
   h += '<div class="card sem-pad proj-card"><div class="card-head" style="padding:12px 14px 0">' + segModo +
     '<span class="small muted">' + esc(mesIpca) + (Orcamento._buscando ? ' · ' + esc(pt ? 'atualizando…' : 'updating…') : '') + '</span></div>' + tb +
     '<div class="row" style="gap:8px;padding:8px 14px 12px;flex-wrap:wrap">' +
@@ -12587,7 +12617,7 @@ function viewBFluxo(){
   const pt = I18n.atual === 'pt', casa = !!(window.Escopo && Escopo.soCasa && Escopo.soCasa());
   if(window.PatrimonioMes && !casa){ const antes = JSON.stringify(ST.patrimonio_mes || []); PatrimonioMes.registrar(); if(JSON.stringify(ST.patrimonio_mes || []) !== antes) Store.salvar(); }
   const real = casa ? null : patrimonioHoje();
-  const pat = (window.PatrimonioMes && !casa) ? PatrimonioMes.serie(serie) : [];
+  const pat = (window.PatrimonioMes && !casa) ? PatrimonioMes.aplicarModo(PatrimonioMes.serie(serie)) : [];   /* 3.152 (RN-6): bruto, ou líquido pelo botão */
   const temReal = pat.some(p => p.real);
   const extra = {}; lista.forEach(g => { if(rendaExtra(g)){ const m = (g.data || '').slice(0, 7); extra[m] = (extra[m] || 0) + (Number(g.valor) || 0); } });
   const soma = k => serie.reduce((t, m) => t + (m[k] || 0), 0);
@@ -12615,6 +12645,7 @@ function viewBFluxo(){
   }
 
   h += '<div class="card"><div class="card-head"><h3>' + (casa ? (pt ? 'O que entra e sai' : 'What comes in and goes out') : (pt ? 'O que você tem, e o que entra e sai' : 'What you own, and what comes in and goes out')) + '</h3>' +
+       (window.PatrimonioMes && !casa ? PatrimonioMes.botao() : '') +   /* 3.152 (RN-6): Bruto · Líquido, só com dívida */
        '<button class="info-dot" data-info="fluxo-patrimonio">i</button></div>' +
        vizFluxoPatrimonio(serie, {pat: pat, casa: casa, extra: extra, areaInvest: !casa && PatrimonioMes.temCarteira() && pat.some(p => p.invest != null)}) +
        '<p class="tiny muted" style="margin-top:12px">' + (casa
@@ -25294,14 +25325,16 @@ function viewPainel(){
   h += (window.MoneyModulos ? MoneyModulos.html('investify.painel', {}) : '');
 
   /* evolução do patrimônio */
-  const fotos = (ST.fotos || []).map(f => ({t: f[0], v: f[1]}));
+  /* 3.152 (RN-6, P-2): também aqui o botão Bruto · Líquido (líquido = cada dia menos a dívida daquele mês) */
+  const liq = !!(window.PatrimonioMes && PatrimonioMes.liquido());
+  const fotos = (ST.fotos || []).map(f => ({t: f[0], v: liq ? Math.round(f[1] - Dividas.emMes(String(f[0]).slice(0, 7))) : f[1]}));
   if(fotos.length >= 2){
     const ini = fotos[0].v, fimF = fotos[fotos.length-1].v;
     const dif = fimF - ini, difPct = ini ? dif/ini*100 : 0;
     h += blocoInfo('Evolução do patrimônio', 'evolucao-patrimonio',
       '<div class="graf-topo"><div><div class="graf-preco">' + fmt(fimF) + '</div>' +
       '<div class="small ' + cls(dif) + '">' + (dif >= 0 ? '+' : '') + fmt(dif) + ' (' + fmtPct(difPct, true) + ') desde ' +
-      fmtData(fotos[0].t) + '</div></div><div class="small muted">' + fotos.length + ' dias registrados</div></div>' +
+      fmtData(fotos[0].t) + '</div></div><div class="small muted">' + fotos.length + ' dias registrados</div>' + (window.PatrimonioMes ? PatrimonioMes.botao() : '') + '</div>' +
       vizLinhaTempo(fotos, {moeda: ST.moedaBase, altura: 200, cor: 'var(--accent)', fmt: v => fmtCurto(v)}),
       true);
   }else{
@@ -25425,10 +25458,18 @@ let filtrosTipo = [], filtrosInst = [];   /* vazio = tudo */
 function viewCarteira(){
   if(window.InvestBanco) InvestBanco.sincronizar();   /* 3.119: os investimentos do banco entram antes de somar */
   const t = totais();
+  /* 3.152 (dono, #18; ficha carteira RN-1 a RN-5): três partes no topo — Investimentos · Bens · Dívidas (modulos/carteira-partes.js) */
+  const parte = window.CarteiraPartes ? CarteiraPartes.parte() : 'invest';
+  const partes = window.CarteiraPartes ? CarteiraPartes.cabecalho(ST.posicoes.length ? t.valor : 0) : '';
+  if(parte === 'bens') return '<div class="card-head"><h1>Carteira</h1></div>' + partes + (window.PatrimonioIliquido ? PatrimonioIliquido.cartao('carteira') ||
+    '<div class="card"><div class="empty"><span class="ic">🏠</span><p>' + esc(I18n.tr('Nenhum bem cadastrado ainda.', 'No assets yet.', 'Ningún bien registrado todavía.')) + '</p>' +
+    '<button class="btn primary" data-acao="bens-novo" style="margin-top:12px">+ ' + esc(I18n.tr('Item', 'Item', 'Elemento')) + '</button></div></div>' : '');
+  if(parte === 'dividas') return '<div class="card-head"><h1>Carteira</h1></div>' + partes + (window.Dividas ? Dividas.cartao() : '');
   let h = '<div class="card-head"><h1>Carteira</h1><div class="spacer"></div>' +
     '<button class="btn sm" data-acao="csv">⬇ CSV</button>' +
     '<button class="btn primary sm" data-acao="nova" data-ajuda="investimento-novo">+ Novo investimento</button></div>';
-  h += (window.MoneyModulos ? MoneyModulos.html('investify.carteira.topo', {}) : '');   /* 3.45: importar posições, sem liquidez */
+  h += partes;
+  h += (window.MoneyModulos ? MoneyModulos.html('investify.carteira.topo', {}) : '');   /* 3.45: importar posições (3.152: o cartão de bens foi para a parte Bens) */
 
   if(!ST.posicoes.length){
     return h + '<div class="card"><div class="empty"><span class="ic">💼</span><h2>Nada cadastrado ainda</h2>' +
@@ -28642,6 +28683,7 @@ const INBOX_GRUPOS = [
   ['docs', '📄', 'Documentos que o app pede', 'Documents the app asks for', 'Cada item diz qual documento: os que o app pede de tempos em tempos e os que faltam para os números ficarem certos.', 'Files the app asks for from time to time to keep the numbers right.', 'Documentos por subir', 'Archivos que la app pide de vez en cuando para mantener los números correctos.'],
   ['viagem', '🧳', 'Foi viagem?', 'Was it a trip?', 'Combustível acima do normal em poucos dias. Se foi viagem, sai da média.', 'Fuel above normal in a few days. If it was a trip, it leaves the average.', '¿Fue un viaje?', 'Combustible por encima de lo normal en pocos días. Si fue un viaje, sale del promedio.'],
   ['familia', '👪', 'Família e segurança', 'Family and security', 'Os passos, na ordem, para a família usar o app com segurança.', 'The steps, in order, for the family to use the app safely.', 'Familia y seguridad', 'Los pasos, en orden, para que la familia use la app con seguridad.'],
+  ['dividas', '💳', 'Dívidas e parcelas', 'Debts and instalments', 'Precisa de você: a parcela de uma dívida mudou ou faz tempo que não chega dado novo. Responda para a previsão ficar certa.', 'Needs you: a debt instalment changed or no new data has arrived for a while. Answer so the forecast stays right.', 'Deudas y cuotas', 'Te necesita: la cuota de una deuda cambió o hace tiempo que no llegan datos nuevos. Responde para que la previsión sea correcta.'],   /* 3.152 (RN-7d) */
   ['avisos', '🔔', 'Avisos do app', 'App notices', 'Só informação: contas que vencem logo, o que entra hoje.', 'Information only: bills due soon, what lands today.', 'Avisos de la app', 'Solo información: pagos que vencen pronto, lo que entra hoy.']
 ];
 function inboxVistos(){ ST.config = ST.config || {}; return (ST.config.inboxVistos = ST.config.inboxVistos || {}); }
@@ -29726,6 +29768,8 @@ function ligarEventos(){
       case 'esc-valor': { const r = escaneados[d.idx]; if(r){ r.valor = Number(d.v); r.confiavel = true; r.escolhido = true; r.confianca = Math.max(r.confianca || 0, 7); mostrarLidos(escaneados); } break; }
       case 'proj-modo': projModo = d.v === 'ano' ? 'ano' : 'mes'; render(); break;   /* 3.76: Projeção */
       case 'proj-grupo': projAbertos[d.g] = !projAbertos[d.g]; render(); break;
+      case 'proj-div-info': projDivInfo = !projDivInfo; render(); break;   /* 3.152 */
+      case 'proj-ir-dividas': try { localStorage.setItem('moneytrio.carteira.parte', 'dividas'); } catch(e) {} abrirApp('investify'); irPara('carteira'); render(); break;
       case 'proj-todos': projTodosAnos = !projTodosAnos; render(); break;
       case 'proj-mais': projMaisCol = !projMaisCol; render(); break;
       case 'b-novo-preco': fechar('genModal'); abrirPreco(d.item || ''); break;
@@ -30803,7 +30847,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/bens.js?v=1.1.0"></script>
 <script src="modulos/fipe.js?v=1.0.0"></script>
 <script src="modulos/cotacoes-eua.js?v=1.0.0"></script>
-<script src="modulos/patrimonio-iliquido.js?v=1.2.0"></script>
+<script src="modulos/patrimonio-iliquido.js?v=1.3.0"></script>
 <script src="modulos/fgts.js?v=1.1.0"></script>
 <script src="modulos/importar-posicoes.js?v=1.4.0"></script>
 <script src="modulos/posicoes-texto.js?v=1.3.0"></script>
@@ -30827,12 +30871,13 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
 <script src="modulos/categorias.js?v=1.1.0"></script>
 <script src="modulos/visao-casa.js?v=1.6.2"></script>
-<script src="modulos/previsao.js?v=1.2.1"></script>
+<script src="modulos/previsao.js?v=1.3.0"></script>
 <script src="modulos/orcamento.js?v=1.2.0"></script>
 <script src="modulos/fluxo-categorias.js?v=1.0.0"></script>
 <script src="modulos/invest-banco.js?v=1.3.1"></script>
-<script src="modulos/patrimonio-mes.js?v=1.1.1"></script>
-<script src="modulos/dividas.js?v=1.2.0"></script>
+<script src="modulos/patrimonio-mes.js?v=1.2.0"></script>
+<script src="modulos/dividas.js?v=1.3.0"></script>
+<script src="modulos/carteira-partes.js?v=1.0.0"></script>
 <script src="modulos/seguros.js?v=1.0.3"></script>
 <script src="modulos/mes-a-mes.js?v=1.0.2"></script>
 <script src="modulos/parcelados.js?v=1.0.1"></script>
