@@ -11,7 +11,9 @@ const MUDANCAS = [
     '🙋 Se ainda não houver leitor para um tipo de documento, o app diz isso com clareza, mostra o arquivo e não grava nem apaga nada.',
     '💳 "Como pagou" com a lista nova: Cartão de crédito, Cartão de débito (na maquininha), Pix, Transferência, Boleto, Boleto agendado, Débito automático, Tarifa do banco, Resgate/aplicação, Dinheiro, Vale e Outro. O banco aparece à parte, na Conta. Os lançamentos antigos já foram arrumados.',
     '🔎 Lançamentos no computador: os filtros ficam no título das colunas (Data de/até e ↑↓, Categoria, Valor ↑↓), com a coluna Conta, e uma busca que acha tudo, até o valor ("150" acha R$ 150,00). Quem pagou, Como pagou e Marcados ficam em menus compactos. No celular, tudo como antes.',
-    '📥 O 📥 ganhou busca (texto ou valor), a ordem "mais novos" ou "mais antigos" primeiro e, no computador, uma janela larga. O mesmo documento que chega duas vezes vira um item só ("chegou 2 vezes").'
+    '📥 O 📥 ganhou busca (texto ou valor), a ordem "mais novos" ou "mais antigos" primeiro e, no computador, uma janela larga. O mesmo documento que chega duas vezes vira um item só ("chegou 2 vezes").',
+    '🙂 No tema claro, o AssistONE continua com a bolinha escura, e o rosto fica bem visível.',
+    '👉 O "Me mostra" do AssistONE leva ao botão certo da tela em que você está.'
   ]},
   {v:'3.150.2', d:'2026-11-29', t:'Declarações antigas só no histórico, e o PDF igual ao arquivo', itens:[
     '📄 Carregar uma declaração mais antiga que a última já salva (ex.: as de 2024 e 2025 depois da de 2026) não muda mais nada: ela entra só no histórico, com o aviso na tela. E a mesma declaração não fica repetida em Declarações.',

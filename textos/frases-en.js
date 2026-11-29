@@ -57,6 +57,8 @@ const FRASES_EN = {
   'hora':'hour',
   'horas':'hours',
   /* 3.151 */
+  '🙂 No tema claro, o AssistONE continua com a bolinha escura, e o rosto fica bem visível.':'🙂 In the light theme, AssistONE keeps its dark bubble, so its face stays easy to see.',
+  '👉 O "Me mostra" do AssistONE leva ao botão certo da tela em que você está.':'👉 AssistONE\'s "Show me" takes you to the right button on the screen you\'re on.',
   'Um botão só para carregar, Como pagou novo e filtros no computador':'One upload button, new "How paid" and filters on the computer',
   '📎 Um botão só, "Carregar arquivos e fotos", igual no BudgetONE, no InvestifyONE e no FiscalONE. Escolha arquivos, tire uma foto, cole (Ctrl+V no computador) ou arraste: o app diz o que parece ser (nota, boleto, extrato, declaração, apólice…) e leva ao lugar certo. O "?" ao lado explica em uma frase.':'📎 One button, "Upload files and photos", the same in BudgetONE, InvestifyONE and FiscalONE. Choose files, take a photo, paste (Ctrl+V on a computer) or drag: the app says what it looks like (invoice, bank slip, statement, tax return, insurance policy…) and takes it to the right place. The "?" next to it explains in one sentence.',
   '🙋 Se ainda não houver leitor para um tipo de documento, o app diz isso com clareza, mostra o arquivo e não grava nem apaga nada.':'🙋 If there is no reader yet for a kind of document, the app says so clearly, shows the file and does not save or delete anything.',

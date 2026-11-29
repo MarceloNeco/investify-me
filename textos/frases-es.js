@@ -333,6 +333,8 @@ const FRASES_ES = {
   'hora':'hora',
   'horas':'horas',
   /* 3.151 Novidades (rascunho, revisar) */
+  '🙂 No tema claro, o AssistONE continua com a bolinha escura, e o rosto fica bem visível.':'🙂 En el tema claro, AssistONE mantiene la burbuja oscura y la cara se ve bien.',
+  '👉 O "Me mostra" do AssistONE leva ao botão certo da tela em que você está.':'👉 El "Enséñame" de AssistONE te lleva al botón correcto de la pantalla en la que estás.',
   'Um botão só para carregar, Como pagou novo e filtros no computador':'Un solo botón para subir, nuevo "Cómo pagó" y filtros en el ordenador',
   '📎 Um botão só, "Carregar arquivos e fotos", igual no BudgetONE, no InvestifyONE e no FiscalONE. Escolha arquivos, tire uma foto, cole (Ctrl+V no computador) ou arraste: o app diz o que parece ser (nota, boleto, extrato, declaração, apólice…) e leva ao lugar certo. O "?" ao lado explica em uma frase.':'📎 Un solo botón, "Subir archivos y fotos", igual en BudgetONE, InvestifyONE y FiscalONE. Elige archivos, haz una foto, pega (Ctrl+V en el ordenador) o arrastra: la app dice qué parece (factura, boleto, extracto, declaración, póliza…) y lo lleva al lugar correcto. El "?" de al lado lo explica en una frase.',
   '🙋 Se ainda não houver leitor para um tipo de documento, o app diz isso com clareza, mostra o arquivo e não grava nem apaga nada.':'🙋 Si todavía no hay lector para un tipo de documento, la app lo dice con claridad, muestra el archivo y no guarda ni borra nada.',
