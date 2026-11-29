@@ -7981,8 +7981,11 @@ const Gasto = {
       if(f.aconfirmar  && !(window.Origem && Origem.status(g) === 'confirmar')) return false;     /* 3.65 */
       if(f.aidentificar && !(window.Origem && Origem.status(g) === 'identificar')) return false;
       if(f.busca){
+        /* 3.151 (ficha lancamentos RN-10): também como pagou, a conta e o valor ("150" acha R$ 150,00; "150,5" acha R$ 150,50) */
+        const v = Math.abs(Number(g.valor) || 0), vTxt = v.toFixed(2).replace('.', ',');
         const alvo = (g.desc + ' ' + g.sub + ' ' + g.grupo + (window.Apelido ? ' ' + Apelido.de(g) : '') +
-          ' ' + [g.quem, quemVer(g.quem), g.paraQuem, quemVer(g.paraQuem)].filter(Boolean).join(' ')).toLowerCase();   /* 3.68: o apelido e o nome original; o quem pelo código e pelo nome */
+          ' ' + [g.quem, quemVer(g.quem), g.paraQuem, quemVer(g.paraQuem), nomeForma(Banco.meioDe(g)), g.conta].filter(Boolean).join(' ') +
+          ' ' + vTxt + ' ' + v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})).toLowerCase();   /* 3.68: o apelido e o nome original; o quem pelo código e pelo nome */
         if(alvo.indexOf(f.busca.toLowerCase()) < 0) return false;
       }
       return true;
@@ -10336,8 +10339,13 @@ function viewBLanc(){
   const todos = Gasto.todos();
   if(!todos.length) return bVazio('b-lanc');
 
-  const lista = bLista().sort((a,b) => (b.data || '').localeCompare(a.data || ''));
+  /* 3.151 (ficha lancamentos RN-9): a ordem escolhida nas setas da Data e do Valor (padrão: mais novo primeiro) */
+  const ord = bFiltro.ordem || 'data-desc';
+  const lista = bLista().sort((a,b) => ord === 'data-asc' ? (a.data || '').localeCompare(b.data || '') :
+    ord === 'valor-desc' ? (Number(b.valor) || 0) - (Number(a.valor) || 0) : ord === 'valor-asc' ? (Number(a.valor) || 0) - (Number(b.valor) || 0) :
+    (b.data || '').localeCompare(a.data || ''));
   const c = Gasto.caixa(lista);
+  const colunas = bColunas();
   const per = Gasto.periodo();
 
   let h = '<div class="card-head"><h1>Lançamentos</h1>' +
@@ -10347,7 +10355,7 @@ function viewBLanc(){
     '</div></div>';
 
   h += (window.MoneyModulos ? MoneyModulos.html('lancamentos.topo', {}) : '');
-  h += barraFiltros();
+  h += barraFiltros({colunas: colunas});
 
   /* o que o recorte soma */
   h += '<div class="kpis kpis-4">' +
@@ -10366,8 +10374,8 @@ function viewBLanc(){
   if(bPagina >= totalPag) bPagina = 0;
   const pag = lista.slice(bPagina * B_POR_PAGINA, (bPagina + 1) * B_POR_PAGINA);
 
-  h += '<div class="card sem-pad"><table class="tbl tbl-lanc"><thead><tr>' +
-       '<th>Data</th><th>Categoria</th><th>Descrição</th><th class="num" data-principal>Valor</th></tr></thead><tbody>';
+  h += '<div class="card sem-pad"><table class="tbl tbl-lanc' + (colunas ? ' tbl-lanc-col' : '') + '"><thead><tr>' +
+       (colunas ? bCabecalhoColunas() : '<th>Data</th><th>Categoria</th><th>Descrição</th><th class="num" data-principal>Valor</th>') + '</tr></thead><tbody>';
   pag.forEach(g => {
     const G = GRUPOS[g.grupo] || {};
     const sinal = g.fluxo === 'entrada' ? 'up' : (g.fluxo === 'aplicacao' ? '' : 'down');
@@ -10385,9 +10393,10 @@ function viewBLanc(){
       '<td class="desc-cel"><span class="desc-txt" title="' + esc(g.desc || '') + '">' + esc(window.Apelido ? Apelido.texto(g) : (g.desc || '')) + '</span>' +
         (g.grupo === 'RENDA' && Transferencia.daRenda(g.id).length ? '<div class="t-sub tf-cinza">↪ ' + esc((I18n.atual === 'pt' ? 'passou para outra conta em ' : 'moved to another account on ') +
           Transferencia.daRenda(g.id).map(t => I18n.data(t.data) + (t.banco ? ' (' + t.banco + ')' : '')).join(', ') + (I18n.atual === 'pt' ? ' — transferência, não conta de novo' : ' — transfer, not counted again')) + '</div>' : '') +
-        (g.quem || g.paraQuem || g.forma || g.formaId || g.conta ? '<div class="t-sub">' + esc([g.paraQuem && g.paraQuem !== g.quem ? (g.quem ? quemVer(g.quem) + ' → ' : '→ ') + quemVer(g.paraQuem) : quemVer(g.quem), nomeForma(Banco.meioDe(g)), g.conta].filter(Boolean).join(' · ')) +   /* 3.151: o nome do meio (lista nova) e a conta, à parte */
+        (g.quem || g.paraQuem || g.forma || g.formaId || g.conta ? '<div class="t-sub">' + esc([g.paraQuem && g.paraQuem !== g.quem ? (g.quem ? quemVer(g.quem) + ' → ' : '→ ') + quemVer(g.paraQuem) : quemVer(g.quem), nomeForma(Banco.meioDe(g)), colunas ? '' : g.conta].filter(Boolean).join(' · ')) +   /* 3.151: o nome do meio (lista nova) e a conta, à parte */
           (g.irpf ? ' · <span class="badge-irpf">IRPF</span>' : '') + '</div>' : '') +
         (window.MoneyModulos ? MoneyModulos.html('lancamento.linha', {g: g}) : '') + '</td>' +
+      (colunas ? '<td class="small lanc-conta">' + esc(g.conta || '—') + '</td>' : '') +   /* 3.151: a conta numa coluna, à parte do meio */
       '<td class="num ' + sinal + '">' + (g.fluxo === 'entrada' ? '+' : '') + fmt(g.valor) + Abat.marca(g) + '</td></tr>';
   });
   h += '</tbody></table></div>';
@@ -12242,6 +12251,52 @@ function bTemFiltro(){
             (bFiltro.periodo !== 'tudo' && bFiltro.periodo !== '12m'));
 }
 
+/* 3.151 (ficha lancamentos RN-9 a RN-12): no computador (≥ 1024 px), os filtros ficam no cabeçalho das colunas e numa linha compacta;
+   no celular, tudo como estava */
+function bColunas(){ return window.innerWidth >= 1024; }
+let bMenuAberto = '';
+function bMenu(id, rotulo, n, corpo){
+  return '<details class="bf-menu" data-bmenu="' + id + '"' + (bMenuAberto === id ? ' open' : '') + '><summary>' + esc(rotulo) + (n ? ' <b class="bf-n">' + n + '</b>' : '') + ' ▾</summary>' +
+    '<div class="bf-menu-corpo">' + corpo + '</div></details>';
+}
+function bSeta(chave, simbolo, titulo){
+  return '<button type="button" class="bf-seta' + (((bFiltro.ordem || 'data-desc') === chave) ? ' on' : '') + '" data-bord="' + chave + '" title="' + esc(titulo) + '" aria-label="' + esc(titulo) + '">' + simbolo + '</button>';
+}
+function bCabecalhoColunas(){
+  const T = (p, e, es) => I18n.tr(p, e, es), todos = Gasto.todos(), arv = Gasto.arvore();
+  const grupos = ORDEM_GRUPOS.filter(g => todos.some(x => x.grupo === g));
+  const subs = (bFiltro.grupos.length ? bFiltro.grupos : []).flatMap(g => (arv[g] || []).map(sb => ({g, s: sb})));
+  return '<th class="th-filtro">' + esc(T('Data', 'Date', 'Fecha')) + ' ' + bSeta('data-desc', '↓', T('Mais novo primeiro', 'Newest first', 'Más reciente primero')) + bSeta('data-asc', '↑', T('Mais antigo primeiro', 'Oldest first', 'Más antiguo primero')) +
+      bMenu('datas', T('de / até', 'from / to', 'desde / hasta'), (bFiltro.de ? 1 : 0) + (bFiltro.ate ? 1 : 0),
+        '<label>' + esc(t('ft.de')) + ' <input type="date" id="bDe" value="' + esc(bFiltro.de || '') + '"></label><label>' + esc(t('ft.ate')) + ' <input type="date" id="bAte" value="' + esc(bFiltro.ate || '') + '"></label>') + '</th>' +
+    '<th class="th-filtro">' + esc(T('Categoria', 'Category', 'Categoría')) + ' ' +
+      bMenu('grupos', T('grupo', 'group', 'grupo'), bFiltro.grupos.length, '<div class="chips">' + grupos.map(g => '<button class="chip click' + (bFiltro.grupos.indexOf(g) >= 0 ? ' on' : '') + '" data-bgrupo="' + g + '">' + GRUPOS[g].ico + ' ' + esc(GRUPOS[g].nome) + '</button>').join('') + '</div>') +
+      bMenu('subs', T('categoria', 'category', 'categoría'), bFiltro.subs.length, subs.length
+        ? '<div class="chips chips-rolagem">' + subs.map(({s: sb}) => '<button class="chip click' + (bFiltro.subs.indexOf(sb) >= 0 ? ' on' : '') + '" data-bsub="' + esc(sb) + '">' + esc(sb) + '</button>').join('') + '</div>'
+        : '<p class="tiny muted">' + esc(T('Escolha um ou mais grupos para ver as categorias deles.', 'Pick one or more groups to see their categories.', 'Elige uno o más grupos para ver sus categorías.')) + '</p>') + '</th>' +
+    '<th>' + esc(T('Descrição', 'Description', 'Descripción')) + '</th>' +
+    '<th>' + esc(T('Conta', 'Account', 'Cuenta')) + '</th>' +
+    '<th class="num th-filtro" data-principal>' + esc(T('Valor', 'Amount', 'Importe')) + ' ' + bSeta('valor-desc', '↓', T('Maior primeiro', 'Largest first', 'Mayor primero')) + bSeta('valor-asc', '↑', T('Menor primeiro', 'Smallest first', 'Menor primero')) + '</th>';
+}
+/* a linha compacta: a busca geral e os três filtros gerais (Quem, Como pagou, Marcados), cada um num menu */
+function bLinhaCompacta(){
+  const T = (p, e, es) => I18n.tr(p, e, es), pessoas = Gasto.pessoas(), formas = Gasto.formas();
+  const nMarc = ['favoritos', 'revisar', 'irpf', 'aconfirmar', 'aidentificar'].filter(k => bFiltro[k]).length;
+  return '<div class="bf-compacto">' +
+    '<input type="search" id="bBusca" placeholder="' + esc(T('Buscar em tudo: descrição, categoria, quem, como pagou, conta, valor…', 'Search everything: description, category, who, how paid, account, amount…', 'Buscar en todo: descripción, categoría, quién, cómo pagó, cuenta, importe…')) + '" value="' + esc(bFiltro.busca) + '">' +
+    bMenu('quem', T('Quem pagou', 'Who paid', 'Quién pagó'), bFiltro.quem.length, '<div class="chips">' + pessoas.map(p => '<button class="chip click' + (bFiltro.quem.indexOf(p.chave) >= 0 ? ' on' : '') + '" data-bquem="' + esc(p.chave) + '">' + esc(quemVer(p.chave)) + '</button>').join('') + '</div>') +
+    bMenu('formas', T('Como pagou', 'How paid', 'Cómo pagó'), bFiltro.formas.length, '<div class="chips">' + formas.map(f => '<button class="chip click' + (bFiltro.formas.indexOf(f.chave) >= 0 ? ' on' : '') + '" data-bforma="' + esc(f.chave) + '">' + ((FORMA_POR_ID[f.chave] || {}).ico || '') + ' ' + esc(nomeForma(f.chave)) + '</button>').join('') + '</div>') +
+    bMenu('marca', T('Marcados', 'Flagged', 'Marcados'), nMarc, '<div class="chips">' +
+      '<button class="chip click' + (bFiltro.favoritos ? ' on' : '') + '" data-bmarca="favoritos">★ ' + esc(T('Favoritos', 'Favourites', 'Favoritos')) + '</button>' +
+      '<button class="chip click' + (bFiltro.revisar ? ' on' : '') + '" data-bmarca="revisar">🚩 ' + esc(T('Para revisar', 'To review', 'Para revisar')) + '</button>' +
+      '<button class="chip click' + (bFiltro.irpf ? ' on' : '') + '" data-bmarca="irpf">🧾 IRPF</button>' +
+      '<button class="chip click' + (bFiltro.aconfirmar ? ' on' : '') + '" data-bmarca="aconfirmar">' + esc(T('A confirmar', 'To confirm', 'Por confirmar')) + '</button>' +
+      '<button class="chip click' + (bFiltro.aidentificar ? ' on' : '') + '" data-bmarca="aidentificar">' + esc(T('A identificar', 'To identify', 'Por identificar')) + '</button></div>') +
+    (bTemFiltro() ? '<button class="linkinho" data-acao="b-limpar-filtro">' + esc(T('limpar tudo', 'clear all', 'limpiar todo')) + '</button>' : '') +
+  '</div>';
+}
+document.addEventListener('toggle', ev => { const d = ev.target; if(d && d.dataset && d.dataset.bmenu){ if(d.open) bMenuAberto = d.dataset.bmenu; else if(bMenuAberto === d.dataset.bmenu) bMenuAberto = ''; } }, true);
+
 function barraFiltros(op){
   op = op || {};
   const todos = Gasto.todos();
@@ -12280,12 +12335,13 @@ function barraFiltros(op){
             esc(p.nome) + '</option>').join('') + '</select>'
         : '') +
     '</div>' +
-    '<button class="btn sm bf-mais" data-acao="b-filtros">' +
+    (op.colunas ? '' : '<button class="btn sm bf-mais" data-acao="b-filtros">' +
       (bFiltroAberto ? '▴ ' + t('ft.menosfiltros') : '▾ ' + t('ft.maisfiltros')) +
       (bFiltro.grupos.length + bFiltro.subs.length + bFiltro.quem.length + bFiltro.formas.length
         ? ' (' + (bFiltro.grupos.length + bFiltro.subs.length + bFiltro.quem.length + bFiltro.formas.length) + ')' : '') +
-    '</button>' +
+    '</button>') +
   '</div>';
+  if(op.colunas) return h + bLinhaCompacta() + '</div>';   /* 3.151: no computador, o resto dos filtros fica nas colunas da tabela */
 
   if(bFiltroAberto){
     h += '<div class="bf-corpo">';
@@ -29036,7 +29092,7 @@ function ligarEventos(){
 
   /* cliques gerais (delegação) */
   document.addEventListener('click', async (e) => {
-    const el = e.target.closest('[data-olho],[data-assunto],[data-mk-serie],[data-mk-per],[data-mk-ativo],[data-comp-per],[data-mov],[data-fmov],[data-resp],[data-graf-per],[data-grafico],[data-acoes-ativo],[data-info],[data-acao],[data-fonte],[data-fonte-toggle],[data-editar],[data-aporte],[data-excluir],[data-valor],[data-coach],[data-coach-busca],[data-coach-feito],[data-letra],[data-filtro-tipo],[data-filtro-inst],[data-perfil],[data-cotar],[data-meta-del],[data-app],[data-bgrupo],[data-bsub],[data-bquem],[data-bforma],[data-bper],[data-bid],[data-bpag],[data-banos],[data-bpreco],[data-item],[data-recedit],[data-recoff],[data-recsug],[data-abatinfo],[data-servfalta],[data-rcmes],[data-recclone],[data-recrolar],[data-cfgsec],[data-avisof],[data-bamove],[data-basai],[data-baentra],[data-app2],[data-custaba],[data-caldia],[data-calandar],[data-calhoje],[data-cdtabre],[data-calpular],[data-calmesir],[data-calanoir],[data-cdtatalho],[data-ocor],[data-ocestado],[data-pgest],[data-recfav],[data-gfav],[data-grev],[data-rcregra],[data-para],[data-idioma],[data-bmarca],[data-contaba],[data-porta],[data-avtipo],[data-campon],[data-campdel],[data-servmes],[data-servaj],[data-ajtipo],[data-rjpct],[data-servir],[data-reaj],[data-visitas],[data-asaba],[data-vercomo],[data-nivelconta],[data-bkdel],[data-ctedit],[data-ctdel],[data-salaba],[data-trocaapp],[data-irpara],[data-pngrupo],[data-pnsub]');
+    const el = e.target.closest('[data-olho],[data-assunto],[data-mk-serie],[data-mk-per],[data-mk-ativo],[data-comp-per],[data-mov],[data-fmov],[data-resp],[data-graf-per],[data-grafico],[data-acoes-ativo],[data-info],[data-acao],[data-fonte],[data-fonte-toggle],[data-editar],[data-aporte],[data-excluir],[data-valor],[data-coach],[data-coach-busca],[data-coach-feito],[data-letra],[data-filtro-tipo],[data-filtro-inst],[data-perfil],[data-cotar],[data-meta-del],[data-app],[data-bgrupo],[data-bsub],[data-bquem],[data-bforma],[data-bper],[data-bord],[data-bid],[data-bpag],[data-banos],[data-bpreco],[data-item],[data-recedit],[data-recoff],[data-recsug],[data-abatinfo],[data-servfalta],[data-rcmes],[data-recclone],[data-recrolar],[data-cfgsec],[data-avisof],[data-bamove],[data-basai],[data-baentra],[data-app2],[data-custaba],[data-caldia],[data-calandar],[data-calhoje],[data-cdtabre],[data-calpular],[data-calmesir],[data-calanoir],[data-cdtatalho],[data-ocor],[data-ocestado],[data-pgest],[data-recfav],[data-gfav],[data-grev],[data-rcregra],[data-para],[data-idioma],[data-bmarca],[data-contaba],[data-porta],[data-avtipo],[data-campon],[data-campdel],[data-servmes],[data-servaj],[data-ajtipo],[data-rjpct],[data-servir],[data-reaj],[data-visitas],[data-asaba],[data-vercomo],[data-nivelconta],[data-bkdel],[data-ctedit],[data-ctdel],[data-salaba],[data-trocaapp],[data-irpara],[data-pngrupo],[data-pnsub]');
     if(!el) return;
     const d = el.dataset;
 
@@ -29057,6 +29113,7 @@ function ligarEventos(){
     if(d.bquem){  alterna(bFiltro.quem, d.bquem);    bPagina = 0; bProj = null; render(); return; }
     if(d.bforma){ alterna(bFiltro.formas, d.bforma); bPagina = 0; bProj = null; render(); return; }
     if(d.bper){   bAplicarPeriodo(d.bper); render(); return; }
+    if(d.bord){   bFiltro.ordem = d.bord; bPagina = 0; render(); return; }   /* 3.151: as setas da Data e do Valor */
     if(d.bmarca){ bFiltro[d.bmarca] = !bFiltro[d.bmarca]; bPagina = 0; bProj = null; render(); return; }
     if(d.bpag != null && d.bpag !== ''){ bPagina = Number(d.bpag); render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
     if(d.banos){ bAnos = Number(d.banos); if(bProj && bProj.series) bProj = Orcamento.projetar(bAnos, bProj.series); render(); return; }

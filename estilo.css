@@ -2788,3 +2788,19 @@ html[data-theme="light"] .topbar{background:rgba(251,247,236,.92)}
 .cd-solta{border:2px dashed var(--line, rgba(127,127,127,.35)); border-radius:12px; padding:18px 12px; text-align:center; margin:8px 0 12px; color:var(--muted)}
 .cd-solta.cd-sobre{border-color:var(--accent, #3b82f6); background:rgba(59,130,246,.06)}
 .cd-escolhas{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px}
+/* 3.151: Lançamentos no computador — filtros no cabeçalho das colunas e uma linha compacta (busca, Quem, Como pagou, Marcados) */
+.bf-compacto{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px}
+.bf-compacto #bBusca{flex:1 1 320px; min-width:220px}
+.bf-menu{position:relative; display:inline-block}
+.bf-menu > summary{list-style:none; cursor:pointer; border:1px solid var(--line, rgba(127,127,127,.3)); border-radius:999px; padding:3px 10px; font-size:.78rem; font-weight:500; white-space:nowrap}
+.bf-menu > summary::-webkit-details-marker{display:none}
+.bf-menu[open] > summary{border-color:var(--accent, #3b82f6)}
+.bf-menu .bf-n{background:var(--accent, #3b82f6); color:#fff; border-radius:999px; padding:0 6px; font-size:.7rem}
+.bf-menu-corpo{position:absolute; z-index:30; top:calc(100% + 4px); left:0; min-width:240px; max-width:420px; max-height:320px; overflow:auto; background:var(--card, #fff); border:1px solid var(--line, rgba(127,127,127,.3)); border-radius:10px; padding:10px; box-shadow:0 8px 24px rgba(0,0,0,.18); font-weight:400; text-transform:none; letter-spacing:0}
+.bf-menu-corpo label{display:flex; gap:6px; align-items:center; margin:4px 0}
+th.th-filtro{white-space:nowrap}
+th .bf-menu{margin-left:4px}
+th.num .bf-menu-corpo{left:auto; right:0}
+.bf-seta{border:0; background:none; cursor:pointer; padding:0 3px; opacity:.45; font-size:.9rem}
+.bf-seta.on{opacity:1; color:var(--accent, #3b82f6)}
+.tbl-lanc-col td.lanc-conta{max-width:180px; overflow-wrap:anywhere}
