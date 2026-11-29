@@ -81,4 +81,5 @@ Achados no levantamento (bugs pequenos, entram junto se o dono der o "pode"):
 ## 9. Histórico
 | Data | Versão | O que mudou na regra | Quem pediu |
 |---|---|---|---|
+| 29/Nov/2026 | 3.149 | Respostas do dono (#5 a #8): ler Dívidas e Ônus e o código do bem, e tudo o que for relevante para Custos e Dívidas, sempre como "posição em 31/12/AAAA" (RN-14, RN-18, RN-23 viram 🟢); o veículo liga ao carro de "Quanto o carro custa", sem criar outro, e no patrimônio o carro vale hoje (FIPE), com a declaração como histórico (RN-20); o valor mais recente sempre vale (RN-17); os bens entram reservados (correção do achado) | dono, pelo chat principal |
 | 29/Nov/2026 | 3.148 | Ficha nasce: extração das regras de hoje (RN-1 a RN-12) e proposta da 3.149 (RN-13 a RN-25) | dono, pelo chat principal |

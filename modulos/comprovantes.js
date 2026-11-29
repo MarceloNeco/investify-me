@@ -72,14 +72,15 @@
   function dataOk(d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? d : ''; }
   /* 1.3.0 (3.120): a ficha que o robô manda junto (consumo de luz/gás, consórcio, fatura, NFS-e…): só dados simples, limitados
      (texto até 200, listas até 400 itens, até 120 chaves, 5 níveis; 1.5.0); nada de função nem objeto estranho */
-  function fichaLimpa(o, nivel) {
-    nivel = nivel || 0; if (o == null || nivel > 5) return null;
+  /* 1.8.0 (3.149): a declaração do IR guarda a discriminação inteira de cada bem (até 600 letras; o resto, 200) */
+  function fichaLimpa(o, nivel, lim) {
+    nivel = nivel || 0; lim = lim || 200; if (o == null || nivel > 5) return null;
     if (typeof o === 'number') return isFinite(o) ? o : null;
     if (typeof o === 'boolean') return o;
-    if (typeof o === 'string') return o.trim().slice(0, 200);
-    if (Array.isArray(o)) return o.slice(0, 400).map(function (v) { return fichaLimpa(v, nivel + 1); }).filter(function (v) { return v != null; });
+    if (typeof o === 'string') return o.trim().slice(0, lim);
+    if (Array.isArray(o)) return o.slice(0, 400).map(function (v) { return fichaLimpa(v, nivel + 1, lim); }).filter(function (v) { return v != null; });
     if (typeof o !== 'object') return null;
-    var r = {}; Object.keys(o).slice(0, 120).forEach(function (k) { if (!/^[a-z0-9_]{1,40}$/i.test(k)) return; var v = fichaLimpa(o[k], nivel + 1); if (v != null) r[k] = v; });
+    var r = {}; Object.keys(o).slice(0, 120).forEach(function (k) { if (!/^[a-z0-9_]{1,40}$/i.test(k)) return; var v = fichaLimpa(o[k], nivel + 1, lim); if (v != null) r[k] = v; });
     return r;
   }
   /* 3.143 (desempenho): a data vira número uma vez só (antes era lida de novo a cada comparação: milhões de vezes com muitos lançamentos) */
@@ -312,7 +313,7 @@
     var f = {}; Object.keys(l).forEach(function (k) { if (BASE.indexOf(k) < 0) f[k] = l[k]; });
     if (l.ficha && typeof l.ficha === 'object' && !Array.isArray(l.ficha)) Object.assign(f, l.ficha);
     if (f.aluguel != null && f.valor == null && l.valor != null) f.valor = l.valor;   /* 1.8.0 (3.149): o robô manda o líquido do aluguel em "valor", fora da ficha */
-    return Object.keys(f).length ? fichaLimpa(f) : null;
+    return Object.keys(f).length ? fichaLimpa(f, 0, f.declaracao ? 600 : 200) : null;
   }
   var API = {
     _hoje: null, SUBS: SUBS, lista: lista, palpiteCat: palpiteCat, casarCompra: casarCompra,

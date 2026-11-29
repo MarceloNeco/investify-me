@@ -4,12 +4,6 @@ Respondida → sai daqui e a regra vira 🟢 (ou 🟡, se a resposta vier com d�
 
 Abertas (fichas da 3.149, 29/Nov/2026):
 - #4 (`declaracao.md` RN-13) Várias declarações: a mais recente vale para bens, carteira, rendas e contas fixas, e as antigas só entram no histórico. É isso?
-- #5 (`declaracao.md` RN-18, RN-23) Consórcio e financiamento como dívida pedem que o leitor do .DEC leia Dívidas e Ônus e o código de cada bem. Isso muda também o robô (`irpf.py`), com ficha própria no `financas-robo`. Pode mexer no robô junto?
-- #6 (`declaracao.md` RN-20) O veículo da declaração passa a ser um tipo "veículo" de verdade. Ele também deve virar o carro de "Carro e deslocamentos" (com FIPE), ou fica só em "Imóveis, carro e outros bens"?
-- #7 (`declaracao.md` RN-17) "Valor mais novo" = um valor com data depois de 31/12/AAAA (saldo do banco, extrato, FIPE). O item então vem "pula", desmarcado, e a pessoa pode marcar se quiser. É isso?
-- #8 (`declaracao.md`, achado) Os bens sem liquidez que vêm da declaração (imóvel, carro, consórcio, previdência) entram hoje sem reserva (a família da casa pode ver). Devem entrar reservados, como a carteira?
-- #9 (`inbox.md` RN-9) A ordem padrão do 📥 é "Mais novos primeiro"?
-- #10 (`inbox.md` RN-11, RN-13) Para achar o mesmo comprovante, o robô passa a mandar a impressão digital do arquivo (mudança pequena no robô, com ficha própria). Pode?
 - #11 (`saldo-previsto.md` RN-13) O mesmo pagamento: valor em ±1% e data em ±3 dias. Pode ser essa folga?
 - #13 (`lancamentos.md` RN-13) A lista de "Como pagou": Cartão de crédito · Cartão de débito · Conta corrente · Pix · Transferência · Boleto · Boleto agendado no banco · Débito automático · Dinheiro · Vale / benefício · Outra. "Espécie" vira "Dinheiro". Está bom assim?
 - #14 (`lancamentos.md` RN-9) No computador, os períodos prontos (Mês atual… Tudo) continuam numa linha em cima da tabela, ou vão para o filtro da coluna Data?
@@ -23,3 +17,11 @@ Respondidas (28/Nov/2026):
 - #1 → `fundo-animado.md` RN-15: só cada pessoa desliga o fundo ("Tema animado"); não vira interruptor do RootifyONE.
 - #2 → `fundo-animado.md` RN-14: animado também nas telas de entrar, digital e PIN ("tinha que ser animado sim … principalmente na versão de desktop").
 - #3 → `tema.md` RN-1: quem nunca escolheu segue o tema do aparelho; se o aparelho não informa, escuro; a escolha da pessoa vale acima.
+
+Respondidas (29/Nov/2026):
+- #5 → SIM (dono, 29/Nov/2026): o robô e o app leem Dívidas e Ônus e o código do bem, e "tudo o que é relevante para Custos e Dívidas, porque é real". Tudo o que vem da declaração diz "posição em 31/12/AAAA". (pergunta: (`declaracao.md` RN-18, RN-23) Consórcio e financiamento como dívida pedem que o leitor do .DEC leia Dívidas e Ônus e o código de cada bem. Isso muda também o robô (`irpf.py`), com ficha própria no `financas-robo`. Pode mexer no robô junto?)
+- #6 → SIM (dono, 29/Nov/2026): o veículo da declaração liga ao carro de "Quanto o carro custa", sem criar outro (carro novo entra por compra ou à mão). No patrimônio, o carro vale HOJE (FIPE atual, ou FIPE menos a depreciação); o valor da declaração fica como histórico. (pergunta: (`declaracao.md` RN-20) O veículo da declaração passa a ser um tipo "veículo" de verdade. Ele também deve virar o carro de "Carro e deslocamentos" (com FIPE), ou fica só em "Imóveis, carro e outros bens"?)
+- #7 → SIM (dono, 29/Nov/2026): o valor mais recente sempre vale; o da declaração já é antigo. (pergunta: (`declaracao.md` RN-17) "Valor mais novo" = um valor com data depois de 31/12/AAAA (saldo do banco, extrato, FIPE). O item então vem "pula", desmarcado, e a pessoa pode marcar se quiser. É isso?)
+- #8 → SIM (dono, 29/Nov/2026): os bens da declaração entram reservados. (pergunta: (`declaracao.md`, achado) Os bens sem liquidez que vêm da declaração (imóvel, carro, consórcio, previdência) entram hoje sem reserva (a família da casa pode ver). Devem entrar reservados, como a carteira?)
+- #9 → SIM (dono, 29/Nov/2026): mais novos primeiro, com busca, opção de inverter, filtros e colunas que usem bem o espaço. (pergunta: (`inbox.md` RN-9) A ordem padrão do 📥 é "Mais novos primeiro"?)
+- #10 → SIM (dono, 29/Nov/2026): "tem que ter uma forma de identificar coisas duplicadas" — o robô manda a impressão digital (md5) do arquivo. (pergunta: (`inbox.md` RN-11, RN-13) Para achar o mesmo comprovante, o robô passa a mandar a impressão digital do arquivo (mudança pequena no robô, com ficha própria). Pode?)

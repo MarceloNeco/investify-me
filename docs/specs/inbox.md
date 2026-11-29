@@ -63,6 +63,7 @@ Ver `PERGUNTAS.md` #9 e #10.
 ## 9. Histórico
 | Data | Versão | O que mudou na regra | Quem pediu |
 |---|---|---|---|
+| 29/Nov/2026 | 3.149 | Respostas do dono: #9 (mais novos primeiro, com busca, inverter, filtros e colunas: RN-8 a RN-10 viram 🟢) e #10 (o robô manda a impressão digital do arquivo: RN-13 vira 🟢, ficha do robô à parte) | dono, pelo chat principal |
 | 29/Nov/2026 | 3.149 | RN-3a (declaração no topo) e RN-3b (a lista de comprovantes em grupos, ilegível, aluguel, consórcio) — bugs do print do dono | dono, pelo chat principal |
 | 29/Nov/2026 | 3.148 | RN-14 (data curta com o mês escrito) e CA-8; o dono reforçou a RN-9 (hoje a ordem sai embaralhada: julho, janeiro, novembro) | dono, pelo chat principal |
 | 29/Nov/2026 | 3.148 | Ficha nasce: extração das regras de hoje (RN-1 a RN-7) e proposta da 3.149 (RN-8 a RN-14) | dono, pelo chat principal |
