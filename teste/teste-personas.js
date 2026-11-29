@@ -1,0 +1,105 @@
+/* =====================================================================
+   teste/teste-personas.js — as mesmas conferências nas DUAS famílias de teste (teste/personas/familias.js; dados inventados)
+   ---------------------------------------------------------------------
+   Regra (dono, 29/Nov/2026): todo defeito novo que o dono achar vira um caso numa persona antes da correção.
+   Em cada família confere:
+     1) saldo previsto: a mesma conta fixa (robô + declaração, mesmo dia) uma vez só; cada conta fixa na conta do histórico dela;
+        a migração grava a conta e guarda a anterior; a conta da esposa (Família Exemplo) não fica negativa; o texto novo
+        ("Conta Banco … ···NNNN", sem "Sua"; "Fica negativa em…", "Pior dia: …", "Resgatar … até …, da …")
+     2) resgate só com base: conta fixa sem histórico → "Pode ficar negativa se estes pagamentos saírem desta conta: confira", sem valor
+     3) 📥: nenhum grupo repetido, nenhuma linha repetida, um "Valores a receber" só
+     4) declaração (formato do robô, titular_primeiro_nome): o dono certo de cada bem, nenhuma opção "titular"; "Levar para o
+        BudgetONE" diz que o app não tem o ano só na família sem os dados do ano passado
+     5) recibos: nenhum sem nome
+   Uso: node teste/teste-personas.js
+   ===================================================================== */
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const F = require('./personas/familias.js');
+const RAIZ = path.join(__dirname, '..');
+let falhas = 0, oks = 0;
+const ok = (c, m) => { if (c) { oks++; console.log('  ✓ ' + m); } else { falhas++; console.log('  ✗ FALHOU: ' + m); } };
+const agora = new Date(), HOJE = new Date(agora.getTime() - agora.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+async function rodar(b, BASE, fam) {
+  console.log('\n=== ' + fam.nome + ' ===');
+  const ctx = await b.newContext({ viewport: { width: 1366, height: 900 }, serviceWorkers: 'block' });
+  await ctx.route('**/*', (r) => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
+  await ctx.addInitScript((t) => { if (!sessionStorage.getItem('s')) { localStorage.setItem('investifyme.dados.v1', t); localStorage.setItem('moneytrio.soNesteAparelho', '1'); localStorage.setItem('moneytrio.tutorial.v1', 'visto'); sessionStorage.setItem('s', '1'); } }, JSON.stringify(fam.local));
+  const p = await ctx.newPage(); p.erros = []; p.on('pageerror', (e) => p.erros.push(String(e))); p.on('dialog', (x) => x.accept());
+  await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && window.SaldoPrevisto && window.Comprovantes && window.IrpfDec && window.ReciboExterior);
+  await p.waitForTimeout(300);
+  await p.evaluate(() => { I18n.atual = 'pt'; ST.config.assistOne = false; AssistOne.aplicar(); });
+
+  console.log('1) saldo previsto');
+  const s = await p.evaluate((fm) => {
+    const cs = SaldoPrevisto.contas(), por = {}; cs.forEach((c) => { por[c.id] = { ev: SaldoPrevisto.eventos(c), a: SaldoPrevisto.alerta(c) }; });
+    const r = (id) => Recorrente.achar(id) || {};
+    const txt = (id) => { const c = cs.find((x) => x.id === id), a = por[id].a; if (!a) return ''; const el = document.createElement('div'); el.innerHTML = SaldoPrevisto._frase ? SaldoPrevisto._frase(c, a) : ''; return el.textContent; };
+    return { por, ids: cs.map((c) => c.id), migr: ST.config.contaFixa31511 || '', rec: ST.recorrentes.map((x) => ({ id: x.id, contaId: x.contaId || '', antes: x.contaIdAntes31511 })), txtEsposa: txt(fm.contas.esposa), txtChefe: txt(fm.contas.chefe) };
+  }, fam);
+  const ev = (id) => s.por[id].ev.filter((e) => e.valor < 0).map((e) => e.nome + '@' + e.data);
+  if (fam.nome === 'Família Exemplo') {
+    const todos = ev(fam.contas.esposa).concat(ev(fam.contas.chefe)), escolas = todos.filter((x) => /col[eé]gio/i.test(x)), dia = {};
+    escolas.forEach((x) => { const d = x.split('@')[1]; dia[d] = (dia[d] || 0) + 1; });
+    ok(escolas.length >= 1 && Object.keys(dia).every((d) => dia[d] === 1) && escolas.every((x) => /COLEGIO EXEMPLO/.test(x)), 'a escola do robô e a da declaração (mesmo dia) entram UMA vez por dia, fica a do robô (tem histórico): ' + JSON.stringify(escolas));
+    ok(ev(fam.contas.chefe).some((x) => /COLEGIO/.test(x)) && !ev(fam.contas.esposa).some((x) => /col[eé]gio/i.test(x)), 'a escola sai do Itaú do Carlos ···2222 (o histórico), não do primeiro Itaú da lista');
+    ok(ev(fam.contas.esposa).some((x) => /Plano/.test(x)) && !ev(fam.contas.chefe).some((x) => /Plano/.test(x)), 'o plano de saúde sai do Itaú da Ana ···1111 (o histórico dele)');
+    ok(s.por[fam.contas.esposa].a === null && s.por[fam.contas.chefe].a === null, 'a conta da esposa não fica negativa (o aviso some); a do Carlos também não');
+    const m = s.rec.reduce((o, x) => (o[x.id] = x, o), {});
+    ok(s.migr && m.escAuto.contaId === fam.contas.chefe && m.escAuto.antes === '' && m.plano.contaId === fam.contas.esposa && m.escDec.contaId === '', 'a migração (uma vez) grava a conta do histórico e guarda a anterior; a da declaração (sem histórico) fica sem: ' + JSON.stringify(s.rec));
+  } else {
+    const aj = s.por[fam.contas.chefe].a, am = s.por[fam.contas.esposa].a;
+    ok(aj && aj.resgate > 0 && aj.confirmar.length === 0, 'conta do John: luz e internet com histórico na conta → resgate sugerido (' + (aj && aj.resgate) + ')');
+    ok(am && am.resgate === null && am.confirmar.length === 1 && /Academia/.test(am.confirmar[0].nome), 'conta da Mary: a academia não tem histórico → nenhum valor de resgate, a academia na lista "confira"');
+  }
+
+  console.log('3) 📥');
+  const inb = await p.evaluate(() => {
+    abrirApp('budget'); abrirInbox(); document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; });
+    const gs = [...document.querySelectorAll('#genBody [data-inbgrupo]')].map((g) => g.dataset.inbgrupo);
+    const linhas = [...document.querySelectorAll('#genBody li.inb-item')].map((li) => li.textContent.replace(/\s+/g, ' ').trim());
+    const saldo = document.querySelector('#genBody [data-inbgrupo="saldo"]');
+    return { gs, linhas, receber: document.querySelectorAll('#genBody [data-inbgrupo="receber"]').length, saldo: saldo ? saldo.textContent.replace(/\s+/g, ' ') : '', recibos: (document.querySelector('#genBody [data-inbgrupo="recibos"]') || {}).textContent || '' };
+  });
+  const rep = (l) => l.filter((x, i) => l.indexOf(x) !== i);
+  ok(rep(inb.gs).length === 0, 'nenhum grupo repetido: ' + inb.gs.join(','));
+  ok(rep(inb.linhas).length === 0, 'nenhuma linha repetida' + (rep(inb.linhas).length ? ': ' + rep(inb.linhas).join(' | ') : ''));
+  ok(inb.receber === 1, 'um "Valores a receber" só');
+  if (fam.nome === 'Família Smith') {
+    ok(/Conta Banco Alfa do John ···3333/.test(inb.saldo) && !/Sua conta/.test(inb.saldo) && /Fica negativa em \d{2}\/\w{3}: −R\$ 350,00/.test(inb.saldo) && /Pior dia: \d{2}\/\w{3}\/\d{4}: −R\$ 350,00/.test(inb.saldo.split('Conta Banco Beta')[0]) && /Resgatar R\$ [\d.]+,00 até .+, da Tesouro Selic \(cai no dia seguinte: peça até/.test(inb.saldo), 'o aviso do John no texto novo, uma linha cada: ' + inb.saldo.slice(0, 260));
+    ok(/Conta Banco Beta da Mary ···4444/.test(inb.saldo) && /Pode ficar negativa se estes pagamentos saírem desta conta: confira/.test(inb.saldo) && /Academia Ficticia/.test(inb.saldo), 'o aviso da Mary: "Pode ficar negativa… confira", com a academia');
+    const mary = inb.saldo.slice(inb.saldo.indexOf('Conta Banco Beta'));
+    ok(!/Resgatar/.test(mary.split('Conta Banco Alfa')[0]), 'sem valor de resgate no aviso da Mary');
+  } else ok(!/Conta Itaú/.test(inb.saldo), 'nenhum aviso de conta negativa na Família Exemplo');
+
+  console.log('4) declaração (formato do robô)');
+  await p.evaluate((fm) => { fechar('genModal'); Comprovantes.receber({ id: 'evid-irpf-' + fm.exercicio, tipo: 'comprovante', subtipo: 'declaracao_ir', loja: 'Receita Federal', descricao: 'Declaração', declaracao: Object.assign(IrpfDec.ler(fm.dec), { titular_primeiro_nome: fm.declarante }) }); abrirInbox(); document.querySelector('#genBody .inb-dec [data-acao="ird-ver"]').click(); }, fam);
+  await p.waitForSelector('#assetModalBody .dec-esc');
+  const dn = await p.evaluate(() => { const sels = [...document.querySelectorAll('#assetModalBody .de-dono')], lev = document.querySelector('#assetModalBody details.dec-levar');
+    return { titular: sels.some((x) => [...x.options].some((o) => /titular/i.test(o.textContent))), donos: sels.map((x) => ({ t: x.closest('li').textContent.replace(/\s+/g, ' ').slice(0, 80), v: x.value })), levar: lev ? lev.textContent : '' }; });
+  ok(!dn.titular, 'nenhuma opção "titular" no "De quem é"');
+  Object.keys(fam.donos).forEach((k) => { const d = dn.donos.find((x) => x.t.indexOf(k) >= 0); ok(d && d.v === fam.donos[k], k + ' → ' + fam.donos[k] + ': ' + JSON.stringify(d)); });
+  const semAno = /O app não tem os seus lançamentos de/.test(dn.levar);
+  ok(semAno === !fam.temAnoPassado, '"Levar para o BudgetONE": ' + (fam.temAnoPassado ? 'a família tem o ano passado, sem o aviso' : 'a família não tem o ano passado, com o aviso'));
+  await p.evaluate(() => fechar('assetModal'));
+
+  console.log('5) recibos');
+  const rc = await p.evaluate((fm) => { fm.recibos.forEach((x) => Comprovantes.receber(x)); return ReciboExterior.lista().map((x) => x.servico); }, fam);
+  ok(rc.length === fam.recibos.length && rc.every((n) => n && String(n).trim()), 'todo recibo tem nome: ' + JSON.stringify(rc));
+  ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros.join(' | ') : ''));
+  await ctx.close();
+}
+
+(async () => {
+  const srv = http.createServer((q, r) => { const p = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
+    if (!p.startsWith(RAIZ) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, { 'Content-Type': { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const BASE = 'http://127.0.0.1:' + srv.address().port, b = await chromium.launch();
+  try { await rodar(b, BASE, F.exemplo(HOJE)); await rodar(b, BASE, F.smith(HOJE)); }
+  finally { await b.close(); srv.close(); }
+  console.log('\n' + oks + ' ok, ' + falhas + ' falha(s)');
+  process.exit(falhas ? 1 : 0);
+})();

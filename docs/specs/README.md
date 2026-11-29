@@ -16,6 +16,11 @@ inteiro: entram aqui só as unidades mexidas desde a diretriz (28/Nov/2026).
 | Custos e categorias (`viewBCustos()`, `modulos/consorcio.js`, `modulos/dividas.js`, `modulos/categorias.js`) | [custos-e-categorias.md](custos-e-categorias.md) | extraída (proposta 3.150 esperando o "pode") | 3.148 | 29/Nov/2026 |
 | AssistONE (`assistone/`, `modulos/assist-hermes.js`, objeto `AssistOne`) | — | unidade de outra conversa (ASSISTONE): sem ficha aqui | — | — |
 
+**Personas (regra do dono, 29/Nov/2026): todo defeito novo que o dono achar vira um caso numa persona antes da correção.**
+As duas famílias de teste ficam em `teste/personas/familias.js` (Família Exemplo: Carlos, Ana, Bia, Clara; Família Smith: John Doe
+Smith, Mary, Tom; dados inventados) e `teste/teste-personas.js` roda as mesmas conferências nas duas (faz parte da suíte padrão,
+que roda todo `teste/teste-*.js`). O caso entra na persona, o teste falha na versão de antes, a correção o faz passar.
+
 Também: [PERGUNTAS.md](PERGUNTAS.md) (lacunas para o dono) e [RASTREABILIDADE.md](RASTREABILIDADE.md) (arquivo → regra → teste).
 
 ## Legenda

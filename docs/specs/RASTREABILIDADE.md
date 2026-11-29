@@ -26,6 +26,8 @@
 | (proposta 3.149) | inbox RN-8 a RN-13 | `teste/teste-3149-inbox.js` **a escrever** (CA-1 a CA-6) |
 | `modulos/saldo-previsto.js` → `contas()`, `linha()`, `eventos()`, `alerta()`, `frase()` | saldo-previsto RN-1 a RN-7 | `teste/teste-saldo-previsto.js`, `teste/teste-saldo-dono.js` |
 | `modulos/saldo-previsto.js` → `porque()`, `dados()` | saldo-previsto RN-8, RN-10 | `teste/teste-saldo-dono.js` |
+| `modulos/saldo-previsto.js` → `eventos()` (`semRepetidas`, `mesmaFixa`), `contaDaFixa()`, `migrarContas()`, `alerta()` (`confirmar`), `frase()`; `modulos/declaracao-escolhas.js` → `aplicar()` (`jaTem`) | saldo-previsto RN-18 a RN-21, RN-19a, RN-20a | `teste/teste-personas.js` (CA-12 a CA-15, nas duas famílias), `teste/teste-saldo-previsto.js`, `teste/teste-saldo-dono.js` |
+| `teste/personas/familias.js` | todo defeito do dono vira caso numa persona antes da correção (declaração RN-35, inbox RN-15 a RN-23, saldo-previsto RN-18 a RN-21) | `teste/teste-personas.js` |
 | (proposta, depois da 3.150) | saldo-previsto RN-12 a RN-17 e RN-13a | `teste/teste-saldo-previsto-futuros.js` **a escrever** (CA-1 a CA-7 e CA-9) |
 | `index.html` → `viewBLanc()`, `barraFiltros()`, `Gasto.filtrar()` | lancamentos RN-1 a RN-5 | `teste/teste-quem-nome.js`, `teste/teste-desktop.js`, `teste/teste-painel-mes.js` |
 | `index.html` → `Gasto.formas()`, `FORMAS_PGTO`, `Banco.formaDoTextoAntigo()`; `nuvem.js` (conversor) | lancamentos RN-6, RN-7 | `teste/teste-origem.js` (o "Debito" do robô vira Pix/Débito em conta); o filtro "Como pagou" **sem teste** |

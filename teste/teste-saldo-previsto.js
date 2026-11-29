@@ -84,7 +84,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos: [{ id
     console.log('5) telas: Painel, Contas fixas, atenção e 📥');
     await p.evaluate(() => { abrirApp('budget'); irPara('b-painel'); render(); });
     const t5 = await p.evaluate(() => { const c = document.querySelector('.sp-card'); return c && { svg: !!c.querySelector('svg.sp-graf .sp-zero'), neg: !!c.querySelector('.sp-neg'), txt: c.innerText, at: (document.querySelector('.sp-atencao') || {}).innerText || '' }; });
-    ok(t5 && t5.svg && t5.neg && /fica negativa em/.test(t5.txt) && /Resgate R\$\s?600/.test(t5.txt), 'Painel: cartão com gráfico (linha do zero, parte negativa) e a frase de resgate (−500 → R$ 600)');
+    ok(t5 && t5.svg && t5.neg && /Fica negativa em/.test(t5.txt) && /Resgatar R\$\s?600/.test(t5.txt), 'Painel: cartão com gráfico (linha do zero, parte negativa) e a frase de resgate (−500 → R$ 600)');
     ok(t5 && /Precisa da sua atenção/.test(t5.at) && /Banco Exemplo/.test(t5.at), '"Precisa da sua atenção" com a conta');
     const t5b = await p.evaluate(() => { const g = inboxGrupos().find((x) => x.id === 'saldo'); return g && { n: g.n, t: g.titulo, html: g.html }; });
     ok(t5b && t5b.n === 1 && /negativa/.test(t5b.html), '📥: grupo "Conta vai ficar negativa" com o aviso');

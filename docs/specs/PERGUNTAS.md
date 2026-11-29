@@ -32,6 +32,7 @@ Respondidas (29/Nov/2026):
 
 ## Saldo previsto e contas fixas (versão consolidada)
 - P-S1 (RN-19): "a mesma conta fixa" = nome parecido (uma palavra forte em comum ou a mesma categoria), valor a ±5% e dia a ±3. Serve? Em Contas fixas, juntar as duas sozinho ou perguntar "parece repetida: juntar?" (proposta: perguntar; no saldo previsto já conta uma vez só).
+- P-S3 (RN-19a, RN-20a): (a) duas contas fixas da MESMA origem (ex.: duas escolas da declaração) nunca se juntam; (b) conta corrente só uma, ou o banco escrito no cadastro que bate com uma conta só, conta como "conta certa". Serve?
 - P-S2 (RN-22): a conta fixa "a confirmar" (sem histórico): onde a pessoa diz de que conta sai? Proposta: no próprio aviso do 📥, um seletor de conta em cada uma, e também no cadastro da conta fixa.
 
 ## 📥 (versão consolidada)

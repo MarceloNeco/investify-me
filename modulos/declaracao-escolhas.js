@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.5.0 · 29/Nov/2026
+   modulos/declaracao-escolhas.js — importar a declaração do IR COM ESCOLHAS (3.65)        1.5.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (leitura por texto, como já era; nada de IA)
      Ao importar a declaração (FiscalONE → Declarações), antes de salvar, uma lista de escolhas, cada uma com uma frase:
@@ -526,8 +526,17 @@
           Recorrente.add({ nome: f.nome, valor: Math.round(f.valor / 12 * 100) / 100, grupo: 'RENDA', sub: tr('Renda', 'Income', 'Ingreso'), regra: 'dia', dia: 5, desde: exe + '-01-01',
             renda: { tipo: 'outro' }, escopo: 'reservado', obs: tr('da declaração ', 'from the return ', 'de la declaración ') + exe + tr(': ', ': ', ': ') + fmt(f.valor) + tr(' em ', ' in ', ' en ') + ano });
           r.fontes++; });
+        /* 1.5.1 (3.151.1, saldo-previsto RN-19): não cria a conta fixa quando já existe uma parecida (mesma categoria ou uma palavra
+           forte do nome em comum, e valor a ±10%) — a do robô (pelos pagamentos) costuma ter outro nome */
+        var forte = function (t) { return N(t).replace(/\b20\d\d\b/g, ' ').split(' ').filter(function (w) { return w.length >= 4 && !/^(ltda|eireli|servicos|pagamento|debito|automatico|mensalidade)$/.test(w); }); };
+        var jaTem = function (c, grupo, sub) { return c.ja || Recorrente.todos().some(function (x) {
+          if (x.fluxo === 'entrada' || x.ativo === false) return false; var v = Number(x.valor) || 0; if (!(v > 0) || Math.abs(v - c.mes) > Math.max(v, c.mes) * 0.10) return false;
+          var y = ' ' + forte(x.nome).join(' ') + ' '; return (x.grupo === grupo && N(x.sub) === N(sub)) || forte(c.nome).some(function (w) { return y.indexOf(' ' + w + ' ') >= 0; }); }); };
+        r.compsJa = 0;
         (e.comps || []).forEach(function (k) { var c = bg.compromissos[k]; if (!c) return;
-          Recorrente.add({ nome: c.nome, valor: c.mes, grupo: c.educacao ? 'DEPENDENTES' : 'SAUDE', sub: c.educacao ? tr('Escola', 'School', 'Colegio') : tr('Plano de saúde', 'Health plan', 'Seguro de salud'), regra: 'dia', dia: 10,
+          var grupo = c.educacao ? 'DEPENDENTES' : 'SAUDE', sub = c.educacao ? tr('Escola', 'School', 'Colegio') : tr('Plano de saúde', 'Health plan', 'Seguro de salud');
+          if (jaTem(c, grupo, sub)) { r.compsJa++; return; }
+          Recorrente.add({ nome: c.nome, valor: c.mes, grupo: grupo, sub: sub, regra: 'dia', dia: 10, origem: 'dirpf',
             desde: exe + '-01-01', irpf: true, varia: true, escopo: 'reservado', obs: tr('valor de referência: o ano de ', 'reference: ', 'valor de referencia: el año ') + ano + tr(' na declaração ÷ 12', ' on the return ÷ 12', ' en la declaración ÷ 12') });
           r.comps++; });
       }
@@ -656,7 +665,7 @@
     ST.config.donoTitular31511 = true;
     return n;
   };
-  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.5.0', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); } },
+  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.5.1', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); } },
     iniciar: function () { setTimeout(function () { try { if (API.migrarTitular() && typeof Store !== 'undefined') Store.salvar(); } catch (e) { console.warn('declaracao-escolhas', e); } }, 0); } });
   window.DeclEscolhas = API;
 })();

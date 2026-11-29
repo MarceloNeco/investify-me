@@ -10,7 +10,10 @@ const MUDANCAS = [
     '🎨 Três temas: Escuro, Pérola e Claro. O Pérola é o novo claro em camadas (creme, champanhe e detalhes dourados); o Claro é o de antes, com cartões brancos. Escolha no 👤 ou em Configurações. Quem já usava o claro continua nele.',
     '⏳ Ao abrir os seus dados, uma barra com a porcentagem ("Abrindo os seus dados… 91%") no lugar dos números soltos. O mesmo ao preparar a visão da família.',
     '🏷️ Na tela inicial, a versão do app fica no centro, logo abaixo da frase sobre os dados.',
-    '📥 O 📥 ficou mais limpo: sem o botão de carregar, a busca e a ordem na mesma linha (↓ Mais novos / ↑ Mais antigos) e "A receber" num cartão próprio, com "Ciente" para tirar até mudar alguma coisa.',
+    '📥 O 📥 ficou mais limpo: sem o botão de carregar, a busca e a ordem na mesma linha (↓ Mais novos / ↑ Mais antigos) e "Valores a receber" num grupo só: os pedidos em aberto (com Já recebi, Adiar 15 dias e Desistir) e os créditos que parecem estorno.',
+    '🧾 "Recibos esperando o cartão": todo recibo tem nome e diz de onde veio, com o arquivo; o pago por Pix ou débito também é achado; "Não esperar mais" explica que nada muda; depois de 45 dias, "Escolher o lançamento".',
+    '📉 Saldo previsto com os números certos: a mesma conta fixa (do robô e da declaração) conta uma vez só; cada conta fixa sai da conta de onde ela costuma sair; e, sem essa certeza, o aviso pede para conferir em vez de sugerir resgate. O aviso ficou em linhas: a conta, o dia em que fica negativa, o pior dia e quanto resgatar, de onde.',
+    '✅ Na declaração: "Desmarcar tudo"/"Marcar tudo", uma caixinha por seção e "Vai entrar: N itens · R$ X" ao vivo; "De quem é" já vem com o nome certo (sem "titular"); "Levar para o BudgetONE" e "Deduções" explicam quando o app ainda não tem os lançamentos daquele ano.',
     '📄 Conferir a declaração: seções fechadas com um índice no topo; investimentos desmarcados (a declaração traz o custo, o valor de hoje vem dos extratos); o resumo do imposto num bloco opcional; nada cortado (toque na linha para ver tudo); e "← Voltar ao 📥" quando ela veio do 📥.'
   ]},
   {v:'3.151', d:'2026-11-29', t:'Um botão só para carregar, Como pagou novo e filtros no computador', itens:[

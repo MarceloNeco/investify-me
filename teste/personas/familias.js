@@ -1,0 +1,108 @@
+/* =====================================================================
+   teste/personas/familias.js — as duas famílias de teste (dados INVENTADOS: nada é de alguém)
+   ---------------------------------------------------------------------
+   Regra (dono, 29/Nov/2026): todo defeito novo que o dono achar vira um caso numa persona ANTES da correção.
+   Cada caso tem o defeito de origem ao lado. As datas são relativas a "hoje" (o dia em que o teste roda).
+
+   Família Exemplo — chefe Carlos Exemplo; Ana (responsável); Bia e Clara (dependentes)
+     · o mesmo banco duas vezes: Itaú da Ana ···1111 (primeira da lista) e Itaú do Carlos ···2222        (saldo: conta errada)
+     · contas fixas com histórico: a escola sai sempre da ···2222; o plano de saúde da ···1111           (saldo: conta errada)
+     · a mesma conta no mesmo dia vinda de duas origens: a escola do robô (auto) e a da declaração        (saldo: duplicada)
+     · débito automático ("Débito automático Itaú") e lançamento futuro (transferência agendada)          (saldo)
+     · pedido de estorno em aberto + um crédito que parece estorno                                        (📥: Valores a receber)
+     · recibos: um com o nome do serviço, outro sem (só o arquivo)                                        (📥: recibos sem nome)
+     · a declaração do IR no formato do robô, com titular_primeiro_nome "CARLOS" e um bem de Bia          (declaração: "titular")
+     · TEM os lançamentos do ano passado (12 meses)                                                       (declaração: Levar/Deduções)
+   Família Smith — chefe John Doe Smith; Mary (responsável); Tom (dependente)
+     · bancos diferentes: Banco Alfa do John ···3333 e Banco Beta da Mary ···4444
+     · conta fixa SEM histórico que leva a conta a negativo (academia)                                    (saldo: resgate sem base)
+     · contas fixas COM histórico na conta do John que a levam a negativo (luz, internet)                 (saldo: resgate com base)
+     · pedido de reembolso em aberto; recibo sem nome do serviço
+     · declaração do IR no formato do robô, titular_primeiro_nome "JOHN", um bem de Tom
+     · NÃO tem os lançamentos do ano passado                                                              (declaração: Levar/Deduções)
+   ===================================================================== */
+'use strict';
+function mais(h, k) { const x = new Date(h + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); }
+function diaDoMes(h, dia, k) { const x = new Date(h.slice(0, 8) + '01T12:00:00Z'); x.setUTCMonth(x.getUTCMonth() + k); return x.toISOString().slice(0, 8) + ('0' + dia).slice(-2); }
+function proximo(h, dia) { const d = diaDoMes(h, dia, 0); return d > h ? d : diaDoMes(h, dia, 1); }
+
+/* a declaração no leiaute oficial (.DEC), só com o que o teste usa */
+function pad(s, n) { s = String(s); while (s.length < n) s += ' '; return s.slice(0, n); }
+function n13(v) { return String(Math.round(v)).padStart(13, '0'); }
+function b27(o) { let l = '27' + '00000000000' + (o.cod || '01') + '0105' + pad(o.desc, 512) + n13(o.v1 || 0) + n13(o.v2 || 0); l = pad(l, 1085) + '000' + 'T' + '00000000000' + o.grupo; return pad(l, 1251); }
+function p26(nome, v) { return pad('26' + '00000000000' + '10' + '00000' + '11222333000181' + nome + '   ' + n13(v) + '0'.repeat(26) + '0' + 'T' + 'CONSULTAS FICTICIAS', 700); }
+function dec(exe, bens, pags) { return [pad('IRPF    ' + exe + (exe - 1) + '3300' + '0', 220)].concat(bens.map(b27), (pags || []).map((x) => p26(x[0], x[1]))).join('\r\n'); }
+
+function pagamentos(h, id, valor, dia, conta, contaRobo, desc, meses) {
+  const out = []; for (let k = 1; k <= (meses || 6); k++) { const d = diaDoMes(h, dia, -k); out.push({ id: id + '-p' + k, data: d, valor, grupo: 'OUTROS', sub: 'Outros', desc, fluxo: 'saida', origem: 'robo', conta, contaRobo, recorrenteId: id }); }
+  return out;
+}
+const fixa = (o) => Object.assign({ regra: 'dia', fluxo: 'saida', estadoPadrao: 'pendente', grupo: 'HABITACAO', sub: 'Outros', desde: '2020-01-01', criadoEm: '2025-01-01' }, o);
+
+function exemplo(h) {
+  const ano = Number(h.slice(0, 4)), exe = ano, passado = ano - 1;
+  const gastos = []
+    .concat(pagamentos(h, 'escAuto', 2000, 10, 'Itaú', 'itau-2222', 'PAGAMENTO COLEGIO EXEMPLO'))
+    .concat(pagamentos(h, 'plano', 600, 15, 'Itaú', 'itau-1111', 'DEBITO PLANO SAUDE EXEMPLO'));
+  for (let m = 1; m <= 12; m++) gastos.push({ id: 'pad' + m, data: passado + '-' + ('0' + m).slice(-2) + '-05', valor: 30, grupo: 'ALIMENTACAO', sub: 'Padaria', desc: 'PADARIA EXEMPLO', fluxo: 'saida' });
+  gastos.push({ id: 'cred1', data: mais(h, -3), valor: 59.9, grupo: 'OUTROS', sub: 'Outros', desc: 'CREDITO LOJA EXEMPLO ESTORNO', fluxo: 'entrada', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
+  return {
+    nome: 'Família Exemplo', chefe: 'pC', declarante: 'CARLOS', temAnoPassado: true, anoPassado: passado, exercicio: exe,
+    contas: { esposa: 'sb_itau-1111', chefe: 'sb_itau-2222' },
+    local: {
+      v: 1, config: {}, posicoes: [{ id: 'cdb1', ticker: 'CDB LIQUIDEZ DIARIA', nome: 'CDB Exemplo liquidez diária', tipo: 'renda-fixa', qtd: 1, pm: 20000, valorManual: 20000, moeda: 'BRL' }],
+      pessoas: [{ id: 'pC', tipo: 'casa', papel: 'responsavel', nome: 'Carlos', sobrenome: 'Exemplo', genero: 'm' }, { id: 'pA', tipo: 'casa', papel: 'responsavel', nome: 'Ana', sobrenome: 'Exemplo', genero: 'f' },
+        { id: 'pB', tipo: 'casa', papel: 'dependente', nome: 'Bia', sobrenome: 'Exemplo', genero: 'f' }, { id: 'pL', tipo: 'casa', papel: 'dependente', nome: 'Clara', sobrenome: 'Exemplo', genero: 'f' }],
+      saldos_banco: [
+        { id: 'sb_itau-1111', contaId: 'itau-1111', tipo: 'conta', banco: 'Itaú', conta: 'Conta corrente', final: '1111', saldo: 900, data: h, dono: 'Ana', hist: [] },
+        { id: 'sb_itau-2222', contaId: 'itau-2222', tipo: 'conta', banco: 'Itaú', conta: 'Conta corrente 2', final: '2222', saldo: 5000, data: h, dono: 'Carlos', hist: [] }],
+      recorrentes: [
+        fixa({ id: 'escAuto', nome: 'COLEGIO EXEMPLO', valor: 2000, dia: 10, grupo: 'DEPENDENTES', sub: 'Escola', auto: true, forma: 'Débito automático Itaú', criadoEm: '2025-03-01' }),
+        fixa({ id: 'escDec', nome: 'Colégio Exemplo Ensino', valor: 1990, dia: 10, grupo: 'DEPENDENTES', sub: 'Escola', irpf: true, varia: true, origem: 'dirpf', forma: 'Débito automático Itaú', desde: exe + '-01-01', obs: 'valor de referência: o ano de ' + passado + ' na declaração ÷ 12', criadoEm: h }),
+        fixa({ id: 'plano', nome: 'Plano de Saúde Exemplo', valor: 600, dia: 15, grupo: 'SAUDE', sub: 'Plano de saúde', forma: 'Débito automático Itaú' })],
+      transf_agendadas: [{ id: 'tg1', valor: 700, de: 'sb_itau-2222', deNome: 'Itaú do Carlos', para: 'sb_itau-1111', paraNome: 'Itaú da Ana', dia: 20, inicio: mais(h, -60), meses: 12 }],
+      a_receber: [{ id: 'ar1', quem: 'Loja Exemplo', tipo: 'estorno', total: 59.9, estado: 'aguardando', pedidoEm: mais(h, -10), prometido: mais(h, 20), recebidos: [] }],
+      gastos
+    },
+    recibos: [
+      { id: 'evid-ex-r1', tipo: 'comprovante', subtipo: 'recibo_exterior', loja: 'Serviço Exemplo de Música', remetente: 'recibos@exemplo.invalid', valor: 9.99, moeda: 'USD', data: mais(h, -4) },
+      { id: 'evid-ex-r2', tipo: 'comprovante', subtipo: 'recibo_exterior', loja: '', remetente: 'alguem.exemplo@gmail.com', arquivo: 'recibo-ficticio-exemplo.pdf', valor: 41.5, moeda: 'BRL', data: mais(h, -6) }],
+    dec: dec(exe, [
+      { cod: '11', desc: 'APARTAMENTO EXEMPLO RUA FICTICIA 100', v1: 20000000, v2: 21000000, grupo: '01' },
+      { cod: '12', desc: 'TERRENO EXEMPLO EM NOME DE BIA', v1: 5000000, v2: 5000000, grupo: '01' }], [['CLINICA EXEMPLO', 450000]]),
+    donos: { APARTAMENTO: 'pC', BIA: 'pB' }
+  };
+}
+
+function smith(h) {
+  const ano = Number(h.slice(0, 4)), exe = ano;
+  const dAcad = Number(mais(h, 5).slice(8)), dLuz = Number(mais(h, 3).slice(8)), dNet = Number(mais(h, 7).slice(8));
+  const gastos = []
+    .concat(pagamentos(h, 'luz', 150, dLuz, 'Banco Alfa', 'alfa-3333', 'DEBITO AUTOMATICO LUZ FICTICIA'))
+    .concat(pagamentos(h, 'net', 600, dNet, 'Banco Alfa', 'alfa-3333', 'DEBITO INTERNET FICTICIA'));
+  return {
+    nome: 'Família Smith', chefe: 'pJ', declarante: 'JOHN', temAnoPassado: false, anoPassado: ano - 1, exercicio: exe,
+    contas: { esposa: 'sb_beta-4444', chefe: 'sb_alfa-3333' },
+    local: {
+      v: 1, config: {}, posicoes: [{ id: 'sel1', ticker: 'TESOURO SELIC 2029', nome: 'Tesouro Selic', tipo: 'renda-fixa', qtd: 1, pm: 10000, valorManual: 10000, moeda: 'BRL' }],
+      pessoas: [{ id: 'pJ', tipo: 'casa', papel: 'responsavel', nome: 'John', sobrenome: 'Doe Smith', genero: 'm' }, { id: 'pM', tipo: 'casa', papel: 'responsavel', nome: 'Mary', sobrenome: 'Smith', genero: 'f' },
+        { id: 'pT', tipo: 'casa', papel: 'dependente', nome: 'Tom', sobrenome: 'Smith', genero: 'm' }],
+      saldos_banco: [
+        { id: 'sb_alfa-3333', contaId: 'alfa-3333', tipo: 'conta', banco: 'Banco Alfa', conta: 'Conta corrente', final: '3333', saldo: 400, data: h, dono: 'John', hist: [] },
+        { id: 'sb_beta-4444', contaId: 'beta-4444', tipo: 'conta', banco: 'Banco Beta', conta: 'Conta corrente', final: '4444', saldo: 3000, data: h, dono: 'Mary', hist: [] }],
+      recorrentes: [
+        fixa({ id: 'acad', nome: 'Academia Ficticia', valor: 3500, dia: dAcad, grupo: 'PESSOAL', sub: 'Academia', desde: mais(h, 5), ate: mais(h, 5) }),
+        fixa({ id: 'luz', nome: 'Luz Ficticia', valor: 150, dia: dLuz, sub: 'Luz', forma: 'Débito automático', desde: mais(h, 3), ate: mais(h, 3) }),
+        fixa({ id: 'net', nome: 'Internet Ficticia', valor: 600, dia: dNet, sub: 'Internet', desde: mais(h, 7), ate: mais(h, 7) })],
+      a_receber: [{ id: 'ar1', quem: 'Plano Ficticio', tipo: 'reembolso', total: 120, estado: 'aguardando', pedidoEm: mais(h, -5), prometido: mais(h, 25), recebidos: [] }],
+      gastos
+    },
+    recibos: [{ id: 'evid-sm-r1', tipo: 'comprovante', subtipo: 'recibo_exterior', loja: '', remetente: '', arquivo: 'invoice-ficticio.pdf', valor: 12, moeda: 'USD', data: mais(h, -2) }],
+    dec: dec(exe, [
+      { cod: '11', desc: 'CASA FICTICIA AVENIDA EXEMPLO 200', v1: 30000000, v2: 30000000, grupo: '01' },
+      { cod: '01', desc: 'CARRO FICTICIO EM NOME DE TOM', v1: 4000000, v2: 3800000, grupo: '02' }], [['CLINICA FICTICIA', 120000]]),
+    donos: { CASA: 'pJ', TOM: 'pT' }
+  };
+}
+
+module.exports = { exemplo, smith, mais, proximo };
