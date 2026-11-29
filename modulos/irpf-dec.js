@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/irpf-dec.js — o arquivo .DEC da declaração do IR, lido no app (3.146)        1.0.3 · 29/Nov/2026
+   modulos/irpf-dec.js — o arquivo .DEC da declaração do IR, lido no app (3.146)        1.1.0 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono e do chat principal, 28/Nov/2026)
      · Porta para JS do leitor do robô (financas-robo, leitores/irpf.py): AS MESMAS posições e A MESMA saída
@@ -15,6 +15,9 @@
      · Os dois caminhos caem na MESMA prévia (abrirDeclaracao): o arquivo escolhido à mão em FiscalONE → "Importar
        declaração" (importarDeclaracao, index.html) e o comprovante do robô com ficha.declaracao (modulos/comprovantes.js
        guarda a ficha; aqui: o item do 📥 "Chegou a sua declaração do IR <exercício>").
+     · 1.1.0 (3.150): as posições do leiaute oficial (Receita, Reg 27 e 28): o código do bem (CD_BEM, à parte em codigoReceita), a matrícula,
+       o RENAVAM, o IPTU, banco/agência/conta, o grupo/cota do consórcio escrito na descrição, o saldo devedor escrito no bem e as
+       Dívidas e Ônus (registro 28). O CNPJ só sai quando os dígitos verificadores conferem (o mesmo campo pode ter um CPF).
      · 1.0.1 (3.148): o item do 📥 aparece enquanto a declaração do robô não foi salva (pelo robô ou pelo .DEC à mão do mesmo
        exercício), em qualquer estado: o pacote que chegou numa versão antiga e foi tocado lá ("Guardar só", "Não é meu") volta.
    API (window.IrpfDec)
@@ -30,9 +33,17 @@
   function pt() { return typeof I18n === 'undefined' || I18n.atual === 'pt'; }
   function tr(a, b, c) { return pt() ? a : (c != null && I18n.atual === 'es' ? c : b); }
   function dig(s) { return /^\d+$/.test(s); }
+  /* os dois dígitos verificadores do CNPJ (o mesmo campo do .DEC pode trazer um CPF: esse nunca sai daqui) */
+  function cnpjOk(c) {
+    if (!/^\d{14}$/.test(c) || /^(\d)\1{13}$/.test(c)) return false;
+    var dv = function (n) { var p = n === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2], s = 0;
+      for (var i = 0; i < n; i++) s += Number(c[i]) * p[i]; var r = s % 11; return r < 2 ? 0 : 11 - r; };
+    return dv(12) === Number(c[12]) && dv(13) === Number(c[13]);
+  }
 
   /* _v: inteiro em centavos → reais (None se não for número) */
   function v(t) { return /^\s*[+-]?\d+\s*$/.test(t || '') ? parseInt(t, 10) / 100 : null; }
+  function num(t) { return Number(String(t || '').replace(/\./g, '').replace(',', '.')) || 0; }
   function limpo(t) { return String(t || '').replace(/\s+/g, ' ').trim().replace(CPF_TEXTO, '***'); }
   function titulo(t) { return String(t || '').toLowerCase().replace(/(^|[^a-zà-ÿ])([a-zà-ÿ])/g, function (x, a, b) { return a + b.toUpperCase(); }); }
   function linhas(texto) { return String(texto || '').split(/\r\n|\r|\n/); }
@@ -51,13 +62,25 @@
     var titular = l.length > 1100 ? l.slice(1088, 1089) : '';
     var grupo = l.length > 1102 && dig(l.slice(1100, 1102)) ? l.slice(1100, 1102) : '';
     var tick = l.length > 1160 ? /^0{12}1([A-Z0-9.]{1,8})\s/.exec(l.slice(1131, 1160)) : null;
-    var c14 = l.slice(1041, 1055), cnpj = l.length > 1055 && dig(c14) && c14.replace(/0/g, '') ? c14 : '';
+    var c14 = l.slice(1041, 1055), cnpj = l.length > 1055 && dig(c14) && cnpjOk(c14) ? c14 : '';   /* 1.1.0: só CNPJ válido (um CPF nunca passa) */
     var b = { descricao: limpo(desc), valor_ano_anterior: vAnt, valor: vAtual, pais: l.slice(16, 19),
       exterior: l.slice(16, 19) !== '105', grupo: grupo, grupo_nome: GRUPOS[grupo] || '',
       de_dependente: titular === 'D', ticker: tick ? tick[1] : '', cnpj_instituicao: cnpj,
       quantidade: qtde(desc), encerrado: !vAtual };
     var banco = l.length > 1088 ? l.slice(1085, 1088) : '';
-    if ((titular === 'T' || titular === 'D') && banco.replace(/0/g, '')) b.banco = banco;
+    if ((titular === 'T' || titular === 'D') && dig(banco) && banco.replace(/0/g, '')) b.banco = banco;
+    /* 1.1.0 (3.150): as posições do leiaute oficial da Receita (Reg 27, posições 1-based no PDF; aqui 0-based): o código do bem
+       dentro do grupo (CD_BEM 14-15) e as chaves fortes (RN-19 da ficha declaracao.md). NR_CPF (3-13) e NR_CPF_BENEFIC (1090-1100)
+       nunca são lidos. */
+    var cod = l.slice(13, 15); if (dig(cod)) b.codigo = cod;
+    var campo = function (a, z) { return l.length >= z ? l.slice(a, z).replace(/\s+/g, ' ').trim() : ''; };
+    var mat = campo(739, 779), ren = campo(932, 962), iptu = campo(1055, 1085), ag = campo(1022, 1026), dv = campo(1039, 1041), conta = campo(1103, 1123);
+    if (mat && mat.replace(/0/g, '')) b.matricula = limpo(mat);
+    if (ren && ren.replace(/0/g, '')) b.renavam = ren.replace(/\D/g, '');
+    if (iptu && iptu.replace(/0/g, '')) b.iptu = limpo(iptu);
+    if (b.banco && conta && conta.replace(/0/g, '')) { b.agencia = ag.replace(/^0+(?=\d)/, ''); b.conta = conta.replace(/^0+(?=\d)/, '') + (dv ? '-' + dv : ''); }
+    var gc = /GRUPO\s*:?\s*(\d{2,6})\D{1,12}?COTA\s*:?\s*(\d{1,5})/i.exec(desc);
+    if (gc) { b.grupo_consorcio = gc[1]; b.cota = gc[2]; }
     var fipe = /FIPE\s*(\d{6}-?\d)/i.exec(desc);
     if (fipe) b.fipe = fipe[1];
     if (/^(AP|APTO|APARTAMENTO|CASA|TERRENO|IM[OÓ]VEL|SALA|LOJA)\b/i.test(desc) || grupo === '01') {
@@ -73,6 +96,8 @@
     else b.tipo_bem = 'outro';
     var m = /SALDO DEVEDOR[^0-9R]*(?:\d{4}\s*)?R\$\s*([\d.]+,\d{2})(?:(?:\s*\/\s*\d{4}\s*R\$\s*([\d.]+,\d{2}))*)/i.exec(desc);
     if (m) { var ult = m[0].match(/R\$\s*([\d.]+,\d{2})/g) || []; b.saldo_devedor_texto = ult.length ? ult[ult.length - 1].replace(/^R\$\s*/, '') : null; }
+    /* 1.1.0: "SALDO DEVEDOR EM 31/12/2025 R$ X" (com data no meio) também */
+    if (!m) { var m2 = /SALDO DEVEDOR\b.{0,60}?R\$\s*([\d.]+,\d{2})/i.exec(desc); if (m2) b.saldo_devedor_texto = m2[1]; }
     return b;
   }
 
@@ -80,10 +105,13 @@
   function ler(texto) {
     var ls = linhas(texto), cab = ls[0] || '';
     var exercicio = cab.slice(0, 4) === 'IRPF' ? cab.slice(8, 12) : '';
-    var out = { exercicio: exercicio, ano: dig(exercicio) ? String(Number(exercicio) - 1) : '', bens: [], pagamentos: [], rendimentos: [], dependentes: [] };
+    var out = { exercicio: exercicio, ano: dig(exercicio) ? String(Number(exercicio) - 1) : '', bens: [], dividas: [], pagamentos: [], rendimentos: [], dependentes: [] };
     ls.forEach(function (l) {
       var tipo = l.slice(0, 2);
       if (tipo === '27' && l.length > 557) out.bens.push(bem(l));
+      else if (tipo === '28' && l.length > 553) {   /* 1.1.0 (3.150): Dívidas e Ônus Reais (CD_DIV 14-15, TX_DIV 16-527, valores 528-566) */
+        out.dividas.push({ codigo: l.slice(13, 15), descricao: limpo(l.slice(15, 527)), valor_ano_anterior: v(l.slice(527, 540)), valor: v(l.slice(540, 553)), pago_no_ano: v(l.slice(553, 566)) });
+      }
       else if (tipo === '26') {
         var doc = l.slice(20, 34).trim(), m = /^(.+?)\s{2,}(\d{13})/.exec(l.slice(34));
         if (!m) return;
@@ -141,6 +169,13 @@
       var x = { grupo: grupoDe(b), desc: String(b.descricao || '').slice(0, 200), antes: b.valor_ano_anterior || 0, depois: b.valor || 0,
         local: b.exterior ? 'Exterior' : 'Brasil', cnpj: fmtCnpj(b.cnpj_instituicao), tipoBem: b.tipo_bem || '' };
       x.codigo = codigoDe({ grupo: x.grupo, ticker: b.ticker, descricao: x.desc });
+      /* 1.1.0 (3.150): o código que o arquivo traz (CD_BEM) vai à parte: o deduzido continua em x.codigo, porque a chave dos bens já
+         guardados (decRef) e o tipo da carteira dependem dele; mudar quebraria o "já existe" e criaria repetidos */
+      if (b.codigo && b.codigo !== '00') x.codigoReceita = b.codigo;
+      ['matricula', 'renavam', 'iptu', 'banco', 'agencia', 'conta', 'cota'].forEach(function (k) { if (b[k]) x[k] = b[k]; });
+      if (b.grupo_consorcio) x.grupoConsorcio = b.grupo_consorcio;
+      if (b.saldo_devedor_texto) x.saldoDevedor = num(b.saldo_devedor_texto);
+      if (b.cep) x.cep = b.cep;
       if (b.ticker) x.ticker = b.ticker;
       if (b.quantidade > 0) x.qtd = b.quantidade;
       if (b.de_dependente) x.deDependente = true;
@@ -169,7 +204,8 @@
     d.isentos = quadro('isento'); d.exclusivos = quadro('exclusivo_fonte');
     d.dependentesNomes = (dec.dependentes || []).map(function (x) { return String(x.nome || '').split(' ')[0]; }).filter(Boolean);
     d.dependentesN = (dec.dependentes || []).length;
-    d.dividas = [];
+    /* 1.1.0 (3.150): Dívidas e Ônus (registro 28), no formato do leitor de PDF {codigo, desc, antes, depois, pago} */
+    d.dividas = (dec.dividas || []).map(function (x) { return { codigo: x.codigo, desc: String(x.descricao || '').slice(0, 200), antes: x.valor_ano_anterior || 0, depois: x.valor || 0, pago: x.pago_no_ano || 0 }; });
     d.achados = 0;
     return d;
   }
@@ -203,7 +239,7 @@
 
   var API = { eh: eh, ler: ler, paraApp: paraApp, resumo: resumo, doRobo: doRobo, abertosDoRobo: abertosDoRobo, ver: ver };
   MoneyModulos.registrar({
-    id: 'irpf-dec', versao: '1.0.3',
+    id: 'irpf-dec', versao: '1.1.0',
     pontos: {
       /* no grupo "Comprovantes a conferir" do 📥 (o comprovantes.js deixa este de fora da lista dele) */
       'inbox.grupos': function () {
