@@ -776,6 +776,12 @@ const Verter = {
     /* só o texto entre etiquetas — nunca dentro de uma etiqueta */
     let saida = h.replace(/>([^<>]+)</g, (todo, txt) => {
       if(!/[A-Za-zÀ-ÿ]{2,}/.test(txt)) return todo;
+      /* 3.149: o texto que veio pelo esc() tem &quot; e &#39; (ex.: as Novidades com aspas): procura a frase com as aspas de verdade */
+      if(/&(quot|#39|amp|lt|gt);/.test(txt)){
+        const plano = txt.replace(/&(quot|#39|amp|lt|gt);/g, e => ({'&quot;':'"', '&#39;':"'", '&amp;':'&', '&lt;':'<', '&gt;':'>'})[e]);
+        const t = this.frase(plano);
+        return t === plano ? todo : '>' + esc(t) + '<';
+      }
       return '>' + this.frase(txt) + '<';
     });
     /* e os dois atributos que o usuário lê */
@@ -12816,9 +12822,10 @@ const Barra = {
 
     return '<div class="card cfg-sec" data-sec="' + app + '">' +
       '<div class="card-head"><h3>A barra de baixo no celular — ' + esc(nome) + '</h3></div>' +
-      '<p class="small muted" style="margin:0 0 14px">Escolha os até ' + MAX_BARRA + ' botões que ficam fixos ' +
-      'no rodapé do celular, e em que ordem. O resto continua no menu ☰. Arraste as linhas, ou use as setas — ' +
-      'dá na mesma.</p>' +
+      '<p class="small muted" style="margin:0 0 14px">' + esc(I18n.tr('Escolha os até ' + MAX_BARRA + ' botões que ficam fixos ' +
+      'no rodapé do celular, e em que ordem. O resto continua no menu ☰. Arraste as linhas, ou use as setas — dá na mesma.',
+      'Choose up to ' + MAX_BARRA + ' buttons to pin to the bottom of your phone screen, and in what order. The rest stay in the ☰ menu. Drag the rows, or use the arrows — either works.',
+      'Elige hasta ' + MAX_BARRA + ' botones fijos en la parte de abajo del móvil, y en qué orden. El resto sigue en el menú ☰. Arrastra las filas o usa las flechas: da igual.')) + '</p>' +   /* 3.149: o texto com 5 (a chave antiga dizia 4 e não traduzia) */
 
       '<div class="ba-previa"><span class="ba-previa-t">Vai ficar assim:</span>' +
         '<div class="ba-fake">' + naBarra.map(v => {
@@ -12828,7 +12835,7 @@ const Barra = {
 
       '<div class="ba-colunas">' +
         '<div class="ba-col" data-bazona="dentro">' +
-          '<span class="bf-tit">Na barra de baixo (' + naBarra.length + ' de ' + MAX_BARRA + ')</span>' +
+          '<span class="bf-tit">' + esc(I18n.tr('Na barra de baixo (' + naBarra.length + ' de ' + MAX_BARRA + ')', 'On the bottom bar (' + naBarra.length + ' of ' + MAX_BARRA + ')', 'En la barra inferior (' + naBarra.length + ' de ' + MAX_BARRA + ')')) + '</span>' +
           '<ul class="ba-lista">' + naBarra.map((v,i) => linha(this.aba(app, v), true, i)).join('') + '</ul>' +
         '</div>' +
         '<div class="ba-col" data-bazona="fora">' +
@@ -18261,7 +18268,7 @@ const UX = {
   resumoDe(corpo){
     /* 3.149 (dono): o texto sem os botões (o "i" da ajuda grudava: "Moeda basei"); com 2 ou mais campos, o resumo diz o que a
        seção tem ("Moeda base, nível das explicações, tema, tema animado…"); senão, um parágrafo curto; senão, nada */
-    const limpo = el => { const c = el.cloneNode(true); c.querySelectorAll('button, .info-dot, select, input, textarea').forEach(b => b.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
+    const limpo = el => { const c = el.cloneNode(true); c.querySelectorAll('button, .info-dot, select, input, textarea').forEach(b => b.remove()); const t = c.textContent.replace(/\s+/g, ' ').trim(); return I18n.atual === 'pt' ? t : Verter.frase(t); };   /* fora do PT: o texto que ainda não passou pelo Verter */
     const corta = t => t.length > 110 ? t.slice(0, 107).replace(/[\s,]+\S*$/, '') + '…' : t;
     const rotulos = Array.from(corpo.querySelectorAll('label.f > .lb, .campo > span:first-child')).map(limpo).filter(Boolean);
     /* do 2º em diante, a inicial minúscula ("tema animado"), menos nome próprio (2ª palavra com maiúscula, como "Twelve Data", ou marca) */
@@ -24805,7 +24812,7 @@ function fmtHora(d){
 }
 const cls = v => v > 0 ? 'up' : (v < 0 ? 'down' : 'neutral');
 const seta = v => v > 0 ? '▲' : (v < 0 ? '▼' : '•');
-function info(chave){ return '<button class="info-dot' + (ST && ST.vistos[chave] ? ' seen' : '') + '" data-info="' + chave + '" aria-label="Explicação">i</button>'; }
+function info(chave){ return '<button class="info-dot' + (ST && ST.vistos[chave] ? ' seen' : '') + '" data-info="' + chave + '" aria-label="' + esc(I18n.tr('Explicação', 'Explanation', 'Explicación')) + '">i</button>'; }
 
 /* ---------------- cálculo de cada posição ---------------- */
 function calc(p){
@@ -26917,8 +26924,7 @@ function viewConfig(){
   Cota.resumo().forEach(r => {
     const pct = r.porDia ? Math.min(100, r.usadoHoje / r.porDia * 100) : 0;
     h += '<tr><td><b>' + esc(r.nome) + '</b></td>' +
-      '<td class="small muted wrap">' + r.usadoHoje + ' de ' + r.porDia + ' consultas hoje · ' +
-        r.porMinuto + ' por minuto' + '</td>' +
+      '<td class="small muted wrap">' + esc(I18n.tr(r.usadoHoje + ' de ' + r.porDia + ' consultas hoje · ' + r.porMinuto + ' por minuto', r.usadoHoje + ' of ' + r.porDia + ' requests today · ' + r.porMinuto + ' per minute', r.usadoHoje + ' de ' + r.porDia + ' consultas hoy · ' + r.porMinuto + ' por minuto')) + '</td>' +
       '<td style="min-width:110px"><div class="bar"><i style="width:' + pct.toFixed(0) +
         '%;background:' + (pct > 85 ? 'var(--down)' : pct > 60 ? 'var(--warn)' : 'var(--accent)') + '"></i></div></td></tr>';
   });
@@ -27228,7 +27234,7 @@ function campoSenha(rotulo, id, placeholder, autocompletar, dica){
   return '<label class="f"><span class="lb">' + rotulo + '</span>' +
     '<div class="senha-wrap">' +
       '<input type="password" id="' + id + '" placeholder="' + esc(placeholder || '') + '" autocomplete="' + (autocompletar || 'off') + '">' +
-      '<button type="button" class="olho" data-olho="' + id + '" aria-label="Mostrar senha">👁</button>' +
+      '<button type="button" class="olho" data-olho="' + id + '" aria-label="' + esc(I18n.tr('Mostrar senha', 'Show password', 'Mostrar contraseña')) + '">👁</button>' +
     '</div>' + (dica ? '<span class="hint">' + dica + '</span>' : '') + '</label>';
 }
 
@@ -27238,7 +27244,7 @@ function campoChave(rotulo, id, valor){
   return '<label class="f"><span class="lb">' + rotulo + (tem ? ' <span class="badge live">guardada</span>' : '') + '</span>' +
     '<div class="senha-wrap">' +
       '<input type="password" id="' + id + '" value="' + esc(valor || '') + '" placeholder="cole aqui" autocomplete="off">' +
-      '<button type="button" class="olho" data-olho="' + id + '" aria-label="Mostrar">👁</button>' +
+      '<button type="button" class="olho" data-olho="' + id + '" aria-label="' + esc(I18n.tr('Mostrar', 'Show', 'Mostrar')) + '">👁</button>' +
     '</div></label>';
 }
 
@@ -27729,7 +27735,7 @@ function htmlMudancas(limite){
     '<ul class="mud-itens">' + m.itens.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></li>'
   ).join('') + '</ol>' +
   (limite && MUDANCAS.length > limite
-    ? '<button class="linkinho" data-acao="ver-mudancas">ver todas as ' + MUDANCAS.length + ' versões</button>' : '');
+    ? '<button class="linkinho" data-acao="ver-mudancas">' + esc(I18n.tr('ver todas as ' + MUDANCAS.length + ' versões', 'see all ' + MUDANCAS.length + ' versions', 'ver las ' + MUDANCAS.length + ' versiones')) + '</button>' : '');
 }
 
 function verMudancas(){
