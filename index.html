@@ -28468,6 +28468,7 @@ const INBOX_GRUPOS = [
   ['receber', '💸', 'Valores a receber', 'Money to receive', 'Estornos e reembolsos: o que caiu, o que atrasou e o que parece estorno.', 'Refunds and reimbursements: what landed, what is late and what looks like a refund.'],
   ['contafixa', '📌', 'Parece conta fixa: cadastrar?', 'Looks like a fixed bill: add it?', 'O mesmo recebedor se repete todo mês. Cadastrando, ele entra na agenda e no previsto.', 'The same payee repeats every month. Adding it puts it in the schedule and the forecast.'],
   ['comprovantes', '🧾', 'Comprovantes a conferir', 'Receipts to check', 'Vieram dos e-mails (pelo robô, sem IA): ligue cada um ao lançamento do banco, diga o que é ou dispense. Nenhum vira lançamento sozinho.', 'From your e-mails (via the robot, no AI): link each to the bank entry, say what it is or dismiss it. None becomes an entry on its own.'],
+  ['recibos', '🧾', 'Recibos esperando o cartão', 'Receipts waiting for the card', 'Recibos que chegaram (e-mail ou print). O app espera o gasto aparecer no cartão para ligar os dois e mostrar o câmbio e o IOF.', 'Receipts that arrived (e-mail or screenshot). The app waits for the charge to show up on the card to link both and show the exchange rate and the IOF tax.'],   /* 3.151.1 (dono): grupo próprio, era 'docs' */
   ['docs', '📄', 'Documentos para subir', 'Documents to upload', 'Arquivos que o app pede de tempos em tempos para manter os números certos.', 'Files the app asks for from time to time to keep the numbers right.'],
   ['viagem', '🧳', 'Foi viagem?', 'Was it a trip?', 'Combustível acima do normal em poucos dias. Se foi viagem, sai da média.', 'Fuel above normal in a few days. If it was a trip, it leaves the average.'],
   ['familia', '👪', 'Família e segurança', 'Family and security', 'Os passos, na ordem, para a família usar o app com segurança.', 'The steps, in order, for the family to use the app safely.'],
@@ -28507,8 +28508,8 @@ function inboxGrupos(){
     add('avisos', 1, '<li class="inb-item"><div><b>' + x.ico + ' ' + esc(x.nome) + ' · ' + fmt(x.valor) + '</b><span class="t-sub">' + esc((x.data ? I18n.data(x.data) + ' · ' : '') + x.sub) + '</span></div>' +   /* 3.116: sempre com a data */
       '<span class="inb-acoes"><button class="btn sm" data-acao="inb-visto" data-k="' + esc(k) + '">' + esc(pt ? 'ok, entendi' : 'ok, got it') + '</button></span></li>');
   });
-  if(window.MoneyModulos) MoneyModulos.itens('inbox.grupos', {}).forEach(g => g && add(g.id, g.n || 0, g.html || '', !!g.primeiro));
-  return INBOX_GRUPOS.filter(g => por[g[0]]).map(g => ({id: g[0], ico: g[1], titulo: pt ? g[2] : g[3], explica: pt ? g[4] : g[5], n: por[g[0]].n, html: por[g[0]].html}));
+  if(window.MoneyModulos) MoneyModulos.itens('inbox.grupos', {}).forEach(g => { if(!g) return; add(g.id, g.n || 0, g.html || '', !!g.primeiro); if(g.titulo && por[g.id]) por[g.id].titulo = g.titulo; if(g.explica && por[g.id]) por[g.id].explica = g.explica; });   /* 3.151.1: o módulo pode dar o título (ex.: "Valores a receber · R$ X em 1 pedido") */
+  return INBOX_GRUPOS.filter(g => por[g[0]]).map(g => ({id: g[0], ico: g[1], titulo: por[g[0]].titulo || (pt ? g[2] : g[3]), explica: por[g[0]].explica || (pt ? g[4] : g[5]), n: por[g[0]].n, html: por[g[0]].html}));
 }
 function inboxContagem(){ return inboxGrupos().reduce((s, g) => s + g.n, 0); }
 /* 3.143 (desempenho): o número do 📥 no topo só é recontado quando os dados mudam (salvar, lançamento novo, outro dia, outro
@@ -30671,7 +30672,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/saldo-previsto.js?v=1.4.0"></script>
 <script src="modulos/debito-auto.js?v=1.0.2"></script>
 <script src="modulos/cofre-empresa.js?v=1.3.0"></script>
-<script src="modulos/a-receber.js?v=1.2.0"></script>
+<script src="modulos/a-receber.js?v=1.2.1"></script>
 <script src="modulos/pre-autorizacao.js?v=1.0.2"></script>
 <script src="modulos/dividir.js?v=1.0.0"></script>
 <script src="modulos/print-colar.js?v=1.6.1"></script>

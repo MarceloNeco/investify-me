@@ -2876,3 +2876,6 @@ html[data-tom="perola"] .perfil-tema-seg button.active{background:var(--ouro); c
 .dec-esc .dec-inv{margin:6px 0}
 .dec-esc .dec-c-nome .dec-mais{display:none; margin-top:3px; overflow-wrap:anywhere}
 .dec-esc .dec-c-nome.aberta .dec-mais{display:block}
+/* 3.151.1: os subtítulos dentro de um grupo do 📥 ("Pedidos em aberto", "Parece estorno?") e o pedido em foco na tela A receber */
+#genBody .inb-sub{list-style:none; margin:8px 0 2px; text-transform:none}
+.ar-foco{outline:2px solid var(--accent); outline-offset:2px; border-radius:8px}

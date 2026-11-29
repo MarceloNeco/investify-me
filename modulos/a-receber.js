@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/a-receber.js — VALORES A RECEBER: estornos, reembolsos, contestações (3.79)        1.2.0 · 29/Nov/2026
+   modulos/a-receber.js — VALORES A RECEBER: estornos, reembolsos, contestações (3.79)        1.2.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 13/Nov/2026)
      · Cadastro "A receber": de quem (nome/CNPJ), o quê (estorno, reembolso do plano de saúde, contestação no cartão,
@@ -73,7 +73,8 @@
     if (g.grupo === 'OUTROS' || !g.sub || g.sub === 'Sem categoria') { g.grupo = o.grupo; g.sub = o.sub; }
   }
   /* 1.2.0: o que o 📥 mostrou quando a pessoa tocou em "Ciente" (pedidos, valores e quem passou do prazo) */
-  function assinatura() { var at = API.atrasados().map(function (x) { return x.id; }); return API.abertos().map(function (x) { return x.id + ':' + API.restante(x) + (at.indexOf(x.id) >= 0 ? ':atrasado' : ''); }).sort().join('|'); }
+  /* 1.2.1: "Ciente" por pedido — volta quando muda o valor ou o prazo (o atrasado sempre aparece) */
+  function assinaturaDe(x) { return API.restante(x) + '|' + API.prazo(x); }
   function totalAberto() { return n2(API.abertos().reduce(function (s, x) { return s + API.restante(x); }, 0)); }
 
   var API = {
@@ -156,8 +157,9 @@
   }
 
   /* ---------- a tela ---------- */
+  var foco = '';   /* 1.2.1: o pedido aberto pelo 📥 fica em destaque na tela A receber */
   function linhaItem(x) {
-    return '<li class="ar-item' + (API.prazo(x) < hoje() && (x.estado === 'aguardando' || x.estado === 'parcial') ? ' ar-atraso' : '') + '"><div><b>' + esc(x.quem) + '</b> · ' + esc(rotTipo(x.tipo)) +
+    return '<li data-arid="' + esc(x.id) + '" class="ar-item' + (x.id === foco ? ' ar-foco' : '') + (API.prazo(x) < hoje() && (x.estado === 'aguardando' || x.estado === 'parcial') ? ' ar-atraso' : '') + '"><div><b>' + esc(x.quem) + '</b> · ' + esc(rotTipo(x.tipo)) +
       ' · <b>' + fmt(x.total) + '</b>' + (x.parcelas > 1 ? ' (' + x.parcelas + '× ' + fmt(x.valorParcela) + ')' : '') +
       '<span class="t-sub">' + esc([tr('pedido em ', 'asked on ') + I18n.data(x.pedidoEm), onde(x) && tr('cai em ', 'lands in ') + onde(x), x.protocolo && tr('protocolo ', 'ref. ') + x.protocolo].filter(Boolean).join(' · ')) + '</span>' +
       '<span class="t-sub ar-sit">' + esc(situacao(x)) + '</span></div><span class="inb-acoes">' +
@@ -178,7 +180,7 @@
     var ab = API.abertos(), tot = n2(ab.reduce(function (s, x) { return s + API.restante(x); }, 0));
     var h = '<div class="card-head"><h1>💸 ' + esc(tr('A receber', 'To receive')) + '</h1><button class="btn primary sm" data-acao="ar-novo">+ ' + esc(tr('Novo', 'New')) + '</button></div>' +
       '<p class="small muted">' + esc(tr('Estornos, reembolsos e contestações. O app vigia o extrato e o cartão e avisa quando cai — ou quando passa do prazo.', 'Refunds, reimbursements and disputes. The app watches statements and cards and tells you when it lands — or when it is late.')) + '</p>' +
-      '<div class="kpis kpis-2"><div class="kpi"><div class="lbl">' + esc(tr('Pendente', 'Pending')) + '</div><div class="val ar-total">' + fmt(tot) + '</div><div class="sub">' + ab.length + tr(' pedido(s)', ' request(s)') + '</div></div></div>';
+      '<div class="kpis kpis-2"><div class="kpi"><div class="lbl">' + esc(tr('Pendente', 'Pending')) + '</div><div class="val ar-total">' + fmt(tot) + '</div><div class="sub">' + ab.length + ' ' + (ab.length === 1 ? tr('pedido', 'request', 'solicitud') : tr('pedidos', 'requests', 'solicitudes')) + '</div></div></div>';
     var sg = API.sugestoes();
     if (sg.length) h += '<div class="card"><div class="card-head"><h3>' + esc(tr('Parece estorno', 'Looks like a refund')) + '</h3></div><ul class="inb-lista">' + sg.map(itemSugestao).join('') + '</ul></div>';
     /* por pessoa/empresa, cada uma por data */
@@ -227,7 +229,7 @@
   function aviso(novos) { if (novos.length && typeof toast === 'function') toast(novos.map(fraseCaiu).join(' · ')); }
 
   MoneyModulos.registrar({
-    id: 'a-receber', versao: '1.2.0', colecoes: [COL],
+    id: 'a-receber', versao: '1.2.1', colecoes: [COL],
     pontos: {
       'lancamento.form': function (ctx) {
         var g = ctx.g; if (!g || !g.id || credito(g)) return '';
@@ -244,22 +246,14 @@
       },
       'budget.painel': function () {
         var ab = API.abertos(); if (!ab.length) return '';
-        return '<button class="card card-link ar-painel" data-irpara="b-receber"><span>💸 ' + esc(tr('Estornos e reembolsos a receber: ', 'Refunds to receive: ', 'Reembolsos por recibir: ') + fmt(totalAberto()) + ' · ' + ab.length + tr(' pedido(s)', ' request(s)', ' pedido(s)')) + '</span><span class="small muted">›</span></button>';
+        return '<button class="card card-link ar-painel" data-irpara="b-receber"><span>💸 ' + esc(tr('Estornos e reembolsos a receber: ', 'Refunds to receive: ', 'Reembolsos por recibir: ') + fmt(totalAberto()) + ' · ' + ab.length + ' ' + (ab.length === 1 ? tr('pedido', 'request', 'solicitud') : tr('pedidos', 'requests', 'solicitudes'))) + '</span><span class="small muted">›</span></button>';
       },
-      /* 1.2.0 (dono): no 📥, um cartão próprio — tocar fecha o 📥 e leva à tela A receber; "Ciente" esconde até mudar alguma coisa
-         (novo pedido, valor diferente ou prazo vencido) */
-      'inbox.topo': function () {
-        var ab = API.abertos(); if (!ab.length) return '';
-        if ((ST.config || {}).arCiente === assinatura()) return '';
-        var n = ab.length, at = API.atrasados().length;
-        return '<div class="card inb-ar"><button type="button" class="inb-ar-abrir" data-acao="ar-inbox-abrir"><span>💸 <b>' + esc(tr('A receber (estornos e reembolsos)', 'To receive (refunds and reimbursements)', 'Por recibir (reembolsos y devoluciones)')) + '</b><br><span class="small">' +
-          esc(fmt(totalAberto()) + ' · ' + n + ' ' + (n === 1 ? tr('pedido', 'request', 'solicitud') : tr('pedidos', 'requests', 'solicitudes')) + (at ? ' · ' + at + ' ' + tr('passou do prazo', 'overdue', 'fuera de plazo') : '')) + '</span></span><span aria-hidden="true">›</span></button>' +
-          '<button type="button" class="btn sm" data-acao="ar-inbox-ciente">' + esc(tr('Ciente', 'Got it', 'Entendido')) + '</button></div>';
-      },
+      /* 1.2.1 (3.151.1, dono): nada no topo do 📥 — tudo o que é a receber fica no grupo "Valores a receber" (ficha inbox RN-18) */
+      'inbox.topo': function () { return ''; },
       'custos.topo': function () {
         var ab = API.abertos(); if (!ab.length) return '';
         var tot = totalAberto(), at = API.atrasados().length;
-        return '<button class="card card-link ar-topo" data-irpara="b-receber"><span>💸 ' + esc(tr('A receber: ', 'To receive: ') + fmt(tot) + ' · ' + ab.length + tr(' pedido(s)', ' request(s)') + (at ? tr(' · ' + at + ' passou do prazo', ' · ' + at + ' overdue') : '')) + '</span><span class="small muted">›</span></button>';
+        return '<button class="card card-link ar-topo" data-irpara="b-receber"><span>💸 ' + esc(tr('A receber: ', 'To receive: ') + fmt(tot) + ' · ' + ab.length + ' ' + (ab.length === 1 ? tr('pedido', 'request', 'solicitud') : tr('pedidos', 'requests', 'solicitudes')) + (at ? tr(' · ' + at + ' passou do prazo', ' · ' + at + ' overdue') : '')) + '</span><span class="small muted">›</span></button>';
       },
       'custos.adicionar': function () {
         return [{ ico: '💸', pt: 'Valor a receber (estorno, reembolso)', en: 'Amount to receive (refund, reimbursement)', dpt: 'Estorno, reembolso do plano, contestação, restituição: o app vigia e avisa quando cai.', den: 'Refund, plan reimbursement, dispute, tax refund: the app watches and tells you when it lands.', acao: 'ar-novo' }];
@@ -269,13 +263,30 @@
         return '<div class="card ar-atencao"><div class="card-head"><h3>' + esc(tr('Precisa da sua atenção', 'Needs your attention')) + '</h3></div>' +
           l.map(function (x) { return '<div class="ar-cobrar"><p class="small" style="margin:0 0 4px">💸 ' + esc(fraseCobrar(x)) + '</p><div class="inb-acoes">' + botoesCobrar(x) + '</div></div>'; }).join('') + '</div>';
       },
+      /* 1.2.1 (3.151.1, ficha inbox RN-18): UM lugar só — "Pedidos em aberto" (cada um com valor, data, prazo e situação) e "Parece
+         estorno?"; o título fecha a conta; o chip conta tudo; o pedido no prazo tem "Ciente" (some até mudar) */
       'inbox.grupos': function () {
         aviso(API.vigiar());
-        var html = '', n = 0;
-        API.atrasados().forEach(function (x) { n++; html += '<li class="inb-item"><div><b>💸 ' + esc(fraseCobrar(x)) + '</b></div><span class="inb-acoes">' + botoesCobrar(x) + '</span></li>'; });
-        caidos().forEach(function (c) { n++; html += '<li class="inb-item"><div><b>✓ ' + esc(fraseCaiu(c)) + '</b><span class="t-sub">' + esc(situacao(c.x)) + '</span></div><span class="inb-acoes"><button class="btn sm" data-acao="inb-visto" data-k="' + esc(c.k) + '">' + esc(tr('ok, entendi', 'ok, got it')) + '</button></span></li>'; });
-        API.sugestoes().forEach(function (s) { n++; html += itemSugestao(s); });
-        return n ? [{ id: 'receber', n: n, html: html }] : [];
+        var at = API.atrasados().map(function (x) { return x.id; }), ciente = ((ST.config || {}).arCienteIds || {});
+        var ab = API.abertos(), mostra = ab.filter(function (x) { return at.indexOf(x.id) >= 0 || ciente[x.id] !== assinaturaDe(x); });
+        var sug = API.sugestoes(), cai = caidos(), html = '';
+        if (mostra.length) {
+          html += '<li class="inb-sub tiny muted">' + esc(tr('Pedidos em aberto', 'Open requests', 'Solicitudes abiertas')) + '</li>';
+          mostra.forEach(function (x) {
+            var atr = at.indexOf(x.id) >= 0;
+            html += '<li class="inb-item"><div><button type="button" class="linkinho ar-nome" data-acao="ar-inbox-abrir" data-id="' + esc(x.id) + '"><b>💸 ' + esc(x.quem) + '</b></button> · <b>' + esc(fmt(API.restante(x))) + '</b>' +
+              '<span class="t-sub">' + esc(tr('pedido em ', 'requested on ', 'pedido el ') + I18n.data(x.pedidoEm || x.data) + ' · ' + tr('prazo ', 'due ', 'plazo ') + I18n.data(API.prazo(x)) + ' · ') +
+              (atr ? '<b class="down">' + esc(tr('atrasado', 'overdue', 'atrasado')) + '</b> · ' + esc(fraseCobrar(x)) : esc(tr('no prazo', 'on time', 'en plazo'))) + '</span></div><span class="inb-acoes">' + botoesCobrar(x) +
+              (atr ? '' : '<button class="btn sm" data-acao="ar-inbox-ciente" data-id="' + esc(x.id) + '">' + esc(tr('Ciente', 'Got it', 'Entendido')) + '</button>') + '</span></li>';
+          });
+        }
+        cai.forEach(function (c) { html += '<li class="inb-item"><div><b>✓ ' + esc(fraseCaiu(c)) + '</b><span class="t-sub">' + esc(situacao(c.x)) + '</span></div><span class="inb-acoes"><button class="btn sm" data-acao="inb-visto" data-k="' + esc(c.k) + '">' + esc(tr('ok, entendi', 'ok, got it')) + '</button></span></li>'; });
+        if (sug.length) { html += '<li class="inb-sub tiny muted">' + esc(tr('Parece estorno?', 'Looks like a refund?', '¿Parece un reembolso?')) + '</li>'; sug.forEach(function (s) { html += itemSugestao(s); }); }
+        var n = mostra.length + sug.length + cai.length; if (!n) return [];
+        var tot = n2(ab.reduce(function (s, x) { return s + API.restante(x); }, 0));
+        var tit = tr('Valores a receber', 'Money to receive', 'Valores por recibir') + (ab.length ? ' · ' + fmt(tot) + tr(' em ', ' in ', ' en ') + ab.length + ' ' + (ab.length === 1 ? tr('pedido', 'request', 'solicitud') : tr('pedidos', 'requests', 'solicitudes')) : '') +
+          (sug.length ? ' · ' + sug.length + ' ' + tr('para conferir', 'to check', 'para revisar') : '');
+        return [{ id: 'receber', n: n, html: html, titulo: tit }];
       }
     },
     telas: {
@@ -286,8 +297,9 @@
     ouvir: { 'gasto.novo': function (g) { if (credito(g)) setTimeout(function () { aviso(API.vigiar()); }, 0); } },
     acoes: {
       'ar-novo': function () { abrirForm(null); },
-      'ar-inbox-abrir': function () { if (typeof fechar === 'function') fechar('genModal'); if (typeof abrirApp === 'function') abrirApp('budget'); irPara('b-receber'); },
-      'ar-inbox-ciente': function () { ST.config = ST.config || {}; ST.config.arCiente = assinatura(); Store.salvar(); },
+      'ar-inbox-abrir': function (el) { foco = (el && el.dataset && el.dataset.id) || ''; if (typeof fechar === 'function') fechar('genModal'); if (typeof abrirApp === 'function') abrirApp('budget'); irPara('b-receber');
+        if (foco) setTimeout(function () { var r = document.querySelector('[data-arid="' + foco + '"]'); if (r) r.scrollIntoView({ block: 'center' }); }, 50); },
+      'ar-inbox-ciente': function (el) { ST.config = ST.config || {}; var m = ST.config.arCienteIds = ST.config.arCienteIds || {}, x = lista().find(function (y) { return y.id === el.dataset.id; }); if (x) m[x.id] = assinaturaDe(x); Store.salvar(); },
       'ar-editar': function (el) { abrirForm(API.achar(el.dataset.id)); },
       'ar-pedir': function (el) {
         var g = Gasto.todos().find(function (x) { return x.id === el.dataset.id; }); if (!g) return;

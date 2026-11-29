@@ -34,6 +34,11 @@ Mostrar, conta por conta, como o saldo vai andar nos próximos dias com o que j�
 | RN-15 | **Conta fixa sem banco conhecido não entra**: em vez de cair na conta de maior saldo, fica de fora da linha, e o app pergunta uma vez, no 📥: "De que conta sai <conta fixa>?" com as contas da pessoa como botões. A resposta fica no cadastro da conta fixa (`r.conta`). Com uma conta só, continua sendo ela. | 🟢 pedido direto | `contaPara()` (sem o "maior saldo"), ponto `inbox.grupos` novo |
 | RN-16 | **"Ver por quê" completo**: lista todos os eventos até o pior dia, entradas e saídas, em ordem de data, a partir do saldo de partida (com a data dele): data · nome · valor · de onde veio (banco agendado, boleto, fatura, conta fixa, renda, parcela, transferência, "você informou") · certo/estimado · saldo do dia. Cada linha tem a ação dela: [Abrir] a conta fixa ou o comprovante, [Já paguei], [Não sai desta conta], [Já agendei]. | 🟢 pedido direto | `porque()` |
 | RN-17 | Os testes usam só valores e nomes inventados; o cabeçalho do módulo perde os números e o nome reais que estão no comentário de hoje. | 🟢 regra permanente | `saldo-previsto.js` (comentário do cabeçalho), testes |
+| RN-18 | **O texto do aviso** (dono): título curto "Conta Itaú da Ana ···1111" (sem "Sua"); embaixo, uma linha cada: "Fica negativa em DD/Mmm: −R$ X", "Pior dia: DD/Mmm/AAAA: −R$ Y", "Resgatar R$ Z até DD/Mmm, da <investimento> (cai no dia seguinte: peça até DD/Mmm)". "ver por quê" continua abrindo e fechando. | 🟢 pedido direto | `saldo-previsto.js` (`frase`) |
+| RN-19 | **A mesma conta fixa uma vez só** (causa achada): o robô cria a conta fixa pelos pagamentos (contas-auto, `auto`) e a declaração cria outra (escola, plano, `irpf`) começando em janeiro do ano seguinte; o "já tem parecida?" exige que a existente cubra o mês do último pagamento, e a da declaração não cobre; a declaração também não confere se já existe. Na linha do saldo, duas saídas com o mesmo nome (uma palavra forte em comum ou a mesma categoria), valor a ±5% e dia a ±3 viram uma só (vale a de quem tem histórico de pagamento; senão a cadastrada à mão; senão a mais antiga). A declaração passa a não criar conta fixa quando já existe uma parecida. | 🟢 (a causa) / 🟡 (a regra de "parecida", ver P-S1) | `saldo-previsto.js` (`eventos`), `declaracao-escolhas.js` (`aplicar`) |
+| RN-20 | **A conta de cada conta fixa vem do histórico** (causa achada: sem conta guardada, o app pegava a PRIMEIRA conta cujo banco aparecia no texto — com dois Itaú, sempre o mesmo): a conta de onde os últimos pagamentos dela saíram (a mais frequente entre os últimos 6). Sem histórico: "a confirmar" (não chuta). Uma migração, uma vez só, grava essa conta em cada conta fixa e guarda a anterior para desfazer. | 🟢 pedido direto | `saldo-previsto.js` (`contaDe`, `migrarContas`), `Recorrente` (`contaId`, `contaIdAntes31511`) |
+| RN-21 | **Resgate só com base**: só sugere resgate quando todas as saídas que levam a conta abaixo de zero têm a conta CONFIRMADA (pelo histórico ou pela pessoa). Se alguma está "a confirmar", o aviso diz "Pode ficar negativa se estes pagamentos saírem desta conta: confira" e não sugere valor. | 🟢 pedido direto | `saldo-previsto.js` (`alerta`, `frase`) |
+| RN-22 | Onde a pessoa confirma a conta de uma conta fixa "a confirmar"? | 🔴 P-S2 | — |
 
 ## 3. Critérios de aceite (proposta 3.149; teste a escrever, valores inventados)
 | # | Dado | Quando | Então | Teste |
@@ -47,6 +52,11 @@ Mostrar, conta por conta, como o saldo vai andar nos próximos dias com o que j�
 | CA-7 | Aviso de conta negativa | toco "ver por quê" | todos os eventos até o pior dia, com o saldo de partida, a origem, certo/estimado, o saldo do dia e a ação de cada um; PT/EN/ES | idem, com fotos 390/1366 |
 | CA-9 | Saldo R$ 100; futuros do banco: fatura do cartão em débito agendado −R$ 2.345,67 em D+4 e resgate agendado do fundo +R$ 2.345,67 em D+4; a fatura desse cartão também existe como conta fixa estimada (R$ 2.300) com vencimento em D+4 | calculo e abro o 📥 | a linha não fica negativa, nenhum aviso; a fatura aparece uma vez só (a do banco), sem o valor estimado de R$ 2.300 | `teste-saldo-previsto.js` |
 | CA-8 | Item "saldo" sem `futuros` | o app recebe | tudo como na 3.148 (os testes de hoje continuam passando) | `teste-saldo-previsto.js`, `teste-saldo-dono.js` |
+
+| CA-12 | Escola 10/Jan vinda do robô (auto) e da declaração (irpf), mesmo valor | abro o saldo previsto | aparece uma vez | `teste/teste-31511-saldo.js` e personas |
+| CA-13 | Dois Itaú (Ana ···1111, Carlos ···2222); a escola sempre paga da ···2222 | migração e saldo | a escola sai da ···2222; a conta antiga fica guardada | idem |
+| CA-14 | Conta fixa sem histórico que leva a conta a negativo | abro o 📥 | "Pode ficar negativa se estes pagamentos saírem desta conta: confira", sem valor de resgate | idem |
+| CA-15 | Os dados das personas equivalentes ao caso do dono | abro o 📥 | a conta da esposa não fica negativa (o aviso some) | idem |
 
 ## 4. Telas e fluxo
 Painel e Contas fixas → card "📉 Saldo previsto da conta" (gráfico) → "ver por quê". "Precisa da sua atenção" e 📥 → "Conta vai ficar negativa" (falta o título em ES no `INBOX_GRUPOS`: entra junto). EN/ES: os mesmos textos; ES é rascunho, revisar.
@@ -66,6 +76,7 @@ Ver `PERGUNTAS.md` #11 e #12.
 ## 9. Histórico
 | Data | Versão | O que mudou na regra | Quem pediu |
 |---|---|---|---|
+| 29/Nov/2026 | 3.151.1 (consolidada) | RN-18 a RN-22 e CA-12 a CA-15 (texto do aviso; duplicados; conta pelo histórico com migração; resgate só com base); P-S1 e P-S2 abertas | dono, pelo chat principal |
 | 29/Nov/2026 | 3.150 | Resposta do dono à #12: RN-14 vira 🟢 (aviso mais brando quando só os estimados deixam a conta negativa; a conferir no uso) | dono, pelo chat principal |
 | 29/Nov/2026 | 3.150 | Resposta do dono à #11: RN-13 vira 🟢 (o app junta sozinho); RN-13a nova (saída e entrada agendadas do mesmo dia e valor se anulam) e CA-9 (caso real, com valores inventados) | dono, pelo chat principal |
 | 29/Nov/2026 | 3.148 | Ficha nasce: extração das regras de hoje (RN-1 a RN-11) e proposta da 3.149 (RN-12 a RN-17) | dono, pelo chat principal (N137) |

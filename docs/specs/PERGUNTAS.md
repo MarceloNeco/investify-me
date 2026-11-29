@@ -30,3 +30,10 @@ Respondidas (29/Nov/2026):
 - P-D1 (RN-35a): um bem "de dependente" quando há mais de um dependente e a descrição não diz o nome: qual vem escolhido? Proposta: nenhum pré-escolhido; o seletor pede "escolha" só nesse caso.
 - P-D2 (RN-38): "o app tem só uma parte do ano" = menos de 10 dos 12 meses com algum lançamento. Serve?
 
+## Saldo previsto e contas fixas (versão consolidada)
+- P-S1 (RN-19): "a mesma conta fixa" = nome parecido (uma palavra forte em comum ou a mesma categoria), valor a ±5% e dia a ±3. Serve? Em Contas fixas, juntar as duas sozinho ou perguntar "parece repetida: juntar?" (proposta: perguntar; no saldo previsto já conta uma vez só).
+- P-S2 (RN-22): a conta fixa "a confirmar" (sem histórico): onde a pessoa diz de que conta sai? Proposta: no próprio aviso do 📥, um seletor de conta em cada uma, e também no cadastro da conta fixa.
+
+## 📥 (versão consolidada)
+- P-I1 (RN-23): no "Escolher o lançamento" do recibo que não casou, a lista mostra as saídas de qualquer conta ou cartão com o mesmo valor (±1%) em ±15 dias. Serve?
+
