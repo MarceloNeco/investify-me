@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/print-colar.js — "📋 Colar print": notificação do banco vira lançamento (3.87)        1.6.0 · 29/Nov/2026
+   modulos/print-colar.js — "📋 Colar print": notificação do banco vira lançamento (3.87)        1.6.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 14/Nov/2026; sem IA)
      · Entradas: colar da área de transferência (Ctrl+V no computador; no celular o botão "Colar", com
@@ -399,7 +399,7 @@
   };
 
   MoneyModulos.registrar({
-    id: 'print-colar', versao: '1.6.0',
+    id: 'print-colar', versao: '1.6.1',
     pontos: {
       'lancamentos.topo': function () {
         if (conciliar()) Store.salvar();
@@ -408,7 +408,8 @@
         if (!(window.Escopo && Escopo.soCasa && Escopo.soCasa())) return '';
         return '<div class="row pc-topo" style="gap:8px;flex-wrap:wrap;margin:0 0 8px">' + botoes() + '<span class="tiny muted">' + esc(tr('a notificação do banco vira lançamento (lido no aparelho)', 'the bank notification becomes an entry (read on this device)')) + '</span></div>';
       },
-      'inbox.topo': function () { return '<div class="row pc-topo" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">' + (window.CarregarDoc && !(window.Escopo && Escopo.soCasa && Escopo.soCasa()) ? CarregarDoc.botao() : botoes()) + '</div>'; },
+      /* 1.6.1 (dono): o 📥 mostra o que chegou; não é lugar de carregar. Fora da visão da casa, nada no topo do 📥 */
+      'inbox.topo': function () { return (window.Escopo && Escopo.soCasa && Escopo.soCasa()) ? '<div class="row pc-topo" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">' + botoes() + '</div>' : ''; },
       'inbox.grupos': function () {
         if (conciliar()) Store.salvar();
         var h = '', n = 0;

@@ -2807,8 +2807,14 @@ th.num .bf-menu-corpo{left:auto; right:0}
 .tbl-lanc-col td.lanc-conta{max-width:180px; overflow-wrap:anywhere}
 
 /* 3.151: o 📥 — busca e ordem no topo; no computador, janela larga e cada item numa linha (descrição · ações à direita) */
-.inb-ferramentas{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 10px}
-.inb-ferramentas #inbBusca{flex:1 1 220px; min-width:180px}
+.inb-ferramentas{display:flex; flex-wrap:nowrap; gap:8px; align-items:center; margin:0 0 10px}   /* 3.151.1 (dono): busca e ordem na mesma linha */
+.inb-ferramentas #inbBusca{flex:1 1 auto; min-width:0}
+.inb-ferramentas .inb-ordem{flex:0 0 auto; white-space:nowrap}
+.inb-ferramentas .inb-contagem{flex:0 0 auto; white-space:nowrap}
+@media (max-width:420px){ .inb-ordem-txt{display:none} }
+/* 3.151.1 (dono): "A receber" é um cartão próprio no 📥 */
+.inb-ar{display:flex; align-items:center; gap:10px; margin:0 0 10px; padding:10px 12px}
+.inb-ar-abrir{flex:1; display:flex; align-items:center; justify-content:space-between; gap:8px; background:transparent; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; padding:0}
 @media (min-width:1024px){
   #genModal.larga #genBody[data-inbox="1"] li.inb-item{display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:16px; align-items:center}
   #genModal.larga #genBody[data-inbox="1"] li.inb-item > .inb-acoes{justify-self:end}

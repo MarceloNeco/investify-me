@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/a-receber.js — VALORES A RECEBER: estornos, reembolsos, contestações (3.79)        1.1.0 · 28/Nov/2026
+   modulos/a-receber.js — VALORES A RECEBER: estornos, reembolsos, contestações (3.79)        1.2.0 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 13/Nov/2026)
      · Cadastro "A receber": de quem (nome/CNPJ), o quê (estorno, reembolso do plano de saúde, contestação no cartão,
@@ -72,6 +72,8 @@
     g.estornoDe = o.id;
     if (g.grupo === 'OUTROS' || !g.sub || g.sub === 'Sem categoria') { g.grupo = o.grupo; g.sub = o.sub; }
   }
+  /* 1.2.0: o que o 📥 mostrou quando a pessoa tocou em "Ciente" (pedidos, valores e quem passou do prazo) */
+  function assinatura() { var at = API.atrasados().map(function (x) { return x.id; }); return API.abertos().map(function (x) { return x.id + ':' + API.restante(x) + (at.indexOf(x.id) >= 0 ? ':atrasado' : ''); }).sort().join('|'); }
   function totalAberto() { return n2(API.abertos().reduce(function (s, x) { return s + API.restante(x); }, 0)); }
 
   var API = {
@@ -225,7 +227,7 @@
   function aviso(novos) { if (novos.length && typeof toast === 'function') toast(novos.map(fraseCaiu).join(' · ')); }
 
   MoneyModulos.registrar({
-    id: 'a-receber', versao: '1.1.0', colecoes: [COL],
+    id: 'a-receber', versao: '1.2.0', colecoes: [COL],
     pontos: {
       'lancamento.form': function (ctx) {
         var g = ctx.g; if (!g || !g.id || credito(g)) return '';
@@ -244,9 +246,15 @@
         var ab = API.abertos(); if (!ab.length) return '';
         return '<button class="card card-link ar-painel" data-irpara="b-receber"><span>💸 ' + esc(tr('Estornos e reembolsos a receber: ', 'Refunds to receive: ', 'Reembolsos por recibir: ') + fmt(totalAberto()) + ' · ' + ab.length + tr(' pedido(s)', ' request(s)', ' pedido(s)')) + '</span><span class="small muted">›</span></button>';
       },
+      /* 1.2.0 (dono): no 📥, um cartão próprio — tocar fecha o 📥 e leva à tela A receber; "Ciente" esconde até mudar alguma coisa
+         (novo pedido, valor diferente ou prazo vencido) */
       'inbox.topo': function () {
         var ab = API.abertos(); if (!ab.length) return '';
-        return '<p class="small ar-inbox-total" style="margin:0 0 8px">💸 ' + esc(tr('A receber (estornos e reembolsos): ', 'To receive (refunds): ', 'Por recibir (reembolsos): ') + fmt(totalAberto()) + ' · ' + ab.length + tr(' pedido(s)', ' request(s)', ' pedido(s)')) + ' <button class="linkinho" data-irpara="b-receber">›</button></p>';
+        if ((ST.config || {}).arCiente === assinatura()) return '';
+        var n = ab.length, at = API.atrasados().length;
+        return '<div class="card inb-ar"><button type="button" class="inb-ar-abrir" data-acao="ar-inbox-abrir"><span>💸 <b>' + esc(tr('A receber (estornos e reembolsos)', 'To receive (refunds and reimbursements)', 'Por recibir (reembolsos y devoluciones)')) + '</b><br><span class="small">' +
+          esc(fmt(totalAberto()) + ' · ' + n + ' ' + (n === 1 ? tr('pedido', 'request', 'solicitud') : tr('pedidos', 'requests', 'solicitudes')) + (at ? ' · ' + at + ' ' + tr('passou do prazo', 'overdue', 'fuera de plazo') : '')) + '</span></span><span aria-hidden="true">›</span></button>' +
+          '<button type="button" class="btn sm" data-acao="ar-inbox-ciente">' + esc(tr('Ciente', 'Got it', 'Entendido')) + '</button></div>';
       },
       'custos.topo': function () {
         var ab = API.abertos(); if (!ab.length) return '';
@@ -278,6 +286,8 @@
     ouvir: { 'gasto.novo': function (g) { if (credito(g)) setTimeout(function () { aviso(API.vigiar()); }, 0); } },
     acoes: {
       'ar-novo': function () { abrirForm(null); },
+      'ar-inbox-abrir': function () { if (typeof fechar === 'function') fechar('genModal'); if (typeof abrirApp === 'function') abrirApp('budget'); irPara('b-receber'); },
+      'ar-inbox-ciente': function () { ST.config = ST.config || {}; ST.config.arCiente = assinatura(); Store.salvar(); },
       'ar-editar': function (el) { abrirForm(API.achar(el.dataset.id)); },
       'ar-pedir': function (el) {
         var g = Gasto.todos().find(function (x) { return x.id === el.dataset.id; }); if (!g) return;
