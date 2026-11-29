@@ -247,8 +247,8 @@
       return ORDEM.filter(function (k) { return linhas[k]; }).map(function (k) {
         var L = linhas[k], rot = (k === 'CONS' ? '' : k + ' · ') + nomeSecao(k);
         return '<section class="dec-sec" data-sec="' + k + '"><div class="dec-sec-cab"><b>' + icoSecao(k) + ' ' + esc(rot) + '</b> <span class="small muted">' +
-          esc(L.n + (L.n === 1 ? tr(' item · ', ' item · ', ' elemento · ') : tr(' itens · ', ' items · ', ' elementos · ')) + fmt(L.total) + ' ' + em3112(d)) + '</span>' +
-          '<span class="dec-sec-acoes"><button type="button" class="btn sm" data-desec="' + k + '" data-v="1">' + esc(tr('marcar tudo', 'tick all', 'marcar todo')) + '</button>' +
+          esc(L.n + (L.n === 1 ? tr(' item · ', ' item · ', ' elemento · ') : tr(' itens · ', ' items · ', ' elementos · ')) + fmt(L.total) + ' ' + em3112(d)) + '</span> ' +
+          '<span class="dec-sec-acoes"><button type="button" class="btn sm" data-desec="' + k + '" data-v="1">' + esc(tr('marcar tudo', 'tick all', 'marcar todo')) + '</button> ' +
           '<button type="button" class="btn sm" data-desec="' + k + '" data-v="0">' + esc(tr('desmarcar tudo', 'untick all', 'desmarcar todo')) + '</button></span></div>' +
           '<ul class="dec-bens dec-tab">' + L.h.join('') + '</ul></section>';
       }).join('');
@@ -261,6 +261,8 @@
         if (!(v.depois > 0)) return;
         var bi = bens.findIndex(function (b) { return b.saldoDevedor > 0 && Math.abs(b.saldoDevedor - v.depois) <= Math.max(1, v.depois * 0.01); });
         /* como era (3.70): o financiamento da casa liga ao imóvel que fala de financiamento, quando só há um */
+        /* o financiamento do veículo liga ao veículo, quando só há um */
+        if (bi < 0 && /VEIC|AUTOM|CARRO|MOTO/i.test(v.desc)) { var vc = bens.map(function (b, i) { return i; }).filter(function (i) { return bens[i].grupo === '02' && bens[i].depois > 0; }); if (vc.length === 1) bi = vc[0]; }
         if (bi < 0 && /financ|caixa|habita/i.test(v.desc)) { var im = bens.map(function (b, i) { return i; }).filter(function (i) { return bens[i].grupo === '01' && bens[i].depois > 0 && /financ|caixa|habita|minha casa/i.test(bens[i].desc); }); if (im.length === 1) bi = im[0]; }
         out.push({ fonte: 'r28', k: k, nome: nomeCurto(v.desc) || tr('Dívida', 'Debt', 'Deuda'), tipo: tipoDv(v.desc), valor: v.depois, bemI: bi >= 0 ? bi : null });
       });
@@ -339,7 +341,7 @@
       h += '<div id="decSecoes">' + API.secoes(d, ps) + '</div>';
       /* RN-26: as dívidas (o saldo em 31/12/AAAA que a pessoa confirma, e o seguro) */
       var dvs = API.dividas(d);
-      if (dvs.length) h += '<section class="dec-sec dec-sec-div"><div class="dec-sec-cab"><b>💳 ' + esc(tr('Dívidas', 'Debts', 'Deudas')) + '</b> <span class="small muted">' + esc(dvs.length + tr(' item(ns) · confira o saldo ' , ' item(s) · check the balance ', ' elemento(s) · revisa el saldo ') + em3112(d)) + '</span></div>' +
+      if (dvs.length) h += '<section class="dec-sec dec-sec-div"><div class="dec-sec-cab"><b>💳 ' + esc(tr('Dívidas', 'Debts', 'Deudas')) + '</b> <span class="small muted">' + esc(dvs.length + (dvs.length === 1 ? tr(' item · confira o saldo ', ' item · check the balance ', ' elemento · revisa el saldo ') : tr(' itens · confira o saldo ', ' items · check the balance ', ' elementos · revisa el saldo ')) + em3112(d)) + '</span></div>' +
         '<ul class="dec-bens dec-tab">' + dvs.map(function (x) {
           return '<li class="dec-item"><label class="dec-c-ck"><input type="checkbox" class="de-dv" data-n="' + x.n + '"' + (x.marcado ? ' checked' : '') + ' aria-label="' + esc(x.nome) + '"></label>' +
             '<span class="dec-c-nome">' + esc(x.nome) + (x.motivo ? '<span class="tiny muted"> · ' + esc(x.motivo) + '</span>' : '') + '</span>' +

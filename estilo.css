@@ -2767,7 +2767,7 @@ html[data-theme="light"] .topbar{background:rgba(251,247,236,.92)}
 .dec-esc .dec-sec-cab{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px}
 .dec-esc .dec-sec-acoes{margin-left:auto; display:flex; gap:6px}
 .dec-esc .dec-tab{margin-left:0}
-.dec-esc .dec-item{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px}
+.dec-esc .dec-bens .dec-item{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px}
 .dec-esc .dec-c-nome{flex:1 1 60%; min-width:0; overflow-wrap:anywhere}
 .dec-esc .dec-c-sub{display:block}
 .dec-esc .dec-c-valor{margin-left:auto; white-space:nowrap}
@@ -2777,7 +2777,7 @@ html[data-theme="light"] .topbar{background:rgba(251,247,236,.92)}
 .dec-selo{display:inline-block; font-size:.72rem; padding:1px 7px; border-radius:999px; border:1px solid currentColor; white-space:nowrap}
 .dec-selo-novo{color:var(--up)} .dec-selo-atualiza{color:var(--accent, #3b82f6)} .dec-selo-pula{color:var(--muted, #888)} .dec-selo-mao{color:var(--warn)}
 @media (min-width:1024px){
-  .dec-esc .dec-item{display:grid; grid-template-columns:28px minmax(200px, 2fr) 150px minmax(140px, 1fr) 150px 80px; column-gap:12px}
+  .dec-esc .dec-bens .dec-item{display:grid; grid-template-columns:28px minmax(200px, 2fr) 150px minmax(140px, 1fr) 150px 80px; column-gap:12px}
   .dec-esc .dec-c-valor{margin-left:0; text-align:right}
   .dec-esc .dec-c-edit{grid-column:2 / -1}
 }
