@@ -77,7 +77,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, gastos: [], recorrentes: []
     await p.click('[data-acao="bens-salvar"]'); await p.waitForTimeout(150);
     const car = await p.evaluate(() => PatrimonioIliquido.lista().find((y) => y.tipo === 'carro'));
     ok(car && car.nome === 'Marca Exemplo Modelo X 2022' && car.carro.ano === 2022 && car.valor === 80000, 'carro: marca, modelo e ano viram o nome; valor informado (sem FIPE)');
-    await p.evaluate(() => { irPara('carteira'); render(); });
+    await p.evaluate(() => { localStorage.setItem('moneytrio.carteira.parte', 'bens'); irPara('carteira'); render(); });   /* 3.152: os bens moram na parte Bens */
     const card = await p.evaluate(() => (document.querySelector('#view-carteira .il-card') || {}).textContent || '');
     ok(/Terreno Exemplo/.test(card) && /📄 veio da declaração de 2026/.test(card), 'o que veio da declaração mostra "📄 veio da declaração de 2026"');
     ok(/Imóveis, carro e outros bens/.test(card) && /🚗 Marca Exemplo Modelo X 2022/.test(card), 'o cartão "🏠 Imóveis, carro e outros bens", cada bem com o ícone do tipo');

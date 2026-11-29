@@ -177,6 +177,7 @@ const LOCAL = { v: 1, posicoes: [], config: {}, gastos: [], recorrentes: [],
       await p.waitForFunction(() => Store.estado.patrimonio_iliquido.length === 2 && document.getElementById('genModal').classList.contains('hidden'));
       const il = await p.evaluate(() => Store.estado.patrimonio_iliquido.map((x) => [x.nome, x.valor, x.data, x.fgts && x.fgts.taxaJam].join('|')));
       ok(il[0] === 'FGTS — Exemplo|100000|2026-07-01|0.00247' && il[1] === 'FGTS — Outra Firma|0|2026-07-01|0', 'gravou: saldo e data do extrato; a conta zerada fica guardada');
+      await p.evaluate(() => { localStorage.setItem('moneytrio.carteira.parte', 'bens'); render(); });   /* 3.152: os bens moram na parte Bens da Carteira */
       const card = await p.textContent('#view-carteira .il-card');
       ok(/estimado desde 01\/Jul\/2026/i.test(card) || /estimado desde 01\/07\/2026/.test(card), 'a linha mostra "estimado desde 01/07/2026"');
       ok(!/Outra Firma/.test(card) && /1 conta zerada guardada/.test(card), 'conta zerada escondida, com "1 conta zerada guardada — mostrar"');

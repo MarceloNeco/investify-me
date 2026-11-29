@@ -56,6 +56,7 @@ const ARQ = { tipo: 'moneytrio-posicoes', versao: 1, itens: [
       await p.click('#piOk');
       const st = await p.evaluate(() => ({ pos: Store.estado.posicoes.map((x) => x.ticker), il: Store.estado.patrimonio_iliquido.map((x) => x.nome + '=' + x.valor) }));
       ok(st.pos.join() === 'CDB BANCO X,PETR4' && st.il.join() === 'FGTS Empresa A=120000.5,FGTS Empresa B=30000.25', 'importou 1 posição e 2 sem liquidez; nada foi trocado');
+      await p.evaluate(() => { localStorage.setItem('moneytrio.carteira.parte', 'bens'); render(); });   /* 3.152: os bens moram na parte Bens da Carteira */
       ok(/não dá para sacar/.test(await p.textContent('#view-carteira .il-card')), 'Carteira mostra o bloco "🔒 sem liquidez — não dá para sacar"');
       const valor1 = await p.evaluate(() => totais().valor);
       ok(Math.abs(valor1 - valor0 - 100 * 30.5) < 0.01, 'os totais da carteira (alocação, rentabilidade) não incluem o FGTS');

@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/dividas.js — dívidas, consórcios e a fatura do cartão Porto (3.73)        1.2.0 · 29/Nov/2026
+   modulos/dividas.js — dívidas, consórcios e a fatura do cartão Porto (3.73)        1.3.0 · 29/Nov/2026 (3.152: o cartão também na parte Dívidas da Carteira; o texto "à parte, não descontadas")
    1.2.0 (3.151.1, dono: "por que não aparece a dívida do consórcio imobiliário?"): cada cota do EXTRATO do consórcio que o robô
    lê (modulos/consorcio.js) cria ou atualiza UMA dívida pela chave grupo+cota (doExtrato); o extrato mais recente manda sobre o
    31/12 da declaração e o CSV; a declaração e o CSV usam a mesma chave (porCota) e não duplicam. Contemplada ou não, é dívida
@@ -374,7 +374,7 @@
     ordem.sort(function (a, b) { return a ? (b ? 0 : -1) : 1; });
     var h = '<div class="card dv-card"><div class="card-head"><h3>💳 ' + esc(tr('Dívidas', 'Debts')) + ' <span class="small muted dv-total">−' + fmt(tot) + '</span></h3>' +
       '<button class="info-dot" data-info="dividas">i</button></div>' +
-      '<p class="small dv-explica">' + esc(tr('Descontadas do patrimônio total. A barra cheia é o que já foi pago; a tracejada, o que falta.', 'Subtracted from total net worth. The solid bar is what is paid; the dashed one, what is left.')) + '</p>';
+      '<p class="small dv-explica">' + esc(tr('À parte do patrimônio, não descontadas. A barra cheia é o que já foi pago; a tracejada, o que falta.', 'Separate from net worth, not subtracted. The solid bar is what is paid; the dashed one, what is left.', 'Aparte del patrimonio, no descontadas. La barra llena es lo que ya se pagó; la discontinua, lo que falta.')) + '</p>';
     ordem.forEach(function (k) {
       var b = bemDe(k);
       if (b) {
@@ -428,7 +428,7 @@
   function sincronizar() { try { if (API.doExtrato() && typeof Store !== 'undefined') Store.salvar(); } catch (e) { console.warn('dividas', e); } }
   MoneyModulos.registrar({
     id: 'dividas',
-    versao: '1.2.0',
+    versao: '1.3.0',
     colecoes: [COL, FCOL],
     iniciar: function () { setTimeout(sincronizar, 0); },
     pontos: {
@@ -471,5 +471,7 @@
       'dv-fat-ver': function () { verFatura = !verFatura; render(); }
     }
   });
+  /* 1.3.0 (3.152): o cartão também na parte Dívidas da Carteira (modulos/carteira-partes.js) */
+  API.cartao = function () { sincronizar(); return cartao(); };
   window.Dividas = API;
 })();
