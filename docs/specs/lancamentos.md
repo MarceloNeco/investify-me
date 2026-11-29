@@ -67,6 +67,7 @@ Ver `PERGUNTAS.md` #13 e #14.
 ## 9. Histórico
 | Data | Versão | O que mudou na regra | Quem pediu |
 |---|---|---|---|
+| 29/Nov/2026 | 3.149 | Resposta do dono: os períodos prontos numa linha em cima da tabela; o resto dos filtros no cabeçalho das colunas (RN-9 vira 🟢). A lista de "Como pagou" (RN-13) volta para o dono: "Conta corrente" não é meio (Pix e débito automático também saem da conta corrente) — nova proposta virá pelo chat principal | dono, pelo chat principal |
 | 29/Nov/2026 | 3.149 | RN-17 ampliada (robô × robô: genérico de boleto × com recebedor) e feita como correção; RN-18 (possíveis repetidos) e RN-19 (o banco apagou) — caso Condomínio em dobro | dono, pelo chat principal |
 | 29/Nov/2026 | 3.148 | RN-16 (ⓘ da categoria com a lista) e RN-17 (o mesmo pagamento uma vez só), CA-8/CA-9 — do caso Condomínio e IPTU em dobro | dono, pelo chat principal |
 | 29/Nov/2026 | 3.148 | Ficha nasce: regras de hoje (RN-1 a RN-8) e proposta da 3.149 (RN-9 a RN-15) | dono, pelo chat principal |

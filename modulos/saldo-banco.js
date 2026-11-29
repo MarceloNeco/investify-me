@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/saldo-banco.js — conferência com o banco (3.64; refeita na 3.65)        2.6.1 · 28/Nov/2026 (3.131: fatura a pagar × limite usado; 3.137: ticker e quantidade; 3.139: extrato × Open Finance)
+   modulos/saldo-banco.js — conferência com o banco (3.64; refeita na 3.65)        2.6.2 · 29/Nov/2026 (3.131: fatura a pagar × limite usado; 3.137: ticker e quantidade; 3.139: extrato × Open Finance)
    ---------------------------------------------------------------------
      · 2.6.1 (3.144): o titular aparece pelo nome atual da pessoa (Pessoas.titularVer), nunca o rótulo cru do robô; sem ficha, "É a X?".
    O QUE FAZ
@@ -122,6 +122,7 @@
     rotulo: function (r, op) {
       var nome = r.tipo === 'poupanca' ? tr('Poupança', 'Savings') : r.tipo === 'conta' ? (/invest/i.test(r.conta) ? r.conta : tr('Conta corrente', 'Checking account')) : r.conta;
       if (r.tipo === 'conta' && r.conta && !/^(conta|conta corrente|corrente|checking|itau|itaú)$/i.test(r.conta) && N(r.conta) !== N(r.banco)) nome = r.conta;
+      if (window.Pessoas && Pessoas.semRotulo) nome = Pessoas.semRotulo(nome);   /* 3.149: "Conta Neco" → o nome do cadastro */
       var nr = API.numero(r, op && op.curto);   /* 2.3.0: a conta inteira para o dono; op.curto (a lista compacta) = o final */
       return [r.banco, nome].filter(Boolean).join(' · ') + (nr ? ' ' + nr : '');
     },
@@ -248,7 +249,7 @@
 
   MoneyModulos.registrar({
     id: 'saldo-banco',
-    versao: '2.6.1',
+    versao: '2.6.2',
     colecoes: [COL],
     pontos: { 'budget.painel': cartao,
       /* 2.3.0 (3.116): no detalhe do lançamento, a conta (inteira para o dono; o final para os outros) */

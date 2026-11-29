@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/contas-auto.js — CONTA FIXA AUTOMÁTICA: o pagamento que se repete entra sozinho em Contas fixas (3.142)        1.1.0 · 28/Nov/2026
+   modulos/contas-auto.js — CONTA FIXA AUTOMÁTICA: o pagamento que se repete entra sozinho em Contas fixas (3.142)        1.1.1 · 29/Nov/2026
    ---------------------------------------------------------------------
      · 1.1.0 (3.144): o mesmo recebedor e o mesmo dia de uma conta detectada = a mesma conta: o reajuste e o valor que varia atualizam o valor, sem criar outra (autoOrigem); guarda varia e ultimoValor; parcelas, anual e pagamento único continuam fora (só mensal).
    O QUE FAZ (pedido do dono, 28/Nov/2026: "o negócio tem que ser intuitivo; ficar cadastrando cria fricção"; o padrão é o app já fazer
@@ -53,7 +53,8 @@
            atualiza o valor e liga os pagamentos; não cria outra */
         var ja = Recorrente.todos().filter(function (r) { return r.auto && r.autoOrigem && r.autoOrigem === x.origem && Math.abs((Number(r.dia) || 0) - x.dia) <= 5; })[0];
         if (ja) { ja.valor = x.valor; ja.varia = !!(x.varia || ja.varia); ja.ultimoValor = x.ultimo; (x.ids || []).forEach(function (id) { ligar(ja, id); }); novas.push(ja); return; }
-        var r = Recorrente.add({ nome: mesmo(x) ? x.nome + ' · ' + tr('dia ', 'day ', 'día ') + x.dia : x.nome, valor: x.valor, grupo: x.grupo, sub: x.sub, dia: x.dia, regra: 'dia', pagador: x.quem || '',
+        var nm = mesmo(x) ? x.nome + ' · ' + tr('dia ', 'day ', 'día ') + x.dia : x.nome; if (window.Pessoas && Pessoas.semRotulo) nm = Pessoas.semRotulo(nm);   /* 1.1.1 (3.149): sem o rótulo do robô */
+        var r = Recorrente.add({ nome: nm, valor: x.valor, grupo: x.grupo, sub: x.sub, dia: x.dia, regra: 'dia', pagador: x.quem || '',
           varia: !!x.varia, ultimoValor: x.ultimo, autoOrigem: x.origem, auto: true, autoChave: x.chave, autoEm: new Date().toISOString(),   /* 1.1.0 (3.144): varia = valor que muda todo mês */
           criadoEm: String(x.de || '').slice(0, 10) + 'T00:00:00',
           obs: tr('Detectada automaticamente: o mesmo recebedor se repete todo mês.', 'Detected automatically: the same payee repeats every month.', 'Detectada automáticamente: el mismo destinatario se repite cada mes.') });
@@ -87,7 +88,7 @@
   function rodar() { try { if (API.detectar().length && typeof render === 'function') render(); } catch (e) { console.warn('contas-auto', e); } }
 
   MoneyModulos.registrar({
-    id: 'contas-auto', versao: '1.1.0',
+    id: 'contas-auto', versao: '1.1.1',
     iniciar: function () { setTimeout(rodar, 0); },
     ouvir: { 'gasto.novo': function () { clearTimeout(espera); espera = setTimeout(rodar, 400); } },
     acoes: {

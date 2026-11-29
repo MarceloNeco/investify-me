@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/pessoas.js — pessoas da família, outras pessoas e empresas (3.64)        1.9.1 · 28/Nov/2026 (3.142: o chefe primeiro e travado, "Não é da família" no papel, inquilino para Outras pessoas, formulário com o Tipo no topo; 3.138: data-ajuda; 3.132: família primeiro, Juntar, papéis, Desfazer, editar na ficha, sem CPF no nome)
+   modulos/pessoas.js — pessoas da família, outras pessoas e empresas (3.64)        1.10.0 · 29/Nov/2026 (3.142: o chefe primeiro e travado, "Não é da família" no papel, inquilino para Outras pessoas, formulário com o Tipo no topo; 3.138: data-ajuda; 3.132: família primeiro, Juntar, papéis, Desfazer, editar na ficha, sem CPF no nome)
    ---------------------------------------------------------------------
      · 1.9.1 (3.144): 3.144: papel e tipo em espanhol na lista (Responsable, Dependiente, Familia)
      · 1.9.0 (3.144): o titular que o robô manda pelo nome atual (titularVer) e "É a X?"; editar e "+ Adicionar" na folha de edição (modulos/folha-editar.js); campos: Nome (o que aparece no app), "Como aparece no extrato/Pix" em chips com sugestões dos lançamentos, "Mais detalhes" com o nome completo, o e-mail atrás de "Convidar para o MoneyTRIO", nomes antigos guardados sozinhos; migração uma vez sem perder nada (antes3144).
@@ -141,6 +141,23 @@
     /* 1.9.0 (3.144): o titular que o robô manda (o rótulo da conta no robô, que pode ser antigo: "Zeca", "Gama"…) vira o nome ATUAL da pessoa,
        pela ficha (nome, apelidos, nomes no banco e os antigos guardados). Sem ficha: nunca o texto cru; se parece alguém, sug = essa pessoa
        (a tela pergunta "É a X?"); senão, nome vazio. */
+    /* 1.10.0 (3.149, dono: "não quero ver Neco nem Beta em lugar nenhum"): o rótulo interno do robô (o apelido/código antigo de quem é da
+       casa) dentro de um texto mostrado (nome de conta fixa, nome da conta do banco, descrição do lançamento) vira o nome do cadastro.
+       Só palavra inteira; o nome do banco ("MARIA S LIMA") e o próprio nome não são trocados. */
+    semRotulo: function (texto) {
+      var t = String(texto == null ? '' : texto); if (!t || typeof ST === 'undefined' || !ST) return t;
+      var pares = [];
+      lista().forEach(function (p) {
+        if (p.tipo !== 'casa' || !p.nome) return;
+        var nome = String(p.nome).trim(), nN = N(nome);
+        [p.codigo, p.apelido].concat(p.aliases || []).forEach(function (a) { a = String(a || '').trim(); if (a.length >= 2 && N(a) !== nN && nN.split(' ').indexOf(N(a)) < 0) pares.push([a, nome]); });
+      });
+      pares.forEach(function (pr) {
+        var esc_ = pr[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        t = t.replace(new RegExp('(^|[^A-Za-zÀ-ÿ0-9])' + esc_ + '(?=$|[^A-Za-zÀ-ÿ0-9])', 'gi'), function (m, a) { return a + pr[1]; });
+      });
+      return t;
+    },
     titularVer: function (texto) {
       var t = String(texto || '').trim(); if (!t) return { nome: '', p: null, sug: null };
       var p = API.achar(t);
@@ -715,12 +732,16 @@
 
   MoneyModulos.registrar({
     id: 'pessoas',
-    versao: '1.9.1',
+    versao: '1.10.0',
     colecoes: [COL],
     ouvir: { 'gasto.novo': function (g) { API.aplicarRegra(g); } },   /* 1.9.0 (3.144): o que costuma acontecer com quem é próximo (só no app) */
     iniciar: function () {
       try { if (ST && !cfg().pessoasV && (ST.gastos || []).length + (ST.recorrentes || []).length) { API.migrar(); Store.salvar(); } } catch (e) { console.warn('pessoas', e); }
       try { if (API.migrar3144()) Store.salvar(); } catch (e) { console.warn('pessoas 3144', e); }   /* 1.9.0 (3.144): Nome + nome completo */
+      try {   /* 1.10.0 (3.149): o nome da conta fixa com o rótulo do robô ("Vivo Neco") passa a ter o nome do cadastro */
+        var mudou = false; (temST() && ST.recorrentes || []).forEach(function (r) { var n = API.semRotulo(r.nome); if (n !== r.nome) { r.nome = n; mudou = true; } });
+        if (mudou) Store.salvar();
+      } catch (e) { console.warn('pessoas 3149', e); }
       try {   /* 1.1.0: apelido da casa que tinha ido para "nome no banco" (migração da 3.64) passa para aliases */
         if (temST() && cfg().pessoasV === 1) {
           lista().forEach(function (p) { var fica = [], vai = p.aliases || []; (p.banco || []).forEach(function (b) { (/\s/.test(String(b).trim()) ? fica : vai).push(b); }); p.banco = fica; if (vai.length) p.aliases = vai; });

@@ -5,9 +5,7 @@ Respondida → sai daqui e a regra vira 🟢 (ou 🟡, se a resposta vier com d�
 Abertas (fichas da 3.149, 29/Nov/2026):
 - #4 (`declaracao.md` RN-13) Várias declarações: a mais recente vale para bens, carteira, rendas e contas fixas, e as antigas só entram no histórico. É isso?
 - #11 (`saldo-previsto.md` RN-13) O mesmo pagamento: valor em ±1% e data em ±3 dias. Pode ser essa folga?
-- #13 (`lancamentos.md` RN-13) A lista de "Como pagou": Cartão de crédito · Cartão de débito · Conta corrente · Pix · Transferência · Boleto · Boleto agendado no banco · Débito automático · Dinheiro · Vale / benefício · Outra. "Espécie" vira "Dinheiro". Está bom assim?
-- #14 (`lancamentos.md` RN-9) No computador, os períodos prontos (Mês atual… Tudo) continuam numa linha em cima da tabela, ou vão para o filtro da coluna Data?
-- #15 (`custos-e-categorias.md` RN-10) A aba do que se repete mas varia bastante, sem cadastro (mercado, combustível, farmácia): o nome "Gastos do dia a dia" está bom? (A estrutura das abas já é a do dono: Contas fixas · Gastos do dia a dia · Planejados · Pontuais.)
+- #13 (`lancamentos.md` RN-13) [o dono não entendeu "Conta corrente" como meio; nova lista virá pelo chat principal] A lista de "Como pagou": Cartão de crédito · Cartão de débito · Conta corrente · Pix · Transferência · Boleto · Boleto agendado no banco · Débito automático · Dinheiro · Vale / benefício · Outra. "Espécie" vira "Dinheiro". Está bom assim?
 - #16 (`custos-e-categorias.md` RN-14, RN-15) O robô passa a receber o pacote "categorias" e a classificar as cartas de imóvel como Consórcio imobiliário: mudança no robô, com ficha própria no `financas-robo`. Pode?
 - #17 (`custos-e-categorias.md` RN-17) Conta fixa que varia: faixa de −30% a +60% da média e janela de −10 a +15 dias do vencimento, com qualquer meio. Está bom?
 - #18 (`custos-e-categorias.md` RN-11) No InvestifyONE, o cartão "Dívidas e consórcios" abrindo a lista de Consórcios basta, ou quer também uma aba lá?
@@ -25,3 +23,5 @@ Respondidas (29/Nov/2026):
 - #8 → SIM (dono, 29/Nov/2026): os bens da declaração entram reservados. (pergunta: (`declaracao.md`, achado) Os bens sem liquidez que vêm da declaração (imóvel, carro, consórcio, previdência) entram hoje sem reserva (a família da casa pode ver). Devem entrar reservados, como a carteira?)
 - #9 → SIM (dono, 29/Nov/2026): mais novos primeiro, com busca, opção de inverter, filtros e colunas que usem bem o espaço. (pergunta: (`inbox.md` RN-9) A ordem padrão do 📥 é "Mais novos primeiro"?)
 - #10 → SIM (dono, 29/Nov/2026): "tem que ter uma forma de identificar coisas duplicadas" — o robô manda a impressão digital (md5) do arquivo. (pergunta: (`inbox.md` RN-11, RN-13) Para achar o mesmo comprovante, o robô passa a mandar a impressão digital do arquivo (mudança pequena no robô, com ficha própria). Pode?)
+- #14 → SIM (dono, 29/Nov/2026): os períodos prontos ficam numa linha em cima da tabela; o resto dos filtros vai para o cabeçalho das colunas.
+- #15 → SIM (dono, 29/Nov/2026): "Gastos do dia a dia"; cada gasto continua no seu grupo; projeção pela média com sazonalidade (RN-10b).
