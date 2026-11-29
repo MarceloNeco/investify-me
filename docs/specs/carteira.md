@@ -1,0 +1,52 @@
+# Ficha: Carteira em três partes, patrimônio bruto × líquido e as parcelas das dívidas na projeção
+
+App: MoneyTRIO · Unidade: `carteira` · Versão: proposta 3.152 (29/Nov/2026) · Estado: **proposta esperando o "pode"** (as regras vêm da resposta #18 do dono; aqui está o desenho de cada uma)
+Arquivos (a mexer): `index.html` (`viewCarteira()`, `viewBFluxo()`, `vizFluxoPatrimonio()`, `viewBFuturo()`, o Painel do InvestifyONE), `modulos/patrimonio-mes.js` (`realDe`, `serie`), `modulos/dividas.js` (`cartao()`, `estado()`, `emMes()`), `modulos/patrimonio-iliquido.js` (`cartao('carteira')`), `Orcamento.projetar()`
+Origem: `custos-e-categorias.md` RN-11 (d), RN-24 e RN-26 (🟢, dono, #18, 29/Nov/2026)
+Testes (a escrever): `teste/teste-3152-carteira.js`
+
+## 1. Para que serve
+Ver numa tela só o que a pessoa tem e o que ela deve: os investimentos, os bens (imóvel, carro, FGTS…) e as dívidas, sem o app descontar nada sozinho. E enxergar no futuro quando cada parcela acaba.
+
+## 2. Regras
+| # | Regra | Confiança | Onde |
+|---|---|---|---|
+| RN-1 | **Três partes na Carteira** (InvestifyONE): no topo, "💼 Investimentos · 🏠 Bens · 💳 Dívidas", cada uma com o total. Abre em Investimentos; a última escolhida fica guardada no aparelho. | 🟢 (#18) | `viewCarteira()` |
+| RN-2 | **Investimentos** = o que a Carteira mostra hoje (filtros, tabela, cartões no celular, investimentos do banco, cotações dos EUA, CSV, "+ Novo investimento"), sem o cartão de bens. | 🟡 proposta | `viewCarteira()` |
+| RN-3 | **Bens** = o cartão "Imóveis, carro e outros bens" que hoje fica no topo da Carteira (sem liquidez: imóvel, carro, FGTS), com "+ Item" e "🏠 Imóveis, carro e outros bens". | 🟡 proposta | `patrimonio-iliquido.js` |
+| RN-4 | **Dívidas** = o cartão "Dívidas e consórcios" (barra de cada dívida, saldo, parcela, "quita em ~", seguro), com "+ Dívida", "Posições do consórcio (CSV)" e "Fatura do cartão Porto". Os Painéis do InvestifyONE e do BudgetONE continuam com o cartão como hoje. | 🟡 proposta | `dividas.js` |
+| RN-5 | **Linha do patrimônio no topo da Carteira**, igual nas três partes: "Patrimônio bruto R$ X (investimentos + bens) · 💳 Dívidas R$ Z (à parte, não descontadas)". | 🟡 proposta | `viewCarteira()` |
+| RN-6 | **Bruto × líquido no gráfico**: no gráfico do patrimônio, um botão "Bruto · Líquido". Bruto (o padrão) = o que a pessoa tem; Líquido = bruto − a dívida daquele mês (`Dividas.emMes`). Só aparece quando há dívida cadastrada. A escolha fica guardada no aparelho. | 🟢 (#18) | `viewBFluxo()`, Painel do InvestifyONE |
+| RN-6a | **Conserto junto**: desde a 3.150.1 o "Patrimônio de hoje" é bruto, mas a linha do patrimônio mês a mês no Fluxo ainda desconta a dívida (`patrimonio-mes.js` `realDe`). Com a RN-6 a linha passa a ser bruta por padrão; o líquido fica no botão. | 🟢 (bug: dois números diferentes para a mesma coisa) | `patrimonio-mes.js` |
+| RN-7 | **Parcelas das dívidas na projeção** (BudgetONE → Projeção): a parcela de cada dívida entra como uma linha própria, "💳 Parcelas de dívidas", em cada ano até o mês em que a dívida acaba (`quitaEm`); depois, zero. O ano em que acaba conta só os meses que faltam. Sem IPCA (a parcela é fixa no contrato). | 🟢 (#18) + 🟡 o desenho | `viewBFuturo()`, `Orcamento.projetar()` |
+| RN-7a | **Sem contar duas vezes**: os pagamentos que o app já reconhece como parcela de uma dívida (ligados à dívida, ou consórcio/financiamento com valor a ±3% da parcela) saem da média do grupo deles na projeção, porque passam a estar na linha da RN-7. | 🟡 proposta | `Orcamento.projetar()`, `dividas.js` |
+| RN-7b | **Previsto do mês** (Painel do BudgetONE, "Projeção do mês" e "Próximos meses"): a parcela de cada dívida conta como conta certa até o `quitaEm`, a não ser que já exista uma conta fixa ligada a ela (aí vale a conta fixa, uma vez só). | 🔴 pergunta P-1 | `viewBPainel()` |
+| RN-8 | Visão da casa: nada disso aparece (dívidas e bens são do cofre reservado, como hoje). | 🟢 | `Escopo` |
+
+## 3. Critérios de aceite (`teste/teste-3152-carteira.js`, dados fictícios)
+| # | Dado | Quando | Então |
+|---|---|---|---|
+| CA-1 | 2 investimentos, 1 imóvel, 1 consórcio | abro a Carteira | "Investimentos · Bens · Dívidas" com os 3 totais; abre em Investimentos; a tabela de hoje, sem o cartão de bens |
+| CA-2 | idem | toco em Bens / Dívidas | o cartão de bens / o cartão de dívidas, com os botões de cada um; volto à Carteira depois e ela abre na última parte |
+| CA-3 | idem | olho o topo | "Patrimônio bruto" = investimentos + bens; "Dívidas" à parte; nada descontado |
+| CA-4 | patrimônio de 3 meses e uma dívida que caiu de 30 mil para 28 mil | abro o Fluxo | linha bruta (igual ao "Patrimônio de hoje"); toco "Líquido": cada mês menos a dívida daquele mês |
+| CA-5 | sem dívida | abro o Fluxo | o botão não aparece |
+| CA-6 | consórcio de parcela 1.000 que acaba em ago do ano que vem; 12 parcelas pagas reconhecidas no histórico | abro a Projeção | linha "Parcelas de dívidas": este ano 1.000/mês, ano que vem 8 meses (média 666,67/mês), depois 0; a média do grupo não tem mais essas 12 parcelas |
+| CA-7 | idem, em EN e ES | idem | os textos traduzidos |
+| CA-8 | visão da casa | abro a Carteira e o Fluxo | sem dívidas nem bens, como hoje |
+
+## 4. Telas
+InvestifyONE → Carteira → [💼 Investimentos | 🏠 Bens | 💳 Dívidas]. BudgetONE → Fluxo → gráfico "O que você tem…" → [Bruto | Líquido]. BudgetONE → Projeção → linha "💳 Parcelas de dívidas". EN "Investments · Assets · Debts", "Gross · Net", "Debt instalments"; ES "Inversiones · Bienes · Deudas", "Bruto · Neto", "Cuotas de deudas" (rascunho, revisar).
+
+## 5. Segurança e LGPD
+Nada novo sai do aparelho; dívidas e bens continuam no cofre reservado (a visão da casa não vê).
+
+## 6. Perguntas (também em PERGUNTAS.md)
+- **P-1** (RN-7b): no Painel do BudgetONE ("Projeção do mês" e "Próximos meses"), a parcela de cada dívida entra como conta certa até acabar? Proposta: sim, a não ser que já exista conta fixa ligada à dívida (aí vale a conta fixa, uma vez só).
+- **P-2** (RN-6): o botão Bruto · Líquido também no gráfico "Evolução do patrimônio" do Painel do InvestifyONE? Proposta: sim, nos dois gráficos.
+- **P-3** (RN-7): na Projeção, a parcela sem IPCA (fixa no contrato)? O consórcio é corrigido pelo índice dele uma vez por ano; proposta: sem correção na 3.152, e o app avisa "valor de hoje, sem a correção anual do consórcio".
+
+## 7. Histórico
+| Data | Versão | O que mudou | Quem pediu |
+|---|---|---|---|
+| 29/Nov/2026 | 3.152 | Ficha nasce: o desenho das regras RN-11 (d), RN-24 e RN-26 de custos-e-categorias (resposta #18), mais o conserto RN-6a e as perguntas P-1 a P-3 | dono, pelo chat principal |

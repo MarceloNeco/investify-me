@@ -25,3 +25,8 @@ Respondidas (29/Nov/2026):
 - #10 → SIM (dono, 29/Nov/2026): "tem que ter uma forma de identificar coisas duplicadas" — o robô manda a impressão digital (md5) do arquivo. (pergunta: (`inbox.md` RN-11, RN-13) Para achar o mesmo comprovante, o robô passa a mandar a impressão digital do arquivo (mudança pequena no robô, com ficha própria). Pode?)
 - #14 → SIM (dono, 29/Nov/2026): os períodos prontos ficam numa linha em cima da tabela; o resto dos filtros vai para o cabeçalho das colunas.
 - #15 → SIM (dono, 29/Nov/2026): "Gastos do dia a dia"; cada gasto continua no seu grupo; projeção pela média com sazonalidade (RN-10b).
+
+## Carteira (3.152, ficha carteira.md)
+- P-1: a parcela de cada dívida entra como conta certa no Painel do BudgetONE (Projeção do mês, Próximos meses) até acabar, a não ser que já exista conta fixa ligada? (proposta: sim)
+- P-2: o botão Bruto · Líquido também no gráfico "Evolução do patrimônio" do Painel do InvestifyONE? (proposta: sim)
+- P-3: na Projeção, a parcela sem IPCA, com o aviso "valor de hoje, sem a correção anual do consórcio"? (proposta: sim)
