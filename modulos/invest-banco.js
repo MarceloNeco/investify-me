@@ -232,7 +232,7 @@
         var l = API.sumidos(); if (!l.length) return [];
         return [{ id: 'avisos', n: l.length, html: l.map(function (s) {
           var d = ' data-id="' + e(s.p.id) + '" data-d="' + e(s.data) + '"';
-          return '<li class="inb-item ib-sumido"><div><b>❓ ' + e(s.p.ticker + (s.p.inst ? ' (' + s.p.inst + ')' : '') + ': ' + tr('não está no extrato de ', 'not in the statement of ', 'no está en el extracto del ') + dma(s.data).slice(0, 5) + tr(': vendeu?', ': did you sell it?', ': ¿lo vendiste?')) + '</b>' +
+          return '<li class="inb-item ib-sumido"><div><b>❓ ' + e(s.p.ticker + (s.p.inst ? ' (' + s.p.inst + ')' : '') + ': ' + tr('não está no extrato de ', 'not in the statement of ', 'no está en el extracto del ') + (/^\d{4}-\d{2}-\d{2}/.test(String(s.data || '')) ? I18n.data(String(s.data).slice(0, 10), { semAno: true }) : '') + tr(': vendeu?', ': did you sell it?', ': ¿lo vendiste?')) + '</b>' +
             '<span class="t-sub">' + e(tr('O app não apaga sozinho.', 'The app never deletes it on its own.', 'La app no lo borra sola.')) + '</span></div>' +
             '<span class="inb-acoes"><button type="button" class="btn sm primary" data-acao="ib-tirar"' + d + '>' + e(tr('Sim, tirar', 'Yes, remove', 'Sí, quitar')) + '</button><button type="button" class="btn sm" data-acao="ib-manter"' + d + '>' + e(tr('Manter', 'Keep', 'Mantener')) + '</button></span></li>';
         }).join('') }];

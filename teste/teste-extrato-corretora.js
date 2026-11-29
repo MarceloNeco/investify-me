@@ -59,7 +59,7 @@ const IT = (t, data, classe, qtd, preco, valor) => ({ tipo: 'investimento', id: 
 
     console.log('3) papel sumido: "vendeu?" (nunca apaga sozinho)');
     const t = await p.evaluate(() => { (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); return document.getElementById('genModal').textContent.replace(/\s+/g, ' '); });
-    ok(/WXYZ \(Avenue\): não está no extrato de 30\/11: vendeu\?/.test(t) && /Sim, tirar/.test(t) && /Manter/.test(t) && !/QRST \(Avenue\): não está/.test(t), '📥: "WXYZ (Avenue): não está no extrato de 30/11: vendeu?" [Sim, tirar] [Manter]');
+    ok(/WXYZ \(Avenue\): não está no extrato de 30\/Nov: vendeu\?/.test(t) && /Sim, tirar/.test(t) && /Manter/.test(t) && !/QRST \(Avenue\): não está/.test(t), '📥: "WXYZ (Avenue): não está no extrato de 30/11: vendeu?" [Sim, tirar] [Manter]');
     ok(!!(await pos('WXYZ')), 'enquanto ninguém responde, o WXYZ continua na Carteira');
     await p.click('#genModal .ib-sumido [data-acao="ib-manter"]'); await p.waitForTimeout(100);
     ok(!!(await pos('WXYZ')) && await p.evaluate(() => InvestBanco.sumidos().length === 0), '"Manter": continua e não pergunta de novo para este extrato');

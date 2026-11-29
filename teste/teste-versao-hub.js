@@ -37,7 +37,7 @@ const MPT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out
     const pt = await linha('pt');
     ok(pt.txt === 'MoneyTRIO ' + V + ' · ' + TOPO[4] + '/' + MPT + '/' + TOPO[2], 'PT: "' + pt.txt + '"');
     ok(pt.depois && pt.alinha === 'center' && pt.op < 1, 'logo embaixo da linha dos dados, centralizada (3.151.1) e mais apagada');
-    ok((await linha('en')).txt === 'MoneyTRIO ' + V + ' · ' + MEN + '/' + TOPO[4] + '/' + TOPO[2], 'EN: a data no formato da plataforma (Mmm/dd/aaaa)');
+    ok((await linha('en')).txt === 'MoneyTRIO ' + V + ' · ' + MEN + ' ' + TOPO[4] + ', ' + TOPO[2], 'EN: a data com o mês em letras (Mmm dd, aaaa — 3.151.1)');
     ok(new RegExp('^MoneyTRIO ' + RV + ' · ' + TOPO[4] + '/' + MES + '/' + TOPO[2] + '$', 'i').test((await linha('es')).txt), 'ES: "' + (await linha('es')).txt + '"');
     await p.evaluate(() => { I18n.atual = 'pt'; });
     ok(pt.acao === 1, 'é um botão de "ver as novidades"');

@@ -56,10 +56,21 @@ function exemplo(h) {
     .concat(pagamentos(h, 'escAuto', 2000, 10, 'Itaú', 'itau-2222', 'PAGAMENTO COLEGIO EXEMPLO'))
     .concat(pagamentos(h, 'plano', 600, 15, 'Itaú', 'itau-1111', 'DEBITO PLANO SAUDE EXEMPLO'));
   for (let m = 1; m <= 12; m++) gastos.push({ id: 'pad' + m, data: passado + '-' + ('0' + m).slice(-2) + '-05', valor: 30, grupo: 'ALIMENTACAO', sub: 'Padaria', desc: 'PADARIA EXEMPLO', fluxo: 'saida' });
+  /* o valor pelo sentido e o entre contas (os TIPOS dos casos do dono; nomes e valores inventados) */
+  gastos.push({ id: 'vApl', data: mais(h, -8), valor: 2345, grupo: 'INVESTIMENTO', sub: 'Aplicação', desc: 'APLICACAO FUNDO FICTICIO', fluxo: 'aplicacao', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
+  gastos.push({ id: 'vResg', data: mais(h, -7), valor: -6789.1, resgate: true, grupo: 'INVESTIMENTO', sub: 'Resgate', desc: 'RESGATE FUNDO FICTICIO', fluxo: 'aplicacao', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
+  gastos.push({ id: 'vEst', data: mais(h, -6), valor: -120.5, estorno: true, grupo: 'PESSOAL', sub: 'Roupas', desc: 'ESTORNO LOJA FICTICIA', fluxo: 'saida', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
+  gastos.push({ id: 'vPixSai', data: mais(h, -5), valor: 700, grupo: 'OUTROS', sub: 'Outros', desc: 'PIX ENVIADO ANA EXEMPLO', fluxo: 'saida', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
+  gastos.push({ id: 'vPixEntra', data: mais(h, -5), valor: 700, grupo: 'RENDA', sub: 'Outras rendas', desc: 'PIX RECEBIDO CARLOS EXEMPLO', fluxo: 'entrada', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-1111' });
+  gastos.push({ id: 'vTed', data: mais(h, -4), valor: 1000, grupo: 'OUTROS', sub: 'Outros', desc: 'TED CARLOS EXEMPLO CORRETORA FICTICIA', fluxo: 'saida', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
+  gastos.push({ id: 'vFat', data: mais(h, -3), valor: 2300, grupo: 'OUTROS', sub: 'Outros', desc: 'PAG FATURA ITAU CARTAO', fluxo: 'saida', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
+  gastos.push({ id: 'vGasto', data: mais(h, -2), valor: 89.9, grupo: 'HABITACAO', sub: 'Luz', desc: 'CONTA DE LUZ FICTICIA', fluxo: 'saida', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
   gastos.push({ id: 'cred1', data: mais(h, -3), valor: 59.9, grupo: 'OUTROS', sub: 'Outros', desc: 'CREDITO LOJA EXEMPLO ESTORNO', fluxo: 'entrada', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' });
   return {
     nome: 'Família Exemplo', chefe: 'pC', declarante: 'CARLOS', temAnoPassado: true, anoPassado: passado, exercicio: exe,
     contas: { esposa: 'sb_itau-1111', chefe: 'sb_itau-2222' },
+    valores: { vApl: ['−R$ 2.345,00', 'neutro'], vResg: ['+R$ 6.789,10', 'neutro'], vEst: ['+R$ 120,50', 'up'], vPixSai: ['−R$ 700,00', 'neutro'], vPixEntra: ['+R$ 700,00', 'neutro'], vTed: ['−R$ 1.000,00', 'neutro'], vFat: ['−R$ 2.300,00', 'neutro'], vGasto: ['−R$ 89,90', 'down'] },
+    entre: ['vPixSai', 'vPixEntra', 'vTed', 'vFat'],
     local: {
       v: 1, config: {}, posicoes: [{ id: 'cdb1', ticker: 'CDB LIQUIDEZ DIARIA', nome: 'CDB Exemplo liquidez diária', tipo: 'renda-fixa', qtd: 1, pm: 20000, valorManual: 20000, moeda: 'BRL' }],
       pessoas: [{ id: 'pC', tipo: 'casa', papel: 'responsavel', nome: 'Carlos', sobrenome: 'Exemplo', genero: 'm' }, { id: 'pA', tipo: 'casa', papel: 'responsavel', nome: 'Ana', sobrenome: 'Exemplo', genero: 'f' },
@@ -96,9 +107,15 @@ function smith(h) {
   const gastos = []
     .concat(pagamentos(h, 'luz', 150, dLuz, 'Banco Alfa', 'alfa-3333', 'DEBITO AUTOMATICO LUZ FICTICIA'))
     .concat(pagamentos(h, 'net', 600, dNet, 'Banco Alfa', 'alfa-3333', 'DEBITO INTERNET FICTICIA'));
+  /* entre contas: um Pix do John para a Mary e um TED para a corretora (não mudam Entrou/Saiu) */
+  gastos.push({ id: 'vPixSai', data: mais(h, -5), valor: 450, grupo: 'OUTROS', sub: 'Outros', desc: 'PIX TRANSF MARY SMITH', fluxo: 'saida', origem: 'robo', conta: 'Banco Alfa', contaRobo: 'alfa-3333' });
+  gastos.push({ id: 'vTed', data: mais(h, -4), valor: 800, grupo: 'OUTROS', sub: 'Outros', desc: 'TED JOHN DOE SMITH CORRETORA FICTICIA', fluxo: 'saida', origem: 'robo', conta: 'Banco Alfa', contaRobo: 'alfa-3333' });
+  gastos.push({ id: 'vGasto', data: mais(h, -2), valor: 35.5, grupo: 'HABITACAO', sub: 'Luz', desc: 'PADARIA FICTICIA', fluxo: 'saida', origem: 'robo', conta: 'Banco Alfa', contaRobo: 'alfa-3333' });
   return {
     nome: 'Família Smith', chefe: 'pJ', declarante: 'JOHN', temAnoPassado: false, anoPassado: ano - 1, exercicio: exe,
     contas: { esposa: 'sb_beta-4444', chefe: 'sb_alfa-3333' },
+    valores: { vPixSai: ['−R$ 450,00', 'neutro'], vTed: ['−R$ 800,00', 'neutro'], vGasto: ['−R$ 35,50', 'down'] },
+    entre: ['vPixSai', 'vTed'],
     local: {
       v: 1, config: {}, posicoes: [{ id: 'sel1', ticker: 'TESOURO SELIC 2029', nome: 'Tesouro Selic', tipo: 'renda-fixa', qtd: 1, pm: 10000, valorManual: 10000, moeda: 'BRL' }],
       pessoas: [{ id: 'pJ', tipo: 'casa', papel: 'responsavel', nome: 'John', sobrenome: 'Doe Smith', genero: 'm' }, { id: 'pM', tipo: 'casa', papel: 'responsavel', nome: 'Mary', sobrenome: 'Smith', genero: 'f' },

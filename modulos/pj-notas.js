@@ -34,7 +34,7 @@
   function dias(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
   function somaMes(mes, k) { var a = +mes.slice(0, 4), m = +mes.slice(5, 7) - 1 + k; a += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return a + '-' + ('0' + (m + 1)).slice(-2); }
   function dm(iso) { return iso ? I18n.data(iso, { semAno: true }) : ''; }   /* 3.151.1: o mês em letras */
-  function mesTxt(mes) { return mes.slice(5, 7) + '/' + mes.slice(0, 4); }
+  function mesTxt(mes) { return typeof I18n !== 'undefined' && I18n.mesAno ? I18n.mesAno(mes) : mes.slice(5, 7) + '/' + mes.slice(0, 4); }   /* 3.151.1: o mês em letras */
   function e$(t) { return typeof esc === 'function' ? esc(t) : String(t == null ? '' : t); }
   function comps() { return window.Comprovantes && Comprovantes.lista ? Comprovantes.lista() : (ST.comprovantes || []); }
 

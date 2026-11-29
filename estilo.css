@@ -2914,3 +2914,7 @@ html[data-tom="perola"] .perfil-tema-seg button.active{background:var(--ouro); c
   .bf-todos .linkinho{display:inline-flex; align-items:center; padding:0 6px}
   select.sp-sai{max-width:100%}
 }
+
+/* 3.151.1 (dono): o valor pelo sentido do dinheiro — aplicação, resgate e entre contas em cor NEUTRA (o texto do tema) */
+td.num.neutro, .num.neutro{color:var(--txt)}
+.ve-selo{font-size:.68rem; text-align:right; color:var(--txt3)}

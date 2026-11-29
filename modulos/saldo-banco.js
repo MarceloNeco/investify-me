@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/saldo-banco.js — conferência com o banco (3.64; refeita na 3.65)        2.6.3 · 29/Nov/2026 (3.131: fatura a pagar × limite usado; 3.137: ticker e quantidade; 3.139: extrato × Open Finance)
+   modulos/saldo-banco.js — conferência com o banco (3.64; refeita na 3.65)        2.6.4 · 29/Nov/2026 (3.131: fatura a pagar × limite usado; 3.137: ticker e quantidade; 3.139: extrato × Open Finance)
    ---------------------------------------------------------------------
      · 2.6.1 (3.144): o titular aparece pelo nome atual da pessoa (Pessoas.titularVer), nunca o rótulo cru do robô; sem ficha, "É a X?".
    O QUE FAZ
@@ -180,7 +180,7 @@
       var s = Number(r.abertura.saldo) || 0;
       (ls || API.lancamentos(r)).forEach(function (g) {
         if (!g.data || g.data <= r.abertura.data || g.data > ate) return;
-        s += g.fluxo === 'entrada' ? Math.abs(Number(g.valor) || 0) : -(Number(g.valor) || 0);
+        s += g.fluxo === 'entrada' || (g.fluxo === 'transferencia' && g.lado === 'entra') ? Math.abs(Number(g.valor) || 0) : g.fluxo === 'transferencia' ? -Math.abs(Number(g.valor) || 0) : -(Number(g.valor) || 0);   /* 3.151.1: entre contas move o saldo pelo lado */
       });
       return Math.round(s * 100) / 100;
     },
@@ -249,7 +249,7 @@
 
   MoneyModulos.registrar({
     id: 'saldo-banco',
-    versao: '2.6.3',
+    versao: '2.6.4',
     colecoes: [COL],
     pontos: { 'budget.painel': cartao,
       /* 2.3.0 (3.116): no detalhe do lançamento, a conta (inteira para o dono; o final para os outros) */

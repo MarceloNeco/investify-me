@@ -7886,7 +7886,8 @@ const Gasto = {
     if(!r.editadoPessoa) delete r.editadoPessoa;
     r.revisar = !!r.revisar;
     r.fluxo = GRUPOS[r.grupo].fluxo;
-    if(window.Pessoas) Pessoas.ligarTudo(r);   /* 3.64: o texto que bate numa pessoa guarda o ID dela */
+    if(window.Pessoas) Pessoas.ligarTudo(r);
+    if(window.ValorExibido) ValorExibido.ajustar(r);   /* 3.151.1 (dono): entre contas da família não é gasto nem receita */   /* 3.64: o texto que bate numa pessoa guarda o ID dela */
     if(window.Categorias) Categorias.alias(r);  /* 3.65: nome antigo de categoria → o novo (nada recria a velha) */
     return r;
   },
@@ -7998,8 +7999,8 @@ const Gasto = {
   /* ---------- números ---------- */
   /* caixa de um período: o que entrou, o que saiu e o que virou investimento */
   caixa(lista){
-    const r = {entrada:0, saida:0, aplicacao:0, n:(lista || []).length};
-    (lista || []).forEach(g => { r[g.fluxo] += g.valor; });
+    const r = {entrada:0, saida:0, aplicacao:0, transferencia:0, n:(lista || []).length};   /* 3.151.1: 'transferencia' = entre contas (fora das somas) */
+    (lista || []).forEach(g => { if(g.fluxo in r) r[g.fluxo] += g.valor; });
     r.sobra = r.entrada - r.saida - r.aplicacao;
     r.sobraSemInvestir = r.entrada - r.saida;
     r.taxaPoupanca = r.entrada ? (r.entrada - r.saida) / r.entrada * 100 : 0;
@@ -8023,8 +8024,8 @@ const Gasto = {
     (lista || []).forEach(g => {
       if(!g.data) return;
       const k = g.data.slice(0,7);
-      const a = m.get(k) || {t:k, entrada:0, saida:0, aplicacao:0, n:0};
-      a[g.fluxo] += g.valor; a.n++; m.set(k, a);
+      const a = m.get(k) || {t:k, entrada:0, saida:0, aplicacao:0, transferencia:0, n:0};
+      if(g.fluxo in a) a[g.fluxo] += g.valor; a.n++; m.set(k, a);
     });
     const arr = Array.from(m.values()).sort((a,b) => a.t.localeCompare(b.t));
     arr.forEach(x => { x.sobra = x.entrada - x.saida - x.aplicacao; });
@@ -10400,7 +10401,7 @@ function viewBLanc(){
           (g.irpf ? ' · <span class="badge-irpf">IRPF</span>' : '') + '</div>' : '') +
         (window.MoneyModulos ? MoneyModulos.html('lancamento.linha', {g: g}) : '') + '</td>' +
       (colunas ? '<td class="small lanc-conta">' + esc(g.conta || '—') + '</td>' : '') +   /* 3.151: a conta numa coluna, à parte do meio */
-      '<td class="num ' + sinal + '">' + (g.fluxo === 'entrada' ? '+' : '') + fmt(g.valor) + Abat.marca(g) + '</td></tr>';
+      (window.ValorExibido ? ValorExibido.celula(g, Abat.marca(g)) : '<td class="num ' + sinal + '">' + (g.fluxo === 'entrada' ? '+' : '') + fmt(g.valor) + Abat.marca(g) + '</td>') + '</tr>';   /* 3.151.1: o sinal e a cor pelo sentido */
   });
   h += '</tbody></table></div>';
 
@@ -18014,7 +18015,7 @@ function blocoPontuais(){
       '<td><span class="t-main">' + esc(g.sub) + '</span>' +
         '<div class="t-sub">' + (G.ico || '') + ' ' + esc(G.nome || g.grupo) + '</div></td>' +
       '<td class="desc-cel">' + esc((g.desc || '').slice(0,90)) + '</td>' +
-      '<td class="num down">' + fmt(g.valor) + Abat.marca(g) + '</td></tr>';
+      (window.ValorExibido ? ValorExibido.celula(g, Abat.marca(g)) : '<td class="num down">' + fmt(g.valor) + Abat.marca(g) + '</td>') + '</tr>';
   });
   h += '</tbody></table></div>';
   if(lista.length > 80)
@@ -28103,8 +28104,7 @@ function abrirDia(iso){
       '<table class="tbl"><tbody>' + gastos.map(g =>
         '<tr class="linha-click" data-bid="' + g.id + '"><td><span class="t-main">' + esc(g.sub) + '</span>' +
         '<div class="t-sub">' + esc((g.desc || '').slice(0,60)) + '</div></td>' +
-        '<td class="num ' + (g.fluxo === 'entrada' ? 'up' : 'down') + '">' +
-        (g.fluxo === 'entrada' ? '+' : '') + fmt(g.valor) + '</td></tr>').join('') + '</tbody></table>';
+        (window.ValorExibido ? ValorExibido.celula(g) : '<td class="num ' + (g.fluxo === 'entrada' ? 'up' : 'down') + '">' + (g.fluxo === 'entrada' ? '+' : '') + fmt(g.valor) + '</td>') + '</tr>').join('') + '</tbody></table>';
   }
   if(!h) h = '<p class="small muted">' + de('Nada neste dia.', 'Nothing on this day.') + '</p>';
   h += '<div class="f-actions">' +
@@ -28650,7 +28650,7 @@ function inboxGrupos(){
       (x.status === 'confirmar' ? '<button class="btn sm primary" data-acao="or-confirmar-grupo" data-chave="' + esc(x.chave) + '">✓ ' + esc(pt ? 'Confirmar' : 'Confirm') + '</button>' : '') +
       '<button class="btn sm" data-acao="or-mudar" data-id="' + esc(x.itens[0].id) + '">' + esc(pt ? 'Corrigir' : 'Fix') + '</button></span></li>'));
   }
-  Gasto.todos().filter(g => g.revisar).sort((a, b) => String(b.data || '').localeCompare(String(a.data || ''))).slice(0, 40).forEach(g => add('confirmar', 1, '<li class="inb-item"><div><b>🚩 ' + esc(g.sub || '') + ' · ' + fmt(g.valor) + '</b><span class="t-sub">' +
+  Gasto.todos().filter(g => g.revisar).sort((a, b) => String(b.data || '').localeCompare(String(a.data || ''))).slice(0, 40).forEach(g => add('confirmar', 1, '<li class="inb-item"><div><b>🚩 ' + esc(g.sub || '') + ' · ' + (window.ValorExibido ? esc(ValorExibido.de(g).texto) : fmt(g.valor)) + '</b><span class="t-sub">' +
     esc((g.data ? I18n.data(g.data) + ' · ' : '') + String(g.desc || '').slice(0, 60)) + '</span></div><span class="inb-acoes">' +
     '<button class="btn sm primary" data-grev="' + esc(g.id) + '">✓ ' + esc(pt ? 'Conferido' : 'Checked') + '</button><button class="btn sm" data-acao="or-mudar" data-id="' + esc(g.id) + '">' + esc(pt ? 'Corrigir' : 'Fix') + '</button></span></li>'));
   /* contas atrasadas, com a mesma linha (e os mesmos botões) da agenda */
@@ -30801,7 +30801,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/calendario-menu.js?v=1.2.1"></script>
 <script src="modulos/pessoas.js?v=1.10.0"></script>
 <script src="modulos/indicadores.js?v=1.0.0"></script>
-<script src="modulos/saldo-banco.js?v=2.6.3"></script>
+<script src="modulos/saldo-banco.js?v=2.6.4"></script>
 <script src="modulos/espelho.js?v=1.1.2"></script>
 <script src="assistone/assistone-visual.js?v=1.2.3"></script>
 <script src="modulos/tour.js?v=1.1.0"></script>
@@ -30830,6 +30830,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/planejados.js?v=1.0.0"></script>
 <script src="modulos/saldo-previsto.js?v=1.5.0"></script>
 <script src="modulos/juntar-fixas.js?v=1.0.0"></script>
+<script src="modulos/valor-exibido.js?v=1.0.0"></script>
 <script src="modulos/debito-auto.js?v=1.0.2"></script>
 <script src="modulos/cofre-empresa.js?v=1.3.0"></script>
 <script src="modulos/a-receber.js?v=1.2.1"></script>
