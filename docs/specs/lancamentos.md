@@ -30,6 +30,8 @@ A lista de tudo que entrou e saiu, com filtros para achar um lançamento ou soma
 | RN-12 | **Celular: como está** (a barra de filtros e os cartões). | 🟢 pedido direto | — |
 | RN-13 | **"Como pagou" com um nome só por meio**: o filtro e a linha mostram o nome do código do meio (RN-7), não o texto cru. A lista: Cartão de crédito · Cartão de débito · **Conta corrente** (o que hoje é "Débito em conta" e o "Debito" do robô sem cartão) · Pix · Transferência (TED/TEF/DOC) · Boleto · Boleto agendado no banco · Débito automático · Dinheiro · Vale / benefício · Outra. | 🟢 pedido direto ("Conta corrente"); 🟡 o resto da lista é proposta | `FORMAS_PGTO` (nome de `debconta` e de `especie`), `Gasto.formas()`, a linha de `viewBLanc()` |
 | RN-14 | **Migração**: uma vez, ao abrir, todo lançamento sem código do meio ganha o código pelo texto (já existe o caminho `Banco.formaDoTextoAntigo`, que passa a entender "Débito em conta", "Debito" sem cartão → Conta corrente, "TED"/"TEF" → Transferência). O texto original fica guardado (para o espelho e para o robô, que continuam usando "Credito"/"Debito"). A origem ("manual (canhoto)", "manual (print)", "RachAI") deixa de aparecer como meio. | 🟡 | `formaDoTextoAntigo()`, `st.config.formasMigradas` |
+| RN-16 | **ⓘ da categoria (Fluxo → Por categoria) com a lista**: além de previsto × gasto, o ⓘ lista os lançamentos do mês que formam o "gasto" (data · descrição · valor · de onde veio: banco/robô, conta fixa, à mão, planilha antiga, print, contrato), cada um com um toque para abrir. | 🟢 pedido direto | `modulos/fluxo-categorias.js` → `info()`; `Previsao.previstoMes()` (passa a devolver os ids) |
+| RN-17 | **O mesmo pagamento uma vez só**: um lançamento criado pelo app a partir de uma conta fixa ("Virar lançamento") ou de um contrato ("lançar o pago"), e o débito que o banco manda depois, na mesma categoria, com o mesmo valor (±1%) e data perto (±5 dias), são o mesmo pagamento: fica o do banco, ligado à conta fixa, e o criado pelo app sai (o 📥 avisa "juntei 2 lançamentos iguais", com desfazer). Hoje a checagem de repetido compara também a descrição e quem pagou, que são diferentes nos dois, e os dois contam no gasto. | 🟡 a tolerância é proposta | `Pagamento.lancar()` (`pg-lancar`), `compromisso-de.js` (`cdlGasto`), `Gasto.jaExiste()`/`chave()`, a chegada do robô em `nuvem.js` |
 | RN-15 | O robô não muda: continua mandando "Credito"/"Debito"; o app traduz. | 🟢 | — |
 
 ## 3. Critérios de aceite (proposta; teste a escrever, nomes e valores inventados)
@@ -41,6 +43,8 @@ A lista de tudo que entrou e saiu, com filtros para achar um lançamento ou soma
 | CA-4 | Busco "150" / "Loja Ficticia" / "Pix" | — | os de R$ 150,00 / os da loja / os pagos por Pix | idem |
 | CA-5 | Lançamentos com "Debito" (robô, sem cartão), "Débito em conta" (planilha) e "Débito em conta" (formulário) | abro "Como pagou" | um item só, "Conta corrente", que filtra os três | idem |
 | CA-6 | 390 px | abro Lançamentos | igual à 3.148 | idem + os testes de hoje |
+| CA-8 | Condomínio de R$ 500 com "Virar lançamento" no dia 5 e o débito do banco de R$ 500 no dia 6 | abro Fluxo → Por categoria | gasto R$ 500 (não R$ 1.000); o ⓘ lista um lançamento, "do banco", ligado à conta fixa | idem |
+| CA-9 | Categoria com 3 lançamentos no mês | toco no ⓘ | a lista com data, descrição, valor e de onde veio; tocar abre o lançamento | idem |
 | CA-7 | PT / EN / ES | abro | tudo traduzido ("Checking account", "Cuenta corriente") | idem |
 
 ## 4. Telas e fluxo
@@ -61,4 +65,5 @@ Ver `PERGUNTAS.md` #13 e #14.
 ## 9. Histórico
 | Data | Versão | O que mudou na regra | Quem pediu |
 |---|---|---|---|
+| 29/Nov/2026 | 3.148 | RN-16 (ⓘ da categoria com a lista) e RN-17 (o mesmo pagamento uma vez só), CA-8/CA-9 — do caso Condomínio e IPTU em dobro | dono, pelo chat principal |
 | 29/Nov/2026 | 3.148 | Ficha nasce: regras de hoje (RN-1 a RN-8) e proposta da 3.149 (RN-9 a RN-15) | dono, pelo chat principal |
