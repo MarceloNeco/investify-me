@@ -43,3 +43,9 @@ Respondidas (29/Nov/2026):
 - P-2: o botão Bruto · Líquido também no gráfico "Evolução do patrimônio" do Painel do InvestifyONE? (proposta: sim) — **🟢 respondida (dono, 29/Nov/2026): sim.**
 - P-3: na Projeção, a parcela sem IPCA, com o aviso "valor de hoje, sem a correção anual do consórcio"? (proposta: sim) — **🟢 respondida (dono, 29/Nov/2026): COM correção anual (RN-7e).**
 
+## Salário com histórico (ficha salario.md, proposta)
+- P-1 🔴 (RN-4): o bruto estimado pelo FGTS (depósito ÷ 8%) aparece na linha do tempo, marcado "estimado pelo FGTS", quando não há holerite nem banco daquele mês? Proposta: sim, só meses passados e só CLT.
+- P-2 🔴 (RN-6): crédito no banco que muda 2 meses seguidos → o 📥 pergunta "novo valor a partir de…?" (proposta) ou muda sozinho? 13º, férias, PLR e adiantamento nunca mudam o salário (pela descrição e pelo mês)?
+- P-3 🔴 (RN-1): o histórico vale para todas as pessoas da casa (proposta: sim, cada uma no cofre reservado) ou só para os responsáveis?
+- P-4 🔴 (RN-7): a declaração só confirma vínculos (proposta) ou também cria o salário mensal quando não há nenhum?
+- P-5 🔴 (RN-5): holerite de pró-labore e de servidor público já nesta versão? Proposta: CLT e pró-labore agora; servidor depois, com amostra.
