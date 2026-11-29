@@ -122,7 +122,7 @@ const RECIBO = 'Receipt from Anthropic, PBC\nReceipt number 2345-6789\nDate paid
     await p.click('#genBody [data-acao="re-marca"][data-v="negocio"]'); await p.waitForTimeout(100);
     ok(await p.evaluate(() => (ST.pj_cpf || []).some((x) => x.tipo === 'negocio' && /ANTHROPIC/.test(x.id))), '"Do negócio": a origem entra em "Custos do negócio pagos no CPF"');
     await p.evaluate(() => { fechar('genModal'); return ReciboExterior.receber([{ servico: 'Nuvem Ficticia Ltd', moeda: 'USD', valorMoeda: 20, data: '2026-11-18', numero: 'NF-0001' }], false); });
-    ok(/Nuvem Ficticia Ltd · 18\/Nov\/2026/.test(await inbox('docs')) && /o cartão ainda não mostrou/.test(await inbox('docs')), 'recibo sem o lançamento do cartão fica no 📥 ("o cartão ainda não mostrou")');
+    ok(/Nuvem Ficticia Ltd · 18\/Nov\/2026/.test(await inbox('recibos')) && /o cartão ainda não mostrou/.test(await inbox('recibos')), 'recibo sem o lançamento do cartão fica no 📥 ("o cartão ainda não mostrou")');
 
     console.log('E) Recebi em dinheiro');
     await p.evaluate(() => { irPara('b-lanc'); render(); });

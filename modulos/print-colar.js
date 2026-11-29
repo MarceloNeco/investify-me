@@ -166,7 +166,8 @@
         var pdf = !/^image\//.test(arquivos[i].type || '');
         var txt = pdf ? (typeof PdfTexto !== 'undefined' ? await PdfTexto.extrair(arquivos[i], { linhas: true, aceitaVazio: true }) : '')
           : await (API._ocr || lerImagem)(arquivos[i], function (m) { if (temFundo) Fundo.passo(id, m); });
-        if (window.ReciboExterior && ReciboExterior.ehRecibo(txt)) { var rc = ReciboExterior.ler(txt); if (rc) { recibos.push(rc); continue; } }
+        if (window.ReciboExterior && ReciboExterior.ehRecibo(txt)) { var rc = ReciboExterior.ler(txt); if (rc) { var nmA = arquivos[i].name || '';   /* 1.6.1 (3.151.1): de onde veio o recibo */
+          rc.origem = pdf || (nmA && !/^image\.(png|jpe?g|webp)$/i.test(nmA)) ? 'arquivo' : 'print'; if (rc.origem === 'arquivo') rc.arquivo = nmA; recibos.push(rc); continue; } }
         itens = itens.concat(itensDoTexto(txt));
       }
       if (recibos.length && window.ReciboExterior) {

@@ -63,7 +63,7 @@ const C = (id, subtipo, extra) => Object.assign({ id: 'evid-' + id, tipo: 'compr
     const r1 = await p.evaluate(() => { const c = Comprovantes.lista().find((x) => x.id === 'evid-ant'), r = ReciboExterior.lista().find((y) => y.id === c.reciboId); return r && { moeda: r.moeda, g: r.gastoId, iof: r.iofId, cb: r.cambio || 0 }; });
     ok(r1 && r1.moeda === 'BRL' && r1.g === 'rb_ia1' && !r1.iof && !r1.cb, 'R$ 110,00 da Anthropic casa com o lançamento de R$ 110,00 da Anthropic (o outro de R$ 110,00 é de outra loja), sem IOF nem câmbio');
     ok(/Em Recibo × cartão \(em reais: sem câmbio nem IOF\)/.test(await sit('ant')), 'o comprovante diz "Em Recibo × cartão (em reais: sem câmbio nem IOF)"');
-    const fr = await p.evaluate(() => (inboxGrupos().find((x) => x.id === 'docs') || {}).html || '');
+    const fr = await p.evaluate(() => (inboxGrupos().find((x) => x.id === 'recibos') || {}).html || '');
     ok(/Recibo R\$ 110,00 = cartão R\$\s?110,00 \(em reais: sem câmbio nem IOF\)/.test(fr), '📥: "Recibo R$ 110,00 = cartão R$ 110,00 (em reais: sem câmbio nem IOF)"');
     await rec(C('usd', 'recibo_exterior', { data: '2026-11-03', valor: 20, moeda: 'USD', loja: 'Servico Exterior Ficticio', numero: 'X-77' }));
     const r2 = await p.evaluate(() => { const c = Comprovantes.lista().find((x) => x.id === 'evid-usd'), r = ReciboExterior.lista().find((y) => y.id === c.reciboId); return r && { g: r.gastoId, iof: r.iofId, cb: r.cambio }; });
