@@ -13,5 +13,6 @@ Código: ramo `moneytrio-3.152`. Cada foto no computador (1366) e no celular (39
 | `03-carteira-dividas-*` | a parte Dívidas: os consórcios, com "+ Dívida", CSV e a fatura Porto |
 | `04-fluxo-bruto-*`, `05-fluxo-liquido-*` | o botão "Bruto · Líquido" no gráfico do Fluxo |
 | `06-evolucao-patrimonio-liquido-*` | o mesmo botão no Painel do InvestifyONE |
-| `07-projecao-parcelas-*` | a linha "💳 Parcelas de dívidas" na Projeção, com a correção de cada cota |
-| `08-inbox-parcela-*` | o 📥: "A parcela do consórcio … mudou de R$ X para R$ Y (+5%). Usar o valor novo na previsão?" |
+| `07-projecao-parcelas-*` | "💳 Parcelas de dívidas" na Projeção, fechada como agrupamento: "N dívidas · corrigidas ~Z%/ano (estimativa)" e o ⓘ; POR MÊS, o parcial é a parcela do mês |
+| `07b-projecao-parcelas-aberta-*` | ▸ aberto (uma linha por dívida, "até Mmm/AAAA") e o ⓘ aberto (a correção de cada uma e o link "Mudar a correção em Carteira → Dívidas") |
+| `08-inbox-parcela-*` | o 📥, no grupo de ação "💳 Dívidas e parcelas": "A parcela do consórcio … mudou de R$ X para R$ Y (+5%). Usar o valor novo na previsão?" |
