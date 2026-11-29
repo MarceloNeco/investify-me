@@ -201,6 +201,7 @@
   function nomeBem(b) { return nomeCurto(b.desc) || (tr('Bem ', 'Asset ', 'Bien ') + b.grupo + '.' + b.codigo); }
   /* pagamentos da declaração: códigos de saúde (09–26) e educação (01–02) */
   function classe(cod) { var c = Number(cod); return c >= 1 && c <= 2 ? 'educacao' : (c >= 9 && c <= 26 ? 'saude' : ''); }
+  function casa() { return !!(window.Escopo && Escopo.soCasa && Escopo.soCasa()); }
   function casaOpcoes() { return window.Pessoas ? Pessoas.ativas().filter(function (p) { return p.tipo === 'casa'; }) : []; }
 
   var API = {
@@ -520,6 +521,16 @@
     t.value = rsCampo(rsLer(t.value));
   });
 
-  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.3.0', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); } } });
+  /* 1.3.0 (RN-22): o mesmo importar pelo InvestifyONE → Carteira (a mesma tela, a mesma regra) */
+  function botaoInvestify() {
+    return '<button class="btn sm" data-acao="de-importar">📄 ' + esc(tr('Importar declaração do IR', 'Import tax return', 'Importar declaración de la renta')) + '</button>';
+  }
+  function escolherArquivo() {
+    var f = document.createElement('input'); f.type = 'file'; f.accept = '.pdf,.dec,.DEC,image/*'; f.multiple = true; f.className = 'hidden';
+    f.addEventListener('change', function () { if (f.files && f.files.length && typeof importarDeclaracao === 'function') importarDeclaracao(Array.from(f.files), { app: 'investify' }); f.remove(); });
+    document.body.appendChild(f); f.click();
+  }
+  MoneyModulos.registrar({ id: 'declaracao-escolhas', versao: '1.3.0', pontos: { 'declaracao.escolhas': function (ctx) { return API.html(ctx.d); }, 'investify.carteira.topo': function () { return casa() ? '' : botaoInvestify(); } },
+    acoes: { 'de-importar': function () { escolherArquivo(); } } });
   window.DeclEscolhas = API;
 })();

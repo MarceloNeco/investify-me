@@ -22532,6 +22532,10 @@ function abrirDeclaracao(d, nova){
           'Read ' + txDec.achados + ' of 7 key figures. Check and complete before saving.',
           'Leí ' + txDec.achados + ' de los 7 números principales. Revisa cada uno con el PDF y completa lo que quedó en blanco antes de guardar.')
     : T('Não achei os números neste arquivo — preencha à mão com o PDF ao lado.', 'Could not read the figures — fill them in.', 'No encontré los números en este archivo: rellénalos a mano con el PDF al lado.')) + '</p></div>';
+  if(nova && (txDec._antigas || []).length){ const an = txDec._antigas.map(x => x.anoCalendario || (x.exercicio - 1)).sort().join(', ');   /* 3.150 (RN-13) */
+    h += '<div class="aviso-box"><p class="small">' + T('Também li as declarações de ' + an + '. Elas entram só no histórico (FiscalONE → Declarações e a evolução do patrimônio); quem vale para bens, carteira, rendas e contas fixas é a mais recente, de ' + (txDec.anoCalendario || '') + '.',
+      'I also read the returns for ' + an + '. They only go into the history (FiscalONE → Returns and the net worth history); the most recent one, ' + (txDec.anoCalendario || '') + ', is what counts for assets, portfolio, income and fixed bills.',
+      'También leí las declaraciones de ' + an + '. Solo entran en el historial (FiscalONE → Declaraciones y la evolución del patrimonio); la que vale para bienes, cartera, ingresos y cuentas fijas es la más reciente, de ' + (txDec.anoCalendario || '') + '.') + '</p></div>'; }
   if(nova && window.MoneyModulos) h += MoneyModulos.html('declaracao.escolhas', {d: txDec});   /* 3.65: importar com escolhas, logo no topo (modulos/declaracao-escolhas.js) */
   h += '<div class="grid g2">' + CAMPOS_DEC.map(c => campo(T(c[1], c[2], CAMPOS_DEC_ES[c[0]] || c[2]),
       /* 3.150 (ficha declaracao RN-25): o valor em R$ com ponto de milhar (12.345,67), também ao digitar; ano e % continuam número */
@@ -22622,6 +22626,8 @@ function salvarDeclaracaoTela(){
   const escolhasDec = window.DeclEscolhas ? DeclEscolhas.ler() : null;   /* 3.65 */
   /* 3.147: a importação vira um lote que dá para desfazer por 7 dias (Carteira → Importações, modulos/importacoes.js) */
   const fotoImp = window.Importacoes ? Importacoes.antes('declaracao:' + d.exercicio) : null;   /* o nome sai no idioma de quem olha */
+  const antigas = d._antigas || []; delete d._antigas;
+  antigas.forEach(x => { if(!x.exercicio && x.anoCalendario) x.exercicio = x.anoCalendario + 1; if(x.exercicio) Tax.salvarDeclaracao(x); });   /* 3.150 (RN-13): só o histórico */
   Tax.salvarDeclaracao(d);
   const resDec = escolhasDec ? DeclEscolhas.aplicar(d, escolhasDec) : null;
   let n = 0;
@@ -22638,7 +22644,7 @@ function salvarDeclaracaoTela(){
 }
 
 /* aceita vários arquivos de uma vez: a declaração e o recibo de entrega */
-async function importarDeclaracao(arquivos){
+async function importarDeclaracao(arquivos, op){
   const pt = ptT();
   const lista = Array.from(arquivos && arquivos.length != null ? arquivos : [arquivos]);
   /* 3.70: a leitura (até 25 páginas) roda no Fundo: pílula de andamento, tela acesa, aviso antes de fechar; no fim, a
@@ -22665,12 +22671,18 @@ async function importarDeclaracao(arquivos){
     }catch(e){ toast((pt ? 'Não consegui ler ' : 'Could not read ') + arq.name + ': ' + (e.message || e), 'warn'); }
   }
   if(!lidas.length){ Fundo.limpar('declaracao'); return; }
+  /* 3.150 (ficha declaracao RN-13): várias declarações de anos diferentes de uma vez. A mais recente vai para a conferência; as mais
+     antigas só entram no histórico (FiscalONE → Declarações e a evolução do patrimônio), ao salvar, e nunca mudam bens nem carteira.
+     O arquivo sem ano (ex.: o recibo de entrega) vai junto com a mais recente. */
+  const anoDe = (x) => x.anoCalendario || (x.exercicio ? x.exercicio - 1 : 0);
+  const anos = [...new Set(lidas.map(anoDe).filter(Boolean))].sort((a, b) => b - a);
+  const juntar = (grupo) => { grupo.sort((a, b) => (b.pagamentos.length + b.fontes.length + b.achados) - (a.pagamentos.length + a.fontes.length + a.achados)); return Tax.juntarDeclaracoes(grupo); };
   /* a mais completa manda; as outras completam o que faltar */
-  lidas.sort((a, b) => (b.pagamentos.length + b.fontes.length + b.achados) - (a.pagamentos.length + a.fontes.length + a.achados));
-  pronta = Tax.juntarDeclaracoes(lidas);
+  pronta = juntar(lidas.filter((x) => !anoDe(x) || anoDe(x) === anos[0]));
+  if(anos.length > 1) pronta._antigas = anos.slice(1).map((a) => juntar(lidas.filter((x) => anoDe(x) === a)));
   Fundo.terminar('declaracao', pt ? 'Declaração lida' : 'Return read');
   /* se a pessoa ficou na tela do FiscalONE, já abre; senão a pílula leva até lá */
-  if(ST.appAtual === 'tax'){ Fundo.limpar('declaracao'); abrirDeclaracao(pronta, true); }
+  if(ST.appAtual === 'tax' || (op && op.app && ST.appAtual === op.app)){ Fundo.limpar('declaracao'); abrirDeclaracao(pronta, true); }   /* 3.150: também do InvestifyONE (RN-22) */
 }
 
 /* ---------- Restituição e processos ---------- */
