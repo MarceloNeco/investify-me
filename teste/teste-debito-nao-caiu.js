@@ -67,11 +67,11 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [],
     l = await nc();
     ok(!l.some((x) => /^rLuz/.test(x)) && await st('rLuz') === 'pagaatraso' && await p.evaluate(() => Pagamento.achar('rLuz', '2026-11-09').gastoId === 'rb_pix'), 'o Pix de R$ 468,50 (com multa) em 23/11 fecha a ocorrência de 09/11: paga com atraso (3.102)');
     ok(!/Energia Enel \(R\$/.test(await inbox()), 'o alerta da energia sai do 📥');
-    await p.evaluate(() => abrirInbox());
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })));
     await p.click('#genBody .dnc-item [data-acao="dnc-paguei"][data-r="rAgua"]'); await p.waitForTimeout(250);
     await p.evaluate(() => fechar('genModal'));
     ok(!(await nc()).length && await st('rAgua') === 'pagaatraso', '"Já paguei" (a da água, depois do vencimento): sai do 📥 e fica paga com atraso (3.102)');
-    await p.evaluate(() => abrirInbox());
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })));
     await p.click('#genBody .dnc-email [data-acao="dnc-email-ok"]'); await p.waitForTimeout(250);
     await p.evaluate(() => fechar('genModal'));
     ok(!/Aviso de atraso por e-mail/.test(await inbox()), '"Entendi" tira o aviso do e-mail');

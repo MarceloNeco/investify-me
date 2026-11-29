@@ -129,6 +129,7 @@ const TELAS = [['investify', 'painel'], ['investify', 'carteira'], ['investify',
     const LARGURAS = [{ width: 360, height: 800 }, { width: 390, height: 800 }, { width: 768, height: 1024 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 2560, height: 1440 }];
     for (const vp of LARGURAS) {
       for (const lang of ['pt', 'en', 'es']) {
+        if (process.env.FUMACA_SO && !process.env.FUMACA_SO.split(',').includes(vp.width + ':' + lang)) continue;   /* ex.: FUMACA_SO=390:pt,1366:pt,1366:en (só essas) */
         console.log('tela ' + vp.width + 'x' + vp.height + ' · ' + lang);
         const par = async (tela) => { const r = await Promise.all([foto(sA, vp, lang, tela), foto(sB, vp, lang, tela)]); return { A: r[0], B: r[1] }; };
         for (let i = 0; i < TELAS.length; i += 1) {

@@ -18,7 +18,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, temaEscolhido: true }, recorr
   posicoes: [{ id: 'pos1', ticker: 'TESTE11', nome: 'Fundo Exemplo', tipo: 'fii', qtd: 10, pm: 100, data: '2025-01-10' }] };
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const TELAS = [['Início', () => { abrirApp('budget'); mostrarHub(); }], ['Lançamentos', () => { abrirApp('budget'); irPara('b-lanc'); }],
-  ['Carteira', () => { abrirApp('investify'); irPara('carteira'); }], ['Configurações', () => { abrirApp('budget'); irPara('config'); }], ['📥', () => { abrirInbox(); }]];
+  ['Carteira', () => { abrirApp('investify'); irPara('carteira'); }], ['Configurações', () => { abrirApp('budget'); irPara('config'); }], ['📥', () => { (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); }]];
 
 /* os textos visíveis: o retângulo, a cor e se é texto grande (as letras ficam invisíveis depois, para ver só o que está atrás) */
 function textos() {

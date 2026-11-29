@@ -38,7 +38,7 @@ const LOCAL = { v: 1, posicoes: [], config: {}, recorrentes: [], gastos: [
       ok(u.n === 'fulana tal', 'normaliza: tira PIX, ENVIADO, DRA., DE, LTDA e números → "fulana tal"');
       ok(u.a === 1 && u.c === 1, '1 letra trocada (SORRISSO) e PIX/DRA a mais ainda são o mesmo nome');
       ok(u.b === 0.5, 'MARIANA COSTA × MARIANA SOUZA: meio parecido (0,5)');
-      await p.evaluate(() => abrirInbox());   /* 3.76: as perguntas saíram da aba Revisar (que saiu) para o 📥 */
+      await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })));   /* 3.76: as perguntas saíram da aba Revisar (que saiu) para o 📥 */
       await p.waitForSelector('.prof-card');
       let qs = await p.$$eval('.prof-q .t-main', (e) => e.map((x) => x.textContent));
       ok(qs.length === 2 && qs.some((t) => /MARIANA SOUZA/.test(t)) && qs.some((t) => /SORRISO/.test(t)) && !qs.some((t) => /MERCADO/.test(t)), 'Revisar pergunta 2 nomes (Mariana: os 3 lançamentos juntos; Clínica), e não o mercado');
@@ -55,7 +55,7 @@ const LOCAL = { v: 1, posicoes: [], config: {}, recorrentes: [], gastos: [
       /* um novo, com 1 letra diferente, chega do "robô" */
       const novo = await p.evaluate(() => { const g = Gasto.add({ data: hojeISO(), valor: 450, grupo: 'OUTROS', sub: 'Sem categoria', desc: 'PIX DRA MARIANA SOUSA', origem: 'robo' }); return [g.grupo, g.sub, g.paraQuem, g.irpf, !!g.profissional].join('|'); });
       ok(novo === 'SAUDE|Pediatra|Bia|true|true', 'lançamento novo "MARIANA SOUSA" já entra classificado, sem perguntar');
-      await p.evaluate(() => abrirInbox());
+      await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })));
       qs = await p.$$eval('.prof-q .t-main', (e) => e.map((x) => x.textContent));
       ok(!qs.some((t) => /MARIANA/.test(t)), 'e a Mariana não volta para as perguntas');
       /* não é profissional */
@@ -65,7 +65,7 @@ const LOCAL = { v: 1, posicoes: [], config: {}, recorrentes: [], gastos: [
       ok(!(await p.$('.prof-q')), '"Não é profissional": a clínica não é mais perguntada');
       ok(await p.evaluate(() => Profissionais.classificar(Gasto.add({ data: hojeISO(), valor: 300, grupo: 'SAUDE', sub: 'Dentista', desc: 'PIX CLINICA ODONTO SORRISO LTDA', origem: 'robo' }))) === '', 'nem quando chega outro lançamento dela');
       /* parecido mas diferente: pergunta com sugestão */
-      await p.evaluate(() => { Gasto.add({ data: hojeISO(), valor: 200, grupo: 'OUTROS', sub: 'Sem categoria', desc: 'PIX MARIANA COSTA', origem: 'robo' }); abrirInbox(); });
+      await p.evaluate(() => { Gasto.add({ data: hojeISO(), valor: 200, grupo: 'OUTROS', sub: 'Sem categoria', desc: 'PIX MARIANA COSTA', origem: 'robo' }); (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); });
       ok(/parece Dra\. Mariana Souza/.test(await p.textContent('.prof-q:has-text("MARIANA COSTA")')), 'nome meio parecido (MARIANA COSTA): pergunta, sugerindo a Dra. Mariana Souza');
       ok(await p.evaluate(() => Gasto.todos().find((g) => g.desc === 'PIX MARIANA COSTA').grupo) === 'OUTROS', 'e não classifica sozinho enquanto não confirmar');
       /* lançamento que a pessoa editou não é mexido */

@@ -120,7 +120,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
       Comprovantes.receber({ id: 'evid-irpf-2026', tipo: 'comprovante', subtipo: 'declaracao_ir', descricao: 'Declaração do IR 2026', ir: 'Declaração IRPF', declaracao: dc });
       const x = Comprovantes.lista().find((c) => c.id === 'evid-irpf-2026'); return { sub: x.subtipo, temDec: !!(x.ficha && x.ficha.declaracao), pend: Comprovantes.pendencias().some((c) => c.id === 'evid-irpf-2026') }; }, ESPERADO);
     ok(fic.sub === 'outro' && fic.temDec && !fic.pend, 'guardado como "outro" com a ficha inteira; fora da lista "Comprovantes a conferir"');
-    const inb = await p.evaluate(() => { const g = inboxGrupos().find((x) => x.id === 'comprovantes'); return g ? g.html : ''; });
+    const inb = await p.evaluate(() => { const g = inboxGrupos().find((x) => x.id === 'declaracao'); return g ? g.html : ''; });
     console.log('    📥: ' + inb.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
     ok(/Chegou a sua declaração do IR 2026: 4 bens, R\$\s?167\.256,00/.test(inb.replace(/<[^>]+>/g, '')) && /data-acao="ird-ver"/.test(inb), 'o 📥: "Chegou a sua declaração do IR 2026: 4 bens, R$ 167.256,00" [Ver e confirmar]');
     await p.evaluate(() => { abrirApp('budget'); document.body.insertAdjacentHTML('beforeend', '<button id="tIrd" data-acao="ird-ver" data-id="evid-irpf-2026">x</button>'); });
@@ -132,7 +132,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
 
     console.log('6) idiomas e celular');
     for (const [l, rx] of [['en', /Your tax return arrived: 2026: 4 assets/], ['es', /Llegó tu declaración de la renta 2026: 4 bienes/]]) {
-      const h = await p.evaluate((x) => { I18n.atual = x; ST.tax.declaracoes = []; const g = inboxGrupos().find((y) => y.id === 'comprovantes'); return g ? g.html.replace(/<[^>]+>/g, ' ') : ''; }, l);
+      const h = await p.evaluate((x) => { I18n.atual = x; ST.tax.declaracoes = []; const g = inboxGrupos().find((y) => y.id === 'declaracao'); return g ? g.html.replace(/<[^>]+>/g, ' ') : ''; }, l);
       ok(rx.test(h) && (l === 'en' ? /Review and confirm/ : /Ver y confirmar/).test(h), l.toUpperCase() + ': o item do 📥 traduzido');
     }
     await p.evaluate(() => { I18n.atual = 'pt'; });

@@ -27,7 +27,7 @@
      · "Quem pagou": o "quem usa" do final → o titular do adicional → o "quem usa" do cartão → o titular do cartão.
      · Finais virtuais sem compra há mais de 6 meses vão para "antigos" no detalhe (escondidos, nunca apagados; o histórico continua
        ligado) e não são perguntados.
-   1.2.0 (3.106): o "+ Novo cartão" mostra no topo "Detectados nas suas compras" ("Mastercard (Itaú) · finais ••9458, ••6514 e mais 11
+   1.2.0 (3.106): o "+ Novo cartão" mostra no topo "Detectados nas suas compras" ("Mastercard (Itaú) · finais ••1111, ••2222 e mais 11
      virtuais · última compra 23/Nov"); um toque preenche bandeira, banco, conta e finais com os tipos. Painel: "Achamos 3 cartões nas suas
      faturas: cadastrar".
    1.3.0 (3.131): "Cartões encontrados" por CONTA do cartão: o final sem conta_cartao vai para a conta que outra compra dele trouxe;
@@ -262,7 +262,7 @@
       '<button type="button" class="linkinho" data-acao="ct-final-tirar" aria-label="' + esc(tr('Tirar este final', 'Remove this ending')) + '">✕</button></li>';
   }
 
-  /* 1.2.0 (3.106): "Mastercard (Itaú) · finais ••9458, ••6514 e mais 11 virtuais · última compra 23/Nov" */
+  /* 1.2.0 (3.106): "Mastercard (Itaú) · finais ••1111, ••2222 e mais 11 virtuais · última compra 23/Nov" */
   function rotuloEnc(x) {
     var nome = (BANDEIRA_POR_ID[x.bandeira] || {}).nome || x.nome || tr('Cartão', 'Card', 'Tarjeta');
     var f = x.finais.slice(0, 2).map(function (y) { return '••' + y; }).join(', '), mais = x.finais.length - 2;

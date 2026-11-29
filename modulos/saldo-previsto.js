@@ -1,6 +1,6 @@
 /* =====================================================================
-   modulos/saldo-previsto.js — o saldo previsto da conta, dia a dia, e a sugestão de resgate (3.77)        1.3.2 · 28/Nov/2026
-   1.3.0 (3.116, dono: "que conta é essa?"): o aviso diz o primeiro dia negativo E o pior dia ("fica negativa em 30/11 (−R$ 968,83) e chega a
+   modulos/saldo-previsto.js — o saldo previsto da conta, dia a dia, e a sugestão de resgate (3.77)        1.4.0 · 29/Nov/2026
+   1.3.0 (3.116, dono: "que conta é essa?"): o aviso diz o primeiro dia negativo E o pior dia ("fica negativa em 30/11 (−R$ 123,45) e chega a
    −R$ 1.9xx em 05/12. Resgate R$ 2.100 até 29/11 (cobre o pior dia + 5% de folga)") e "ver por quê" lista as maiores saídas até o pior dia;
    a conta aparece inteira como o banco manda (agência e conta, dígito com hífen nos bancos conhecidos); o nome da pessoa abre a ficha dela.
    ---------------------------------------------------------------------
@@ -20,7 +20,7 @@
      · Gráfico simples da linha (zero sempre à vista, a parte abaixo de zero em vermelho) no Painel e em Contas fixas.
      · "Já resgatei / já agendei": valor e data; a linha se refaz.
      · Visão da casa: nada (é a conta do chefe).
-     · 1.1.0 (3.86): cada aviso diz DE QUEM é a conta ("Itaú do Marcelo ···1292": o banco, a pessoa do app pelo dono que o
+     · 1.1.0 (3.86): cada aviso diz DE QUEM é a conta ("Itaú do Fulano ···0000": o banco, a pessoa do app pelo dono que o
        robô manda — o apelido —, o final; sem repetir o banco) e DE QUANDO são os dados ("dados de 13/11 14:44", à direita,
        em letra menor; mais de 24 h → "pode estar desatualizado" em amarelo). "Já agendei" no aviso: valor e data; conta
        como entrada planejada até 2 dias depois da data; o lançamento real (entrada nesta conta, ±5%) o substitui sem contar
@@ -42,7 +42,12 @@
   function n2(v) { return Math.round((Number(v) || 0) * 100) / 100; }
   function hoje() { return API._hoje || hojeISO(); }
   function mais(iso, d) { var x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); }
-  function dm(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+  /* 3.149 (📥 RN-14): "28/Nov" (EN "Nov/28"), com o ano quando não é o ano corrente; nunca "28/11" */
+  function dm(iso) {
+    if (typeof I18n === 'undefined' || !I18n.data) return iso.slice(8, 10) + '/' + iso.slice(5, 7);
+    var ano = String(new Date(API._agora || Date.now()).getFullYear());
+    return I18n.data(iso, { semAno: iso.slice(0, 4) === ano });
+  }
   function N(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   function casa() { return !!(window.Escopo && Escopo.soCasa && Escopo.soCasa()); }
   function ajustes() { return (ST[COL] = Array.isArray(ST[COL]) ? ST[COL] : []); }
@@ -138,7 +143,7 @@
     dados: function (c) {
       var em = c.atualizadoEm && !isNaN(Date.parse(c.atualizadoEm)) ? new Date(Date.parse(c.atualizadoEm)) : null, agora = API._agora || Date.now();
       var dd = function (x) { return ('0' + x).slice(-2); };
-      var txt = em ? tr('dados de ', 'data from ') + dd(em.getDate()) + '/' + dd(em.getMonth() + 1) + ' ' + dd(em.getHours()) + ':' + dd(em.getMinutes()) : (c.data ? tr('dados de ', 'data from ') + dm(c.data) : '');
+      var txt = em ? tr('dados de ', 'data from ') + dm(em.getFullYear() + '-' + dd(em.getMonth() + 1) + '-' + dd(em.getDate())) + ' ' + dd(em.getHours()) + ':' + dd(em.getMinutes()) : (c.data ? tr('dados de ', 'data from ') + dm(c.data) : '');
       var t = em ? em.getTime() : (c.data ? Date.parse(c.data + 'T23:59:59') : 0);
       return { txt: txt, velho: !!t && agora - t > 24 * 3600 * 1000 };
     },
@@ -227,7 +232,7 @@
   function alertas() { return API.contas().map(function (c) { var a = API.alerta(c); return a ? { c: c, a: a } : null; }).filter(Boolean); }
 
   MoneyModulos.registrar({
-    id: 'saldo-previsto', versao: '1.3.2', colecoes: [COL],
+    id: 'saldo-previsto', versao: '1.4.0', colecoes: [COL],
     pontos: {
       'budget.painel': cartao, 'custos.contas': cartao,
       'budget.atencao': function () {

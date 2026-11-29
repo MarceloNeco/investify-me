@@ -85,7 +85,7 @@ const PEND = (id, valor, desc, data) => ({ id: 'rb_' + id, idRobo: id, data: dat
     await lancar('Compra aprovada de R$ 50,00 em PADARIA FICTICIA no dia 15/11 às 08:00 no seu cartão Itau', 'c:c1', false);
     const i4 = await p.evaluate(() => ({ pend: PrintColar.pendentes().filter((x) => /PADARIA/.test(x.desc)).length, inb: (inboxGrupos().find((g) => g.id === 'confirmar') || {}).html || '' }));
     ok(i4.pend === 1 && /No banco \(ainda pendente\) veio como: PADARIA FICTICIA/.test(i4.inb) && /É o mesmo/.test(i4.inb), 'duas pendentes parecidas (50,00): não une sozinho; o 📥 pergunta "No banco (ainda pendente) veio como: …"');
-    await p.evaluate(() => abrirInbox()); await p.click('#genBody [data-acao="pc-par"]'); await p.waitForTimeout(150);
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }))); await p.click('#genBody [data-acao="pc-par"]'); await p.waitForTimeout(150);
     ok(await p.evaluate(() => PrintColar.pendentes().filter((x) => /PADARIA/.test(x.desc)).length === 0 && PreAut.ativos().filter((x) => /PADARIA/.test(x.desc) && x.doPrintClass).length === 1), '"É o mesmo": une com a escolhida; a outra pendente continua do robô');
     await p.evaluate(() => fechar('genModal'));
 

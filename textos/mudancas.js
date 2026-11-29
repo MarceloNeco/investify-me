@@ -1,11 +1,20 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.148 · 28/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.149 · 29/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.149', d:'2026-11-29', t:'Um 📥 mais fácil de percorrer e o mesmo pagamento uma vez só', itens:[
+    '📥 No topo do 📥, um índice com cada grupo e quantos itens tem: um toque leva ao grupo. Os grupos vêm fechados quando há muitos itens, e dentro de cada um o mais novo vem primeiro. As datas ficam como "28/Nov 08:40".',
+    '📄 A declaração do IR que chega pelo robô fica num cartão próprio, no topo do 📥, e só quem vê tudo na família a vê.',
+    '📧 E-mail que não traz nenhuma informação útil não entra mais no 📥 nem na lista de comprovantes: fica só a contagem discreta "N e-mails sem informação (ver)".',
+    '🧾 A lista de comprovantes em grupos (Precisa de você, Não consegui ler, Só informação). O aluguel mostra o valor certo, o consórcio vira só informação (com "Ver em Todos os consórcios") e "Dispensar" não apaga mais a cota. Comprovante sem tipo ganha os botões "É renda", "É conta a pagar", "É compra" e "Só informação".',
+    '🔁 Quando o banco manda o mesmo pagamento duas vezes (uma com o texto genérico do boleto, outra com o nome de quem recebeu), ou quando uma conta que o app criou chega também pelo robô, fica um lançamento só.',
+    '🏷️ O apelido interno do robô nunca aparece na tela: contas fixas, contas do banco e descrições mostram o nome do cadastro da pessoa. Trocar o nome de um imóvel, de uma pessoa ou do carro não pede mais para confirmar o débito automático de novo.',
+    '⚙️ Configurações: no computador, as abas cabem numa linha só; o resumo de cada cartão diz o que tem dentro. Configurações também em espanhol, e as datas em espanhol ficam dia/mês/ano.'
+  ]},
   {v:'3.148', d:'2026-11-28', t:'Fundo animado e o tema claro Pérola', itens:[
     '✨ Um fundo animado atrás de todo o app, no escuro e no claro, também nas telas de entrar, digital e PIN: a espiral dourada, setas subindo, a linha do gráfico, a moeda R$, as barras e a engrenagem. O movimento é discreto, e no celular a versão é mais leve.',
     '🤍 O tema claro agora é o Pérola: creme e champanhe, com detalhes dourados (👤 → "Tema claro"). As cores do BudgetONE, do InvestifyONE e do FiscalONE ficaram mais escuras no claro, para ler melhor.',
@@ -201,7 +210,7 @@ const MUDANCAS = [
     '🔎 A busca do AssistONE agora acha o próprio app: telas, menu, Configurações, Tutorial, Novidades e a conta e os aparelhos (PIN, aparelho novo, digital, código de recuperação, tirar aparelho). "No app" vem primeiro, e cada resultado leva direto à tela ou à ação.',
     '🔢 PIN da conta: com o app reaberto sozinho, "Criar o PIN", "Trocar o PIN" e "Ligar a digital" pedem ali mesmo o PIN deste aparelho (ou a digital) e seguem, sem mandar bloquear e desbloquear. O aviso do PIN diz que ele é opcional, tem "O que é isso?" (o passo a passo do aparelho novo) e "Depois" esconde por 7 dias.',
     '🔐 Segurança e aparelhos mais clara: cada cartão cresce sem empurrar os outros; cada botão diz para que serve; "Ver pedidos de acesso" responde no próprio cartão e o pedido novo aparece sozinho; os aparelhos aparecem como "Seu celular (Chrome)", o "remover…" ficou discreto, e quem não aparece há mais de 7 dias diz desde quando. Um aparelho da lista que pede "Primeira vez" de novo explica que o navegador apagou a chave.',
-    '💳 "+ Novo cartão" mostra no topo os cartões detectados nas suas compras ("Mastercard (Itaú) · finais ••9458, ••6514 e mais 11 virtuais · última compra 23/Nov"); um toque preenche o cadastro. No Painel: "Achamos 3 cartões nas suas faturas: cadastrar".',
+    '💳 "+ Novo cartão" mostra no topo os cartões detectados nas suas compras ("Mastercard (Itaú) · finais ••1111, ••2222 e mais 11 virtuais · última compra 23/Nov"); um toque preenche o cadastro. No Painel: "Achamos 3 cartões nas suas faturas: cadastrar".',
     '📷 As fotos lidas (canhoto, print, OS da oficina) ficam só no aparelho em que foram lidas, por 90 dias; com o Google Drive conectado, o original vai também para a pasta MoneyTRIO/Fotos lidas e o 📎 abre lá.',
     '📲 No Android: se o app abrir dentro de outro app (WhatsApp, Gmail) ou fora do Chrome, a tela de entrada mostra "Abrir no Chrome"; depois de entrar, "Instalar na tela inicial" num toque.',
     '📱 Aparelho novo: os dois aparelhos mostram que estão conectando (girando, com o tempo passando) e o que fazer; cada erro diz o próximo passo; a primeira vez já avisa que, depois da aprovação, vem o PIN da conta. Depois de entrar, o registro antigo do mesmo celular sai num toque.',

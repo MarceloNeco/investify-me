@@ -102,7 +102,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, contasAuto: false /* 3.142: t
     await p.evaluate(() => { Recorrente.add({ nome: 'Contador · Ficticia', valor: 405, grupo: 'OUTROS', sub: 'Contador (PJ)', dia: 10, regra: 'dia', empresaId: 'e1', pjTipo: 'contador', escopo: 'reservado', desde: '2026-01-01' }); Store.salvar(); });
     const pj = await p.evaluate(() => (inboxGrupos().find((g) => g.id === 'pj') || {}).html || '');
     ok(/O contador mudou: último R\$ 227,00 \(previsto R\$ 405,00\)/.test(pj) && /Usar o último valor/.test(pj), 'no 📥: "O contador mudou: último R$ 227,00 (previsto R$ 405,00)" com "Usar o último valor"');
-    await p.evaluate(() => { abrirInbox(); }); await p.click('#genBody [data-acao="pj-ultimo"]'); await p.waitForTimeout(200);
+    await p.evaluate(() => { (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); }); await p.click('#genBody [data-acao="pj-ultimo"]'); await p.waitForTimeout(200);
     ok(await p.evaluate(() => { const r = ST.recorrentes.find((x) => x.pjTipo === 'contador'); return Recorrente.valorEm(r, '2026-12-10') === 227 && !/O contador mudou/.test((inboxGrupos().find((g) => g.id === 'pj') || {}).html || ''); }), 'a previsão passa a R$ 227 e o aviso sai');
     await p.evaluate(() => fechar('genModal'));
 

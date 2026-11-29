@@ -69,7 +69,7 @@ const C = (id, subtipo, extra) => Object.assign({ id: 'evid-' + id, tipo: 'compr
 
     console.log('3) abrir o 📥 monta a lista na hora');
     await zera();
-    await p.evaluate(() => { abrirInbox(); });
+    await p.evaluate(() => { (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })); });
     const r3 = await p.evaluate(() => ({ itens: [...document.querySelectorAll('#genBody .inb-grupo .inb-n')].reduce((s, x) => s + Number(x.textContent), 0) }));
     const b3 = await badge();
     ok((await n()).grupos >= 1 && (r3.itens === b3 || (r3.itens > 99 && b3 === 99)), 'abrir o 📥: a lista é montada agora e o número do topo bate com ela (' + r3.itens + ')');

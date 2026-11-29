@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoneyTRIO">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=3.148">
+<link rel="stylesheet" href="estilo.css?v=3.149">
 <link rel="stylesheet" href="assistone/assistone-visual.css?v=1.2.1">
 </head>
 <body>
@@ -317,23 +317,23 @@ const DIAS_SEMANA = {
    --------------------------------------------------------- */
 const TEXTOS = {
   /* navegação e telas */
-  'nav.painel':        {pt:'Painel',            en:'Dashboard'},
-  'nav.carteira':      {pt:'Carteira',          en:'Portfolio'},
-  'nav.movimentos':    {pt:'Movimentações',     en:'Transactions'},
-  'nav.mercado':       {pt:'Mercado',           en:'Market'},
-  'nav.noticias':      {pt:'Notícias',          en:'News'},
-  'nav.prognostico':   {pt:'Prognóstico',       en:'Outlook'},
+  'nav.painel':        {pt:'Painel',            en:'Dashboard', es:'Panel'},
+  'nav.carteira':      {pt:'Carteira',          en:'Portfolio', es:'Cartera'},
+  'nav.movimentos':    {pt:'Movimentações',     en:'Transactions', es:'Operaciones'},
+  'nav.mercado':       {pt:'Mercado',           en:'Market', es:'Mercado'},
+  'nav.noticias':      {pt:'Notícias',          en:'News', es:'Noticias'},
+  'nav.prognostico':   {pt:'Prognóstico',       en:'Outlook', es:'Previsión'},
   'nav.coach':         {pt:'Coach',             en:'Coach'},
-  'nav.glossario':     {pt:'Glossário',         en:'Glossary'},
+  'nav.glossario':     {pt:'Glossário',         en:'Glossary', es:'Glosario'},
   'nav.config':        {pt:'Configurações',     en:'Settings'},
-  'nav.lancamentos':   {pt:'Lançamentos',       en:'Entries'},
-  'nav.fluxo':         {pt:'Fluxo',             en:'Cash flow'},
+  'nav.lancamentos':   {pt:'Lançamentos',       en:'Entries', es:'Movimientos'},
+  'nav.fluxo':         {pt:'Fluxo',             en:'Cash flow', es:'Flujo de caja'},
   'nav.custos':        {pt:'Contas fixas',      en:'Fixed bills'},   /* 3.74: antes "Custos"; o id da tela continua b-custos */
   'nav.custos.sub':    {pt:'e gastos recorrentes', en:'and recurring expenses'},
-  'nav.renda':         {pt:'Renda',             en:'Income'},
+  'nav.renda':         {pt:'Renda',             en:'Income', es:'Ingresos'},
   'nav.desloc':        {pt:'Deslocamentos',     en:'Commutes'},
   'nav.futuro':        {pt:'Projeção',          en:'Projection'},   /* 3.76: antes "Futuro" */
-  'nav.precos':        {pt:'Preços',            en:'Prices'},
+  'nav.precos':        {pt:'Preços',            en:'Prices', es:'Precios'},
   'nav.rachai':        {pt:'RachAI',            en:'RachAI',            es:'RachAI'},
   'nav.viagens':       {pt:'Viagens',           en:'Trips',             es:'Viajes'},
   'nav.carro':         {pt:'Carro',             en:'Car',               es:'Coche'},
@@ -362,7 +362,7 @@ const TEXTOS = {
   'app.trocar':        {pt:'Trocar de app',      en:'Switch app'},
 
   /* ações comuns */
-  'ac.salvar':         {pt:'Salvar',             en:'Save'},
+  'ac.salvar':         {pt:'Salvar',             en:'Save', es:'Guardar'},
   'ac.cancelar':       {pt:'Cancelar',           en:'Cancel'},
   'ac.excluir':        {pt:'Excluir',            en:'Delete'},
   'ac.editar':         {pt:'editar',             en:'edit'},
@@ -685,8 +685,8 @@ const I18n = {
 const t = (k, v) => I18n.t(k, v);
 
 </script>
-<script src="textos/frases-en.js?v=3.148"></script>
-<script src="textos/frases-es.js?v=3.148"></script>
+<script src="textos/frases-en.js?v=3.149"></script>
+<script src="textos/frases-es.js?v=3.149"></script>
 <script>
 /* =========================================================
    MoneyTRIO — o resto da tradução
@@ -776,6 +776,12 @@ const Verter = {
     /* só o texto entre etiquetas — nunca dentro de uma etiqueta */
     let saida = h.replace(/>([^<>]+)</g, (todo, txt) => {
       if(!/[A-Za-zÀ-ÿ]{2,}/.test(txt)) return todo;
+      /* 3.149: o texto que veio pelo esc() tem &quot; e &#39; (ex.: as Novidades com aspas): procura a frase com as aspas de verdade */
+      if(/&(quot|#39|amp|lt|gt);/.test(txt)){
+        const plano = txt.replace(/&(quot|#39|amp|lt|gt);/g, e => ({'&quot;':'"', '&#39;':"'", '&amp;':'&', '&lt;':'<', '&gt;':'>'})[e]);
+        const t = this.frase(plano);
+        return t === plano ? todo : '>' + esc(t) + '<';
+      }
       return '>' + this.frase(txt) + '<';
     });
     /* e os dois atributos que o usuário lê */
@@ -1693,7 +1699,7 @@ const Store = {
         if(!g.formaId && g.forma) g.formaId = Banco.formaDoTextoAntigo(g.forma);
       });
     }
-    /* v3.10 — "Salário Neco (liquido)" era categoria. Salário é UMA
+    /* v3.10 — "Salário Zeca (liquido)" era categoria. Salário é UMA
        categoria só: "Salário". Quem recebeu vai para o campo Quem, e
        líquido/bruto vira a marca salBase. Vale para os lançamentos, as
        categorias criadas à mão e os lançamentos fixos. Roda uma vez. */
@@ -1719,7 +1725,7 @@ const Store = {
       st.config.salarioUnificadoN = n;
     }
     /* 3.34 — o seguro do carro é uma categoria só: "Seguro Auto". Lançamentos e compromissos antigos com
-       "Seguro Auto Neco"/"Seguro Auto Beta" passam a aparecer assim (o nome antigo fica em subAntes; nada é apagado). */
+       "Seguro Auto Zeca"/"Seguro Auto Gama" passam a aparecer assim (o nome antigo fica em subAntes; nada é apagado). */
     const SEG_ANTIGO = /^seguro auto (neco|beta)$/i;
     const seg = x => { if(x && SEG_ANTIGO.test(String(x.sub || '').trim())){ x.subAntes = x.subAntes || x.sub; x.sub = 'Seguro Auto'; } };
     st.gastos.forEach(seg); st.recorrentes.forEach(seg);
@@ -7722,7 +7728,7 @@ const Importador = {
 };
 
 </script>
-<script src="textos/mudancas.js?v=3.148"></script>
+<script src="textos/mudancas.js?v=3.149"></script>
 <script>
 /* =========================================================
    MoneyTrio — versão e histórico de mudanças
@@ -7896,7 +7902,7 @@ const Gasto = {
     return null;
   },
 
-  /* "Salário Neco (liquido)", "Salario Beta", "Salário (bruto)" → sub "Salário",
+  /* "Salário Zeca (liquido)", "Salario Gama", "Salário (bruto)" → sub "Salário",
      o nome vai para "Quem recebeu" e a palavra líquido/bruto vira a marca
      salBase. Devolve null quando não é salário. */
   lerSubSalario(sub){
@@ -7904,7 +7910,7 @@ const Gasto = {
     if(!m) return null;
     let nome = (m[1] || '').replace(/^[-–:·]\s*/, '').trim();
     let base = m[2] ? (/bruto/i.test(m[2]) ? 'bruto' : 'liquido') : '';
-    const solto = /\b(l[ií]quido|bruto)\b/i.exec(nome);       /* "Salário Neco liquido", sem parênteses */
+    const solto = /\b(l[ií]quido|bruto)\b/i.exec(nome);       /* "Salário Zeca liquido", sem parênteses */
     if(solto){ base = base || (/bruto/i.test(solto[1]) ? 'bruto' : 'liquido'); nome = nome.replace(solto[0], '').trim(); }
     return {nome: nome, base: base};
   },
@@ -8168,7 +8174,7 @@ const Gasto = {
 /* =========================================================
    Guardar 11 mil gastos sem estourar o navegador
    Em texto solto, cada lançamento repete as mesmas palavras
-   ("HABITACAO", "Credito", "Neco") milhares de vezes e a
+   ("HABITACAO", "Credito", "Zeca") milhares de vezes e a
    carteira passa de 4 MB — mais do que o limite do
    localStorage no celular. Aqui as palavras viram um
    dicionário e cada lançamento vira uma lista de números.
@@ -9572,7 +9578,7 @@ const Planilha = {
 
       const irpfTxt = (pega(c, 'irpf') || '').toLowerCase();
 
-      /* "Salário Neco (liquido)" entra como "Salário", com Neco em Quem —
+      /* "Salário Zeca (liquido)" entra como "Salário", com Zeca em Quem —
          a mesma regra da conversão da 3.10, para reimportar a planilha
          antiga não trazer a categoria velha de volta nem duplicar nada */
       let sub = (pega(c, 'sub') || '').trim(), quem = (pega(c, 'quem') || '').trim(), salBase = '';
@@ -10078,7 +10084,7 @@ function fecharMenuApps(){
 /* 3.67: a renda extraordinária (rescisão, FGTS, indenização, ou marcada à mão em "extra") não entra na média do mês.
    Resgate de investimento NÃO é renda nenhuma: é a volta de um aporte (fluxo 'aplicacao', negativo; 3.65.2). */
 const RX_RENDA_EXTRA = /rescis|fgts|indeniza/i;
-/* 3.68: o "quem" na tela: o código gravado (Neco, Beta… o robô depende dele) aparece pelo nome do cadastro de Pessoas */
+/* 3.68: o "quem" na tela: o código gravado (Zeca, Gama… o robô depende dele) aparece pelo nome do cadastro de Pessoas */
 function quemVer(t){ return window.Pessoas && Pessoas.nomeVer ? Pessoas.nomeVer(t) : String(t || ''); }
 function rendaExtra(g){
   if(!g || g.fluxo !== 'entrada') return false;
@@ -12816,9 +12822,10 @@ const Barra = {
 
     return '<div class="card cfg-sec" data-sec="' + app + '">' +
       '<div class="card-head"><h3>A barra de baixo no celular — ' + esc(nome) + '</h3></div>' +
-      '<p class="small muted" style="margin:0 0 14px">Escolha os até ' + MAX_BARRA + ' botões que ficam fixos ' +
-      'no rodapé do celular, e em que ordem. O resto continua no menu ☰. Arraste as linhas, ou use as setas — ' +
-      'dá na mesma.</p>' +
+      '<p class="small muted" style="margin:0 0 14px">' + esc(I18n.tr('Escolha os até ' + MAX_BARRA + ' botões que ficam fixos ' +
+      'no rodapé do celular, e em que ordem. O resto continua no menu ☰. Arraste as linhas, ou use as setas — dá na mesma.',
+      'Choose up to ' + MAX_BARRA + ' buttons to pin to the bottom of your phone screen, and in what order. The rest stay in the ☰ menu. Drag the rows, or use the arrows — either works.',
+      'Elige hasta ' + MAX_BARRA + ' botones fijos en la parte de abajo del móvil, y en qué orden. El resto sigue en el menú ☰. Arrastra las filas o usa las flechas: da igual.')) + '</p>' +   /* 3.149: o texto com 5 (a chave antiga dizia 4 e não traduzia) */
 
       '<div class="ba-previa"><span class="ba-previa-t">Vai ficar assim:</span>' +
         '<div class="ba-fake">' + naBarra.map(v => {
@@ -12828,7 +12835,7 @@ const Barra = {
 
       '<div class="ba-colunas">' +
         '<div class="ba-col" data-bazona="dentro">' +
-          '<span class="bf-tit">Na barra de baixo (' + naBarra.length + ' de ' + MAX_BARRA + ')</span>' +
+          '<span class="bf-tit">' + esc(I18n.tr('Na barra de baixo (' + naBarra.length + ' de ' + MAX_BARRA + ')', 'On the bottom bar (' + naBarra.length + ' of ' + MAX_BARRA + ')', 'En la barra inferior (' + naBarra.length + ' de ' + MAX_BARRA + ')')) + '</span>' +
           '<ul class="ba-lista">' + naBarra.map((v,i) => linha(this.aba(app, v), true, i)).join('') + '</ul>' +
         '</div>' +
         '<div class="ba-col" data-bazona="fora">' +
@@ -15470,7 +15477,7 @@ const Leitor = (() => {
    São DUAS coisas diferentes, e misturar as duas seria um erro:
 
    1) A SENHA DA CARTEIRA decifra os dados que estão dentro do
-      arquivo publicado. É o que o Marcelo usa para abrir a sua
+      arquivo publicado. É o que o dono usa para abrir a sua
       própria carteira no site. Continua exatamente como era.
 
    2) A CONTA diz quem está usando o app neste aparelho: o
@@ -17208,18 +17215,19 @@ const Cal = {
    valor AAAA-MM-DD: o resto do app não muda nada.
    ========================================================= */
 const DataEsperta = {
-  formato(){ return I18n.atual === 'pt' ? 'dd/mm/aaaa' : 'mm/dd/yyyy'; },
+  /* 3.149 (diretriz "Idioma e datas"): PT e ES dia/mês (dd/mm/aaaa), só o inglês dos EUA mês/dia */
+  formato(){ return I18n.atual === 'en' ? 'mm/dd/yyyy' : 'dd/mm/aaaa'; },
   mostrar(iso){
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
     if(!m) return '';
-    return I18n.atual === 'pt' ? m[3] + '/' + m[2] + '/' + m[1] : m[2] + '/' + m[3] + '/' + m[1];
+    return I18n.atual !== 'en' ? m[3] + '/' + m[2] + '/' + m[1] : m[2] + '/' + m[3] + '/' + m[1];
   },
   /* texto → 'AAAA-MM-DD', '' (vazio) ou null (não entendi) */
   ler(txt, lang, hoje){
     lang = lang || I18n.atual; hoje = hoje || hojeISO();
     const s = String(txt || '').trim().toLowerCase();
     if(!s) return '';
-    if(/^(hoje|today)$/.test(s)) return hoje;
+    if(/^(hoje|today|hoy)$/.test(s)) return hoje;
     let d, m, a;
     const partes = s.split(/[^0-9]+/).filter(Boolean);
     if(partes.length >= 2){ [d, m, a] = partes; }
@@ -17231,7 +17239,7 @@ const DataEsperta = {
       else if(x.length === 8){ d = x.slice(0,2); m = x.slice(2,4); a = x.slice(4); }
       else return null;
     }else return null;
-    if(lang !== 'pt'){ const t2 = d; d = m; m = t2; }
+    if(lang === 'en'){ const t2 = d; d = m; m = t2; }
     d = Number(d); m = Number(m);
     a = a == null ? Number(hoje.slice(0,4)) : Number(a);
     if(String(a).length <= 2) a += 2000;
@@ -18259,11 +18267,16 @@ const UX = {
   },
 
   resumoDe(corpo){
-    /* prefere um parágrafo curto; senão, o primeiro rótulo; senão, nada */
+    /* 3.149 (dono): o texto sem os botões (o "i" da ajuda grudava: "Moeda basei"); com 2 ou mais campos, o resumo diz o que a
+       seção tem ("Moeda base, nível das explicações, tema, tema animado…"); senão, um parágrafo curto; senão, nada */
+    const limpo = el => { const c = el.cloneNode(true); c.querySelectorAll('button, .info-dot, select, input, textarea').forEach(b => b.remove()); const t = c.textContent.replace(/\s+/g, ' ').trim(); return I18n.atual === 'pt' ? t : Verter.frase(t); };   /* fora do PT: o texto que ainda não passou pelo Verter */
+    const corta = t => t.length > 110 ? t.slice(0, 107).replace(/[\s,]+\S*$/, '') + '…' : t;
+    const rotulos = Array.from(corpo.querySelectorAll('label.f > .lb, .campo > span:first-child')).map(limpo).filter(Boolean);
+    /* do 2º em diante, a inicial minúscula ("tema animado"), menos nome próprio (2ª palavra com maiúscula, como "Twelve Data", ou marca) */
+    const minus = t => /^[A-ZÀ-Ý][a-zà-ÿ]*(\s+[a-zà-ÿ(]|$)/.test(t) && !/^(Finnhub|Brapi|Google|Gmail|Pix)\b/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+    if(rotulos.length >= 2) return corta(rotulos.map((t, i) => i ? minus(t) : t).join(', '));
     const p = corpo.querySelector('p, .small, label span, .campo > span');
-    let txt = p ? p.textContent.replace(/\s+/g, ' ').trim() : '';
-    if(txt.length > 110) txt = txt.slice(0, 107).replace(/\s+\S*$/, '') + '…';
-    return txt;
+    return corta(p ? limpo(p) : '');
   },
 
   /* ---------- 2. explicações longas dobradas ---------- */
@@ -24800,7 +24813,7 @@ function fmtHora(d){
 }
 const cls = v => v > 0 ? 'up' : (v < 0 ? 'down' : 'neutral');
 const seta = v => v > 0 ? '▲' : (v < 0 ? '▼' : '•');
-function info(chave){ return '<button class="info-dot' + (ST && ST.vistos[chave] ? ' seen' : '') + '" data-info="' + chave + '" aria-label="Explicação">i</button>'; }
+function info(chave){ return '<button class="info-dot' + (ST && ST.vistos[chave] ? ' seen' : '') + '" data-info="' + chave + '" aria-label="' + esc(I18n.tr('Explicação', 'Explanation', 'Explicación')) + '">i</button>'; }
 
 /* ---------------- cálculo de cada posição ---------------- */
 function calc(p){
@@ -26912,8 +26925,7 @@ function viewConfig(){
   Cota.resumo().forEach(r => {
     const pct = r.porDia ? Math.min(100, r.usadoHoje / r.porDia * 100) : 0;
     h += '<tr><td><b>' + esc(r.nome) + '</b></td>' +
-      '<td class="small muted wrap">' + r.usadoHoje + ' de ' + r.porDia + ' consultas hoje · ' +
-        r.porMinuto + ' por minuto' + '</td>' +
+      '<td class="small muted wrap">' + esc(I18n.tr(r.usadoHoje + ' de ' + r.porDia + ' consultas hoje · ' + r.porMinuto + ' por minuto', r.usadoHoje + ' of ' + r.porDia + ' requests today · ' + r.porMinuto + ' per minute', r.usadoHoje + ' de ' + r.porDia + ' consultas hoy · ' + r.porMinuto + ' por minuto')) + '</td>' +
       '<td style="min-width:110px"><div class="bar"><i style="width:' + pct.toFixed(0) +
         '%;background:' + (pct > 85 ? 'var(--down)' : pct > 60 ? 'var(--warn)' : 'var(--accent)') + '"></i></div></td></tr>';
   });
@@ -27015,7 +27027,7 @@ function viewConfig(){
     'o valor é o que você informar. Renda fixa é estimada a partir da taxa contratada.</p></div>';
 
   /* versão e histórico de mudanças */
-  h += '<div class="card cfg-sec" data-sec="todos"><div class="card-head"><h3>' + (I18n.atual !== 'pt' ? 'Version and what changed' : 'Versão e o que mudou') + '</h3>' +
+  h += '<div class="card cfg-sec" data-sec="todos"><div class="card-head"><h3>' + esc(I18n.tr('Versão e o que mudou', 'Version and what changed', 'Versión y novedades')) + '</h3>' +
     '<span class="small muted">' + esc(VERSAO) + ' · ' + fmtData(VERSAO_DATA) + '</span></div>' +
     '<p class="small muted" style="margin:0 0 14px">Cada entrega ganha um número e fica registrada aqui, ' +
     'da mais nova para a mais antiga. Serve para saber o que passou a existir desde a última vez que você abriu.</p>' +
@@ -27223,7 +27235,7 @@ function campoSenha(rotulo, id, placeholder, autocompletar, dica){
   return '<label class="f"><span class="lb">' + rotulo + '</span>' +
     '<div class="senha-wrap">' +
       '<input type="password" id="' + id + '" placeholder="' + esc(placeholder || '') + '" autocomplete="' + (autocompletar || 'off') + '">' +
-      '<button type="button" class="olho" data-olho="' + id + '" aria-label="Mostrar senha">👁</button>' +
+      '<button type="button" class="olho" data-olho="' + id + '" aria-label="' + esc(I18n.tr('Mostrar senha', 'Show password', 'Mostrar contraseña')) + '">👁</button>' +
     '</div>' + (dica ? '<span class="hint">' + dica + '</span>' : '') + '</label>';
 }
 
@@ -27233,7 +27245,7 @@ function campoChave(rotulo, id, valor){
   return '<label class="f"><span class="lb">' + rotulo + (tem ? ' <span class="badge live">guardada</span>' : '') + '</span>' +
     '<div class="senha-wrap">' +
       '<input type="password" id="' + id + '" value="' + esc(valor || '') + '" placeholder="cole aqui" autocomplete="off">' +
-      '<button type="button" class="olho" data-olho="' + id + '" aria-label="Mostrar">👁</button>' +
+      '<button type="button" class="olho" data-olho="' + id + '" aria-label="' + esc(I18n.tr('Mostrar', 'Show', 'Mostrar')) + '">👁</button>' +
     '</div></label>';
 }
 
@@ -27724,7 +27736,7 @@ function htmlMudancas(limite){
     '<ul class="mud-itens">' + m.itens.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></li>'
   ).join('') + '</ol>' +
   (limite && MUDANCAS.length > limite
-    ? '<button class="linkinho" data-acao="ver-mudancas">ver todas as ' + MUDANCAS.length + ' versões</button>' : '');
+    ? '<button class="linkinho" data-acao="ver-mudancas">' + esc(I18n.tr('ver todas as ' + MUDANCAS.length + ' versões', 'see all ' + MUDANCAS.length + ' versions', 'ver las ' + MUDANCAS.length + ' versiones')) + '</button>' : '');
 }
 
 function verMudancas(){
@@ -28284,6 +28296,7 @@ function inboxItens(){
    Os módulos entram pelo ponto inbox.grupos: [{id, n, html}] (id = um dos grupos abaixo; html = os itens, com os botões).
    O contador do sino é a soma dos itens (os avisos só enquanto não forem vistos). inboxItens() continua (lista simples). */
 const INBOX_GRUPOS = [
+  ['declaracao', '📄', 'Declaração do IR', 'Tax return', 'Chegou do robô: confira o que entra no patrimônio.', 'Arrived from the robot: check what goes into your net worth.'],   /* 3.149: um cartão próprio, sempre à vista */
   ['saldo', '📉', 'Conta vai ficar negativa', 'Account will go negative', 'O saldo previsto da conta fica abaixo de zero: resgate antes do dia.', 'The forecast balance drops below zero: redeem before the day.'],
   ['confirmar', '✅', 'Confirmar classificação', 'Confirm categories', 'O que o banco mandou e o app não tem certeza da categoria: confirme ou corrija aqui mesmo.', 'What the bank sent and the app is unsure about: confirm or fix right here.'],
   ['atrasadas', '⚠️', 'Contas atrasadas', 'Overdue bills', 'Passaram do vencimento e ninguém marcou: se já pagou, marque; senão, pague.', 'Past due and unmarked: if paid, mark it; if not, pay it.'],
@@ -28305,7 +28318,8 @@ function inboxDadosConta(r){
 }
 function inboxGrupos(){
   const pt = I18n.atual === 'pt', por = {};
-  const add = (id, n, html) => { if(!n) return; por[id] = por[id] || {n: 0, html: ''}; por[id].n += n; por[id].html += html; };
+  /* 3.149: o item de módulo com "primeiro" vai para o topo do grupo (a declaração do IR ficava atrás do "Mostrar mais" com 50+ comprovantes) */
+  const add = (id, n, html, primeiro) => { if(!n) return; por[id] = por[id] || {n: 0, html: ''}; por[id].n += n; por[id].html = primeiro ? html + por[id].html : por[id].html + html; };
   /* confirmar: as origens "A confirmar"/"A identificar" e os marcados para conferir */
   if(window.Origem){
     /* 3.87: a loja nova (modulos/loja-nova.js) pergunta "O que é?" no lugar do "A identificar" dela */
@@ -28314,7 +28328,7 @@ function inboxGrupos(){
       (x.status === 'confirmar' ? '<button class="btn sm primary" data-acao="or-confirmar-grupo" data-chave="' + esc(x.chave) + '">✓ ' + esc(pt ? 'Confirmar' : 'Confirm') + '</button>' : '') +
       '<button class="btn sm" data-acao="or-mudar" data-id="' + esc(x.itens[0].id) + '">' + esc(pt ? 'Corrigir' : 'Fix') + '</button></span></li>'));
   }
-  Gasto.todos().filter(g => g.revisar).slice(0, 40).forEach(g => add('confirmar', 1, '<li class="inb-item"><div><b>🚩 ' + esc(g.sub || '') + ' · ' + fmt(g.valor) + '</b><span class="t-sub">' +
+  Gasto.todos().filter(g => g.revisar).sort((a, b) => String(b.data || '').localeCompare(String(a.data || ''))).slice(0, 40).forEach(g => add('confirmar', 1, '<li class="inb-item"><div><b>🚩 ' + esc(g.sub || '') + ' · ' + fmt(g.valor) + '</b><span class="t-sub">' +
     esc((g.data ? I18n.data(g.data) + ' · ' : '') + String(g.desc || '').slice(0, 60)) + '</span></div><span class="inb-acoes">' +
     '<button class="btn sm primary" data-grev="' + esc(g.id) + '">✓ ' + esc(pt ? 'Conferido' : 'Checked') + '</button><button class="btn sm" data-acao="or-mudar" data-id="' + esc(g.id) + '">' + esc(pt ? 'Corrigir' : 'Fix') + '</button></span></li>'));
   /* contas atrasadas, com a mesma linha (e os mesmos botões) da agenda */
@@ -28329,7 +28343,7 @@ function inboxGrupos(){
     add('avisos', 1, '<li class="inb-item"><div><b>' + x.ico + ' ' + esc(x.nome) + ' · ' + fmt(x.valor) + '</b><span class="t-sub">' + esc((x.data ? I18n.data(x.data) + ' · ' : '') + x.sub) + '</span></div>' +   /* 3.116: sempre com a data */
       '<span class="inb-acoes"><button class="btn sm" data-acao="inb-visto" data-k="' + esc(k) + '">' + esc(pt ? 'ok, entendi' : 'ok, got it') + '</button></span></li>');
   });
-  if(window.MoneyModulos) MoneyModulos.itens('inbox.grupos', {}).forEach(g => g && add(g.id, g.n || 0, g.html || ''));
+  if(window.MoneyModulos) MoneyModulos.itens('inbox.grupos', {}).forEach(g => g && add(g.id, g.n || 0, g.html || '', !!g.primeiro));
   return INBOX_GRUPOS.filter(g => por[g[0]]).map(g => ({id: g[0], ico: g[1], titulo: pt ? g[2] : g[3], explica: pt ? g[4] : g[5], n: por[g[0]].n, html: por[g[0]].html}));
 }
 function inboxContagem(){ return inboxGrupos().reduce((s, g) => s + g.n, 0); }
@@ -28360,7 +28374,14 @@ function renderInboxN(){
 
 /* 3.144 (desempenho): cada grupo do 📥 mostra os 50 primeiros itens e "Mostrar mais"; desenhar mais de mil de uma vez travava.
    inboxPartes separa os <li> de fora (os de dentro de um item ficam com ele); InboxMais guarda quantos cada grupo já mostra. */
-const INBOX_PASSO = 50, InboxMais = {}, InboxResto = {};
+const INBOX_PASSO = 50, InboxMais = {}, InboxResto = {}, InboxAbertos = new Set();   /* 3.149: os grupos que a pessoa abriu (o resto fica fechado) */
+document.addEventListener('toggle', ev => { const d = ev.target; if(!d || !d.matches || !d.matches('#genBody details.inb-grupo')) return; if(d.open) InboxAbertos.add(d.dataset.inbgrupo); else InboxAbertos.delete(d.dataset.inbgrupo); }, true);
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-inbir]'); if(!b) return;
+  const alvo = document.querySelector('#genBody [data-inbgrupo="' + b.dataset.inbir + '"]'); if(!alvo) return;
+  if(alvo.tagName === 'DETAILS'){ alvo.open = true; InboxAbertos.add(b.dataset.inbir); }
+  alvo.scrollIntoView({block: 'start', behavior: 'smooth'});
+});
 function inboxPartes(html){
   const out = [], rx = /<li[\s>]|<\/li>/gi; let fundo = 0, ini = 0, m;
   while((m = rx.exec(html))){
@@ -28397,7 +28418,14 @@ function abrirInbox(){
     h += '<p class="small muted">' + esc(pt ? 'Nada pendente. O que precisar de você (confirmar uma categoria, uma conta atrasada, um documento) aparece aqui.'
                                            : 'Nothing pending. Whatever needs you (confirm a category, an overdue bill, a document) shows up here.') + '</p>';
   }else{
-    h += gs.map(g => '<details class="inb-grupo" data-inbgrupo="' + g.id + '" open><summary><span>' + g.ico + ' <b>' + esc(g.titulo) + '</b></span>' +
+    /* 3.149 (dono: "o 📥 é uma lista gigante"): o índice dos grupos no topo (tocar leva ao grupo), os grupos FECHADOS (título e
+       contagem; abre ao tocar) e a declaração do IR como cartão próprio, sempre à vista */
+    const poucos = gs.reduce((t, g) => t + (g.id === 'declaracao' ? 0 : g.n), 0) <= 10;   /* com até 10 itens, tudo aberto; mais que isso, fechado */
+    h += '<nav class="inb-indice" aria-label="' + esc(I18n.tr('Grupos do 📥', 'Inbox groups', 'Grupos del 📥')) + '">' + gs.map(g =>
+      '<button type="button" class="chip inb-ir" data-inbir="' + g.id + '">' + g.ico + ' ' + esc(g.titulo) + ' <b>(' + g.n + ')</b></button>').join('') + '</nav>';
+    h += gs.map(g => g.id === 'declaracao'
+      ? '<div class="card inb-dec" data-inbgrupo="declaracao"><ul class="inb-lista">' + g.html + '</ul></div>'
+      : '<details class="inb-grupo" data-inbgrupo="' + g.id + '"' + (InboxAbertos.has(g.id) || poucos ? ' open' : '') + '><summary><span>' + g.ico + ' <b>' + esc(g.titulo) + '</b></span>' +
       '<span class="inb-n">' + g.n + '</span></summary><p class="tiny muted inb-explica">' + esc(g.explica) + '</p><ul class="inb-lista">' + inboxListaHtml(g) + '</ul></details>').join('');
   }
   h += '<div class="f-actions" style="margin-top:12px">' +
@@ -28418,10 +28446,8 @@ document.addEventListener('click', ev => {
     if(!gm || gm.classList.contains('hidden') || !corpo || corpo.dataset.inbox !== '1') return;
     const abertos = [...corpo.querySelectorAll('details.inb-grupo[open]')].map(d => d.dataset.inbgrupo);
     const vistos = [...corpo.querySelectorAll('details.inb-grupo')].map(d => d.dataset.inbgrupo);
-    abrirInbox();
-    corpo.dataset.vistos = vistos.join(',');
-    const antes = corpo.dataset.vistos ? corpo.dataset.vistos.split(',') : [];
-    corpo.querySelectorAll('details.inb-grupo').forEach(d => { if(antes.indexOf(d.dataset.inbgrupo) >= 0 && abertos.indexOf(d.dataset.inbgrupo) < 0) d.open = false; });
+    abertos.forEach(id => InboxAbertos.add(id)); vistos.forEach(id => { if(abertos.indexOf(id) < 0) InboxAbertos.delete(id); });
+    abrirInbox();   /* 3.149: os grupos abertos continuam abertos (InboxAbertos) */
     renderInboxN();
   }, 120);
 });
@@ -28442,7 +28468,7 @@ function ligarTopoPadrao(){
     document.addEventListener('keydown', ev => { if(ev.key === 'Escape') fecharPerfilMenu(); });
   }
   const bi = $('#btnInbox');
-  if(bi && !bi.dataset.ligado){ bi.dataset.ligado = '1'; bi.addEventListener('click', () => { fecharPerfilMenu(); Object.keys(InboxMais).forEach(k => delete InboxMais[k]); abrirInbox(); });   /* 3.144: abre de novo com 50 por grupo */ }
+  if(bi && !bi.dataset.ligado){ bi.dataset.ligado = '1'; bi.addEventListener('click', () => { fecharPerfilMenu(); Object.keys(InboxMais).forEach(k => delete InboxMais[k]); InboxAbertos.clear(); abrirInbox(); });   /* 3.144: abre de novo com 50 por grupo */ }
   document.addEventListener('mt:entrou', () => { renderPerfilTopo(); renderPerfilMenu(); });
   document.addEventListener('mt:saiu', () => { renderPerfilTopo(); renderPerfilMenu(); });
   renderPerfilTopo();
@@ -30410,9 +30436,9 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/previsto.js?v=1.0.2"></script>
 <script src="modulos/conciliacao.js?v=1.0.0"></script>
 <script src="modulos/calendario-menu.js?v=1.2.1"></script>
-<script src="modulos/pessoas.js?v=1.9.1"></script>
+<script src="modulos/pessoas.js?v=1.10.0"></script>
 <script src="modulos/indicadores.js?v=1.0.0"></script>
-<script src="modulos/saldo-banco.js?v=2.6.1"></script>
+<script src="modulos/saldo-banco.js?v=2.6.2"></script>
 <script src="modulos/espelho.js?v=1.1.2"></script>
 <script src="assistone/assistone-visual.js?v=1.2.1"></script>
 <script src="modulos/tour.js?v=1.1.0"></script>
@@ -30421,7 +30447,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/contraparte.js?v=1.0.1"></script>
 <script src="modulos/declaracao-escolhas.js?v=1.2.1"></script>
 <script src="modulos/origem.js?v=1.1.1"></script>
-<script src="modulos/apelido.js?v=1.1.0"></script>
+<script src="modulos/apelido.js?v=1.1.1"></script>
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
 <script src="modulos/categorias.js?v=1.1.0"></script>
 <script src="modulos/visao-casa.js?v=1.6.1"></script>
@@ -30437,10 +30463,10 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/contas-fixas.js?v=1.0.0"></script>
 <script src="modulos/documentos.js?v=1.1.0"></script>
 <script src="modulos/contas-mes.js?v=1.4.1"></script>
-<script src="modulos/contas-auto.js?v=1.1.0"></script>
+<script src="modulos/contas-auto.js?v=1.1.1"></script>
 <script src="modulos/planejados.js?v=1.0.0"></script>
-<script src="modulos/saldo-previsto.js?v=1.3.2"></script>
-<script src="modulos/debito-auto.js?v=1.0.1"></script>
+<script src="modulos/saldo-previsto.js?v=1.4.0"></script>
+<script src="modulos/debito-auto.js?v=1.0.2"></script>
 <script src="modulos/cofre-empresa.js?v=1.3.0"></script>
 <script src="modulos/a-receber.js?v=1.1.0"></script>
 <script src="modulos/pre-autorizacao.js?v=1.0.2"></script>
@@ -30454,13 +30480,14 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/recebi-dinheiro.js?v=1.0.0"></script>
 <script src="modulos/canhotos.js?v=1.4.1"></script>
 <script src="modulos/rachai.js?v=1.1.1"></script>
-<script src="modulos/comprovantes.js?v=1.7.1"></script>
-<script src="modulos/irpf-dec.js?v=1.0.1"></script>
+<script src="modulos/comprovantes.js?v=1.9.0"></script>
+<script src="modulos/irpf-dec.js?v=1.0.3"></script>
+<script src="modulos/repetidos.js?v=1.0.0"></script>
 <script src="modulos/importacoes.js?v=1.0.0"></script>
 <script src="modulos/compra-itens.js?v=1.0.0"></script>
 <script src="modulos/conta-servicos.js?v=1.0.0"></script>
 <script src="modulos/consumo.js?v=1.0.0"></script>
-<script src="modulos/consorcio.js?v=1.0.0"></script>
+<script src="modulos/consorcio.js?v=1.0.1"></script>
 <script src="modulos/fatura-conferencia.js?v=1.0.0"></script>
 <script src="modulos/invest-exterior.js?v=1.0.0"></script>
 <script src="modulos/aluguel.js?v=1.0.0"></script>
@@ -30486,6 +30513,6 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/pj-notas.js?v=1.0.0"></script>
 <script src="modulos/email-entrada.js?v=1.0.0"></script>
 <script src="modulos/fundo-animado.js?v=1.0.0"></script>
-<script src="nuvem.js?v=1.19.0"></script>
+<script src="nuvem.js?v=1.19.1"></script>
 </body>
 </html>

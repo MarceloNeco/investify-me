@@ -40,9 +40,9 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], recorrentes: 
     console.log('2) o caminho único: ES onde existir, EN onde não');
     const e2 = await p.evaluate(() => {
       TEXTOS['teste.es'] = { pt: 'Olá', en: 'Hello', es: 'Hola' }; TEXTOS['teste.sem'] = { pt: 'Só português' };
-      return [I18n.tr('Olá', 'Hello', 'Hola'), I18n.tr('Olá', 'Hello'), I18n.tr('Olá'), I18n.de({ pt: 'a', en: 'b', es: 'c' }), I18n.de({ pt: 'a', en: 'b' }), t('teste.es'), t('nav.painel'), t('teste.sem')];
+      return [I18n.tr('Olá', 'Hello', 'Hola'), I18n.tr('Olá', 'Hello'), I18n.tr('Olá'), I18n.de({ pt: 'a', en: 'b', es: 'c' }), I18n.de({ pt: 'a', en: 'b' }), t('teste.es'), t('nav.config'), t('teste.sem')];
     });
-    ok(e2.join('|') === 'Hola|Hello|Olá|c|b|Hola|Dashboard|Só português', 'tr/de/t: com ES → ES; sem ES → EN; sem EN → PT: ' + e2.join('|'));
+    ok(e2.join('|') === 'Hola|Hello|Olá|c|b|Hola|Settings|Só português', 'tr/de/t: com ES → ES; sem ES → EN; sem EN → PT: ' + e2.join('|'));
     const e3 = await p.evaluate(() => { FRASES_ES['Lançamentos'] = 'Movimientos'; return [Verter.txt('Lançamentos'), Verter.txt('Colar print, Dividir e Loja nova'), Verter.html('<b>Lançamentos</b><i>Colar print, Dividir e Loja nova</i>')]; });
     ok(e3[0] === 'Movimientos' && e3[1] === 'Paste a screenshot, Split and New store' && e3[2] === '<b>Movimientos</b><i>Paste a screenshot, Split and New store</i>', 'o Verter: FRASES_ES onde existe, o inglês onde não: ' + JSON.stringify(e3));
     const mod = await p.evaluate(() => { const r = []; const src = [...document.scripts].map((s) => s.src).filter((s) => /modulos\/contas-mes/.test(s)); return src.length; });

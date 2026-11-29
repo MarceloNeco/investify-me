@@ -9,6 +9,11 @@ inteiro: entram aqui só as unidades mexidas desde a diretriz (28/Nov/2026).
 |---|---|---|---|---|
 | Fundo animado (`modulos/fundo-animado.js`) | [fundo-animado.md](fundo-animado.md) | aprovada pelo dono (28/Nov/2026) | 3.148 | 28/Nov/2026 |
 | Tema Joia/Pérola (`index.html` `aplicarTema()`, `estilo.css`) | [tema.md](tema.md) | aprovada pelo dono (28/Nov/2026) | 3.148 | 28/Nov/2026 |
+| Conferir a declaração do IR (`modulos/declaracao-escolhas.js`, `modulos/irpf-dec.js`, `abrirDeclaracao()`) | [declaracao.md](declaracao.md) | extraída (proposta 3.149 esperando o "pode") | 3.148 | 29/Nov/2026 |
+| 📥 pendências (`index.html` `inboxGrupos()`/`abrirInbox()`, `modulos/comprovantes.js`) | [inbox.md](inbox.md) | extraída (proposta 3.149 esperando o "pode") | 3.148 | 29/Nov/2026 |
+| Saldo previsto da conta (`modulos/saldo-previsto.js`, `modulos/saldo-banco.js`) | [saldo-previsto.md](saldo-previsto.md) | extraída (proposta 3.149 esperando o "pode") | 3.148 | 29/Nov/2026 |
+| Lançamentos (`index.html` `viewBLanc()`, `barraFiltros()`, `Gasto.filtrar()`) | [lancamentos.md](lancamentos.md) | extraída (proposta 3.149 esperando o "pode") | 3.148 | 29/Nov/2026 |
+| Custos e categorias (`viewBCustos()`, `modulos/consorcio.js`, `modulos/dividas.js`, `modulos/categorias.js`) | [custos-e-categorias.md](custos-e-categorias.md) | extraída (proposta 3.150 esperando o "pode") | 3.148 | 29/Nov/2026 |
 | AssistONE (`assistone/`, `modulos/assist-hermes.js`, objeto `AssistOne`) | — | unidade de outra conversa (ASSISTONE): sem ficha aqui | — | — |
 
 Também: [PERGUNTAS.md](PERGUNTAS.md) (lacunas para o dono) e [RASTREABILIDADE.md](RASTREABILIDADE.md) (arquivo → regra → teste).

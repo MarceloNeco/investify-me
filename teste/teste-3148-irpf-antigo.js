@@ -29,7 +29,7 @@ const PACOTE = { id: 'evid-irpf-2026', tipo: 'comprovante', subtipo: 'declaracao
     await ctx.addInitScript(() => { localStorage.setItem('moneytrio.soNesteAparelho', '1'); localStorage.setItem('moneytrio.tutorial.v1', 'visto'); });
     const p = await ctx.newPage(); const erros = []; p.on('pageerror', (e) => erros.push(String(e)));
     await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && window.IrpfDec && window.Comprovantes);
-    const no = () => p.evaluate(() => { const m = document.querySelector('.modal-wrap:not(.hidden)'); if (m && typeof fechar === 'function') fechar(m.id); abrirInbox();
+    const no = () => p.evaluate(() => { const m = document.querySelector('.modal-wrap:not(.hidden)'); if (m && typeof fechar === 'function') fechar(m.id); (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; }));
       const t = (document.querySelector('.modal-wrap:not(.hidden)') || document.body).textContent; return { abertos: IrpfDec.abertosDoRobo().length, inbox: /Chegou a sua declaração do IR/.test(t) }; });
     await p.evaluate((pk) => { ST.config.assistOne = false; AssistOne.aplicar(); Comprovantes.receber(pk, 'reservado'); }, PACOTE);
     let r = await no();

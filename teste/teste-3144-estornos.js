@@ -64,7 +64,7 @@ const CP = (id, subtipo, extra) => Object.assign({ id, tipo: 'comprovante', subt
     await p.evaluate(() => { irPara('b-painel'); render(); });
     const pain = await p.evaluate(() => (document.querySelector('.ar-painel') || {}).innerText || '');
     ok(/Estornos e reembolsos a receber: R\$\s?123,45 · 1 pedido/.test(pain), 'Painel: ' + JSON.stringify(pain));
-    await p.evaluate(() => abrirInbox());
+    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })));
     const ib = await p.evaluate(() => (document.querySelector('.ar-inbox-total') || {}).innerText || '');
     ok(/A receber \(estornos e reembolsos\): R\$\s?123,45 · 1 pedido/.test(ib), '📥: ' + JSON.stringify(ib));
     await p.evaluate(() => { document.querySelectorAll('.modal-wrap:not(.hidden)').forEach((m) => fechar(m.id)); });

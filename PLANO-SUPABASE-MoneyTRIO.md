@@ -1,6 +1,6 @@
 # MoneyTRIO na nuvem (Supabase) — plano
 
-Versão 1 · 03/Nov/2026 · dono: Marcelo · regra zero cumprida: decisões abaixo confirmadas pelo dono antes do código.
+Versão 1 · 03/Nov/2026 · dono: o dono · regra zero cumprida: decisões abaixo confirmadas pelo dono antes do código.
 
 ## Decisões do dono (03/Nov/2026)
 1. **Mesmo projeto Supabase** dos outros apps (`solverone-app`): uma conta SolverONE vale em todos.

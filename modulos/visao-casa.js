@@ -25,7 +25,7 @@
        "Juntar" as duas (Pessoas.juntar: nada se perde); nome de exibição com o apelido entre parênteses; quem é de fora
        (tipo 'outra') fica separado; sem PIN da conta, "Preparar" fica travado com o botão de criar o PIN; aviso no 📥
        com o que se pede e por quê, e o botão que abre o cartão sem trocar de app.
-     · 3.142 (1.5.0, dono): "Quem é da casa" — o chefe aparece SEMPRE no topo ("Neco (você · chefe)", caixa marcada e travada, "editar"
+     · 3.142 (1.5.0, dono): "Quem é da casa" — o chefe aparece SEMPRE no topo ("Zeca (você · chefe)", caixa marcada e travada, "editar"
        para renomear); cada pessoa numa linha, e o aviso "Esta pessoa é da família? [Não, é de fora]" numa linha própria embaixo do
        nome (antes ia ao lado e quebrava no celular); quem parece de fora (Pessoas.pareceDeFora: inquilino, prestador…) NUNCA vem
        marcado e não conta na parte da casa (nem em preparar) até a pessoa marcar a caixa (p.familiaConfirmada); "Não, é de fora" tem

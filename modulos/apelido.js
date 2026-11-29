@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/apelido.js — apelido da loja ou da pessoa, por origem (3.68)        1.1.0 · 13/Nov/2026
+   modulos/apelido.js — apelido da loja ou da pessoa, por origem (3.68)        1.1.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 13/Nov/2026)
      · Campo "Apelido" na edição de um lançamento: "PANIFICADORA EXEMPLO LTDA" → "Padaria Exemplo".
@@ -46,8 +46,10 @@
       if (a) a.nome = nome; else l.push({ id: k, origem: k, nome: nome });
     },
     texto: function (g) {
-      var a = API.de(g); if (a) return a;
-      var c = API.contasFixas(g); return c.length === 1 ? c[0].r.nome : (g && g.desc) || '';
+      /* 3.149: o rótulo interno do robô ("Zeca", "Gama") nunca aparece: vira o nome do cadastro (Pessoas.semRotulo) */
+      var sr = function (t) { return window.Pessoas && Pessoas.semRotulo ? Pessoas.semRotulo(t) : t; };
+      var a = API.de(g); if (a) return sr(a);
+      var c = API.contasFixas(g); return sr(c.length === 1 ? c[0].r.nome : (g && g.desc) || '');
     },
     faixa: function (r) {
       var vs = Gasto.todos().filter(function (g) { return g.recorrenteId === r.id && g.data; }).sort(function (a, b) { return b.data.localeCompare(a.data); })
@@ -83,7 +85,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   MoneyModulos.registrar({
-    id: 'apelido', versao: '1.1.0', colecoes: [COL],
+    id: 'apelido', versao: '1.1.1', colecoes: [COL],
     pontos: {
       /* 3.69: a sugestão da conta fixa, na linha do lançamento; um toque confirma */
       'lancamento.linha': function (ctx) {

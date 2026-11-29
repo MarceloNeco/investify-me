@@ -15,3 +15,27 @@
 | `modulos/fundo-animado.js` → `soltar()`, espera da primeira pintura | fundo-animado RN-16 | `teste/teste-portao-fundo.js` (CA-15); tempo da tela de entrar **sem teste** (CA-16) |
 | `index.html` → `temaDoAparelho()`, `aplicarTema()`, `acaoPerfil('tema')`, `liga('cTema')` | tema RN-1, RN-2, RN-10 | `teste/teste-3148-tema.js` seções 1 e 2 (CA-4 a CA-7) |
 | `index.html` → `campo('Tema animado' …)`; `textos/frases-en.js`, `frases-es.js` | tema RN-11; fundo-animado RN-10, RN-15 | `teste/teste-3148-tema.js` seção 3 (CA-8) |
+| `modulos/irpf-dec.js` → `doRobo()`, `jaGuardada()`, ponto `inbox.grupos` | declaracao RN-1 | `teste/teste-3146-irpf.js`, `teste/teste-3148-irpf-antigo.js` |
+| `modulos/declaracao-escolhas.js` → `marcaInicial()`, `guardar()`, `separar()` | declaracao RN-4, RN-5 | `teste/teste-3146-irpf.js` |
+| `index.html` → `salvarDeclaracaoTela()`; `declaracao-escolhas.js` → `aplicar()` | declaracao RN-6, RN-7 | `teste/teste-declaracao-apps.js`, `teste/teste-3147-importacoes.js` |
+| `declaracao-escolhas.js` → `tipoIliq()`; `irpf-dec.js` → `paraApp()` | declaracao RN-9, RN-10 | `teste/teste-declaracao-apps.js` |
+| (proposta 3.149) | declaracao RN-13 a RN-25 | `teste/teste-3149-declaracao.js` **a escrever** (CA-1 a CA-12) |
+| `index.html` → `INBOX_GRUPOS`, `inboxGrupos()`, `abrirInbox()`, `inboxContagem()` | inbox RN-1, RN-2, RN-4 | `teste/teste-inbox.js` |
+| `index.html` → `inboxListaHtml()`, `INBOX_PASSO` | inbox RN-3 | `teste/teste-3144-inbox.js` |
+| `modulos/comprovantes.js` → `receber()` | inbox RN-6 | `teste/teste-comprovantes.js` §7 |
+| (proposta 3.149) | inbox RN-8 a RN-13 | `teste/teste-3149-inbox.js` **a escrever** (CA-1 a CA-6) |
+| `modulos/saldo-previsto.js` → `contas()`, `linha()`, `eventos()`, `alerta()`, `frase()` | saldo-previsto RN-1 a RN-7 | `teste/teste-saldo-previsto.js`, `teste/teste-saldo-dono.js` |
+| `modulos/saldo-previsto.js` → `porque()`, `dados()` | saldo-previsto RN-8, RN-10 | `teste/teste-saldo-dono.js` |
+| (proposta 3.149) | saldo-previsto RN-12 a RN-17 | `teste/teste-3149-saldo-previsto.js` **a escrever** (CA-1 a CA-7) |
+| `index.html` → `viewBLanc()`, `barraFiltros()`, `Gasto.filtrar()` | lancamentos RN-1 a RN-5 | `teste/teste-quem-nome.js`, `teste/teste-desktop.js`, `teste/teste-painel-mes.js` |
+| `index.html` → `Gasto.formas()`, `FORMAS_PGTO`, `Banco.formaDoTextoAntigo()`; `nuvem.js` (conversor) | lancamentos RN-6, RN-7 | `teste/teste-origem.js` (o "Debito" do robô vira Pix/Débito em conta); o filtro "Como pagou" **sem teste** |
+| (proposta 3.149) | lancamentos RN-9 a RN-15 | `teste/teste-3149-lancamentos.js` **a escrever** (CA-1 a CA-7) |
+| `modulos/comprovantes.js` → `receber()`; `modulos/irpf-dec.js` → `doRobo()` | declaracao RN-1 (3.149: sempre reservada) | `teste/teste-3149-irpf-escopo.js` |
+| `index.html` → `viewBCustos()`; `modulos/consorcio.js`, `modulos/dividas.js` | custos-e-categorias RN-1 a RN-4 | `teste/teste-custos.js`, `teste/teste-consorcio.js`, `teste/teste-dividas.js`, `teste/assistone-indice.js` |
+| `modulos/categorias.js` → `renomear()` | custos-e-categorias RN-5 | `teste/teste-tag-pedagio.js`, `teste/teste-origem.js`; o robô saber do nome novo **sem teste** (não existe) |
+| `index.html` → `Pagamento.conciliarAutomatico()`; `ContasMes.item()`; `inb-pago` | custos-e-categorias RN-8 | `teste/teste-contas-auto.js`, `teste/teste-conta-atraso.js`, `teste/teste-inbox.js` |
+| (proposta 3.150) | custos-e-categorias RN-9 a RN-19 | `teste/teste-3150-custos.js` **a escrever** (CA-1 a CA-8) |
+| `modulos/repetidos.js` → `rodar()`, `juntar()`, `desfazer()`, `pares()`, `removido()`; `nuvem.js` 1.19.1 | lancamentos RN-17, RN-18, RN-19 | `teste/teste-3149-repetidos.js` (18 ok), `teste/teste-3149-repetidos-nuvem.js` (6 ok) |
+| `modulos/debito-auto.js` 1.0.2 → `conflito()`, `perguntar()` | (correção 3.149, sem ficha: ajuste de bug) | `teste/teste-3149-debito-auto.js` |
+| `index.html` → `inboxGrupos()` (`primeiro`); `modulos/irpf-dec.js` | inbox RN-3a; declaracao RN-1 | `teste/teste-3149-irpf-topo.js` |
+| `modulos/comprovantes.js` 1.8.0 → `abrirLista()`, `botoes()`, `ilegivel()`, `quem()`, `fichaDe()`; `modulos/consorcio.js` 1.0.1 → `cotas()` | inbox RN-3b | `teste/teste-3149-comprovantes-lista.js` (11 ok) |

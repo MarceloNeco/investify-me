@@ -23,7 +23,13 @@ const PROIBIDAS = {
   'e8522fd87f748c38': 'empregador 3',
   '2ec9e89385846f3c': 'saldo 1', '156b26beb53892fd': 'saldo 1',
   '1500e5738cf089c9': 'saldo 2', '90ba987cf7383b30': 'saldo 2',
-  'ea0ec0fae956f0ce': 'empresa ligada à família (3.145)'
+  'ea0ec0fae956f0ce': 'empresa ligada à família (3.145)',
+  '81a8ac0e4777eb62': 'nome do dono (3.149)',
+  '7ffc04e52e2e7c6b': 'final de cartão excluído (3.149)',
+  '9432d8024b8e052f': 'final de cartão excluído (3.149)',
+  'ec8b19be39eb32ee': 'final de cartão excluído (3.149)',
+  'c838df5335c1eba2': 'final de cartão excluído (3.149)',
+  '8e9b669109df8962': 'final de cartão excluído (3.149)'
 };
 const hash = (t) => crypto.createHash('sha256').update(t).digest('hex').slice(0, 16);
 const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');

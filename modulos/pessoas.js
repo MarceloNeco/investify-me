@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/pessoas.js — pessoas da família, outras pessoas e empresas (3.64)        1.9.1 · 28/Nov/2026 (3.142: o chefe primeiro e travado, "Não é da família" no papel, inquilino para Outras pessoas, formulário com o Tipo no topo; 3.138: data-ajuda; 3.132: família primeiro, Juntar, papéis, Desfazer, editar na ficha, sem CPF no nome)
+   modulos/pessoas.js — pessoas da família, outras pessoas e empresas (3.64)        1.10.0 · 29/Nov/2026 (3.142: o chefe primeiro e travado, "Não é da família" no papel, inquilino para Outras pessoas, formulário com o Tipo no topo; 3.138: data-ajuda; 3.132: família primeiro, Juntar, papéis, Desfazer, editar na ficha, sem CPF no nome)
    ---------------------------------------------------------------------
      · 1.9.1 (3.144): 3.144: papel e tipo em espanhol na lista (Responsable, Dependiente, Familia)
      · 1.9.0 (3.144): o titular que o robô manda pelo nome atual (titularVer) e "É a X?"; editar e "+ Adicionar" na folha de edição (modulos/folha-editar.js); campos: Nome (o que aparece no app), "Como aparece no extrato/Pix" em chips com sugestões dos lançamentos, "Mais detalhes" com o nome completo, o e-mail atrás de "Convidar para o MoneyTRIO", nomes antigos guardados sozinhos; migração uma vez sem perder nada (antes3144).
@@ -15,7 +15,7 @@
        pagador). O texto é só o nome mostrado: renomear reescreve o texto em todo lugar na hora (propagar).
      · O campo continua aceitando texto livre (vizinho, pagamento pontual): texto que bate num nome ou apelido
        vira a pessoa; texto que não bate fica texto, com um "+ cadastrar esta pessoa" discreto.
-     · Nome parecido, mas sem certeza ("NECO M" × Neco): NUNCA entra como certo. Pergunta uma vez por nome
+     · Nome parecido, mas sem certeza ("ZECA M" × Zeca): NUNCA entra como certo. Pergunta uma vez por nome
        ("É a mesma pessoa?"), como os Profissionais. Nome que não parece com ninguém: "A identificar".
      · Migração (uma vez): os "quem" que já existem viram pessoas pelos apelidos; "PJ" vira empresa. O dono
        revisa a lista uma vez (aviso na tela das pessoas).
@@ -141,6 +141,23 @@
     /* 1.9.0 (3.144): o titular que o robô manda (o rótulo da conta no robô, que pode ser antigo: "Zeca", "Gama"…) vira o nome ATUAL da pessoa,
        pela ficha (nome, apelidos, nomes no banco e os antigos guardados). Sem ficha: nunca o texto cru; se parece alguém, sug = essa pessoa
        (a tela pergunta "É a X?"); senão, nome vazio. */
+    /* 1.10.0 (3.149, dono: "não quero ver Zeca nem Gama em lugar nenhum"): o rótulo interno do robô (o apelido/código antigo de quem é da
+       casa) dentro de um texto mostrado (nome de conta fixa, nome da conta do banco, descrição do lançamento) vira o nome do cadastro.
+       Só palavra inteira; o nome do banco ("MARIA S LIMA") e o próprio nome não são trocados. */
+    semRotulo: function (texto) {
+      var t = String(texto == null ? '' : texto); if (!t || typeof ST === 'undefined' || !ST) return t;
+      var pares = [];
+      lista().forEach(function (p) {
+        if (p.tipo !== 'casa' || !p.nome) return;
+        var nome = String(p.nome).trim(), nN = N(nome);
+        [p.codigo, p.apelido].concat(p.aliases || []).forEach(function (a) { a = String(a || '').trim(); if (a.length >= 2 && N(a) !== nN && nN.split(' ').indexOf(N(a)) < 0) pares.push([a, nome]); });
+      });
+      pares.forEach(function (pr) {
+        var esc_ = pr[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        t = t.replace(new RegExp('(^|[^A-Za-zÀ-ÿ0-9])' + esc_ + '(?=$|[^A-Za-zÀ-ÿ0-9])', 'gi'), function (m, a) { return a + pr[1]; });
+      });
+      return t;
+    },
     titularVer: function (texto) {
       var t = String(texto || '').trim(); if (!t) return { nome: '', p: null, sug: null };
       var p = API.achar(t);
@@ -230,7 +247,7 @@
       API.ativas().forEach(function (p) {
         chaves(p).forEach(function (c) {
           var n = semelhanca(k, c);
-          /* "NECO M" × "neco": uma palavra igual e o resto é sobra — parece, mas não é certo */
+          /* "ZECA M" × "zeca": uma palavra igual e o resto é sobra — parece, mas não é certo */
           if (n < 1 && (k.indexOf(c + ' ') === 0 || c.indexOf(k + ' ') === 0)) n = Math.max(n, 0.6);
           if (n >= 0.5 && n < 1 && (!melhor || n > melhor.nota)) melhor = { p: p, nota: n };
         });
@@ -363,7 +380,7 @@
     },
     confirmarParecida: function (texto, id) {
       var p = API.porId(id); if (!p) return 0;
-      var t = semDoc(texto).slice(0, 60), doBanco = /^[A-Z0-9 .'-]{4,}$/.test(t) && /\s/.test(t);   /* "MARIA S LIMA" é do extrato; "Neco" é apelido */
+      var t = semDoc(texto).slice(0, 60), doBanco = /^[A-Z0-9 .'-]{4,}$/.test(t) && /\s/.test(t);   /* "MARIA S LIMA" é do extrato; "Zeca" é apelido */
       var l = doBanco ? (p.banco = p.banco || []) : (p.aliases = p.aliases || []);
       if (l.map(N).indexOf(N(t)) < 0) l.push(t);
       return API.religar();
@@ -391,7 +408,7 @@
         return mudou;
       } catch (e) { console.warn('pessoas: fora', e); return []; }
     },
-    /* 1.7.0 (3.132): "Neco e Marcelo são a mesma pessoa?": a ficha da conta (minhaFicha) e a ficha da casa, sem conta nem e-mail, cujo nome é
+    /* 1.7.0 (3.132): "Zeca e Fulano são a mesma pessoa?": a ficha da conta (minhaFicha) e a ficha da casa, sem conta nem e-mail, cujo nome é
        o "dono" que o robô manda em mais itens do banco (o dono da conta não aparece com o nome dela). Responder "Não são" guarda. */
     mesmaPessoa: function () {
       var eu = API.minhaFicha(); if (!eu) return null;
@@ -403,7 +420,7 @@
       return cs.length ? { fica: eu, sai: cs[0].p } : null;
     },
     naoEhParecida: function (texto) { (cfg().pessoasNao = cfg().pessoasNao || {})[N(texto)] = 1; },
-    /* "Neco", "Beta", "PJ"… viram pessoas; o texto de hoje fica como apelido do banco (o extrato continua batendo) */
+    /* "Zeca", "Gama", "PJ"… viram pessoas; o texto de hoje fica como apelido do banco (o extrato continua batendo) */
     migrar: function () {
       if (cfg().pessoasV >= 1) return 0;   /* (1 = migrou na 3.64; 2 = aliases separados na 3.65) */
       var criadas = 0;
@@ -715,12 +732,16 @@
 
   MoneyModulos.registrar({
     id: 'pessoas',
-    versao: '1.9.1',
+    versao: '1.10.0',
     colecoes: [COL],
     ouvir: { 'gasto.novo': function (g) { API.aplicarRegra(g); } },   /* 1.9.0 (3.144): o que costuma acontecer com quem é próximo (só no app) */
     iniciar: function () {
       try { if (ST && !cfg().pessoasV && (ST.gastos || []).length + (ST.recorrentes || []).length) { API.migrar(); Store.salvar(); } } catch (e) { console.warn('pessoas', e); }
       try { if (API.migrar3144()) Store.salvar(); } catch (e) { console.warn('pessoas 3144', e); }   /* 1.9.0 (3.144): Nome + nome completo */
+      try {   /* 1.10.0 (3.149): o nome da conta fixa com o rótulo do robô ("Vivo Zeca") passa a ter o nome do cadastro */
+        var mudou = false; (temST() && ST.recorrentes || []).forEach(function (r) { var n = API.semRotulo(r.nome); if (n !== r.nome) { r.nome = n; mudou = true; } });
+        if (mudou) Store.salvar();
+      } catch (e) { console.warn('pessoas 3149', e); }
       try {   /* 1.1.0: apelido da casa que tinha ido para "nome no banco" (migração da 3.64) passa para aliases */
         if (temST() && cfg().pessoasV === 1) {
           lista().forEach(function (p) { var fica = [], vai = p.aliases || []; (p.banco || []).forEach(function (b) { (/\s/.test(String(b).trim()) ? fica : vai).push(b); }); p.banco = fica; if (vai.length) p.aliases = vai; });
