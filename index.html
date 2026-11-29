@@ -22538,7 +22538,7 @@ function abrirDeclaracao(d, nova){
       'También leí las declaraciones de ' + an + '. Solo entran en el historial (FiscalONE → Declaraciones y la evolución del patrimonio); la que vale para bienes, cartera, ingresos y cuentas fijas es la más reciente, de ' + (txDec.anoCalendario || '') + '.') + '</p></div>'; }
   if(nova && window.MoneyModulos) h += MoneyModulos.html('declaracao.escolhas', {d: txDec});   /* 3.65: importar com escolhas, logo no topo (modulos/declaracao-escolhas.js) */
   h += '<div class="grid g2">' + CAMPOS_DEC.map(c => campo(T(c[1], c[2], CAMPOS_DEC_ES[c[0]] || c[2]),
-      /* 3.150 (ficha declaracao RN-25): o valor em R$ com ponto de milhar (12.345,67), também ao digitar; ano e % continuam número */
+      /* 3.150 (ficha declaracao RN-25): o valor em R$ com ponto de milhar (1.234,56), também ao digitar; ano e % continuam número */
       (c[3] ? '<input type="number" ' + (c[3] === 'ano' ? 'step="1" min="2000" max="2100"' : 'step="0.01"') + ' data-txc="' + c[0] + '" value="' + (txDec[c[0]] != null ? txDec[c[0]] : '') + '"'
         : '<input type="text" inputmode="decimal" data-txc="' + c[0] + '" data-rs="1" value="' + (txDec[c[0]] != null && window.DeclEscolhas ? DeclEscolhas.rsCampo(txDec[c[0]]) : (txDec[c[0]] != null ? txDec[c[0]] : '')) + '"') +
       ' class="' + (c[3] ? '' : 'rs-campo') + (txDec[c[0]] == null && nova ? ' tx-falta' : '') + '">')).join('') + '</div>' +
@@ -22616,7 +22616,7 @@ function salvarDeclaracaoTela(){
     if(el.type === 'checkbox') d[k] = el.checked;
     else if(k === 'simplificada') d[k] = el.value === '1';
     else if(k === 'recibo' || k === 'dataEntrega') d[k] = el.value.trim();
-    else if(el.dataset.rs) d[k] = el.value.trim() === '' ? null : (window.DeclEscolhas ? DeclEscolhas.rsLer(el.value) : Number(el.value));   /* 3.150: 12.345,67 → 12345.67 */
+    else if(el.dataset.rs) d[k] = el.value.trim() === '' ? null : (window.DeclEscolhas ? DeclEscolhas.rsLer(el.value) : Number(el.value));   /* 3.150: 1.234,56 → 1234.56 */
     else d[k] = el.value === '' ? null : Number(el.value);
   });
   if(!d.exercicio){ toast(pt ? 'Informe o exercício (o ano em que foi entregue).' : 'Enter the filing year.', 'warn'); return; }

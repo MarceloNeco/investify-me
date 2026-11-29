@@ -12,7 +12,7 @@ const MUDANCAS = [
     '🚗 O veículo da declaração vira "Carro ou moto" e liga ao carro que já está no app, sem criar outro. Imóvel, carro e conta são reconhecidos pela matrícula, pelo RENAVAM e pela conta, para nunca duplicar.',
     '💳 Financiamento e consórcio com saldo devedor (da ficha de Dívidas e Ônus ou escrito no bem) viram uma dívida em Dívidas, com o saldo de 31/12 que você confirma e "seguro que quita no falecimento" (sim ou não).',
     '📚 Várias declarações de uma vez: a mais recente vale para bens, carteira, rendas e contas fixas; as mais antigas entram só no histórico. E o mesmo importar agora está também no InvestifyONE → Carteira → "Importar declaração do IR".',
-    '🔢 Os valores em R$ da tela aparecem com ponto de milhar (12.345,67), também quando você digita. As fontes pagadoras vêm desmarcadas (o salário que cai no banco já cria a renda), e os bens da declaração entram reservados, como a carteira.'
+    '🔢 Os valores em R$ da tela aparecem com ponto de milhar (1.234,56), também quando você digita. As fontes pagadoras vêm desmarcadas (o salário que cai no banco já cria a renda), e os bens da declaração entram reservados, como a carteira.'
   ]},
   {v:'3.149', d:'2026-11-29', t:'Um 📥 mais fácil de percorrer e o mesmo pagamento uma vez só', itens:[
     '📥 No topo do 📥, um índice com cada grupo e quantos itens tem: um toque leva ao grupo. Os grupos vêm fechados quando há muitos itens, e dentro de cada um o mais novo vem primeiro. As datas ficam como "28/Nov 08:40".',
