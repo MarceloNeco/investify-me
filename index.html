@@ -18259,11 +18259,16 @@ const UX = {
   },
 
   resumoDe(corpo){
-    /* prefere um parágrafo curto; senão, o primeiro rótulo; senão, nada */
+    /* 3.149 (dono): o texto sem os botões (o "i" da ajuda grudava: "Moeda basei"); com 2 ou mais campos, o resumo diz o que a
+       seção tem ("Moeda base, nível das explicações, tema, tema animado…"); senão, um parágrafo curto; senão, nada */
+    const limpo = el => { const c = el.cloneNode(true); c.querySelectorAll('button, .info-dot, select, input, textarea').forEach(b => b.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
+    const corta = t => t.length > 110 ? t.slice(0, 107).replace(/[\s,]+\S*$/, '') + '…' : t;
+    const rotulos = Array.from(corpo.querySelectorAll('label.f > .lb, .campo > span:first-child')).map(limpo).filter(Boolean);
+    /* do 2º em diante, a inicial minúscula ("tema animado"), menos nome próprio (2ª palavra com maiúscula, como "Twelve Data", ou marca) */
+    const minus = t => /^[A-ZÀ-Ý][a-zà-ÿ]*(\s+[a-zà-ÿ(]|$)/.test(t) && !/^(Finnhub|Brapi|Google|Gmail|Pix)\b/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+    if(rotulos.length >= 2) return corta(rotulos.map((t, i) => i ? minus(t) : t).join(', '));
     const p = corpo.querySelector('p, .small, label span, .campo > span');
-    let txt = p ? p.textContent.replace(/\s+/g, ' ').trim() : '';
-    if(txt.length > 110) txt = txt.slice(0, 107).replace(/\s+\S*$/, '') + '…';
-    return txt;
+    return corta(p ? limpo(p) : '');
   },
 
   /* ---------- 2. explicações longas dobradas ---------- */
