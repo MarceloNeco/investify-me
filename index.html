@@ -26938,7 +26938,7 @@ function viewConfig(){
     campo('Moeda base', selectHTML('cMoeda', ['BRL','USD','EUR'], ST.moedaBase), 'moeda-base',
           'Em que moeda você quer ver os totais.') +
     campo('Nível das explicações', selectHTML('cNivel', [['iniciante','Iniciante'],['medio','Médio'],['expert','Expert']], ST.nivel), 'nivel-conhecimento') +
-    campo('Tema', selectHTML('cTema', [['dark','Escuro'],['light','Claro']], ST.tema)) +
+    campo('Tema', selectHTML('cTema', [['dark','Escuro'],['perola','Pérola'],['light','Claro']], ST.tema)) +
     campo('Tema animado', selectHTML('cFundo', [['sim','Ligado'],['nao','Desligado']], ST.fundo === false ? 'nao' : 'sim'),
           null, 'O desenho que se mexe atrás das telas, também na de entrar. Desligado, o fundo fica liso.') +   /* 3.148: o nome que o dono escolheu */
     campo('Tamanho da letra', selectHTML('cLetra', [['normal','Normal'],['grande','Grande'],['maior','Maior']], cfg.letra || 'normal'),
@@ -28295,8 +28295,10 @@ function htmlPerfilMenu(){
   h += op('config', '⚙️', pt ? 'Configurações' : 'Settings');
   const nv = window.MoneyNuvem && MoneyNuvem.itemMenu ? MoneyNuvem.itemMenu() : null;   /* 3.65: "☁️ Dados salvos · hh:mm" → Segurança e aparelhos */
   if(nv) h += op('nuvem', nv.ico, nv.txt, '<span class="perfil-sub">' + esc(pt ? 'Segurança e aparelhos' : 'Security and devices') + '</span>', 'nv-est-' + nv.estado);
-  h += op('tema', ST.tema === 'light' ? '☀️' : '🌙', pt ? 'Tema claro' : 'Light theme',
-          '<span class="tog' + (ST.tema === 'light' ? ' on' : '') + '" aria-hidden="true"></span>');
+  /* 3.151.1 (dono): três temas, escolhidos direto no menu */
+  h += '<div class="perfil-op perfil-tema" role="group" aria-label="' + esc(I18n.tr('Tema', 'Theme', 'Tema')) + '"><i>🎨</i><span>' + esc(I18n.tr('Tema', 'Theme', 'Tema')) + '</span>' +
+       '<span class="seg perfil-tema-seg">' + [['dark', '🌙', I18n.tr('Escuro', 'Dark', 'Oscuro')], ['perola', '🦪', I18n.tr('Pérola', 'Pearl', 'Perla')], ['light', '☀️', I18n.tr('Claro', 'Light', 'Claro')]].map(x =>
+         '<button type="button" role="menuitemradio" aria-checked="' + (ST.tema === x[0]) + '" data-perfil="tema-' + x[0] + '"' + (ST.tema === x[0] ? ' class="active"' : '') + '>' + x[1] + ' ' + esc(x[2]) + '</button>').join('') + '</span></div>';
   h += '<button type="button" role="menuitem" class="perfil-op' + (cotacoesAtualizando ? ' spinning' : '') +
        '" id="btnRefresh" data-perfil="atualizar"' + (cotacoesAtualizando ? ' disabled' : '') + '><i class="refresh-icon">⟳</i>' +
        esc(pt ? 'Atualizar cotações' : 'Refresh quotes') + '<span class="perfil-sub" id="refreshTime">' + esc(horaCotacoes()) + '</span></button>';
@@ -28339,8 +28341,10 @@ function acaoPerfil(qual){
       if($('#app').classList.contains('hidden')) abrirApp(ST.appAtual || 'investify');
       irPara('config'); break;
     case 'tema':
-      /* alterna sem sair do menu */
-      ST.tema = ST.tema === 'light' ? 'dark' : 'light'; ST.config.temaEscolhido = true; aplicarTema(); Store.salvar(); break;
+      /* alterna sem sair do menu: Escuro → Pérola → Claro → Escuro (3.151.1) */
+      ST.tema = {dark: 'perola', perola: 'light', light: 'dark'}[ST.tema] || 'dark'; ST.config.temaEscolhido = true; aplicarTema(); Store.salvar(); break;
+    case 'tema-dark': case 'tema-perola': case 'tema-light':   /* 3.151.1: os três temas no menu 👤 */
+      ST.tema = qual.slice(5); ST.config.temaEscolhido = true; aplicarTema(); Store.salvar(); break;
     case 'atualizar':
       atualizarCotacoes(true); renderPerfilMenu(); break;
     case 'ajuda':     /* 3.110 (decisão do dono, 26/Nov/2026): "Ajuda e tutorial" é a segunda porta do mesmo menu do AssistONE,
@@ -28952,7 +28956,9 @@ document.addEventListener('visibilitychange', () => {
 /* 3.148 (dono, na ficha docs/specs/tema.md): quem nunca escolheu o tema segue o do aparelho (claro → Pérola, escuro ou sem
    informação → Joia); a escolha da pessoa (👤 → Tema claro ou Configurações → Tema) vale acima disso. Quem já tinha escolhido o
    claro antes da 3.148 conta como escolha; o escuro antigo era só o padrão. */
-function temaDoAparelho(){ return window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; }
+/* 3.151.1 (dono): três temas — 'dark' (Escuro), 'perola' (Pérola, o claro em camadas) e 'light' (Claro, o de cartões brancos).
+   Quem nunca escolheu segue o aparelho: claro → Pérola; escuro → Escuro. */
+function temaDoAparelho(){ return window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'perola' : 'dark'; }
 function aplicarTema(){
   ST.config = ST.config || {};
   if(ST.config.temaEscolhido === undefined) ST.config.temaEscolhido = ST.tema === 'light';
@@ -28965,14 +28971,16 @@ function aplicarTema(){
     const mq = matchMedia('(prefers-color-scheme: light)'), muda = () => { if(!ST.config.temaEscolhido) aplicarTema(); };
     if(mq.addEventListener) mq.addEventListener('change', muda); else if(mq.addListener) mq.addListener(muda);
   }
-  document.documentElement.setAttribute('data-theme', ST.tema === 'light' ? 'light' : 'dark');
+  if(['dark', 'perola', 'light'].indexOf(ST.tema) < 0) ST.tema = 'dark';
+  document.documentElement.setAttribute('data-theme', ST.tema === 'dark' ? 'dark' : 'light');   /* Pérola e Claro são "light" para o CSS de sempre e o AssistONE */
+  if(ST.tema === 'perola') document.documentElement.setAttribute('data-tom', 'perola'); else document.documentElement.removeAttribute('data-tom');
   const cfg = ST.config || {};
   document.documentElement.classList.toggle('letra-grande', cfg.letra === 'grande');
   document.documentElement.classList.toggle('letra-maior', cfg.letra === 'maior');
   document.documentElement.classList.toggle('sem-animacao', !!cfg.semAnimacao);
   document.documentElement.classList.toggle('sem-fundo', ST.fundo === false);
   const bt = $('#btnTheme');
-  if(bt) bt.textContent = ST.tema === 'light' ? '☀️' : '🌙';
+  if(bt) bt.textContent = ST.tema === 'dark' ? '🌙' : '☀️';
   if(typeof renderPerfilMenu === 'function') renderPerfilMenu();
 }
 function sincronizarNivel(){

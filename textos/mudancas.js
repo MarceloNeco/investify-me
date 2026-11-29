@@ -6,7 +6,8 @@
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
-  {v:'3.151.1', d:'2026-11-29', t:'Abrir os dados com a porcentagem e a versão no centro', itens:[
+  {v:'3.151.1', d:'2026-11-29', t:'Três temas, abrir os dados com a porcentagem e a versão no centro', itens:[
+    '🎨 Três temas: Escuro, Pérola e Claro. O Pérola é o novo claro em camadas (creme, champanhe e detalhes dourados); o Claro é o de antes, com cartões brancos. Escolha no 👤 ou em Configurações. Quem já usava o claro continua nele.',
     '⏳ Ao abrir os seus dados, uma barra com a porcentagem ("Abrindo os seus dados… 91%") no lugar dos números soltos. O mesmo ao preparar a visão da família.',
     '🏷️ Na tela inicial, a versão do app fica no centro, logo abaixo da frase sobre os dados.'
   ]},

@@ -2813,3 +2813,36 @@ th.num .bf-menu-corpo{left:auto; right:0}
   #genModal.larga #genBody[data-inbox="1"] li.inb-item{display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:16px; align-items:center}
   #genModal.larga #genBody[data-inbox="1"] li.inb-item > .inb-acoes{justify-self:end}
 }
+
+/* =========================================================
+   3.151.1 (dono, 29/Nov/2026): TRÊS TEMAS — Escuro · Pérola · Claro (ficha docs/specs/tema.md)
+   Pérola e Claro usam data-theme="light" (o CSS claro de sempre e o AssistONE continuam valendo); o Pérola ganha
+   data-tom="perola" e as camadas do AssistONE: cartão #F7F0E0, item interno e campos #EEE4CC, borda #DDD0B0, branco só no
+   destaque (com borda dourada #8F6A1F), menus em champanhe com o item ativo em dourado, fundo #F3EEE3. O Claro é o de antes
+   (cartões brancos); o Escuro não muda.
+   ========================================================= */
+:root[data-theme="light"][data-tom="perola"]{
+  --bg:#F3EEE3; --bg2:#EEE4CC; --card:#F7F0E0; --card2:#EEE4CC; --line:#DDD0B0; --line2:#CFC09C; --chip:#EEE4CC;
+  --ouro:#8F6A1F; --champanhe:#EADFC4; --linha-suave:#DDD0B0;
+  /* sobre as camadas (mais escuras que o branco), o texto e as cores escurecem um pouco para continuar AA */
+  --txt2:#4C505D; --txt3:#504B3E; --accent:#0F6A4E; --up:#0F6A4E; --c-investify:#0F6A4E; --warn:#8A4B00;
+}
+/* os campos: item interno; editando, vira o destaque (branco com a borda dourada) */
+html[data-tom="perola"] :is(input, select, textarea){background:#EEE4CC; border-color:#DDD0B0}
+html[data-tom="perola"] :is(input, select, textarea):focus{background:#fff; border-color:var(--ouro)}
+/* o destaque: branco com a borda dourada (a declaração no 📥, o cartão marcado como destaque) */
+html[data-tom="perola"] :is(.inb-dec, .card.destaque, .ps-tipo-destaque){background:#fff; border-color:var(--ouro)}
+/* menus em champanhe; o item ativo em dourado */
+html[data-tom="perola"]:not(.sem-fundo) .sidenav, html[data-tom="perola"] .sidenav{background:var(--champanhe)}
+html[data-tom="perola"] .perfil-menu{background:var(--champanhe); border-color:var(--line)}
+html[data-tom="perola"] :is(.nav-item:hover, .perfil-op:hover, .perfil-op:focus-visible){background:#E2D4B3; color:var(--txt)}
+html[data-tom="perola"] :is(.nav-item.active, .nav-item.active:hover){background:var(--ouro); color:#fff}
+html[data-tom="perola"] .topbar{background:rgba(243,238,227,.94)}
+
+/* 3.151.1: no menu 👤, os três temas lado a lado */
+.perfil-tema{cursor:default; flex-wrap:wrap}
+.perfil-tema:hover{background:transparent}
+.perfil-tema-seg{margin-left:auto; flex:1 1 210px}
+.perfil-tema-seg button{font-size:.78rem; padding:6px 4px; min-height:32px}
+html[data-tom="perola"] .perfil-tema-seg{background:#E2D4B3}
+html[data-tom="perola"] .perfil-tema-seg button.active{background:var(--ouro); color:#fff}

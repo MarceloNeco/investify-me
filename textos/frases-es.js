@@ -333,6 +333,9 @@ const FRASES_ES = {
   'hora':'hora',
   'horas':'horas',
   /* 3.151.1 Novidades (rascunho, revisar) */
+  '🎨 Três temas: Escuro, Pérola e Claro. O Pérola é o novo claro em camadas (creme, champanhe e detalhes dourados); o Claro é o de antes, com cartões brancos. Escolha no 👤 ou em Configurações. Quem já usava o claro continua nele.':'🎨 Tres temas: Oscuro, Perla y Claro. Perla es el nuevo tema claro en capas (crema, champán y detalles dorados); Claro es el de antes, con tarjetas blancas. Elígelo en 👤 o en Ajustes. Si ya usabas el tema claro, sigues en él.',
+  'Três temas, abrir os dados com a porcentagem e a versão no centro':'Tres temas, abrir los datos con el porcentaje y la versión centrada',
+  'Pérola':'Perla',
   'Abrir os dados com a porcentagem e a versão no centro':'Abrir los datos con el porcentaje y la versión centrada',
   '⏳ Ao abrir os seus dados, uma barra com a porcentagem ("Abrindo os seus dados… 91%") no lugar dos números soltos. O mesmo ao preparar a visão da família.':'⏳ Al abrir tus datos, una barra con el porcentaje ("Abriendo tus datos… 91%") en lugar de números sueltos. Lo mismo al preparar la vista de la familia.',
   '🏷️ Na tela inicial, a versão do app fica no centro, logo abaixo da frase sobre os dados.':'🏷️ En la pantalla de inicio, la versión de la app queda en el centro, justo debajo de la frase sobre los datos.',

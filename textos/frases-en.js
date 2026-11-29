@@ -57,6 +57,9 @@ const FRASES_EN = {
   'hora':'hour',
   'horas':'hours',
   /* 3.151.1 */
+  '🎨 Três temas: Escuro, Pérola e Claro. O Pérola é o novo claro em camadas (creme, champanhe e detalhes dourados); o Claro é o de antes, com cartões brancos. Escolha no 👤 ou em Configurações. Quem já usava o claro continua nele.':'🎨 Three themes: Dark, Pearl and Light. Pearl is the new layered light theme (cream, champagne and gold details); Light is the previous one, with white cards. Pick it in 👤 or in Settings. If you already used the light theme, you stay on it.',
+  'Três temas, abrir os dados com a porcentagem e a versão no centro':'Three themes, opening your data with a percentage, and the version centered',
+  'Pérola':'Pearl',
   'Abrir os dados com a porcentagem e a versão no centro':'Opening your data with a percentage, and the version centered',
   '⏳ Ao abrir os seus dados, uma barra com a porcentagem ("Abrindo os seus dados… 91%") no lugar dos números soltos. O mesmo ao preparar a visão da família.':'⏳ When your data opens, a bar with the percentage ("Opening your data… 91%") instead of loose numbers. The same when preparing the family view.',
   '🏷️ Na tela inicial, a versão do app fica no centro, logo abaixo da frase sobre os dados.':'🏷️ On the home screen, the app version now sits in the center, right below the note about your data.',

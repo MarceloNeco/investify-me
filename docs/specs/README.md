@@ -8,7 +8,7 @@ inteiro: entram aqui só as unidades mexidas desde a diretriz (28/Nov/2026).
 | Unidade | Ficha | Estado | Versão base | Data |
 |---|---|---|---|---|
 | Fundo animado (`modulos/fundo-animado.js`) | [fundo-animado.md](fundo-animado.md) | aprovada pelo dono (28/Nov/2026) | 3.148 | 28/Nov/2026 |
-| Tema Joia/Pérola (`index.html` `aplicarTema()`, `estilo.css`) | [tema.md](tema.md) | aprovada pelo dono (28/Nov/2026) | 3.148 | 28/Nov/2026 |
+| Tema Escuro/Pérola/Claro (`index.html` `aplicarTema()`, `estilo.css`) | [tema.md](tema.md) | aprovada pelo dono (28/Nov/2026; três temas 29/Nov/2026) | 3.148 | 29/Nov/2026 |
 | Conferir a declaração do IR (`modulos/declaracao-escolhas.js`, `modulos/irpf-dec.js`, `abrirDeclaracao()`) | [declaracao.md](declaracao.md) | extraída (proposta 3.149 esperando o "pode") | 3.148 | 29/Nov/2026 |
 | 📥 pendências (`index.html` `inboxGrupos()`/`abrirInbox()`, `modulos/comprovantes.js`) | [inbox.md](inbox.md) | extraída (proposta 3.149 esperando o "pode") | 3.148 | 29/Nov/2026 |
 | Saldo previsto da conta (`modulos/saldo-previsto.js`, `modulos/saldo-banco.js`) | [saldo-previsto.md](saldo-previsto.md) | extraída (proposta 3.149 esperando o "pode") | 3.148 | 29/Nov/2026 |
