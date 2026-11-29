@@ -317,23 +317,23 @@ const DIAS_SEMANA = {
    --------------------------------------------------------- */
 const TEXTOS = {
   /* navegação e telas */
-  'nav.painel':        {pt:'Painel',            en:'Dashboard'},
-  'nav.carteira':      {pt:'Carteira',          en:'Portfolio'},
-  'nav.movimentos':    {pt:'Movimentações',     en:'Transactions'},
-  'nav.mercado':       {pt:'Mercado',           en:'Market'},
-  'nav.noticias':      {pt:'Notícias',          en:'News'},
-  'nav.prognostico':   {pt:'Prognóstico',       en:'Outlook'},
+  'nav.painel':        {pt:'Painel',            en:'Dashboard', es:'Panel'},
+  'nav.carteira':      {pt:'Carteira',          en:'Portfolio', es:'Cartera'},
+  'nav.movimentos':    {pt:'Movimentações',     en:'Transactions', es:'Operaciones'},
+  'nav.mercado':       {pt:'Mercado',           en:'Market', es:'Mercado'},
+  'nav.noticias':      {pt:'Notícias',          en:'News', es:'Noticias'},
+  'nav.prognostico':   {pt:'Prognóstico',       en:'Outlook', es:'Previsión'},
   'nav.coach':         {pt:'Coach',             en:'Coach'},
-  'nav.glossario':     {pt:'Glossário',         en:'Glossary'},
+  'nav.glossario':     {pt:'Glossário',         en:'Glossary', es:'Glosario'},
   'nav.config':        {pt:'Configurações',     en:'Settings'},
-  'nav.lancamentos':   {pt:'Lançamentos',       en:'Entries'},
-  'nav.fluxo':         {pt:'Fluxo',             en:'Cash flow'},
+  'nav.lancamentos':   {pt:'Lançamentos',       en:'Entries', es:'Movimientos'},
+  'nav.fluxo':         {pt:'Fluxo',             en:'Cash flow', es:'Flujo de caja'},
   'nav.custos':        {pt:'Contas fixas',      en:'Fixed bills'},   /* 3.74: antes "Custos"; o id da tela continua b-custos */
   'nav.custos.sub':    {pt:'e gastos recorrentes', en:'and recurring expenses'},
-  'nav.renda':         {pt:'Renda',             en:'Income'},
+  'nav.renda':         {pt:'Renda',             en:'Income', es:'Ingresos'},
   'nav.desloc':        {pt:'Deslocamentos',     en:'Commutes'},
   'nav.futuro':        {pt:'Projeção',          en:'Projection'},   /* 3.76: antes "Futuro" */
-  'nav.precos':        {pt:'Preços',            en:'Prices'},
+  'nav.precos':        {pt:'Preços',            en:'Prices', es:'Precios'},
   'nav.rachai':        {pt:'RachAI',            en:'RachAI',            es:'RachAI'},
   'nav.viagens':       {pt:'Viagens',           en:'Trips',             es:'Viajes'},
   'nav.carro':         {pt:'Carro',             en:'Car',               es:'Coche'},
@@ -362,7 +362,7 @@ const TEXTOS = {
   'app.trocar':        {pt:'Trocar de app',      en:'Switch app'},
 
   /* ações comuns */
-  'ac.salvar':         {pt:'Salvar',             en:'Save'},
+  'ac.salvar':         {pt:'Salvar',             en:'Save', es:'Guardar'},
   'ac.cancelar':       {pt:'Cancelar',           en:'Cancel'},
   'ac.excluir':        {pt:'Excluir',            en:'Delete'},
   'ac.editar':         {pt:'editar',             en:'edit'},
@@ -27026,7 +27026,7 @@ function viewConfig(){
     'o valor é o que você informar. Renda fixa é estimada a partir da taxa contratada.</p></div>';
 
   /* versão e histórico de mudanças */
-  h += '<div class="card cfg-sec" data-sec="todos"><div class="card-head"><h3>' + (I18n.atual !== 'pt' ? 'Version and what changed' : 'Versão e o que mudou') + '</h3>' +
+  h += '<div class="card cfg-sec" data-sec="todos"><div class="card-head"><h3>' + esc(I18n.tr('Versão e o que mudou', 'Version and what changed', 'Versión y novedades')) + '</h3>' +
     '<span class="small muted">' + esc(VERSAO) + ' · ' + fmtData(VERSAO_DATA) + '</span></div>' +
     '<p class="small muted" style="margin:0 0 14px">Cada entrega ganha um número e fica registrada aqui, ' +
     'da mais nova para a mais antiga. Serve para saber o que passou a existir desde a última vez que você abriu.</p>' +

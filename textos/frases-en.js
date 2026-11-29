@@ -6,6 +6,7 @@
    ===================================================================== */
 const FRASES_EN = {
   /* 3.149: Configurações completas em inglês */
+  'A barra de baixo no celular — FiscalONE':'The bottom bar on your phone — FiscalONE',
   'Salário e barra de baixo':'Salary and bottom bar',
   'Moeda base':'Base currency',
   'Mostrar a fita':'Show the ticker',
