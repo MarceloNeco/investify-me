@@ -685,8 +685,8 @@ const I18n = {
 const t = (k, v) => I18n.t(k, v);
 
 </script>
-<script src="textos/frases-en.js?v=3.150"></script>
-<script src="textos/frases-es.js?v=3.150"></script>
+<script src="textos/frases-en.js?v=3.150.1"></script>
+<script src="textos/frases-es.js?v=3.150.1"></script>
 <script>
 /* =========================================================
    MoneyTRIO — o resto da tradução
@@ -7728,7 +7728,7 @@ const Importador = {
 };
 
 </script>
-<script src="textos/mudancas.js?v=3.150"></script>
+<script src="textos/mudancas.js?v=3.150.1"></script>
 <script>
 /* =========================================================
    MoneyTrio — versão e histórico de mudanças
@@ -12326,11 +12326,12 @@ function patrimonioHoje(){
   const partes = [];
   if(rb && rb.contas) partes.push('saldos das contas');
   partes.push(temCart ? 'carteira do InvestifyONE' : (rb && rb.invests ? 'investimentos do banco' : ''));
-  /* 3.73: as dívidas (modulos/dividas.js) saem do patrimônio, à vista */
+  /* 3.150.1 (dono, #18: "não tirar automático"): o patrimônio é o bruto; a dívida (modulos/dividas.js) aparece à parte, sem descontar.
+     Antes (3.73) ela saía do total. */
   const dividas = window.Dividas ? Dividas.total() : 0;
-  return {valor: caixa + invest - dividas, caixa, invest, dividas,
+  return {valor: caixa + invest, caixa, invest, dividas,
           rotulo: 'patrimônio de hoje',
-          sub: partes.filter(Boolean).join(' + ') + (dividas ? ' · dívidas: −' + fmt(dividas) : '') + (rb && rb.data ? ' · ' + fmtData(rb.data) : '')};
+          sub: partes.filter(Boolean).join(' + ') + (dividas ? I18n.tr(' · dívidas (à parte, não descontadas): ', ' · debts (separate, not subtracted): ', ' · deudas (aparte, no descontadas): ') + fmt(dividas) : '') + (rb && rb.data ? ' · ' + fmtData(rb.data) : '')};
 }
 
 function viewBFluxo(){
@@ -24964,10 +24965,10 @@ function viewPainel(){
 
   /* 3.45: o que não dá para sacar (módulos, ex.: FGTS) entra no total, separado do líquido */
   const semLiq = (window.MoneyModulos ? MoneyModulos.itens('patrimonio.extra') : []).reduce((s2, x) => s2 + (Number(x.valor) || 0), 0);
-  const dividas = window.Dividas ? Dividas.total() : 0;   /* 3.73: as dívidas saem do total, à vista */
+  const dividas = window.Dividas ? Dividas.total() : 0;   /* 3.150.1 (dono, #18): o total é o bruto; a dívida numa linha logo abaixo, sem descontar */
   h += '<div class="grid g4" style="margin-bottom:14px">' +
-    kpi('Patrimônio total', fmt(t.valor + semLiq - dividas), 'patrimonio',
-        (semLiq ? 'Líquido: ' + fmt(t.valor) + ' · 🔒 sem liquidez: ' + fmt(semLiq) : 'Investido: ' + fmt(t.custo)) + (dividas ? ' · dívidas: −' + fmt(dividas) : ''), 'hero') +
+    kpi('Patrimônio total', fmt(t.valor + semLiq), 'patrimonio',
+        (semLiq ? 'Líquido: ' + fmt(t.valor) + ' · 🔒 sem liquidez: ' + fmt(semLiq) : 'Investido: ' + fmt(t.custo)) + (dividas ? '<div class="pt-divida">💳 ' + I18n.tr('Dívidas: ', 'Debts: ', 'Deudas: ') + fmt(dividas) + ' <span class="muted">' + I18n.tr('(não descontadas do total)', '(not subtracted from the total)', '(no descontadas del total)') + '</span></div>' : ''), 'hero') +
     kpi('Lucro / prejuízo', fmt(t.pl), 'lucro-prejuizo',
         '<span class="' + cls(t.pl) + '">' + fmtPct(t.plPct, true) + '</span>') +
     kpi('Hoje', fmt(t.dia), null,
@@ -30472,7 +30473,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/fluxo-categorias.js?v=1.0.0"></script>
 <script src="modulos/invest-banco.js?v=1.3.0"></script>
 <script src="modulos/patrimonio-mes.js?v=1.1.1"></script>
-<script src="modulos/dividas.js?v=1.1.0"></script>
+<script src="modulos/dividas.js?v=1.1.1"></script>
 <script src="modulos/seguros.js?v=1.0.2"></script>
 <script src="modulos/mes-a-mes.js?v=1.0.2"></script>
 <script src="modulos/parcelados.js?v=1.0.1"></script>

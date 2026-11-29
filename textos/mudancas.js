@@ -1,11 +1,14 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.150 · 29/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.150.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.150.1', d:'2026-11-29', t:'Patrimônio sem descontar a dívida', itens:[
+    '💳 O patrimônio total (Painel do InvestifyONE e Fluxo) agora mostra o que você tem acumulado, e a dívida aparece numa linha logo abaixo, sem ser descontada sozinha.'
+  ]},
   {v:'3.150', d:'2026-11-29', t:'A declaração do IR, conferida item a item', itens:[
     '📄 A conferência da declaração do IR foi refeita: os bens vêm em seções pelo código da Receita (01 Imóveis, 02 Veículos, Consórcios, depois os outros), cada uma com a quantidade, o total "em 31/12/AAAA" e "marcar tudo / desmarcar tudo". No computador, cada item fica numa linha, em colunas.',
     '🏷️ Cada item diz o que vai acontecer: "novo" entra, "atualiza" troca o valor de 31/12 e "pula" fica como está (você não quis antes, ou o app já tem um valor mais novo, como o carro pela FIPE de hoje). Dá para editar o nome e o tipo de cada bem, e o app lembra no ano seguinte.',

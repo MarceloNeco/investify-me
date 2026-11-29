@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.150 · 29/Nov/2026
+   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.150.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    Saiu do index.html na 3.48 (arrumação interna). Cada versão nova acrescenta aqui, no topo, o título e os itens
    das MUDANCAS em inglês e as frases novas da tela. Carregado ANTES do código do app (é uma const global).
@@ -56,6 +56,9 @@ const FRASES_EN = {
   'minutos':'minutes',
   'hora':'hour',
   'horas':'hours',
+  /* 3.150.1 */
+  'Patrimônio sem descontar a dívida':'Net worth without subtracting debt',
+  '💳 O patrimônio total (Painel do InvestifyONE e Fluxo) agora mostra o que você tem acumulado, e a dívida aparece numa linha logo abaixo, sem ser descontada sozinha.':'💳 Total net worth (InvestifyONE Dashboard and Cash flow) now shows what you have built up, and the debt appears on a line right below, without being subtracted on its own.',
   /* 3.150 */
   'A declaração do IR, conferida item a item':'The tax return, checked item by item',
   '📄 A conferência da declaração do IR foi refeita: os bens vêm em seções pelo código da Receita (01 Imóveis, 02 Veículos, Consórcios, depois os outros), cada uma com a quantidade, o total "em 31/12/AAAA" e "marcar tudo / desmarcar tudo". No computador, cada item fica numa linha, em colunas.':'📄 The tax return check was redone: assets come in sections by the official code (01 Property, 02 Vehicles, Consortiums, then the others), each with the count, the total "on 12/31/YYYY" and "tick all / untick all". On a computer, each item is one row, in columns.',

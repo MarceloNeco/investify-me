@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.150 · 29/Nov/2026
+   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.150.1 · 29/Nov/2026
    ---------------------------------------------------------------------
    Mesmo esquema do textos/frases-en.js: a chave é a frase em português, o valor é a frase em espanhol. O que não estiver
    aqui aparece em INGLÊS (FRASES_EN). O espanhol ainda é ESCONDIDO: só o interruptor de teste ?lang=es liga, e ele
@@ -332,6 +332,9 @@ const FRASES_ES = {
   'minutos':'minutos',
   'hora':'hora',
   'horas':'horas',
+  /* 3.150.1 Novidades (rascunho, revisar) */
+  'Patrimônio sem descontar a dívida':'Patrimonio sin descontar la deuda',
+  '💳 O patrimônio total (Painel do InvestifyONE e Fluxo) agora mostra o que você tem acumulado, e a dívida aparece numa linha logo abaixo, sem ser descontada sozinha.':'💳 El patrimonio total (Panel del InvestifyONE y Flujo) ahora muestra lo que has acumulado, y la deuda aparece en una línea justo debajo, sin descontarse sola.',
   /* 3.150 Novidades (rascunho, revisar) */
   'A declaração do IR, conferida item a item':'La declaración de la renta, revisada elemento a elemento',
   '📄 A conferência da declaração do IR foi refeita: os bens vêm em seções pelo código da Receita (01 Imóveis, 02 Veículos, Consórcios, depois os outros), cada uma com a quantidade, o total "em 31/12/AAAA" e "marcar tudo / desmarcar tudo". No computador, cada item fica numa linha, em colunas.':'📄 La revisión de la declaración de la renta se rehízo: los bienes vienen en secciones por el código de la Receita (01 Inmuebles, 02 Vehículos, Consorcios y después los demás), cada una con la cantidad, el total "a 31/12/AAAA" y "marcar todo / desmarcar todo". En el ordenador, cada elemento es una fila, en columnas.',
