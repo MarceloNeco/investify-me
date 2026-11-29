@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoneyTRIO">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=3.147">
+<link rel="stylesheet" href="estilo.css?v=3.148">
 <link rel="stylesheet" href="assistone/assistone-visual.css?v=1.2.1">
 </head>
 <body>
@@ -685,8 +685,8 @@ const I18n = {
 const t = (k, v) => I18n.t(k, v);
 
 </script>
-<script src="textos/frases-en.js?v=3.147"></script>
-<script src="textos/frases-es.js?v=3.147"></script>
+<script src="textos/frases-en.js?v=3.148"></script>
+<script src="textos/frases-es.js?v=3.148"></script>
 <script>
 /* =========================================================
    MoneyTRIO — o resto da tradução
@@ -7722,7 +7722,7 @@ const Importador = {
 };
 
 </script>
-<script src="textos/mudancas.js?v=3.147"></script>
+<script src="textos/mudancas.js?v=3.148"></script>
 <script>
 /* =========================================================
    MoneyTrio — versão e histórico de mudanças
@@ -26811,12 +26811,12 @@ function viewConfig(){
           'Em que moeda você quer ver os totais.') +
     campo('Nível das explicações', selectHTML('cNivel', [['iniciante','Iniciante'],['medio','Médio'],['expert','Expert']], ST.nivel), 'nivel-conhecimento') +
     campo('Tema', selectHTML('cTema', [['dark','Escuro'],['light','Claro']], ST.tema)) +
+    campo('Tema animado', selectHTML('cFundo', [['sim','Ligado'],['nao','Desligado']], ST.fundo === false ? 'nao' : 'sim'),
+          null, 'O desenho que se mexe atrás das telas, também na de entrar. Desligado, o fundo fica liso.') +   /* 3.148: o nome que o dono escolheu */
     campo('Tamanho da letra', selectHTML('cLetra', [['normal','Normal'],['grande','Grande'],['maior','Maior']], cfg.letra || 'normal'),
           null, 'Vale no app inteiro. O zoom do navegador continua funcionando por cima.') +
     campo('Reduzir animações', selectHTML('cAnim', [['nao','Não'],['sim','Sim']], cfg.semAnimacao ? 'sim' : 'nao'),
           null, 'Tira o balanço do AssistONE e os movimentos de abrir e fechar.') +
-    campo('Fundo decorativo', selectHTML('cFundo', [['sim','Ligado'],['nao','Desligado']], ST.fundo === false ? 'nao' : 'sim'),
-          null, 'A arte de gráficos atrás das telas.') +
     (desligadoPelaAdm('assistone')
       ? campo('AssistONE', '<p class="small muted aone-adm">Desligado pela administração da SolverONE.</p>', null, 'O personagem de ajuda no canto da tela.')
       : campo('AssistONE', selectHTML('cAssist', [['sim','Ligado'],['nao','Desligado']], cfg.assistOne === false ? 'nao' : 'sim'),
@@ -28213,7 +28213,7 @@ function acaoPerfil(qual){
       irPara('config'); break;
     case 'tema':
       /* alterna sem sair do menu */
-      ST.tema = ST.tema === 'light' ? 'dark' : 'light'; aplicarTema(); Store.salvar(); break;
+      ST.tema = ST.tema === 'light' ? 'dark' : 'light'; ST.config.temaEscolhido = true; aplicarTema(); Store.salvar(); break;
     case 'atualizar':
       atualizarCotacoes(true); renderPerfilMenu(); break;
     case 'ajuda':     /* 3.110 (decisão do dono, 26/Nov/2026): "Ajuda e tutorial" é a segunda porta do mesmo menu do AssistONE,
@@ -28553,7 +28553,7 @@ function ligarCamposDaView(){
     const liga = (id, fn) => { const e = $('#' + id); if(e) e.addEventListener('change', () => fn(e)); };
     liga('cMoeda', e => { ST.moedaBase = e.value; ST.config.moedaEscolhida = true; Store.salvar(); atualizarCotacoes(true); render(); });
     liga('cNivel', e => { ST.nivel = e.value; sincronizarNivel(); Store.salvar(); render(); });
-    liga('cTema',  e => { ST.tema = e.value; aplicarTema(); Store.salvar(); });
+    liga('cTema',  e => { ST.tema = e.value; ST.config.temaEscolhido = true; aplicarTema(); Store.salvar(); });
     liga('cFerUF', e => { const R = FERIADOS_REGIONAIS[e.value]; Feriados.definirRegiao(e.value, R ? Object.keys(R.cidades || {})[0] : ''); Store.salvar(); render(); });
     liga('cFerCidade', e => { Feriados.definirRegiao(Feriados.regiao().uf, e.value); Store.salvar(); render(); });
     liga('cLetra', e => { ST.config.letra = e.value; aplicarTema(); Store.salvar(); });
@@ -28776,7 +28776,22 @@ document.addEventListener('visibilitychange', () => {
 /* =========================================================
    TEMA E NÍVEL
    ========================================================= */
+/* 3.148 (dono, na ficha docs/specs/tema.md): quem nunca escolheu o tema segue o do aparelho (claro → Pérola, escuro ou sem
+   informação → Joia); a escolha da pessoa (👤 → Tema claro ou Configurações → Tema) vale acima disso. Quem já tinha escolhido o
+   claro antes da 3.148 conta como escolha; o escuro antigo era só o padrão. */
+function temaDoAparelho(){ return window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; }
 function aplicarTema(){
+  ST.config = ST.config || {};
+  if(ST.config.temaEscolhido === undefined) ST.config.temaEscolhido = ST.tema === 'light';
+  /* o tema mudou desde a última vez, no mesmo estado (não foi um estado novo que chegou da nuvem): foi escolha */
+  if(aplicarTema.st === ST && ST.tema !== aplicarTema.ultimo) ST.config.temaEscolhido = true;
+  if(!ST.config.temaEscolhido) ST.tema = temaDoAparelho();
+  aplicarTema.st = ST; aplicarTema.ultimo = ST.tema;
+  if(!aplicarTema.ouvindo && window.matchMedia){
+    aplicarTema.ouvindo = true;
+    const mq = matchMedia('(prefers-color-scheme: light)'), muda = () => { if(!ST.config.temaEscolhido) aplicarTema(); };
+    if(mq.addEventListener) mq.addEventListener('change', muda); else if(mq.addListener) mq.addListener(muda);
+  }
   document.documentElement.setAttribute('data-theme', ST.tema === 'light' ? 'light' : 'dark');
   const cfg = ST.config || {};
   document.documentElement.classList.toggle('letra-grande', cfg.letra === 'grande');
@@ -30440,7 +30455,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/canhotos.js?v=1.4.1"></script>
 <script src="modulos/rachai.js?v=1.1.1"></script>
 <script src="modulos/comprovantes.js?v=1.7.1"></script>
-<script src="modulos/irpf-dec.js?v=1.0.0"></script>
+<script src="modulos/irpf-dec.js?v=1.0.1"></script>
 <script src="modulos/importacoes.js?v=1.0.0"></script>
 <script src="modulos/compra-itens.js?v=1.0.0"></script>
 <script src="modulos/conta-servicos.js?v=1.0.0"></script>
@@ -30470,6 +30485,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/pj-oportunidades.js?v=1.0.1"></script>
 <script src="modulos/pj-notas.js?v=1.0.0"></script>
 <script src="modulos/email-entrada.js?v=1.0.0"></script>
+<script src="modulos/fundo-animado.js?v=1.0.0"></script>
 <script src="nuvem.js?v=1.19.0"></script>
 </body>
 </html>

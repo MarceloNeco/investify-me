@@ -5,7 +5,7 @@
      Ao importar a declaração (FiscalONE → Declarações), antes de salvar, uma lista de escolhas, cada uma com uma frase:
      [x] Patrimônio com os Bens e Direitos de 31/12: imóveis, veículos, consórcio e previdência entram como patrimônio
          SEM LIQUIDEZ (modulos/patrimonio-iliquido.js), com "de quem é" e a dívida do financiamento ao lado (se a
-         declaração trouxer). Os que já existem são atualizados; os novos vêm desmarcados, para confirmar um a um.
+         declaração trouxer). Os que já existem são atualizados; os novos vêm marcados (desde a 1.2.0; a decisão de cada item fica lembrada).
          Contas e investimentos aparecem para conferir no InvestifyONE (não viram posição sozinhos).
      [ ] Restituição como renda prevista (DESMARCADO: pode cair na malha, atrasar ou vir errada). Marcando, vira um
          compromisso de renda numa data só (a do lote), "a confirmar" quando cair.

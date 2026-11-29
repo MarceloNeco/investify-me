@@ -16,7 +16,7 @@ const hoje = new Date(), ANO = hoje.getFullYear();
 const dt = (k, d) => { const x = new Date(ANO, hoje.getMonth() - k, d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
 const gastos = [];
 for (let k = 1; k <= 4; k++) gastos.push({ id: 'e' + k, data: dt(k, 5), valor: 3100, grupo: 'DEPENDENTES', sub: 'Escola', desc: 'Escola Bia mensalidade', quem: 'Bia', irpf: true, fluxo: 'saida', per: 'Mensal' });
-const LOCAL = { v: 1, posicoes: [], gastos, config: {}, recorrentes: [
+const LOCAL = { v: 1, posicoes: [], gastos, config: { contasAuto: false }, recorrentes: [
   { id: 'r-amp', nome: 'Ampliado Bia 1º sem', valor: 900, grupo: 'DEPENDENTES', sub: 'Escola', regra: 'dia', dia: 10, quem: 'Bia', desde: ANO + '-01-01', ate: ANO + '-12-31' },
   { id: 'r-seg', nome: 'Seguro Auto ' + ANO, valor: 2400, grupo: 'VEICULO', sub: 'Seguro Auto', regra: 'anual', mes: 3, dia: 10, desde: ANO + '-01-01', ate: ANO + '-12-31' } ] };
 (async () => {

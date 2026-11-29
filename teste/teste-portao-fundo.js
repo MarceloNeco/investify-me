@@ -1,7 +1,10 @@
 /* =====================================================================
-   teste/teste-portao-fundo.js — 3.72: as telas do portão (nuvem: entrar, PIN, bloqueado…; e a tela de senha antiga)
-   mostram a MESMA imagem de fundo do app, com o mesmo escurecimento e o tema claro igual; respeitam html.sem-fundo;
-   a imagem não é duplicada no estilo.css. Fotos em /tmp/portao-fundo-*.png. Uso: node teste/teste-portao-fundo.js
+   teste/teste-portao-fundo.js — as telas do portão (nuvem: entrar, digital, PIN, bloqueado…; e a tela de senha antiga #lockScreen)
+   3.72: mostravam a mesma imagem de fundo do app. 3.148 (pedido do dono na ficha docs/specs/fundo-animado.md, RN-14): mostram o
+   FUNDO ANIMADO, a mesma cena do app (modulos/fundo-animado.js), que muda para dentro delas enquanto estão abertas, com as mesmas
+   regras: Joia/Pérola, versão leve até 700 px, parada com menos movimento, sem cena com "Tema animado: Desligado"; o cartão
+   continua quase opaco e recebe o toque; as peças só entram depois que a primeira tela já apareceu. Fotos em /tmp/portao-fundo-*.png.
+   Uso: node teste/teste-portao-fundo.js
    ===================================================================== */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -12,7 +15,7 @@ const ok = (c, m) => { if (c) { oks++; console.log('  ✓ ' + m); } else { falha
 
 (async () => {
   const css = fs.readFileSync(path.join(RAIZ, 'estilo.css'), 'utf8');
-  ok((css.match(/data:image\/webp;base64/g) || []).length === 1, 'a imagem de fundo aparece uma vez só no estilo.css (--fundo-app)');
+  ok(!/data:image\/webp;base64/.test(css), 'a imagem de fundo antiga saiu do estilo.css (3.148: o fundo é a cena animada)');
   const srv = http.createServer((q, r) => { const p = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
     if (!p.startsWith(RAIZ) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'Content-Type': { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' }[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
@@ -24,25 +27,37 @@ const ok = (c, m) => { if (c) { oks++; console.log('  ✓ ' + m); } else { falha
       await ctx.route('**/*', (r) => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
       await ctx.addInitScript(() => { localStorage.setItem('moneytrio.soNesteAparelho', '1'); localStorage.setItem('moneytrio.tutorial.v1', 'visto'); });
       const p = await ctx.newPage(); const erros = []; p.on('pageerror', (e) => erros.push(String(e)));
-      await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && window.MoneyNuvem && MoneyNuvem._teste);
-      const nome = tema + ' ' + w;
-      const r = await p.evaluate((t) => {
-        ST.tema = t; aplicarTema();
-        MoneyNuvem._teste.Portao.mensagem('MoneyTRIO bloqueado', 'Você continua conectado. Só falta desbloquear.', [['OK', function () {}]]);
-        const el = document.getElementById('nvPortao'), b4 = getComputedStyle(el, '::before'), af = getComputedStyle(el, '::after'), card = el.querySelector('.nv-card');
-        const cb = getComputedStyle(card).backgroundColor, cor = getComputedStyle(card).color, body = getComputedStyle(document.body, '::before');
-        return { img: b4.backgroundImage.slice(0, 40), mesma: b4.backgroundImage === body.backgroundImage, disp: b4.display, op: b4.opacity, bodyOp: body.opacity, grad: af.backgroundImage.slice(0, 30), cb, cor };
-      }, tema);
-      ok(/^url\("data:image\/webp/.test(r.img) && r.mesma && r.disp !== 'none' && r.op === r.bodyOp, nome + ': a tela do portão mostra a mesma imagem do fundo do app (opacidade ' + r.op + ', igual à do app)');
-      ok(/linear-gradient/.test(r.grad), nome + ': com o mesmo escurecimento por cima');
+      await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && window.MoneyNuvem && MoneyNuvem._teste && window.FundoAnimado && FundoAnimado.pronto());
+      const nome = tema + ' ' + w, cena = (tema === 'light' ? 'pearl' : 'dark') + '-' + (w <= 700 ? 'mob' : 'desk');
+      const ordem = await p.evaluate(() => { const f = performance.getEntriesByName('first-contentful-paint')[0]; return { fcp: f ? Math.round(f.startTime) : -1, pronto: FundoAnimado.prontoEm }; });
+      ok(ordem.fcp > 0 && ordem.pronto > ordem.fcp, nome + ': as peças da cena só entram depois que a primeira tela aparece (primeira pintura ' + ordem.fcp + ' ms, cena ' + ordem.pronto + ' ms)');
+      const abriuEm = await p.evaluate((t) => { ST.tema = t; aplicarTema(); const a = performance.now(); MoneyNuvem._teste.Portao.mensagem('MoneyTRIO bloqueado', 'Você continua conectado. Só falta desbloquear.', [['OK', function () {}]]); return a; }, tema);
+      await p.waitForFunction(() => FundoAnimado.pronto() && !!document.querySelector('#nvPortao .mt-bg .mt-scene'), null, { timeout: 5000 });
+      const entrou = await p.evaluate(() => FundoAnimado.prontoEm);
+      ok(entrou > abriuEm, nome + ': ao abrir a tela do portão, as peças entram de novo só depois que ela aparece (' + Math.round(entrou - abriuEm) + ' ms depois)');
+      const r = await p.evaluate(() => {
+        const el = document.getElementById('nvPortao'), bg = document.querySelector('.mt-bg'), card = el.querySelector('.nv-card'), q = card.getBoundingClientRect();
+        const topo = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+        return { dentro: !!bg && bg.parentNode === el, n: document.querySelectorAll('.mt-bg').length, cena: FundoAnimado.cena(), anim: bg ? bg.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length : 0,
+          cb: getComputedStyle(card).backgroundColor, toque: !!topo && card.contains(topo), aria: bg && bg.getAttribute('aria-hidden') };
+      });
+      ok(r.dentro && r.n === 1 && r.cena === cena && r.aria === 'true', nome + ': a tela do portão mostra a cena (' + r.cena + ') atrás do cartão, uma só, aria-hidden');
+      ok(r.anim > 5, nome + ': e ela mexe (' + r.anim + ' animações rodando)');
       const alfa = Number((/rgba?\([^)]*,\s*([\d.]+)\)$/.exec(r.cb) || [0, 1])[1]);
-      ok(alfa >= 0.85, nome + ': o cartão continua quase opaco (' + r.cb + '), o texto legível (' + r.cor + ')');
+      ok(alfa >= 0.85 && r.toque, nome + ': o cartão continua quase opaco (' + r.cb + ') e recebe o toque');
       await p.screenshot({ path: '/tmp/portao-fundo-' + w + '-' + tema + '.png' });
-      const lw = await p.evaluate(() => { const d = document.createElement('div'); d.className = 'lock-wrap'; d.innerHTML = '<div class="lock-box">x</div>'; document.body.appendChild(d);
-        const s = getComputedStyle(d, '::before').backgroundImage; d.remove(); return s.slice(0, 30); });
-      ok(/^url\("data:image\/webp/.test(lw), nome + ': a tela de senha antiga (.lock-wrap) também');
-      const sf = await p.evaluate(() => { document.documentElement.classList.add('sem-fundo'); const el = document.getElementById('nvPortao'); const r = getComputedStyle(el, '::before').display + '/' + getComputedStyle(el, '::after').display; document.documentElement.classList.remove('sem-fundo'); return r; });
-      ok(sf === 'none/none', nome + ': com "sem fundo" ligado, a tela do portão também fica sem imagem');
+      const fecha = await p.evaluate(() => { MoneyNuvem._teste.Tela && MoneyNuvem._teste.Tela.fechar ? MoneyNuvem._teste.Tela.fechar() : document.getElementById('nvPortao').remove(); return new Promise((ok) => setTimeout(() => ok(document.querySelector('.mt-bg').parentNode === document.body), 50)); });
+      ok(fecha, nome + ': fechou a tela do portão → a cena volta para trás do app');
+      const lk = await p.evaluate(() => new Promise((ok) => { const l = document.getElementById('lockScreen'); l.classList.remove('hidden');
+        setTimeout(() => { const a = document.querySelector('.mt-bg').parentNode === l; l.classList.add('hidden'); setTimeout(() => ok(a && document.querySelector('.mt-bg').parentNode === document.body), 50); }, 50); }));
+      ok(lk, nome + ': a tela de senha antiga (#lockScreen) também: a cena entra nela e volta ao fechar');
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      const parado = await p.evaluate(() => { MoneyNuvem._teste.Portao.mensagem('MoneyTRIO bloqueado', 'x', [['OK', function () {}]]);
+        return new Promise((ok) => setTimeout(() => ok(document.querySelector('.mt-bg').parentNode === document.getElementById('nvPortao') && document.querySelector('.mt-bg').getAnimations({ subtree: true }).length === 0), 50)); });
+      ok(parado, nome + ': aparelho com "menos movimento": no portão a cena fica parada');
+      await p.emulateMedia({ reducedMotion: 'no-preference' });
+      const sf = await p.evaluate(() => { document.documentElement.classList.add('sem-fundo'); return new Promise((ok) => setTimeout(() => ok(document.querySelectorAll('.mt-bg').length), 50)); });
+      ok(sf === 0, nome + ': com "Tema animado: Desligado", a tela do portão fica sem cena');
       ok(erros.length === 0, nome + ': sem erro de página' + (erros.length ? ': ' + erros[0] : ''));
       await ctx.close();
     }

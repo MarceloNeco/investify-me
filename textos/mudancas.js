@@ -1,11 +1,19 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.147 · 28/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.148 · 28/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.148', d:'2026-11-28', t:'Fundo animado e o tema claro Pérola', itens:[
+    '✨ Um fundo animado atrás de todo o app, no escuro e no claro, também nas telas de entrar, digital e PIN: a espiral dourada, setas subindo, a linha do gráfico, a moeda R$, as barras e a engrenagem. O movimento é discreto, e no celular a versão é mais leve.',
+    '🤍 O tema claro agora é o Pérola: creme e champanhe, com detalhes dourados (👤 → "Tema claro"). As cores do BudgetONE, do InvestifyONE e do FiscalONE ficaram mais escuras no claro, para ler melhor.',
+    '🔆 Mais fácil de ler nos dois temas: os textos mais claros ficaram mais fortes, o texto sobre os botões verdes e azuis do claro ficou branco, e o que ficava solto sobre o fundo agora fica numa placa.',
+    '🧘 O fundo fica parado quando o aparelho pede menos movimento ou com 👤 → Configurações → "Reduzir animações", pausa com o app em segundo plano, e Configurações → Tema → "Tema animado: Desligado" tira o fundo.',
+    '🌗 Quem nunca escolheu o tema começa pelo do aparelho: aparelho claro → Pérola, escuro → escuro. A sua escolha (👤 → "Tema claro" ou Configurações → Tema) continua valendo acima disso.',
+    '📄 A declaração do IR que o robô mandou e que ficou escondida (quem mexeu nela numa versão antiga do app) volta ao 📥 como "Chegou a sua declaração do IR", até ser salva.'
+  ]},
   {v:'3.147', d:'2026-11-28', t:'Desfazer uma importação por 7 dias', itens:[
     '↩️ Carteira → Importações: o que entrou de uma vez (a declaração do IR, à mão ou pelo robô) pode ser desfeito por 7 dias. Só o que a importação criou sai, e o que ela mudou volta como era (o valor, o custo e a quantidade de antes). O resto do app fica como está.',
     '🇪🇸 A conferência da declaração do IR agora também em espanhol.',
