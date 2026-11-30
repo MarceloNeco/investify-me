@@ -271,6 +271,11 @@ async function exemplo(b, BASE, tmp) {
   await p.evaluate(() => { const v = Vinculos.todos()[0]; Vinculos.abrir(v.id, true); render(); });
   const lar = await p.evaluate(() => ({ w: document.documentElement.scrollWidth, fora: [...document.querySelectorAll('#view-b-renda .vc-item, #view-b-renda .renda-indice')].filter((x) => x.getBoundingClientRect().right > 391).length }));
   ok(lar.w <= 390 && lar.fora === 0, 'nada sai da tela em 390: ' + JSON.stringify(lar));
+  await p.evaluate((t) => abrirImportarHistorico({ carteira: t }), CTPS);
+  const pc = await p.evaluate(() => { const t = document.querySelector('#genBody .vc-previa'), m = document.querySelector('#genModal .modal').getBoundingClientRect();
+    return { larg: t.scrollWidth <= t.parentElement.clientWidth + 1, fora: [...t.querySelectorAll('td')].filter((x) => x.getBoundingClientRect().right > m.right + 1).length }; });
+  ok(pc.larg && pc.fora === 0, '(PR #111, defeito 6) no celular a prévia vira cartões: nenhuma coluna fica para fora ou cortada: ' + JSON.stringify(pc));
+  await p.evaluate(() => fechar('genModal'));
   ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros.join(' | ') : ''));
   await ctx.close();
 }

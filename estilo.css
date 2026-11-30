@@ -2997,3 +2997,14 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .vc-previa td:nth-child(2){min-width:200px}
 .vc-previa td:nth-child(3){min-width:120px}
 .vc-previa input.num{text-align:right}
+/* PR #111 (defeito 6): no celular, cada linha da prévia vira um cartão (nada sai da tela nem fica cortado) */
+@media (max-width:640px){
+  .vc-previa thead{display:none}
+  .vc-previa, .vc-previa tbody{display:block}
+  .vc-previa tr{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:8px 12px; padding:12px 0; border-bottom:1px solid var(--line)}
+  .vc-previa td{display:block; padding:0; border:0; min-width:0; width:auto; text-align:left; white-space:normal; overflow-wrap:anywhere}
+  .vc-previa td.num{text-align:left; white-space:normal}
+  .vc-previa td.vc-c-nome{grid-column:1 / -1; min-width:0; width:auto}
+  .vc-previa td[data-rot]::before{content:attr(data-rot); display:block; font-size:.72rem; color:var(--txt3); margin-bottom:4px}
+  .vc-previa td:nth-child(2), .vc-previa td:nth-child(3){min-width:0}
+}
