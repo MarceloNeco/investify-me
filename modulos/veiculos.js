@@ -135,6 +135,15 @@
 
   var API = {
     cadastro: function () { return cadastro(); },   /* 1.0.5 (3.155) */
+    /* 1.0.5 (3.155): o 📄 e o "Enviar ao Drive" de cada serviço, agora na lista de lançamentos do Acompanhamento do Veículo (custos.js) */
+    extras: function (g) { return (g.docId && docOk(g.docId) ? ' ' + botao('vc-doc', '📄', ' data-id="' + esc(g.docId) + '"') : '') + (window.CarroDrive && !g.compraId ? CarroDrive.botao('g', g.id) : ''); },
+    servicos: function (mes) {
+      var r = relatorio('todos', mes); if (!r.contratado.length) return '';
+      return '<h4 style="margin:10px 0 4px">' + esc(tr('Serviços parcelados', 'Installment services', 'Servicios a plazos')) + '</h4>' + r.contratado.map(function (c) {
+        return '<div class="small vc-contrato">' + esc((c.f.desc || c.f.loja || '') + (c.f.sub ? ' · ' + c.f.sub : '') + ' · ' + tr('contratado ', 'contracted ', 'contratado ') + fmt(c.f.total) + ' ' + tr('em ', 'in ', 'en ') + c.f.n + 'x · ' + tr('caiu no mês ', 'fell this month ', 'cayó en el mes ') + fmt(c.caiu) + ' (' + c.pagas + '/' + c.f.n + ')') +
+          (c.f.docId && docOk(c.f.docId) ? ' ' + botao('vc-doc', '📄 ' + tr('documento', 'document', 'documento'), ' data-id="' + esc(c.f.docId) + '"') : '') + (window.CarroDrive ? CarroDrive.botao('f', c.f.id) : '') + '</div>';
+      }).join('');
+    },
     _hoje: null, SUBS: SUBS, lista: lista, ativos: ativos, veiculoDe: veiculoDe, definir: definir, bloco: bloco, semCarro: semCarro,
     paraReclassificar: paraReclassificar, relatorio: relatorio, eventoServico: eventoServico, ligarTudo: ligarTudo, garantirCategorias: garantirCategorias,
     salvar: function (apelido, id) {

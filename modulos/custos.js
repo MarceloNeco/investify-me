@@ -341,16 +341,17 @@
     if (pior) { var g0 = porMes[pior.k].slice().sort(function (a, b) { return b.valor - a.valor; })[0]; nota = mesRot(pior.k) + tr(' acima da média: ', ' above the average: ', ' por encima de la media: ') + (g0.descRobo || g0.desc || g0.sub) + ' (' + M(g0.valor) + ').'; }
     var fx = function (k, rot) { return '<button type="button" class="btn sm' + (E.faixa === k ? ' primary' : '') + '" data-acao="cu-faixa" data-v="' + k + '" aria-pressed="' + (E.faixa === k) + '">' + esc(rot) + '</button>'; };
     var G0 = GRUPOS[G] || {}, lanc = porMes[E.mes].slice().sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+    var vei = G === 'VEICULO' && window.Veiculos && Veiculos.extras;   /* o 📄 e o Drive de cada serviço do carro */
     var j = API.janela12(), t12 = soma(gastos(j.de, j.ate).filter(function (g) { return g.grupo === G; })), m12 = n2(t12 / 12);   /* a mesma conta do Detalhamento */
     return '<div class="cu-acomp" data-k="g:' + esc(G) + '" data-total="' + t12 + '" data-media="' + m12 + '">' + voltarBt((G0.ico || '') + ' ' + esc(G0.nome || G)) +
       '<p class="small cu-acomp-12">' + esc(tr('12 meses: ', '12 months: ', '12 meses: ') + M(t12) + tr(' · média ', ' · average ', ' · media ') + M(m12) + tr('/mês', '/month', '/mes')) + '</p>' +
       '<div class="card"><div class="seg" role="group" style="margin:0 0 10px">' + fx('12m', tr('Últimos 12 meses', 'Last 12 months', 'Últimos 12 meses')) + fx('ano', tr('Ano atual', 'This year', 'Año actual')) + fx('tudo', tr('Tudo', 'All', 'Todo')) + '</div>' +
       '<p class="small muted" style="margin:0 0 6px">' + esc(tr('Por mês · média ', 'Per month · average ', 'Por mes · media ') + M(n2(media))) + '</p>' + barras(l, curto, E.mes, acima) +
       (nota ? '<p class="small cu-nota">⚠ ' + esc(nota) + '</p>' : '') + '</div>' + configGrupo(G) +
-      '<div class="card"><div class="card-head"><h3>' + esc(tr('Lançamentos de ', 'Entries of ', 'Movimientos de ') + mesRot(E.mes)) + '</h3><b class="num">' + M(soma(lanc)) + '</b></div><ul class="cu-lanc">' +
-      (lanc.length ? lanc.map(function (g) { return '<li><span><b>' + esc(g.descRobo || g.desc || '') + '</b><span class="t-sub">' + esc(I18n.data(g.data) + ' · ' + (g.sub || '')) + '</span></span><span class="num">' + M(g.valor) + '</span></li>'; }).join('')
-        : '<li class="small muted">' + esc(tr('Nada neste mês.', 'Nothing this month.', 'Nada este mes.')) + '</li>') + '</ul></div>' +
-      (G === 'VEICULO' && window.Veiculos && Veiculos.cadastro ? Veiculos.cadastro() : '') + '</div>';
+      '<div class="card' + (vei ? ' vc-rel' : '') + '"><div class="card-head"><h3>' + esc(tr('Lançamentos de ', 'Entries of ', 'Movimientos de ') + mesRot(E.mes)) + '</h3><b class="num">' + M(soma(lanc)) + '</b></div><ul class="cu-lanc">' +
+      (lanc.length ? lanc.map(function (g) { return '<li><span><b>' + esc(g.descRobo || g.desc || '') + '</b><span class="t-sub">' + esc(I18n.data(g.data) + ' · ' + (g.sub || '')) + (vei ? Veiculos.extras(g) : '') + '</span></span><span class="num">' + M(g.valor) + '</span></li>'; }).join('')
+        : '<li class="small muted">' + esc(tr('Nada neste mês.', 'Nothing this month.', 'Nada este mes.')) + '</li>') + '</ul>' + (vei ? Veiculos.servicos(E.mes) : '') + '</div>' +
+      (vei ? Veiculos.cadastro() : '') + '</div>';
   }
   function telaModulo(id) { var f = MoneyModulos.tela(id); return f ? '<div class="cu-tela-antiga">' + f() + '</div>' : ''; }
   function acompViagem(id) {

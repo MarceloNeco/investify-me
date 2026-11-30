@@ -114,6 +114,7 @@ const IT = (papel, valor, extra) => Object.assign({ arquivo: 'canhoto.jpg', pape
     await p.evaluate(() => { irPara('b-carro'); render(); });   /* 3.155 (revisão do PR #113): b-carro abre o Acompanhamento do Veículo */
     const tx = await p.evaluate(() => document.getElementById('view-b-custos').textContent + (document.getElementById('vcSel') ? ' [vcSel]' : ''));
     ok(/Meus veículos/.test(tx) && /Carro Exemplo 2019/.test(tx) && !/Ter o carro|Quanto o carro custa|\[vcSel\]/.test(tx), 'o Acompanhamento do Veículo tem só o cadastro "Meus veículos" (sem o resumo antigo Ter/Usar/Manutenção e o mês)');
+    ok(/contratado R\$\s?6\.500,00 em 5x · caiu no mês R\$\s?1\.300,00/.test(tx) && await p.evaluate(() => !!document.querySelector('#view-b-custos .vc-contrato [data-acao="vc-doc"]')), 'nos lançamentos do mês continuam o serviço parcelado (contratado × caiu no mês) e o documento (📄)');
     const ev = await p.evaluate(() => Veiculos.eventoServico(CompraParcelada.lista()[0]));
     ok(ev && ev.veiculo_ref === car1 && ev.data === '2026-11-23' && ev.oficina === 'OFICINA FICTICIA' && ev.categoria === 'Funilaria e pintura' && ev.valor_pago === 6500 && ev.parcelas === 5 && !!ev.ref_documento, 'o ponto de saída monta {veiculo_ref, data, oficina, categoria, valor_pago, parcelas, ref_documento} (sem enviar nada)');
 
