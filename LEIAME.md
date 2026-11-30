@@ -28,3 +28,16 @@ Persona: Família Exemplo + o de Custos (teste/personas/familias.js → comCusto
 7. `07-nova-viagem` — nome, sai em e volta em (dia e hora), orçamento
 
 O botão "Sincronizar com o banco agora" só aparece com a nuvem (quem vê tudo): sem foto aqui; o teste `teste/teste-sincronizar.js` confere.
+
+## Revisão do PR #113 (`fotos-revisao/`, 30/Nov/2026)
+Uma foto por defeito, nos temas escuro (`dark`) e claro (`light`), em 1366 e 390. Família Exemplo, dados inventados.
+1. `01-sinal-antes-do-RS` — negativo como "−R$", categoria negativa "+R$" em verde
+2. `02-filtros-vencimentos` — Categoria em árvore e Conta no menu de Lançamentos (Marcar todos · Limpar), sem `<select>`
+3. `03-semana-com-pendente-aberta` — abre a primeira semana com pendente ou atrasada
+4. `04-renda-na-persona` — salário e pró-labore no topo ("Sobrou" não negativo)
+5. `05-ipva-uma-linha` — "IPVA · Carro Fictício · cota única R$ 900,00 ou 3× R$ 300,00"; cada imposto uma vez no total do ano
+6. `06-material-previsto` — "previsto Jan/<ano>" pelo começo do ano anterior
+7. `07a-veiculo-detalhamento` e `07b-veiculo-acompanhamento` — uma conta só (12 meses e média iguais); só "Meus veículos"
+8. `08-mes-3-letras` — nenhum mês por extenso
+9. `09-configuracoes-tabela` — Categoria · Todo mês · Varia um pouco · Avisar acima de; a explicação uma vez
+10–11. `10-11-nova-viagem-data-hora` — a data inteira, começando hoje; hora em 24 h (08:00 e 20:00)
