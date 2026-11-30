@@ -13,11 +13,11 @@ inteiro: entram aqui só as unidades mexidas desde a diretriz (28/Nov/2026).
 | 📥 pendências (`index.html` `inboxGrupos()`/`abrirInbox()`, `modulos/comprovantes.js`) | [inbox.md](inbox.md) | extraída (proposta 3.149 esperando o "pode") | 3.148 | 29/Nov/2026 |
 | Saldo previsto da conta (`modulos/saldo-previsto.js`, `modulos/saldo-banco.js`) | [saldo-previsto.md](saldo-previsto.md) | extraída (proposta 3.149 esperando o "pode") | 3.148 | 29/Nov/2026 |
 | Lançamentos (`index.html` `viewBLanc()`, `barraFiltros()`, `Gasto.filtrar()`) | [lancamentos.md](lancamentos.md) | extraída (proposta 3.149 esperando o "pode") | 3.148 | 29/Nov/2026 |
-| Custos e categorias (`viewBCustos()`, `modulos/consorcio.js`, `modulos/dividas.js`, `modulos/categorias.js`) | [custos-e-categorias.md](custos-e-categorias.md) | aprovada 3.155 (Custos em 3 abas; "pode" do dono no protótipo; P-C4 a P-C10 🟢 30/Nov/2026) | 3.148 | 30/Nov/2026 |
+| Custos e categorias (`viewBCustos()`, `modulos/consorcio.js`, `modulos/dividas.js`, `modulos/categorias.js`) | [custos-e-categorias.md](custos-e-categorias.md) | feita (3.155: Custos em 3 abas; "pode" do dono no protótipo; P-C4 a P-C10 🟢 30/Nov/2026) | 3.155 | 30/Nov/2026 |
 | Carteira em três partes, bruto × líquido, parcelas na projeção (`viewCarteira()`, `viewBFluxo()`, `viewBFuturo()`, `modulos/patrimonio-mes.js`, `modulos/dividas.js`) | [carteira.md](carteira.md) | feita (3.152) | 3.152 | 29/Nov/2026 |
 | Salário com histórico: vínculos, "novo valor a partir de…", importação por FGTS, holerites, banco e declaração (`Salarios`, `modulos/fgts.js`, `lerHolerite()`, `declaracao-escolhas.js`) | [salario.md](salario.md) | feita (3.153) | 3.153 | 29/Nov/2026 |
 | Limpar e recarregar os dados financeiros: o que veio dos bancos sai, o robô recarrega ~12 meses (`modulos/limpar-recarregar.js`, `nuvem.js` `Sinc`, `Store.exportar`) | [limpar-e-recarregar.md](limpar-e-recarregar.md) | feita (3.154) | 3.154 | 30/Nov/2026 |
-| Sincronizar com o banco agora: pedir uma rodada do robô da família (`modulos/sincronizar.js`, `nuvem.js` `sincronizar()`, RPC `money_sincronizar_agora`) | [sincronizar.md](sincronizar.md) | aprovada pelo dono (30/Nov/2026); SQL aplicado | 3.155 | 30/Nov/2026 |
+| Sincronizar com o banco agora: pedir uma rodada do robô da família (`modulos/sincronizar.js`, `nuvem.js` `sincronizar()`, RPC `money_sincronizar_agora`) | [sincronizar.md](sincronizar.md) | feita (3.155); SQL aplicado em 30/Nov/2026 | 3.155 | 30/Nov/2026 |
 | AssistONE (`assistone/`, `modulos/assist-hermes.js`, objeto `AssistOne`) | — | unidade de outra conversa (ASSISTONE): sem ficha aqui | — | — |
 
 **Personas (regra do dono, 29/Nov/2026): todo defeito novo que o dono achar vira um caso numa persona antes da correção.**

@@ -114,9 +114,9 @@ const IT = (papel, valor, extra) => Object.assign({ arquivo: 'canhoto.jpg', pape
     await p.evaluate(() => { irPara('b-carro'); render(); });
     await p.evaluate(() => { const s = document.getElementById('vcSel'); if (s) { s.value = Veiculos.ativos()[0].id; s.dispatchEvent(new Event('change', { bubbles: true })); } });
     for (let i = 0; i < 12; i++) { if (await p.evaluate(() => /novembro de 2026/i.test(document.querySelector('.vc-mes').textContent))) break; await p.click('[data-acao="vc-mes"][data-d="-1"]'); }
-    const tx = await p.evaluate(() => document.getElementById('view-b-carro').textContent);
+    const tx = await p.evaluate(() => document.getElementById('view-b-custos').textContent);
     ok(/Ter o carro/.test(tx) && /Usar/.test(tx) && /Manutenção/.test(tx) && /contratado R\$\s?6\.500,00 em 5x · caiu no mês R\$\s?1\.300,00/.test(tx) && /Últimos 12 meses/.test(tx), 'a tela mostra os 3 blocos, o contratado × caiu no mês e os 12 meses');
-    ok(await p.evaluate(() => !!document.querySelector('#view-b-carro .vc-contrato [data-acao="vc-doc"]')), 'com o documento ligado (📄)');
+    ok(await p.evaluate(() => !!document.querySelector('#view-b-custos .vc-contrato [data-acao="vc-doc"]')), 'com o documento ligado (📄)');
     const ev = await p.evaluate(() => Veiculos.eventoServico(CompraParcelada.lista()[0]));
     ok(ev && ev.veiculo_ref === car1 && ev.data === '2026-11-23' && ev.oficina === 'OFICINA FICTICIA' && ev.categoria === 'Funilaria e pintura' && ev.valor_pago === 6500 && ev.parcelas === 5 && !!ev.ref_documento, 'o ponto de saída monta {veiculo_ref, data, oficina, categoria, valor_pago, parcelas, ref_documento} (sem enviar nada)');
 
@@ -128,7 +128,7 @@ const IT = (papel, valor, extra) => Object.assign({ arquivo: 'canhoto.jpg', pape
     ok(true, '"Nota, canhoto ou orçamento" vai para o "📷 Foto de nota ou recibo" (antes "Conferir canhotos")');
     await p.evaluate(() => fechar('genModal'));
     ok(await p.evaluate(() => Escopo.de('veiculos', Veiculos.ativos()[0]) === 'casa'), 'visão da casa: o carro é da casa');
-    ok(await p.evaluate(() => { I18n.atual = 'en'; render(); const a = document.getElementById('view-b-carro').textContent; I18n.atual = 'es'; render(); const b = document.getElementById('view-b-carro').textContent; I18n.atual = 'pt'; render(); return /What the car costs/.test(a) && /Cuánto cuesta el coche/.test(b); }), 'EN e ES (rascunho)');
+    ok(await p.evaluate(() => { I18n.atual = 'en'; render(); const a = document.getElementById('view-b-custos').textContent; I18n.atual = 'es'; render(); const b = document.getElementById('view-b-custos').textContent; I18n.atual = 'pt'; render(); return /What the car costs/.test(a) && /Cuánto cuesta el coche/.test(b); }), 'EN e ES (rascunho)');
     ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros[0] : ''));
   } catch (e) { falhas++; console.log('  ✗ ERRO: ' + (e && e.stack || e)); }
   await b.close(); srv.close();

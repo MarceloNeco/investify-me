@@ -53,7 +53,7 @@ const LOCAL = { v: 1, posicoes: [], config: {}, gastos: [
 
       console.log(' N37 agendamentos');
       ok(await p.evaluate(() => [Agendamentos.maisMeses('2026-01-31', 1), Agendamentos.maisMeses('2026-11-30', 12), Agendamentos.maisMeses('2024-02-29', 12)].join()) === '2026-02-28,2027-11-30,2025-02-28', 'somar meses respeita o fim do mês (31/01 + 1 = 28/02)');
-      await p.evaluate(() => { irPara('b-custos'); custosAba = 'recorrentes'; render(); abrirRecorrente('r-ted', null, { abrirMais: true }); });
+      await p.evaluate(() => { irPara('b-custos'); render(); abrirRecorrente('r-ted', null, { abrirMais: true }); });
       await p.waitForSelector('#agBox');
       ok(await p.isVisible('#agBox'), '"Agendado no banco": aparece "o agendamento vale até"');
       await p.click('#assetModalBody input[name="rcEstadoR"][value="pendente"]');

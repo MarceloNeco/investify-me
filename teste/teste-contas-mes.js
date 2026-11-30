@@ -56,7 +56,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, contasAuto: false /* 3.142: t
     const r1 = await p.evaluate(() => ContasMes.resumo(ContasMes.itens('mes')));
     ok(r1.total === 5420 && r1.pagas === 2800 && r1.faltam === 2620 && r1.atrasadas === 1500, 'resumo: 5.420 · pagas 2.800 · faltam 2.620 · atrasadas 1.500 ' + JSON.stringify(r1));
     const tela = await p.evaluate(() => { const c = document.querySelector('#view-b-custos .cm-card'); return c ? { txt: c.textContent.replace(/\s+/g, ' '), n: c.querySelectorAll('.cm-linha').length, cor: getComputedStyle(c.querySelector('.cm-atrasada')).borderLeftColor, w: c.querySelector('.cm-barra span').style.width } : null; });
-    ok(tela && tela.n === 6 && /Este mês: R\$\s5\.420,00 em contas fixas/.test(tela.txt) && /pagas R\$\s2\.800,00 · faltam R\$\s2\.620,00 · atrasadas R\$\s1\.500,00/.test(tela.txt), 'no topo da tela: o resumo e as 6 contas');
+    ok(tela && tela.n === 6 && /Este mês: R\$\s5\.420,00/.test(tela.txt) && /pagas R\$\s2\.800,00 · faltam R\$\s2\.620,00 · atrasadas R\$\s1\.500,00/.test(tela.txt), 'no topo da tela: o resumo e as 6 contas');
     ok(tela && /✓ Paga/.test(tela.txt) && /⚠ Atrasada/.test(tela.txt) && /⏰ Vence hoje/.test(tela.txt) && /○ A vencer/.test(tela.txt) && /🔄 Débito automático/.test(tela.txt) && /paga em 10\/Nov\/2026/.test(tela.txt), 'cada status com o ícone e o nome (não só a cor); a paga com a data');
     ok(tela && tela.w === '51.7%' && /rgb/.test(tela.cor), 'a barra 51,7% pago; a faixa da atrasada tem cor');
 
@@ -64,13 +64,12 @@ const LOCAL = { v: 1, config: { fitaLigada: false, contasAuto: false /* 3.142: t
     await p.click('#view-b-custos [data-acao="cm-modo"][data-v="45"]'); await p.waitForTimeout(150);
     const q = await p.evaluate(() => { const c = document.querySelector('#view-b-custos .cm-card'); const ls = [...c.querySelectorAll('.cm-linha')]; return { aviso: (c.querySelector('.cm-antigas') || {}).textContent || '', primeiro: ls[0].textContent, modo: ST.config.contasModo, antigas: ContasMes.atrasadasAntigas().map((x) => x.data) }; });
     ok(q.modo === '45' && q.antigas.join() === '2026-10-05,2026-11-05' && /2 contas atrasadas · R\$\s3\.000,00/.test(q.aviso) && /05\/Out\/2026/.test(q.primeiro), 'as atrasadas que ficaram para trás (a Escola de outubro e a de 05/11) no topo: "2 contas atrasadas · R$ 3.000,00"');
-    console.log('3) por grupo');
-    await p.click('#view-b-custos [data-acao="cm-arruma"][data-v="grupo"]'); await p.waitForTimeout(150);
+    console.log('3) por semana (3.155, ficha custos RN-33: o "Por grupo" saiu; Vencimentos agrupado por semana, a de hoje aberta)');
     await p.click('#view-b-custos [data-acao="cm-modo"][data-v="mes"]'); await p.waitForTimeout(150);
-    const g = await p.evaluate(() => [...document.querySelectorAll('#view-b-custos .cm-grupo > summary')].map((s) => s.textContent.replace(/\s+/g, ' ').trim()));
-    ok(g.length === 3 && /Habitação ?R\$\s3\.620,00 · pagas 1 de 4/.test(g[0]) && /pagas 0 de 1/.test(g.join('|')) && /pagas 1 de 1/.test(g.join('|')), 'por grupo: Habitação 3.620 (pagas 1 de 4), Dependentes (0 de 1), Saúde (1 de 1): ' + g.join(' | '));
+    const g = await p.evaluate(() => { const l = [...document.querySelectorAll('#view-b-custos .cu-venc details.cu-semana')]; return { n: l.length, abertas: l.filter((d) => d.open).length, atual: l.filter((d) => d.open && d.dataset.atual === '1').length, linhas: document.querySelectorAll('#view-b-custos .cu-venc .cm-linha').length }; });
+    ok(g.n >= 2 && g.abertas === 1 && g.atual === 1 && g.linhas === 6, 'por semana: só a semana de hoje aberta, as 6 contas nos grupos ' + JSON.stringify(g));
     await p.reload(); await p.waitForFunction(() => typeof ContasMes !== 'undefined' && Store.estado);
-    ok(await p.evaluate(() => ContasMes.modo() === 'mes' && ContasMes.arruma() === 'grupo'), 'as escolhas ficam guardadas depois de recarregar');
+    ok(await p.evaluate(() => ContasMes.modo() === 'mes'), 'o período fica guardado depois de recarregar');
 
     console.log('4) "Parece conta fixa"');
     await p.evaluate(() => { I18n.atual = 'pt'; ContasMes._hoje = '2026-11-15'; abrirApp('budget'); irPara('b-painel'); render(); });

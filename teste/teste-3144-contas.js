@@ -72,7 +72,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     ok(cd.length === 1 && cd[0].varia && cd[0].ult === 1340 && Math.abs(cd[0].valor - 1145) < 0.01 && cd[0].pagos === 'c1,c2,c3,c4', 'condomínio (980 → 1.340, dia 9–11): UMA conta que varia, média R$ 1.145, último R$ 1.340, os 4 meses ligados: ' + JSON.stringify(cd));
     ok(lz.length === 1 && lz[0].varia && lz[0].ult === 245, 'luz (160–245, dia 17–19): UMA conta que varia, último R$ 245');
     await p.evaluate(() => { irPara('b-custos'); render(); });
-    const txt = await p.evaluate(() => (document.getElementById('view-b-custos') || document.body).innerText);
+    const txt = await p.evaluate(() => (document.getElementById('view-b-custos') || document.body).textContent);   /* 3.155: a linha fica na semana dela, em Vencimentos (recolhida) */
     ok(/≈ R\$\s?1\.145,00 \(varia\) · último R\$\s?1\.340,00/.test(txt), 'Contas fixas mostra "≈ R$ 1.145,00 (varia) · último R$ 1.340,00"');
 
     console.log('3) parcelas, 4) anual e pagamento único, 5) conta de outra pessoa');

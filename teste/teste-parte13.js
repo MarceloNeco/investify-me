@@ -130,7 +130,7 @@ const LOCAL = { v: 1, config: {}, posicoes: [], gastos, recorrentes: [
       ok(pl.ja[0] === 'r-esc' && pl.ja[1] === 'r-a1+r-a2', '"já existe": a escola e os 2 cadastros do ampliado (' + pl.ja.join(' | ') + ')');
 
       const abrirLote = async () => {
-        await p.evaluate(() => { abrirApp('budget'); irPara('b-custos'); custosAba = 'recorrentes'; render(); });
+        await p.evaluate(() => { abrirApp('budget'); irPara('b-custos'); render(); });
         await p.waitForFunction(() => window.scrollY === 0); await semToasts();
         const ts = [ESCOLAR, AMPLIADO, BOLETO_BANCO].map((l) => l.join('\n'));
         await p.evaluate((ts) => { /* sem PDF: o mesmo caminho da tela, a partir do texto já lido */

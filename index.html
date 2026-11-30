@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoneyTRIO">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=3.154">
+<link rel="stylesheet" href="estilo.css?v=3.155">
 <link rel="stylesheet" href="assistone/assistone-visual.css?v=1.2.3">
 </head>
 <body>
@@ -685,8 +685,8 @@ const I18n = {
 const t = (k, v) => I18n.t(k, v);
 
 </script>
-<script src="textos/frases-en.js?v=3.154"></script>
-<script src="textos/frases-es.js?v=3.154"></script>
+<script src="textos/frases-en.js?v=3.155"></script>
+<script src="textos/frases-es.js?v=3.155"></script>
 <script>
 /* =========================================================
    MoneyTRIO — o resto da tradução
@@ -7765,7 +7765,7 @@ const Importador = {
 };
 
 </script>
-<script src="textos/mudancas.js?v=3.154"></script>
+<script src="textos/mudancas.js?v=3.155"></script>
 <script>
 /* =========================================================
    MoneyTrio — versão e histórico de mudanças
@@ -17826,7 +17826,9 @@ function linhaOcorrencia(o, op){
    (modulos/custos.js). As abas de antes (Todas as contas fixas · Pontuais · Agenda) viraram filtro dentro de Vencimentos
    (modulos/contas-mes.js) e "Gastos planejados" virou uma das 3 abas. */
 function viewBCustos(){
-  if(!Gasto.todos().length && !Recorrente.todos().length) return bVazio('b-custos');
+  /* sem nada ainda: a tela vazia vale só para Gestão; as abas continuam à vista (Material escolar e Viagens abrem mesmo assim) */
+  if(!Gasto.todos().length && !Recorrente.todos().length && (!window.Custos || (!Custos.acomp() && Custos.aba() === 'gestao')))
+    return (window.Custos ? Custos.htmlAbas() : '') + bVazio('b-custos');
 
   const dec = Recorrente.porMes();
   const atrasados = Recorrente.atrasados();
@@ -30918,7 +30920,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/cartao-foto.js?v=1.0.0"></script>
 <script src="modulos/contraparte.js?v=1.0.1"></script>
 <script src="modulos/declaracao-escolhas.js?v=1.5.2"></script>
-<script src="modulos/origem.js?v=1.1.2"></script>
+<script src="modulos/origem.js?v=1.1.3"></script>
 <script src="modulos/apelido.js?v=1.1.1"></script>
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
 <script src="modulos/categorias.js?v=1.1.0"></script>

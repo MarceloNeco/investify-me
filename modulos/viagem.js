@@ -537,9 +537,10 @@
         return n ? [{ id: 'viagem', n: n, html: h }] : [];
       },
       'lancamento.form': function (ctx) {
-        var g = ctx && ctx.g, v = g && g.viagem && lerVia(g.viagem); if (!v) return '';
+        /* 1.1.0: a etiqueta ou o período (entrou sozinho) */
+        var g = ctx && ctx.g, v = g && (g.viagem ? lerVia(g.viagem) : lista().filter(function (x) { return entraSozinho(x, g); })[0]); if (!v) return '';
         return '<div class="bloco-regra vg-etq"><span class="bf-tit">✈️ ' + esc(tr('Da viagem: ', 'Trip: ', 'Del viaje: ') + v.nome) + '</span>' +
-          '<button type="button" class="btn sm" data-acao="vg-nao" data-v="' + esc(v.id) + '" data-id="' + esc(g.id) + '">' + esc(tr('Não é da viagem', 'Not from the trip', 'No es del viaje')) + '</button></div>';
+          '<button type="button" class="btn sm" data-acao="vg-tirar-item" data-v="' + esc(v.id) + '" data-id="' + esc(g.id) + '">' + esc(tr('Tirar da viagem', 'Remove from trip', 'Quitar del viaje')) + '</button></div>';
       }
     },
     telas: { 'b-viagens': { app: 'budget', render: tela,

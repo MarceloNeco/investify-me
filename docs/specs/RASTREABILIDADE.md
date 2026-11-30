@@ -37,6 +37,17 @@
 | `modulos/categorias.js` → `renomear()` | custos-e-categorias RN-5 | `teste/teste-tag-pedagio.js`, `teste/teste-origem.js`; o robô saber do nome novo **sem teste** (não existe) |
 | `index.html` → `Pagamento.conciliarAutomatico()`; `ContasMes.item()`; `inb-pago` | custos-e-categorias RN-8 | `teste/teste-contas-auto.js`, `teste/teste-conta-atraso.js`, `teste/teste-inbox.js` |
 | (proposta 3.150) | custos-e-categorias RN-9 a RN-19 | `teste/teste-3150-custos.js` **a escrever** (CA-1 a CA-8) |
+| `modulos/custos.js` → `htmlAbas()`, `irAba()`, `abrirAcomp()`, `voltar()`; `index.html` → `ABAS.budget` (`menu:false`), `montarNav()`, `Barra`, `irPara()`, `viewBCustos()` | custos-e-categorias RN-29, RN-30, RN-31, RN-42 (ids antigos), P-C10 | `teste/teste-custos-3155.js` (CA-20, CA-21) |
+| `modulos/custos.js` → `porCategoria()` | custos-e-categorias RN-28, RN-32 | `teste/teste-custos-3155.js` (CA-22; persona: um "a confirmar" para cada filha) |
+| `modulos/contas-mes.js` → `cartao()` (Vencimentos), `filtrar()`, `contaDe()` | custos-e-categorias RN-33 | `teste/teste-custos-3155.js` (CA-23), `teste/teste-contas-mes.js` |
+| `modulos/saldo-previsto.js` → `compacto()` | custos-e-categorias RN-34 | `teste/teste-custos-3155.js` (CA-24), `teste/teste-saldo-previsto.js` |
+| `modulos/custos.js` → `impostos()`, `imovelDoIptu()`, `repasse()`, ponto `inbox.grupos`; `htmlViagens()`, `htmlMaterial()` | custos-e-categorias RN-36, P-C6 | `teste/teste-custos-3155.js` (CA-25) |
+| `modulos/custos.js` → `acompGrupo()`, `configGrupo()`, `acompViagem()`, `acompMaterial()` | custos-e-categorias RN-28, RN-37, P-C9 | `teste/teste-custos-3155.js` (CA-26, CA-28) |
+| `modulos/custos.js` → `detalhe()` | custos-e-categorias RN-38, RN-39, P-C7 | `teste/teste-custos-3155.js` (CA-27) |
+| `modulos/viagem.js` 1.1.0 → `noPeriodo()`, `entraSozinho()`, `itens()`, `tirarDaViagem()`, `migrar()`; `modulos/custos.js` → `formViagem()` | custos-e-categorias RN-41, RN-42, P-C4, P-C5 | `teste/teste-custos-3155.js` (CA-28, RN-42), `teste/teste-viagem.js` |
+| `modulos/planejados.js` 1.1.0, `modulos/previsao.js` 1.4.0 (sem a calculadora e sem a provisão) | custos-e-categorias RN-40 | `teste/teste-custos-3155.js` (CA-29), `teste/teste-planejados.js` |
+| (todas as abas e o acompanhamento em 390, 360, 768) | custos-e-categorias CA-30 | `teste/teste-custos-3155.js` (CA-30), `teste/teste-31511-celular.js` |
+| `modulos/sincronizar.js`, `nuvem.js` → `sincronizar()`, `podeSincronizar()`; `limpar-recarregar.js` → `telaFim()` | sincronizar RN-1 a RN-6 | `teste/teste-sincronizar.js` (CA-1 a CA-7) |
 | `modulos/repetidos.js` → `rodar()`, `juntar()`, `desfazer()`, `pares()`, `removido()`; `nuvem.js` 1.19.1 | lancamentos RN-17, RN-18, RN-19 | `teste/teste-3149-repetidos.js` (18 ok), `teste/teste-3149-repetidos-nuvem.js` (6 ok) |
 | `modulos/debito-auto.js` 1.0.2 → `conflito()`, `perguntar()` | (correção 3.149, sem ficha: ajuste de bug) | `teste/teste-3149-debito-auto.js` |
 | `index.html` → `inboxGrupos()` (`primeiro`); `modulos/irpf-dec.js` | inbox RN-3a; declaracao RN-1 | `teste/teste-3149-irpf-topo.js` |

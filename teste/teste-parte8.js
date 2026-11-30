@@ -55,7 +55,7 @@ const LOCAL = { v: 1, posicoes: [], config: {}, recorrentes: [], gastos: [
       const tp = await p.evaluate(() => Gasto.todos().map((g) => { const x = Saude.tipoDe(g); return x.tipo + '/' + x.esp; }));
       ok(tp.slice(0, 4).join() === 'consulta/pediatra,consulta/dermatologista,exame/,terapia/psicologo', 'tipo e especialidade sem IA: pediatra, dermato, exame, psicóloga');
       ok(await p.evaluate(() => Saude.estimar(Gasto.todos()[0])) === null, 'sem plano cadastrado, nada estimado');
-      await p.evaluate(() => { irPara('b-custos'); custosAba = 'recorrentes'; render(); });
+      await p.evaluate(() => { irPara('b-custos'); render(); });
       ok(/Cadastre o plano de saúde/.test(await p.textContent('#view-b-custos')), 'Custos convida a cadastrar o plano');
       await p.evaluate(() => irPara('b-saude')); await p.waitForSelector('#view-b-saude');
       await p.waitForFunction(() => window.scrollY === 0);

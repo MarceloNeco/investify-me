@@ -75,7 +75,8 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos: [], r
     await buscarNaTela('material escolar');
     await p.click('#aiNoApp .res-item >> text=Material escolar');
     await p.waitForTimeout(200);
-    ok(await p.evaluate(() => document.querySelector('#view-b-material') && !document.querySelector('#view-b-material').classList.contains('hidden') && document.querySelector('#assistModal').classList.contains('hidden')), '"Material escolar" abre a tela e fecha o AssistONE');
+    /* 3.155 (ficha custos RN-29): o Material escolar mora em Custos → Gastos planejados (o acompanhamento dele) */
+    ok(await p.evaluate(() => viewAtual === 'b-custos' && Custos.acomp() === 'm:material' && !document.querySelector('#view-b-custos').classList.contains('hidden') && !!document.querySelector('#view-b-custos .cu-acomp') && document.querySelector('#assistModal').classList.contains('hidden')), '"Material escolar" abre a tela (dentro de Custos) e fecha o AssistONE');
     await buscarNaTela('pin');
     await p.click('#aiNoApp .res-item >> text=Criar o PIN da conta');
     await p.waitForSelector('#nvAjPinPassos', { timeout: 5000 }).catch(() => {});

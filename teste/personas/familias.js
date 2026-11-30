@@ -21,6 +21,9 @@
        pagamento visto; o teste os cadastra (dividasGrupo) junto dos 2 consórcios           (Fluxo → Por categoria: "Parcelas de dívidas" em "Sem grupo")
      · (salário, 3.153) Carlos é CLT na Empresa Exemplo (desde Mar/AAAA-2); Ana tem pró-labore da Consultoria Fictícia; o crédito
        do salário caiu R$ 7.900,00 por meses e R$ 7.650,00 nos 2 últimos; o 13º em dezembro; uma entrada fora do normal (bônus)   (salario: CA-1, CA-4, RN-22)
+     · (Custos, 3.155) custosExemplo/comCustos: 12 meses de Veículo e Habitação, a revisão de 40 mil km num mês só, o IPTU de 2 imóveis
+       (um alugado, com o demonstrativo do aluguel), o IPVA em 3 parcelas, uma viagem com hora, a "Nova viagem" do teste e um lanche
+       "a confirmar" para CADA filha                                                          (Custos: "Dependentes só mostrava 1 a confirmar")
    Família Smith — chefe John Doe Smith; Mary (responsável); Tom (dependente)
      · (salário, 3.153) John é PJ: a Smith Consulting Fictícia fatura em "US$" (as notas sobre tudo), paga pró-labore FIXO de
        R$ 3.115,00 todo mês e lucros variáveis nos 3 últimos meses; parte fica na conta em dólar; uma transferência nova, de

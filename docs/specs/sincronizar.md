@@ -1,6 +1,6 @@
 # Ficha: Sincronizar com o banco agora (pedir uma rodada do robô da família)
 
-App: MoneyTRIO · Unidade: `sincronizar` · Versão: 3.155 · Estado: **aprovada pelo dono (30/Nov/2026)**; SQL aplicado pelo chat principal com o "pode aplicar" do dono (30/Nov/2026 11:58 UTC)
+App: MoneyTRIO · Unidade: `sincronizar` · Versão: 3.155 · Estado: **feita (3.155)**; aprovada pelo dono (30/Nov/2026); SQL aplicado pelo chat principal com o "pode aplicar" do dono (30/Nov/2026 11:58 UTC)
 Nome: "Sincronizar com o banco agora" (EN "Sync with the bank now"; ES "Sincronizar con el banco ahora", rascunho, revisar). Nunca a palavra "puxar".
 Arquivos: `modulos/sincronizar.js` 1.0.0 (botão, textos, mensagens), `nuvem.js` 1.21.0 (`MoneyNuvem.sincronizar()`, `podeSincronizar()`), `modulos/limpar-recarregar.js` 1.0.1 (o botão na tela final), `supabase/2026-11-30-moneytrio-sincronizar.sql` (aplicado; desfazer em `supabase/undo/`)
 Origem: pedido do dono pelo chat principal (30/Nov/2026), para entrar no PR de Custos (3.155). Substitui o "puxar agora não entra" da ficha limpar-e-recarregar RN-11 (era ligação nova; o dono deu o "pode").
@@ -45,3 +45,4 @@ Nenhuma aberta.
 | Data | Versão | O que mudou | Quem |
 |---|---|---|---|
 | 30/Nov/2026 | 3.155 | Ficha criada a partir do pedido do dono e do SQL aplicado | chat principal → sessão de apoio |
+| 30/Nov/2026 | 3.155 | Feita: `modulos/sincronizar.js` 1.0.0, `nuvem.js` 1.21.0, `limpar-recarregar.js` 1.0.1; o cartão em Configurações abre na sanfona como os outros; teste `teste/teste-sincronizar.js` (23 ok) | sessão de apoio |

@@ -46,8 +46,9 @@ const LOCAL = { v: 1, posicoes: [], gastos, config: {}, recorrentes: [
       const p = await ctx.newPage(); const erros = []; p.on('pageerror', (e) => erros.push(String(e)));
       await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && (Store.estado.recorrentes || []).length === 5);
       await p.evaluate(() => { I18n.atual = 'pt'; abrirApp('budget'); irPara('b-custos'); });
-      await p.waitForSelector('#view-b-custos [data-custaba="recorrentes"]');
-      ok(!(await p.$('#view-b-custos [data-custaba="todos"]')) && !(await p.$('#view-b-custos [data-custaba="revisar"]')), '3.76: Contas fixas sem as abas "Todos" e "Revisar" (o que era Revisar vai para o 📥)');
+      await p.waitForSelector('#view-b-custos .cu-venc');
+      /* 3.155 (ficha custos RN-33): as abas de antes viraram filtro dentro de Vencimentos (Contas fixas · Pontuais · Agenda) */
+      ok(!(await p.$('#view-b-custos [data-custaba]')) && !!(await p.$('#view-b-custos .cu-venc [data-acao="cm-ver"][data-v="pontuais"]')), '3.155: sem as abas de antes; Pontuais e Agenda viraram filtro em Vencimentos');
 
       /* (d) só o que vale neste mês */
       const sai = await p.evaluate(() => Recorrente.porMes().sai);
@@ -55,12 +56,12 @@ const LOCAL = { v: 1, posicoes: [], gastos, config: {}, recorrentes: [
       const saiAno = await p.evaluate((a) => Recorrente.porMes(a + '-06-15').sai, anoQueVem);
       ok(Math.abs(saiAno - (2700 + 3100 + 100 + 100 + 100)) < 0.01, 'em junho do ano que vem a Escola e o Curso já contam: ' + saiAno);
 
-      /* (e) linha explicando a aba */
-      await p.click('#view-b-custos [data-custaba="pontuais"]');
-      ok(/uma vez e acabaram/.test(await p.textContent('#view-b-custos .aba-explica')), 'Pontuais tem a linha explicando');
+      /* (e) Pontuais: o filtro mostra os gastos que aconteceram uma vez (3.155: dentro de Vencimentos) */
+      await p.click('#view-b-custos .cu-venc [data-acao="cm-ver"][data-v="pontuais"]');
+      ok(!!(await p.$('#view-b-custos .cu-venc [data-acao="cm-ver"][data-v="pontuais"][aria-pressed="true"]')), 'Pontuais abre dentro de Vencimentos');
 
       /* (f) período curto */
-      await p.click('#view-b-custos [data-custaba="recorrentes"]');
+      await p.click('#view-b-custos .cu-venc [data-acao="cm-ver"][data-v="contas"]');
       await p.waitForSelector('#view-b-custos .rec-periodo');
       const per = await p.$$eval('#view-b-custos .rec-periodo', (els) => els.map((e) => e.textContent));
       ok(per.includes('01/Jan a 31/Dez/' + anoQueVem), 'mesmo ano: "01/Jan a 31/Dez/' + anoQueVem + '" (ano uma vez só)');
@@ -99,7 +100,7 @@ const LOCAL = { v: 1, posicoes: [], gastos, config: {}, recorrentes: [
       ok(!/ClienteX/.test(await p.textContent('#genBody')), 'o 📥 também não sugere o que parou');
       await p.evaluate(() => fechar('genModal'));
       /* EN */
-      await p.evaluate(() => { I18n.atual = 'en'; custosAba = 'recorrentes'; render(); });
+      await p.evaluate(() => { I18n.atual = 'en'; render(); });
       ok(/Found \d+ that repeat/.test(await p.textContent('#recDetectados h3')), 'em inglês: "Found N that repeat"');
       await p.evaluate(() => { I18n.atual = 'pt'; render(); });
       const larg = await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
