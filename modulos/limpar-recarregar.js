@@ -99,7 +99,8 @@
       API._backupEm = 0;
       return r;
     },
-    abrir: function () { mostrar(passo1()); }
+    abrir: function () { mostrar(passo1()); },
+    _telaFim: function (r) { return telaFim(r); }   /* para o teste */
   };
 
   function lista(itens) { return '<ul class="lr-lista">' + itens.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }
@@ -143,10 +144,10 @@
   function telaFim(r) {
     return '<p><b>' + esc(tr('Pronto.', 'Done.', 'Listo.')) + '</b> ' + esc(tr('O que você fez à mão continua aqui.', 'What you did by hand is still here.', 'Lo que hiciste a mano sigue aquí.')) + '</p>' +
       '<h4>' + esc(tr('O que acontece depois', 'What happens next', 'Qué pasa después')) + '</h4>' +
-      '<p>' + esc(tr('Os dados do banco voltam sozinhos na próxima rodada do robô (normalmente em minutos), com os últimos ~12 meses. Aqui você vê quando chegaram:',
+      (!r.nuvem ? '' : '<p>' + esc(tr('Os dados do banco voltam sozinhos na próxima rodada do robô (normalmente em minutos), com os últimos ~12 meses. Aqui você vê quando chegaram:',
         'The bank data comes back by itself on the robot\'s next run (usually within minutes), with the last ~12 months. Here you see when it arrived:',
         'Los datos del banco vuelven solos en la próxima ronda del robot (normalmente en minutos), con los últimos ~12 meses. Aquí ves cuándo llegaron:')) + '</p>' +
-      (r.nuvem ? '<p class="lr-entrega" id="lrEntrega" role="status">' + esc(entrega()) + '</p>' : '') +
+        '<p class="lr-entrega" id="lrEntrega" role="status">' + esc(entrega()) + '</p>') +
       '<p>' + esc(tr('A declaração do IR precisa ser reenviada por e-mail.', 'The tax return needs to be sent again by e-mail.', 'La declaración de la renta tiene que reenviarse por correo.')) + '</p>' +
       '<p>' + esc(tr('Para desfazer: Configurações → Restaurar de arquivo, com o backup baixado.', 'To undo: Settings → Restore from file, with the downloaded backup.', 'Para deshacer: Ajustes → Restaurar desde archivo, con la copia descargada.')) + '</p>' +
       (r.erroNuvem ? '<p class="small down">' + esc(tr('A nuvem ainda não recebeu tudo: ', 'The cloud has not received everything yet: ', 'La nube aún no recibió todo: ') + r.erroNuvem) + '</p>' :

@@ -124,7 +124,7 @@ async function parteLocal(b) {
   await p.click('#genBody [data-acao="lr-ir"]');
   await p.waitForFunction(() => /Pronto/.test((document.querySelector('#genBody') || {}).innerText || ''), null, { timeout: 15000 });
   const fim = await p.evaluate(() => document.querySelector('#genBody').innerText);
-  ok(/12 meses/.test(fim) && /O que acontece depois/.test(fim) && /voltam sozinhos/.test(fim) && /declaração do IR/i.test(fim) && /Restaurar/.test(fim), 'tela final: o que acontece depois, robô ~12 meses, declaração por e-mail, como desfazer');
+  ok(/O que acontece depois/.test(fim) && /sem nuvem/.test(fim) && !/voltam sozinhos/.test(fim) && /declaração do IR/i.test(fim) && /Restaurar/.test(fim), 'tela final sem nuvem: o que acontece depois (sem robô), declaração por e-mail, como desfazer');
 
   console.log('CA-1: SAI vazio, FICA igual byte a byte');
   const dep = await p.evaluate((a) => ({ sai: a.sai.filter((c) => Array.isArray(Store.estado[c]) && Store.estado[c].length), tax: ['declaracoes', 'processos', 'docs'].filter((k) => ((Store.estado.tax || {})[k] || []).length),
@@ -227,6 +227,8 @@ async function parteNuvem(b) {
   const rb = await A.evaluate(() => Gasto.todos().filter((g) => g.origem === 'robo').map((g) => g.idRobo).sort().join(','));
   ok(rb === 't1,t2,t3', 'cada um uma vez, nenhum barrado pelo "saiu" (' + rb + ')');
 
+  const tf = await A.evaluate(() => { const d = document.createElement('div'); d.innerHTML = LimparRecarregar._telaFim({ ok: true, nuvem: true }); return d.innerText; });
+  ok(/voltam sozinhos/.test(tf) && /12 meses/.test(tf) && /Última entrega do robô: \d\dh\d\d · \d+ novos/.test(tf), 'tela final com nuvem: os dados voltam sozinhos e a última entrega do robô (' + (tf.match(/Última entrega[^\n]*/) || [''])[0] + ')');
   console.log('CA-6: o celular da Beta volta: descarta a fila velha e baixa da nuvem');
   await B.context().setOffline(false);
   await Promise.all([B.waitForEvent('load', { timeout: 30000 }).catch(() => null), B.evaluate(() => MoneyNuvem._buscarAgora && MoneyNuvem._buscarAgora()).catch(() => null)]);
