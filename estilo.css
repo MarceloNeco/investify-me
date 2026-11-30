@@ -2986,3 +2986,6 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .nr-grupos legend{padding:0 6px; color:var(--txt2)}
 .nr-grupo .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
 .nr-grupo .chip{min-height:40px; padding:8px 12px}
+.vc-previa td:nth-child(2){min-width:200px}
+.vc-previa td:nth-child(3){min-width:120px}
+.vc-previa input.num{text-align:right}

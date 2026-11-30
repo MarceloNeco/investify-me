@@ -631,7 +631,7 @@
     imp.p.beneficios = [];
     imp.p.vincs.forEach(function (v) { (v.hols || []).forEach(function (h) { h.beneficios.forEach(function (b) { b.v = v; b.marcado = true; imp.p.beneficios.push(b); }); }); });
   }
-  function mostrar() { $('#genTitle').textContent = tr('Importar histórico de salários', 'Import salary history', 'Importar historial de salarios'); $('#genBody').innerHTML = Verter.html(telaImportar()); abrir('genModal'); }
+  function mostrar() { $('#genTitle').textContent = tr('Importar histórico de salários', 'Import salary history', 'Importar historial de salarios'); $('#genBody').innerHTML = Verter.html(telaImportar()); abrir('genModal'); $('#genModal').classList.add('larga'); }   /* a tabela da prévia pede a janela larga no computador */
   /* os arquivos (vários de uma vez, no Fundo): PDF pelo PdfTexto (com lixo antes do %PDF: corta), foto pelo Ocr, TXT direto */
   async function texto(a) {
     if (/^image\//.test(a.type)) return window.Ocr ? await Ocr.texto(a) : '';
