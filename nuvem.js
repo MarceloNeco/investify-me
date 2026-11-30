@@ -1,5 +1,5 @@
 /* =====================================================================
-   nuvem.js — MoneyTRIO na nuvem (usada pelo index.html desde a 3.30)       1.19.2 · 29/Nov/2026
+   nuvem.js — MoneyTRIO na nuvem (usada pelo index.html desde a 3.30)       1.20.0 · 30/Nov/2026
    ---------------------------------------------------------------------
    O que faz, na ordem (igual ao OmniLifeONE — ARQUITETURA.md dele, "Conta", "Cofre", "CloudDriver"):
    1. Conta SolverONE (a mesma de todos os apps): e-mail e senha ou Google, por REST, sem biblioteca.
@@ -93,6 +93,9 @@
       ser repetido (ou apagado pelo banco) não é recriado quando o robô manda de novo.
   31. 1.19.2 (3.151.1, dono) — abrir os dados mostra uma barra com a porcentagem (Portao.progresso: "Abrindo os seus dados… 91%"),
       sem "3000 / 3307"; a preparação da visão da família (migrar) também dá a porcentagem e a fração para a pílula do Fundo.
+  32. 1.20.0 (3.154, ficha limpar-e-recarregar) — Nuvem.limparRecarregar(): sobe as exclusões do "Limpar e recarregar os dados financeiros" sem a trava de 20
+      (Sinc.limpando, só aqui) e esvazia a caixa velha (money_entrada_limpar); Sinc.limpezaAntes()/limpezaVelha(): a fila de
+      antes de uma limpeza (config|limparEm) não sobe: o aparelho apaga a cópia local e baixa tudo de novo.
   28. 1.18.0 (3.140) — Nuvem.cotacoes: as cotações dos papéis dos EUA pela função "cotacoes" do servidor (functions/v1/cotacoes, com o
       token da pessoa e a chave pública); só os tickers saem do app (modulos/cotacoes-eua.js). Conta.funcao chama uma função do servidor.
   27. 1.17.0 (3.133) — Nuvem.emails: os e-mails que podem mandar para o MoneyTRIO (Comms Router do solverone-app: comm_inbox_*),
@@ -1316,7 +1319,7 @@
       if (!muda.length) return 0;
       /* trava de segurança: apagar muita coisa de uma vez na nuvem pede confirmação (apagado na nuvem não volta) */
       var apaga = muda.filter(function (m) { return m[1] === null; }).length, vivos = this.vivos();
-      if (apaga > 20 && apaga > vivos * 0.3 && !confirmar(tt('Isto vai apagar ', 'This will erase ') + apaga + tt(' registros da nuvem desta família, e não dá para desfazer. Continuar?', ' records from this family\'s cloud, and it cannot be undone. Continue?'))) {
+      if (apaga > 20 && apaga > vivos * 0.3 && !this.limpando && !confirmar(tt('Isto vai apagar ', 'This will erase ') + apaga + tt(' registros da nuvem desta família, e não dá para desfazer. Continuar?', ' records from this family\'s cloud, and it cannot be undone. Continue?'))) {
         this._recusou = true;
         aviso(tt('Tudo bem: nada foi apagado. Recarregando o que está na nuvem…', 'OK: nothing was erased. Reloading what is in the cloud…'), 'warn');
         setTimeout(function () { Promise.resolve(Cadeado.trancar()).then(function () { ssSet(K_TRANCOU, 'manual'); location.reload(); }); }, 1500);
@@ -1353,6 +1356,7 @@
     },
     _enviar: async function () {
       if (!navigator.onLine || !Conta.on()) return;
+      if (this.fila.size && !this.limpando && await this.limpezaAntes()) return;   /* 3.154: a fila é de antes de um "Limpar e recarregar"? */
       var self = this, tentativas = {};
       for (var volta = 0; volta < 50 && this.fila.size; volta++) {
         var novos = [], velhos = [];
@@ -1454,7 +1458,7 @@
     buscar: async function () {
       if (!navigator.onLine || !Conta.on()) return [];
       var desde = this.cursor ? new Date(Date.parse(this.cursor) - 120000).toISOString() : '';
-      var mudou = [], pd = [], maior = this.cursor, self = this;
+      var mudou = [], pd = [], maior = this.cursor, self = this, rc = null;
       for (var off = 0; ; off += 1000) {
         var q = 'money_docs?grupo_id=eq.' + this.gid + '&select=colecao,id,dados_cifrado,versao,atualizado_em,apagado_em&order=atualizado_em.asc,colecao.asc,id.asc&limit=1000&offset=' + off +
           (desde ? '&atualizado_em=gte.' + encodeURIComponent(desde) : '');
@@ -1463,6 +1467,7 @@
           var k = r.colecao + '|' + r.id, d = self.docs.get(k);
           if (!maior || r.atualizado_em > maior) maior = r.atualizado_em;
           if (d && d.versao != null && d.versao >= r.versao) return;
+          if (r.colecao === 'config' && (r.id === 'limparEm' || r.id === 'r.limparEm') && !r.apagado_em) rc = r.dados_cifrado;   /* 3.154: outro aparelho limpou e recarregou */
           if (self.fila.has(k)) return;   /* mudou aqui também: a trava otimista resolve no envio */
           var nd = { versao: r.versao, srv: r.apagado_em ? null : r.dados_cifrado, cif: r.apagado_em ? null : r.dados_cifrado };
           self.docs.set(k, nd); pd.push([self.k(k), nd]); mudou.push([k, nd.cif]);
@@ -1471,7 +1476,31 @@
       }
       await IDB.muitos('docs', pd);
       if (maior && maior !== this.cursor) { this.cursor = maior; await IDB.set('kv', 'cursor|' + this.gid, maior); }
+      if (rc && await this.limpezaVelha(rc)) return [];
       return mudou;
+    },
+    /* 1.20.0 (3.154): antes de subir, uma consulta pequena (só quando há fila): a marca limparEm da nuvem é mais nova que
+       algo da fila? A busca vem depois do envio, então só ela não basta (a fila velha subiria antes de a marca chegar). */
+    limpezaAntes: async function () {
+      var rows;
+      try { rows = await Conta.rest('GET', 'money_docs?grupo_id=eq.' + this.gid + '&colecao=eq.config&id=eq.limparEm&select=dados_cifrado,versao,apagado_em'); }
+      catch (e) { return false; }
+      var r = rows && rows[0], d = this.docs.get('config|limparEm');
+      if (!r || r.apagado_em || !r.dados_cifrado || (d && d.versao != null && d.versao >= r.versao)) return false;
+      return this.limpezaVelha(r.dados_cifrado);
+    },
+    /* 1.20.0 (3.154, ficha limpar-e-recarregar RN-7): alguém limpou e recarregou os dados financeiros. O que este aparelho ainda não subiu e é
+       de antes disso traria a sujeira de volta ("apagado lá e mudado aqui: fica o daqui"): a cópia local e a fila saem e o
+       aparelho baixa tudo de novo da nuvem. */
+    limpezaVelha: async function (rc) {
+      var o = null; try { o = await Cadeado.abrir(rc); } catch (e) {}
+      var ts = Date.parse(o && o.v); if (!ts) return false;
+      var velho = false; this.fila.forEach(function (f) { if (f && f.t && f.t < ts) velho = true; });
+      if (!velho) return false;
+      await this.apagarFamilia(this.gid); this.docs = new Map(); this.fila = new Map(); this.ultimo = new Map(); this.cursor = '';
+      alertaERecarrega(tt('Os dados financeiros da família foram limpos e recarregados em outro aparelho. Este aparelho vai baixar tudo de novo (o que estava esperando para subir daqui era de antes e foi descartado).',
+        'The family\'s financial data was cleared and reloaded on another device. This device will download everything again (what was waiting to upload from here was older and was discarded).'));
+      return true;
     },
     apagarFamilia: async function (gid) {
       await IDB.apagarPrefixo('docs', gid + '|'); await IDB.apagarPrefixo('fila', gid + '|'); await IDB.del('kv', 'cursor|' + gid);
@@ -3321,6 +3350,25 @@
     espelho: { enfileirar: function (o) { return Espelho.enfileirar(o); }, enviar: function () { return Espelho.enviar(); },
       pendentes: function () { return Espelho.pendentes(); }, selar: function (t, j, g, o) { return Espelho.selar(t, j, g, o); },
       estado: function () { return { ligado: Espelho.ligado, problema: Espelho.problema, enviados: Espelho.enviados, ativo: !!(Sinc.gid && Cadeado.aberto()) }; } },
+    /* 1.20.0 (3.154, ficha limpar-e-recarregar RN-8, RN-10): depois que o Store já ficou só com o que fica, sobe as exclusões sem a
+       pergunta da trava de 20 (só aqui: backup e palavra já foram pedidos) e esvazia a caixa velha do robô (os pacotes já
+       aproveitados saem; assim o robô consegue depositar tudo de novo). Sem nuvem: {nuvem: false}. */
+    /* 1.20.0 (3.154): a última entrega da caixa do robô nesta sessão (a tela final do "Limpar e recarregar") */
+    caixaUltima: function () { return Caixa.ultimos ? { quando: Caixa.ultimos.quando, novos: Caixa.ultimos.novos } : null; },
+    limparRecarregar: async function (andar) {
+      andar = andar || function () {};
+      if (!this.iniciado || !Sinc.gid || !Cadeado.aberto()) return { nuvem: false };
+      if (!Cadeado.vejoTudo()) throw new Error(tt('Só quem vê tudo pode limpar e recarregar.', 'Only who sees everything can clear and reload.'));
+      if (!navigator.onLine) throw new Error(tt('Ligue a internet.', 'Connect to the internet.'));
+      Sinc.limpando = true;
+      try {
+        andar(tt('Apagando na nuvem…', 'Erasing in the cloud…'), 0.3);
+        await Sinc.registrar(); await Sinc.enviar();
+        andar(tt('Esvaziando a caixa do robô…', 'Emptying the robot inbox…'), 0.8);
+        var n = await Conta.rpc('money_entrada_limpar', { p_grupo: Sinc.gid });
+        return { nuvem: true, limpou: Number(n) || 0, faltam: Sinc.fila.size };
+      } finally { Sinc.limpando = false; }
+    },
     membros: async function () {
       if (!Sinc.gid || !Conta.on()) return [];
       try { return (await Conta.rest('GET', 'sol_grupo_membros?grupo_id=eq.' + Sinc.gid + '&status=eq.ativo&select=id,user_id,perfil_id,apelido,papel')) || []; } catch (e) { return []; }

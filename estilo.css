@@ -1,4 +1,4 @@
-/* estilo.css — o visual do MoneyTRIO (InvestifyONE, BudgetONE, TaxONE)   3.153 · 30/Nov/2026
+/* estilo.css — o visual do MoneyTRIO (InvestifyONE, BudgetONE, TaxONE)   3.154 · 30/Nov/2026
    Saiu do <style> do index.html na 3.48 (arrumação interna; nada mudou na tela).
    Mudou aqui? Troque o ?v= no index.html e no sw.js (teste/teste-modulos.js confere). */
 /* ============ InvestifyONE — estilo ============ */
@@ -3012,3 +3012,15 @@ td.num.neutro, .num.neutro{color:var(--txt)}
   .vc-previa td:nth-child(2), .vc-previa td:nth-child(3){min-width:0}
   .tbl.vc-previa td.num, .tbl.vc-previa td.vc-c-ok{width:auto}
 }
+
+/* ===== 3.154 (ficha limpar-e-recarregar): Limpar e recarregar os dados financeiros ===== */
+.lr-colunas{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; margin:10px 0 14px}
+.lr-col{border:1px solid var(--line); border-radius:var(--r-sm, 10px); padding:10px 12px}
+.lr-col h4{margin:0 0 6px}
+.lr-lista{margin:0; padding-left:18px}
+.lr-lista li{margin:2px 0}
+.lr-check{display:flex; align-items:center; gap:8px; min-height:44px; margin:6px 0}
+.lr-check input{width:20px; height:20px}
+.lr-entrega{font-weight:600}
+.lr-semmarca{margin:0 0 14px}
+.lr-tela #lrPalavra{display:block; max-width:280px; margin-top:4px; text-transform:uppercase}

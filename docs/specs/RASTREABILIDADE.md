@@ -55,3 +55,6 @@
 | `modulos/vinculos.js` → `daDeclaracao()`; `index.html` → `salvarDeclaracaoTela()` | salario RN-7 (P-4) | `teste/teste-salario-vinculos.js` (CA-5) |
 | `modulos/vinculos.js` → `rendaPJ()`, `sem()`, `blocoEmpresas()`; `index.html` → `viewBRenda()` | salario RN-11 a RN-13, RN-15, RN-19 | `teste/teste-salario-vinculos.js` (CA-9) |
 | `index.html` → `viewBRenda()`, `abrirNovaRenda()`, `chipsNovaRenda()`; `vinculos.js` → `bloco()` | salario RN-18, RN-20 | `teste/teste-salario-vinculos.js` (CA-13, CA-7) |
+| `modulos/limpar-recarregar.js` → `SAI`/`SAI_CFG`/`FICA`, `saiGasto()`/`saiPosicao()`/`saiRecorrente()`, `montar()`, `executar()`, `pode()` | limpar-e-recarregar RN-1 a RN-6, RN-5a, RN-5b, RN-5c | `teste/teste-limpar-recarregar.js` (CA-1, CA-1b, CA-2, CA-7, CA-9) |
+| `index.html` → `Store.exportar()` | limpar-e-recarregar RN-3, RN-13 | `teste/teste-limpar-recarregar.js` (CA-3, CA-11) |
+| `nuvem.js` → `Sinc._registrar()` (trava de 20), `Sinc.limpezaAntes()`/`limpezaVelha()`, `Nuvem.limparRecarregar()` (`money_entrada_limpar`), `Nuvem.caixaUltima()`; `visao-casa.js` → `CASA_CONFIG.limparEm` | limpar-e-recarregar RN-7, RN-8, RN-10, RN-11, RN-12 | `teste/teste-limpar-recarregar.js` (CA-4, CA-5, CA-6, CA-10, CA-12) |
