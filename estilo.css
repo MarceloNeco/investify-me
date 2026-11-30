@@ -701,8 +701,8 @@ tr.linha-click:active{background:var(--line)}
 .viz-rosca circle{transition:stroke-dashoffset .5s ease}
 .rosca-centro{position:absolute; inset:0; display:flex; flex-direction:column;
   align-items:center; justify-content:center; text-align:center; pointer-events:none; padding:0 34px}
-.rosca-centro .lr-t{font-size:.98rem; font-weight:700; line-height:1.1}
-.rosca-centro .lr-s{font-size:.62rem; color:var(--txt3); margin-top:2px; line-height:1.2; letter-spacing:.01em}
+.rosca-centro .rc-t{font-size:.98rem; font-weight:700; line-height:1.1}
+.rosca-centro .rc-s{font-size:.62rem; color:var(--txt3); margin-top:2px; line-height:1.2; letter-spacing:.01em}
 .rosca-legenda{flex:0 1 330px; min-width:240px; display:flex; flex-direction:column; gap:9px}
 .rl-item{display:grid; grid-template-columns:11px 1fr auto; gap:0 9px; align-items:baseline}
 .rl-item i{width:11px; height:11px; border-radius:3px; display:block; align-self:center}
@@ -1252,27 +1252,27 @@ details.imp-arq.repetido{border-color:var(--warn)}
 .rdet-txt{flex:1; min-width:0; display:flex; flex-direction:column}
 .rdet .num{white-space:nowrap; font-weight:600}
 .rdet-ja{opacity:.6; cursor:default}
-.lr-sug{display:flex; gap:8px; align-items:center; justify-content:space-between; background:var(--card2); border:1px dashed var(--accent); border-radius:10px; padding:8px 10px; margin:-4px 0 10px; font-size:.82rem}
-.lr-resumo{margin:-4px 0 10px}
-.grid.g2.lr-frente{grid-template-columns:1fr 1fr}   /* Valor e Dia lado a lado também no celular */
-.lr-mais{border-top:1px solid var(--line); padding-top:8px; margin-top:4px}
-.lr-mais > summary{cursor:pointer; font-weight:600; color:var(--accent2); padding:6px 0; list-style:none}
-.lr-mais > summary::before{content:'▸ '} .lr-mais[open] > summary::before{content:'▾ '}
-.lr-meses{display:grid; grid-template-columns:repeat(12,1fr); gap:4px}
-.lr-mes{min-height:36px; border-radius:8px; border:1px solid var(--line); background:var(--card2); color:var(--txt3); cursor:pointer; font-weight:700; padding:0}
-.lr-mes.on{background:var(--accent); color:#04150e; border-color:var(--accent)}
-.lr-radio{display:flex; gap:8px; align-items:flex-start; padding:6px 0; cursor:pointer}
-.lr-radio input{margin-top:3px}
-.lr-senha{color:var(--warn); margin:-6px 0 10px}
-.lr-acoes2{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 4px}
-.lr-rolar-barra{display:flex; justify-content:flex-end; margin:0 0 8px}
+.rc-sug{display:flex; gap:8px; align-items:center; justify-content:space-between; background:var(--card2); border:1px dashed var(--accent); border-radius:10px; padding:8px 10px; margin:-4px 0 10px; font-size:.82rem}
+.rc-resumo{margin:-4px 0 10px}
+.grid.g2.rc-frente{grid-template-columns:1fr 1fr}   /* Valor e Dia lado a lado também no celular */
+.rc-mais{border-top:1px solid var(--line); padding-top:8px; margin-top:4px}
+.rc-mais > summary{cursor:pointer; font-weight:600; color:var(--accent2); padding:6px 0; list-style:none}
+.rc-mais > summary::before{content:'▸ '} .rc-mais[open] > summary::before{content:'▾ '}
+.rc-meses{display:grid; grid-template-columns:repeat(12,1fr); gap:4px}
+.rc-mes{min-height:36px; border-radius:8px; border:1px solid var(--line); background:var(--card2); color:var(--txt3); cursor:pointer; font-weight:700; padding:0}
+.rc-mes.on{background:var(--accent); color:#04150e; border-color:var(--accent)}
+.rc-radio{display:flex; gap:8px; align-items:flex-start; padding:6px 0; cursor:pointer}
+.rc-radio input{margin-top:3px}
+.rc-senha{color:var(--warn); margin:-6px 0 10px}
+.rc-acoes2{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 4px}
+.rc-rolar-barra{display:flex; justify-content:flex-end; margin:0 0 8px}
 .tag-conf,.tag-rep{font-size:.7rem; font-weight:700; color:var(--warn); white-space:nowrap}
 .abat > summary{cursor:pointer; color:var(--accent2); font-weight:600; padding:6px 0; list-style:none}
 .abat-linha{display:grid; grid-template-columns:1fr 1.4fr 1fr 1fr; gap:6px; margin-bottom:6px}
 @media (max-width:560px){ .abat-linha{grid-template-columns:1fr 1fr} }
 .abat-ast{background:none; border:0; color:var(--warn); font-weight:800; cursor:pointer; padding:0 2px; font-size:1em}
 .abat-econ{margin:-6px 0 14px}
-.lr-var{background:var(--card2); border-radius:10px; padding:10px; margin:-4px 0 10px}
+.rc-var{background:var(--card2); border-radius:10px; padding:10px; margin:-4px 0 10px}
 .oc-var{color:var(--accent2)}
 .tf-cinza, .tf-cinza .t-main, .tf-cinza td{color:var(--txt3) !important}
 .tf-card{opacity:.85}
@@ -2751,7 +2751,7 @@ svg .gl, .viz .gl{stroke:var(--viz-grade)}
 html[data-theme="light"] .topbar{background:rgba(251,247,236,.92)}
 /* no Pérola, o texto sobre o preenchimento verde, azul ou laranja fica branco (o texto escuro dava 3,5:1) */
 :root[data-theme="light"] :is(.btn.primary, .btn.primary:hover, .seg button.active, .chip.on, .ac-item:hover, .ac-item.sel, .ac-item:hover .ac-n, .ac-item.sel .ac-n,
-  .info-dot:hover, .gl-az button:hover, .gl-az button.on, .q-op.on, .wz-p.on .wz-b, .wz-p.feito .wz-b, .cal-sel, .lr-mes.on, .aba-c b,
+  .info-dot:hover, .gl-az button:hover, .gl-az button.on, .q-op.on, .wz-p.on .wz-b, .wz-p.feito .wz-b, .cal-sel, .rc-mes.on, .aba-c b,
   .cdl-pil input:checked + span, .inb-n){color:#fff}
 :root[data-theme="light"] .badge.est{color:#8A4B00}
 :root[data-theme="light"] .badge.live{color:#0F6249}
@@ -3022,4 +3022,5 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .lr-check{display:flex; align-items:center; gap:8px; min-height:44px; margin:6px 0}
 .lr-check input{width:20px; height:20px}
 .lr-entrega{font-weight:600}
+.lr-semmarca{margin:0 0 14px}
 .lr-tela #lrPalavra{display:block; max-width:280px; margin-top:4px; text-transform:uppercase}

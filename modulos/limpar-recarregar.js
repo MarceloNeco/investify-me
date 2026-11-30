@@ -13,7 +13,8 @@
        A tela final diz o que acontece depois e mostra a última entrega da caixa do robô (atualiza sozinha).
      Regra da origem (R-1; na dúvida, FICA):
        · lançamentos: saem os do robô e os importados (idRobo, rb_…, origem robo/ofx/planilha/print/importado/extrato) e as
-         confirmações de conta fixa (origem recorrente); ficam os digitados (sem marca, manual, rachai);
+         confirmações de conta fixa (origem recorrente); manual e rachai ficam sempre; os SEM marca nenhuma aparecem num grupo
+         próprio na tela (5 mais antigos e 5 mais recentes) e só saem se a pessoa marcar "Apagar também" (P-R5, dono);
        · investimentos: saem as posições do robô (doBanco, doExtrato) e os movimentos delas e os importados de extrato;
        · contas fixas: saem as detectadas (auto) e as criadas pela declaração (origem dirpf).
      O espelho (app → robô) não manda exclusões: ele só é chamado quando a pessoa apaga um lançamento na tela.
@@ -57,13 +58,17 @@
     pode: function () { return !vejoSoCasa(); },
     palavraOk: function (p) { return PALAVRAS.indexOf(normal(p)) >= 0; },
     saiGasto: function (g) { return !!(g && (g.idRobo || /^rb_/.test(String(g.id || '')) || ORIGEM_FORA[g.origem])); },
+    /* P-R5 (decisão do dono, 30/Nov/2026): sem marca de origem nenhuma (pode ser digitado ou importado antes de o app marcar) */
+    semMarca: function (g) { return !!(g && !API.saiGasto(g) && !g.origem); },
+    semMarcaLista: function (estado) { return ((estado || Store.estado).gastos || []).filter(function (g) { return API.semMarca(g); }).sort(function (a, b) { return String(a.data || '').localeCompare(String(b.data || '')); }); },
     saiPosicao: function (p) { return !!(p && (p.doBanco || p.doExtrato)); },
     saiRecorrente: function (r) { return !!(r && (r.auto || r.origem === 'dirpf')); },
     /* RN-5, RN-5a, RN-5b, RN-6: parte do estado de hoje (o que não sai fica igual) */
-    montar: function (estado) {
+    montar: function (estado, op) {
+      op = op || {};
       var n = JSON.parse(JSON.stringify(estado || {}));
       SAI.forEach(function (c) { if (n[c] !== undefined) n[c] = []; });
-      n.gastos = (n.gastos || []).filter(function (g) { return !API.saiGasto(g); });
+      n.gastos = (n.gastos || []).filter(function (g) { return !API.saiGasto(g) && !(op.semMarca && API.semMarca(g)); });   /* manual e rachai ficam sempre */
       n.recorrentes = (n.recorrentes || []).filter(function (r) { return !API.saiRecorrente(r); });
       var foi = {};
       n.posicoes = (n.posicoes || []).filter(function (p) { if (API.saiPosicao(p)) { foi[p.id] = 1; return false; } return true; });
@@ -79,7 +84,7 @@
       try { Store.exportar(); API._backupEm = Date.now(); return true; }
       catch (e) { API._backupEm = 0; console.warn('limpar-recarregar: backup', e); return false; }
     },
-    executar: async function (palavra, andar) {
+    executar: async function (palavra, andar, op) {
       andar = andar || function () {};
       if (!API.pode()) return { ok: false, erro: tr('Só quem vê tudo pode limpar e recarregar.', 'Only who sees everything can clear and reload.', 'Solo quien ve todo puede limpiar y volver a cargar.') };
       if (!API._backupEm) return { ok: false, erro: tr('Baixe o backup primeiro: sem ele, nada é apagado.', 'Download the backup first: without it, nothing is erased.', 'Descarga la copia primero: sin ella no se borra nada.') };
@@ -87,7 +92,7 @@
       if (comNuvem() && !navigator.onLine) return { ok: false, erro: tr('Ligue a internet: a nuvem da família precisa saber.', 'Connect to the internet: the family cloud needs to know.', 'Conéctate a internet: la nube de la familia tiene que saberlo.') };
       andar(tr('Preparando…', 'Preparing…', 'Preparando…'), 0.1);
       API._limpouEm = Date.now();
-      var novo = API.montar(Store.estado);
+      var novo = API.montar(Store.estado, op);
       Store.estado = novo; ST = Store.estado;   /* ST é o global do index.html (let): o app inteiro passa a ver o estado novo */
       if (typeof Gasto !== 'undefined') Gasto._idx = null;
       Store.salvar();
@@ -124,6 +129,7 @@
         tr('Os investimentos que vieram do banco ou do robô, e os preços', 'Investments that came from the bank or the robot, and prices', 'Las inversiones que vinieron del banco o del robot, y los precios'),
         tr('Comprovantes lidos e a declaração do IR importada (reenvie por e-mail)', 'Read receipts and the imported tax return (send it again by e-mail)', 'Comprobantes leídos y la declaración de la renta importada (reenvíala por correo)'),
         tr('As marcas de "já visto" e de repetidos', 'The "already seen" and duplicate marks', 'Las marcas de "ya visto" y de repetidos')]) + '</div></div>' +
+      blocoSemMarca() +
       '<h4>1. ' + esc(tr('Baixe o backup', 'Download the backup', 'Descarga la copia de seguridad')) + '</h4>' +
       '<p class="small muted">' + esc(tr('Obrigatório. Com ele dá para desfazer: Configurações → Restaurar de arquivo.', 'Required. With it you can undo: Settings → Restore from file.', 'Obligatorio. Con ella puedes deshacer: Ajustes → Restaurar desde archivo.')) + '</p>' +
       '<div class="row"><button class="btn" data-acao="lr-baixar">⬇ ' + esc(tr('Baixar o backup', 'Download the backup', 'Descargar la copia')) + '</button> <span id="lrBkMsg" class="small" role="status"></span></div>' +
@@ -140,6 +146,16 @@
     if (!u || !u.quando || u.quando < API._limpouEm) return tr('Ainda não chegou nada desde a limpeza.', 'Nothing has arrived since the clearing yet.', 'Todavía no llegó nada desde la limpieza.');
     var d = new Date(u.quando), h = String(d.getHours()).padStart(2, '0') + 'h' + String(d.getMinutes()).padStart(2, '0');
     return tr('Última entrega do robô: ', 'Last robot delivery: ', 'Última entrega del robot: ') + h + ' · ' + (u.novos || 0) + tr(' novos', ' new', ' nuevos');
+  }
+  /* P-R5: o grupo dos lançamentos sem origem conhecida, com a caixa desmarcada (na dúvida, fica) */
+  function blocoSemMarca() {
+    var l = API.semMarcaLista(), n = l.length; if (!n) return '';
+    var linha = function (g) { return '<li>' + esc((typeof fmtData === 'function' ? fmtData(g.data) : g.data) + ' · ' + (g.desc || g.descricao || '—') + ' · ' + (typeof fmt === 'function' ? fmt(Math.abs(Number(g.valor) || 0)) : g.valor)) + '</li>'; };
+    var mostra = n <= 10 ? l : l.slice(0, 5).concat(null).concat(l.slice(-5));
+    return '<div class="lr-col lr-semmarca"><h4>❔ ' + esc(n + tr(' lançamentos sem origem conhecida', ' entries with no known origin', ' movimientos sin origen conocido')) + '</h4>' +
+      '<p class="small">' + esc(tr('Podem ser digitados por você ou importados antes de o app marcar a origem. Os 5 mais antigos e os 5 mais recentes:', 'They may have been typed in by you or imported before the app marked the origin. The 5 oldest and the 5 newest:', 'Pueden haber sido escritos por ti o importados antes de que la app marcara el origen. Los 5 más antiguos y los 5 más recientes:')) + '</p>' +
+      '<ul class="lr-lista">' + mostra.map(function (g) { return g ? linha(g) : '<li aria-hidden="true">…</li>'; }).join('') + '</ul>' +
+      '<label class="lr-check"><input type="checkbox" id="lrSemMarca"> ' + esc(tr('Apagar também estes ', 'Also erase these ', 'Borrar también estos ') + n + tr(' lançamentos', ' entries', ' movimientos')) + '</label></div>';
   }
   function telaFim(r) {
     return '<p><b>' + esc(tr('Pronto.', 'Done.', 'Listo.')) + '</b> ' + esc(tr('O que você fez à mão continua aqui.', 'What you did by hand is still here.', 'Lo que hiciste a mano sigue aquí.')) + '</p>' +
@@ -195,7 +211,8 @@
         var pal = document.getElementById('lrPalavra'), err = document.getElementById('lrErro'), F = window.Fundo, id = 'limpar-recarregar';
         if (F && F.comecar) F.comecar({ id: id, titulo: tr('Limpando e recarregando os dados financeiros…', 'Clearing and reloading the financial data…', 'Limpiando y volviendo a cargar los datos financieros…') });
         var andar = function (msg, frac) { if (F && F.passo) F.passo(id, msg, frac); };
-        API.executar(pal ? pal.value : '', andar).then(function (r) {
+        var sm = document.getElementById('lrSemMarca');
+        API.executar(pal ? pal.value : '', andar, { semMarca: !!(sm && sm.checked) }).then(function (r) {
           if (!r.ok) { if (F && F.limpar) F.limpar(id); if (err) err.textContent = r.erro || ''; return; }
           if (F && F.terminar) F.terminar(id, tr('Dados financeiros limpos', 'Financial data cleared', 'Datos financieros limpiados'));
           mostrar(telaFim(r)); if (typeof render === 'function') render();

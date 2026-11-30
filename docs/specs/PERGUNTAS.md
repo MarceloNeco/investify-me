@@ -53,4 +53,4 @@ Respondidas (29/Nov/2026):
 - **salario P-S1 🟢** (chat principal, 30/Nov/2026): o leiaute do PDF da Carteira de Trabalho Digital, conferido no PDF real (exemplo inventado na ficha, histórico 3.153).
 - **salario P-S2 🟢** (chat principal, 30/Nov/2026): RN-13 nesta versão só na tela Renda; Fluxo e Painel na próxima.
 - **limpar-e-recarregar P-R1 a P-R4** 🟢 (aplicação da R-1 do dono, 30/Nov/2026: o que veio do robô sai, o feito à mão fica; na dúvida, fica): backup com "Baixei"; `boletos` sai; investimentos e contas fixas saem pela origem (`doBanco`/`doExtrato`, `auto`, `dirpf`).
-- **limpar-e-recarregar P-R5** 🟡 (aberta): lançamentos sem marca de origem (o formulário normal não marca) ficam (proposta) ou saem todos menos `manual` e `rachai`?
+- **limpar-e-recarregar P-R5** 🟢 (dono, 30/Nov/2026): lançamentos sem marca de origem: o dono decide na hora (grupo próprio com 5+5 exemplos e a caixa "Apagar também" desmarcada).

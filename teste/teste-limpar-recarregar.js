@@ -38,6 +38,7 @@ function sujar(local) {
     { id: 'gr-ofx', origem: 'ofx', data: '2026-10-06', valor: 41, grupo: 'LAZER', sub: 'Bar', desc: 'OFX FICTICIO', fluxo: 'saida' },
     { id: 'gr-conf', origem: 'recorrente', recorrenteId: 'lr-mao', data: '2026-10-05', valor: 1200, grupo: 'EDUCACAO', sub: 'Escola', desc: 'Escola Ficticia', fluxo: 'saida' },
     { id: 'gm-digitado', data: '2026-10-07', valor: 15, grupo: 'ALIMENTACAO', sub: 'Feira', desc: 'Feira em dinheiro', fluxo: 'saida' },
+    { id: 'gm-manual', origem: 'manual', data: '2026-10-09', valor: 50, grupo: 'RENDA', sub: 'Outros', desc: 'Recebi em dinheiro', fluxo: 'entrada' },
     { id: 'gm-rachai', origem: 'rachai', data: '2026-10-08', valor: 33, grupo: 'LAZER', sub: 'Restaurante', desc: 'Jantar dividido', fluxo: 'saida' }]);
   l.posicoes = (l.posicoes || []).concat([
     { id: 'pos-banco', ticker: 'CDB FICTICIO', tipo: 'renda-fixa', qtd: 1, pm: 1000, moeda: 'BRL', doBanco: { fonte: 'openfinance' } },
@@ -101,6 +102,14 @@ async function parteLocal(b) {
   await p.evaluate(() => { abrirApp('budget'); irPara('config'); render(); });
   ok(await p.evaluate(() => !!document.querySelector('[data-acao="lr-abrir"]')), 'Configurações → BudgetONE: "Limpar e recarregar os dados financeiros"');
 
+  console.log('CA-1c (P-R5, dono): sem marca de origem — caixa marcada apaga, desmarcada fica; manual e rachai sempre ficam');
+  const sm = await p.evaluate(() => { const lista = LimparRecarregar.semMarcaLista().map((g) => g.id);
+    const com = LimparRecarregar.montar(Store.estado, { semMarca: true }).gastos.map((g) => g.id), sem = LimparRecarregar.montar(Store.estado).gastos.map((g) => g.id);
+    return { lista, com, sem }; });
+  ok(sm.lista.indexOf('gm-digitado') >= 0 && sm.lista.indexOf('gm-manual') < 0 && sm.lista.indexOf('gm-rachai') < 0, 'o grupo "sem origem conhecida" tem o digitado e não tem manual nem RachAI (' + sm.lista.length + ')');
+  ok(sm.com.indexOf('gm-digitado') < 0 && sm.com.indexOf('gm-manual') >= 0 && sm.com.indexOf('gm-rachai') >= 0, 'caixa MARCADA: os sem marca saem; manual e RachAI ficam');
+  ok(sm.sem.indexOf('gm-digitado') >= 0 && sm.sem.indexOf('gm-manual') >= 0 && sm.sem.indexOf('gm-rachai') >= 0, 'caixa DESMARCADA (padrão): os sem marca ficam');
+
   console.log('CA-3: se o backup falhar, nada é apagado');
   const r3 = await p.evaluate(async () => { const orig = Store.exportar; Store.exportar = () => { throw new Error('disco cheio (teste)'); };
     const bk = LimparRecarregar.backup(); Store.exportar = orig; const r = await LimparRecarregar.executar('limpar'); return { bk, r, n: Store.estado.gastos.length }; });
@@ -111,6 +120,8 @@ async function parteLocal(b) {
   await p.waitForSelector('#genBody [data-acao="lr-baixar"]');
   const t1 = await p.evaluate(() => document.querySelector('#genBody').innerText);
   ok(/O que FICA/i.test(t1) && /O que SAI/i.test(t1), 'explica antes, em duas listas: o que fica e o que sai');
+  const g5 = await p.evaluate(() => { const b = document.querySelector('#genBody .lr-semmarca'); const ck = document.getElementById('lrSemMarca'); return { tem: !!b, txt: b ? b.innerText : '', itens: b ? b.querySelectorAll('li').length : 0, marcada: ck && ck.checked, n: LimparRecarregar.semMarcaLista().length }; });
+  ok(g5.tem && new RegExp(g5.n + ' lançamentos sem origem conhecida').test(g5.txt) && /importados antes de o app marcar/.test(g5.txt) && g5.itens === Math.min(g5.n, 10) + (g5.n > 10 ? 1 : 0) && g5.marcada === false, 'o grupo "N lançamentos sem origem conhecida" aparece com até 5+5 exemplos e a caixa "Apagar também" DESMARCADA (' + g5.n + ', ' + g5.itens + ' linhas)');
   const ir = () => p.evaluate(() => document.querySelector('#genBody [data-acao="lr-ir"]').disabled);
   ok(await ir(), 'antes do backup, o botão final fica desligado');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#genBody [data-acao="lr-baixar"]')]);
