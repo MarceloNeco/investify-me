@@ -11116,44 +11116,71 @@ function salvarCategoriaNova(paraCampo){
    ========================================================= */
 function viewBRenda(){
   if(!Gasto.todos().length && !Recorrente.todos().length) return bVazio('b-renda');
+  /* 3.153 (ficha salario RN-18, protótipo B): Visão geral primeiro, índice no topo (sem abas: a página continua uma só),
+     Trabalho (era "Salários"), Faturamento Empresas, Benefícios e Outras rendas. RN-13: o que é da PJ (o faturamento) fica fora
+     da renda da pessoa; entram o pró-labore e os lucros que chegaram para ela. */
+  const pt = I18n.atual === 'pt', tr = (a, b, c) => pt ? a : (I18n.atual === 'es' && c != null ? c : b);
+  const ehPJ = g => !!(window.Vinculos && Vinculos.sem(g));
   const jan = Gasto.janela();
-  const doze = Gasto.filtrar({de: jan.de, ate: jan.ate, fluxo:'entrada'});
-  const toda = bLista({fluxo:'entrada'});
+  const doze = Gasto.filtrar({de: jan.de, ate: jan.ate, fluxo:'entrada'}).filter(g => !ehPJ(g));
+  const toda = bLista({fluxo:'entrada'}).filter(g => !ehPJ(g));
   const real = Gasto.custoRealMensal();
-  const soma12 = doze.reduce((t,g) => t + g.valor, 0);
+  const pjMes = {};
+  if(window.PJ && window.Vinculos && !(window.Escopo && Escopo.soCasa && Escopo.soCasa())) (ST.empresas || []).forEach(e => {
+    const ms = {}; PJ.lancamentos(e).forEach(g => { if(g.data) ms[String(g.data).slice(0, 7)] = 1; });
+    Object.keys(ms).forEach(m => { const x = Vinculos.rendaPJ(e, m); if(!x.prolabore && !x.lucros) return;
+      pjMes[m] = pjMes[m] || {prolabore: 0, lucros: 0}; pjMes[m].prolabore += x.prolabore; pjMes[m].lucros += x.lucros; });
+  });
+  const pjNa = (de, ate) => Object.keys(pjMes).filter(m => (!de || m >= de.slice(0, 7)) && (!ate || m <= ate.slice(0, 7)))
+    .reduce((t, m) => ({prolabore: t.prolabore + pjMes[m].prolabore, lucros: t.lucros + pjMes[m].lucros}), {prolabore: 0, lucros: 0});
+  const pj12 = pjNa(jan.de, jan.ate), pjTudo = pjNa('', '');
+  const soma12 = doze.reduce((t,g) => t + g.valor, 0) + pj12.prolabore + pj12.lucros;
+  const nVinc = window.Vinculos ? (Vinculos.migrar(), Vinculos.ativos().length) : 0;
+  const nEmp = window.PJ ? (ST.empresas || []).length : 0;
+  const outras = Rendas.todos().filter(r => !r.vinculoId);
 
   let h = '<div class="card-head"><h1>Renda</h1>' +
-    '<span class="small muted">' + toda.length + ' lançamentos desde ' +
+    '<span class="small muted">' + toda.length + tr(' lançamentos desde ', ' entries since ', ' movimientos desde ') +
     (toda.length ? fmtData(toda.map(g => g.data).filter(Boolean).sort()[0]) : '—') + '</span>' +
-    '<div class="head-acoes"><button class="btn primary sm" data-acao="renda-nova" data-ajuda="renda-nova">+ ' + (I18n.atual === 'pt' ? 'Nova renda' : 'New income') + '</button>' +
-    '<button class="btn sm" data-acao="sal-cad-novo" data-ajuda="renda-salario">+ ' + (I18n.atual === 'pt' ? 'Salário' : 'Salary') + '</button></div></div>' +
+    '<div class="head-acoes"><button class="btn primary sm" data-acao="renda-nova" data-ajuda="renda-nova">+ ' + tr('Nova renda', 'New income', 'Nuevo ingreso') + '</button></div></div>' +
     barraFiltros({busca:false});
+  const ir = (alvo, txt, n) => '<button type="button" class="chip click renda-ir" data-acao="renda-ir" data-alvo="' + alvo + '">' + txt + (n != null ? ' (' + n + ')' : '') + '</button>';
+  h += '<nav class="renda-indice" aria-label="' + tr('Partes da página', 'Page sections', 'Partes de la página') + '">' +
+    ir('renda-geral', '📊 ' + tr('Visão geral', 'Overview', 'Resumen')) + ir('renda-trabalho', '💼 ' + tr('Trabalho', 'Work', 'Trabajo'), nVinc) +
+    (nEmp ? ir('renda-empresas', '🏢 ' + tr('Faturamento Empresas', 'Company revenue', 'Facturación de empresas'), nEmp) : '') +
+    ir('renda-beneficios', '🎫 ' + tr('Benefícios', 'Benefits', 'Beneficios'), (ST.beneficios || []).length) + ir('renda-outras', '🏘️ ' + tr('Outras rendas', 'Other income', 'Otros ingresos'), outras.length) + '</nav>';
 
-  if(!toda.length)
-    return h + blocoSalarios({}) + blocoBeneficios() + blocoOutrasRendas();
+  const blocos = () => (window.Vinculos ? Vinculos.bloco() + Vinculos.blocoEmpresas() : blocoSalarios({limite: 6})) +
+    '<div id="renda-beneficios">' + blocoBeneficios() + '</div><div id="renda-outras">' + blocoOutrasRendas() + '</div>';
+  if(!toda.length && !(pjTudo.prolabore + pjTudo.lucros)) return h + blocos();
 
-  h += blocoSalarios({limite: 6});
-  h += blocoBeneficios();
-  h += blocoOutrasRendas();
+  h += '<section id="renda-geral" class="renda-geral"><h2 class="renda-h2">' + tr('Visão geral', 'Overview', 'Resumen') + '</h2>';
   h += '<div class="kpis kpis-3">' +
-    kpiB('Entrou por mês', fmt(soma12 / 12), null, 'média dos 12 meses', 'up') +
-    kpiB('Saiu por mês', fmt(real.saida), null, null, 'down') +
-    kpiB('Sobra', fmt(soma12/12 - real.saida), 'taxa-poupanca',
-         soma12 ? pnum((soma12/12 - real.saida) / (soma12/12) * 100, 0) + '% do que entra' : '—',
+    kpiB(tr('Entrou por mês', 'Income per month', 'Entró por mes'), fmt(soma12 / 12), null, tr('média dos 12 meses', '12-month average', 'media de 12 meses'), 'up') +
+    kpiB(tr('Saiu por mês', 'Spent per month', 'Salió por mes'), fmt(real.saida), null, null, 'down') +
+    kpiB(tr('Sobra', 'Left over', 'Sobra'), fmt(soma12/12 - real.saida), 'taxa-poupanca',
+         soma12 ? pnum((soma12/12 - real.saida) / (soma12/12) * 100, 0) + tr('% do que entra', '% of income', '% de lo que entra') : '—',
          (soma12/12 - real.saida) >= 0 ? 'up' : 'down') +
     '</div>';
 
-  const fontes = Gasto.porChave(toda, 'sub');
-  h += '<div class="card"><div class="card-head"><h3>De onde vem</h3></div>' +
+  /* "De onde vem": o pró-labore e os lucros da empresa em barras separadas (RN-18) */
+  const fontes = Gasto.porChave(toda, 'sub').map(f => ({chave: f.chave, valor: f.valor}));
+  const junta = (nome, v) => { if(!(v > 0)) return; const f = fontes.find(x => x.chave === nome); if(f) f.valor += v; else fontes.push({chave: nome, valor: v}); };
+  junta('Pró-labore', pjTudo.prolabore); junta(tr('Lucros da empresa', 'Company profits', 'Beneficios de la empresa'), pjTudo.lucros);
+  fontes.sort((a, b) => b.valor - a.valor);
+  h += '<div class="card"><div class="card-head"><h3>' + tr('De onde vem', 'Where it comes from', 'De dónde viene') + '</h3></div>' +
        vizBarras(fontes.map((f,i) => ({nome: f.chave, valor: f.valor, cor:'var(--s' + ((i%8)+1) + ')'})), fmt) +
-       '<p class="tiny muted" style="margin-top:8px">Soma de tudo que você registrou, desde o começo.</p></div>';
+       '<p class="tiny muted" style="margin-top:8px">' + tr('Soma de tudo que você registrou, desde o começo. O faturamento das empresas fica fora: é receita da empresa.', 'Sum of everything you recorded, since the start. Company revenue stays out: it belongs to the company.', 'Suma de todo lo que registraste, desde el inicio. La facturación de las empresas queda fuera: es de la empresa.') + '</p></div>';
 
-  const meses = Gasto.porMes(toda);
+  const meses = Gasto.porMes(toda).map(m => ({t: m.t, entrada: m.entrada}));
+  Object.keys(pjMes).forEach(m => { const x = meses.find(y => y.t === m), v = pjMes[m].prolabore + pjMes[m].lucros; if(x) x.entrada += v; else meses.push({t: m, entrada: v}); });
+  meses.sort((a, b) => a.t.localeCompare(b.t));
   if(meses.length >= 3){
-    h += '<div class="card"><div class="card-head"><h3>A renda ao longo do tempo</h3></div>' +
+    h += '<div class="card"><div class="card-head"><h3>' + tr('A renda ao longo do tempo', 'Income over time', 'Los ingresos a lo largo del tiempo') + '</h3></div>' +
          vizLinhaTempo(meses.map(m => ({t: m.t + '-15', v: m.entrada})), {altura: 200, moeda:'BRL'}) + '</div>';
   }
-  return h;
+  h += '</section>';
+  return h + blocos();
 }
 
 /* =========================================================
@@ -19935,15 +19962,17 @@ const Salarios = {
   mesmaPessoa(a, b){ return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase() || !!(window.Pessoas && Pessoas.mesma(a, b)); },
   vigentes(iso, quem){ return this.todos().filter(r => this.vigenteEm(r, iso) && (quem == null || this.mesmaPessoa(r.quem, quem))); },
 
+  /* 3.153 (ficha salario RN-2): os números da época — "novo valor a partir de…" guarda a linha do tempo em r.sal.valores (modulos/vinculos.js) */
+  salEm(r, iso){ return window.Vinculos ? Vinculos.salEm(r, iso) : r.sal; },
   /* a soma do mês: o que cai na conta e o bruto (de todos, ou de uma pessoa) */
   doMes(iso, quem){
-    const l = this.vigentes(iso, quem);
+    const l = this.vigentes(iso, quem), s = r => this.salEm(r, iso);
     return {
       n: l.length,
-      liquido: l.reduce((s, r) => s + (Number(r.sal.liquido) || Number(r.valor) || 0), 0),
-      bruto:   l.reduce((s, r) => s + (Number(r.sal.bruto) || 0), 0),
-      irrf:    l.reduce((s, r) => s + (Number(r.sal.irrf) || 0), 0),
-      inss:    l.reduce((s, r) => s + (Number(r.sal.inss) || 0), 0),
+      liquido: l.reduce((t, r) => t + (Number(s(r).liquido) || Number(r.valor) || 0), 0),
+      bruto:   l.reduce((t, r) => t + (Number(s(r).bruto) || 0), 0),
+      irrf:    l.reduce((t, r) => t + (Number(s(r).irrf) || 0), 0),
+      inss:    l.reduce((t, r) => t + (Number(s(r).inss) || 0), 0),
       lista: l
     };
   },
@@ -20205,16 +20234,18 @@ let salCad = null;          /* o que está sendo editado na janela */
 function ptSal(){ return (typeof I18n === 'undefined' || I18n.atual === 'pt'); }
 
 /* ---------- 1. o cadastro ---------- */
-function abrirCadastroSalario(id){
-  const pt = ptSal();
+function abrirCadastroSalario(id, opcoes){
+  const pt = ptSal(), op = opcoes || {};
   const r = id ? Salarios.todos().find(x => x.id === id) : null;
-  const s = r ? r.sal : {};
+  const s = r ? r.sal : (op.tipo ? {tipo: op.tipo} : {});
   salCad = {id: r ? r.id : null, holerite: s.holerite || null};
   const hoje = hojeISO();
   const pessoas = (typeof Gasto !== 'undefined' ? Gasto.pessoas() : []).map(p => p.chave);
 
-  $('#assetModalTitle').textContent = r ? (pt ? 'Editar salário' : 'Edit salary') : (pt ? 'Cadastrar salário' : 'Add salary');
-  $('#assetModalBody').innerHTML = Verter.html(
+  $('#assetModalTitle').textContent = r ? (pt ? 'Editar salário' : 'Edit salary') : op.prefixo ? (pt ? 'Nova renda' : 'New income') : (pt ? 'Cadastrar salário' : 'Add salary');
+  /* 3.153 (RN-20): na "Nova renda" o tipo vem dos grupos; os tipos que repetiam o catálogo de rendas (aposentadoria, bolsa) saem da lista nova */
+  const tiposSal = Object.keys(TIPOS_SAL).filter(k => k !== 'outro' || (r && s.tipo === 'outro'));
+  $('#assetModalBody').innerHTML = Verter.html((op.prefixo || '') +
     '<div class="grid g2">' +
       campo(pt ? 'Quem recebe' : 'Who receives',
         '<input id="scQuem" list="scQuemLista" placeholder="' + (pt ? 'ex.: Ana' : 'e.g. Alex') + '" value="' + esc(r ? r.quem : '') + '">' +
@@ -20223,7 +20254,7 @@ function abrirCadastroSalario(id){
         '<input id="scFonte" placeholder="' + (pt ? 'a empresa (opcional)' : 'the employer (optional)') + '" value="' + esc(s.fonte || '') + '">') +
     '</div>' +
     campo(pt ? 'Tipo' : 'Type',
-      '<select id="scTipo">' + Object.keys(TIPOS_SAL).map(k =>
+      '<select id="scTipo">' + tiposSal.map(k =>
         '<option value="' + k + '"' + ((s.tipo || 'clt') === k ? ' selected' : '') + '>' + esc(TIPOS_SAL[k][pt ? 'pt' : 'en']) + '</option>').join('') +
       '</select>') +
 
@@ -20278,6 +20309,8 @@ function abrirCadastroSalario(id){
       '<input type="number" id="scDia" min="1" max="31" value="' + ((r && r.dia) || 5) + '" style="margin-top:6px" aria-label="' + (pt ? 'dia' : 'day') + '">') +
 
     blocoBeneficiosDoSalario(r ? r.id : null) +
+    (r ? '' : '<div class="aviso-box small" style="margin-top:10px">' + (pt ? 'Tem o PDF da Carteira de Trabalho? ' : 'Have the Work Card PDF? ') +
+      '<button type="button" class="linkinho" data-acao="vc-importar">' + (pt ? 'Importar e preencher tudo, com o histórico de salários ›' : 'Import and fill everything, with the salary history ›') + '</button></div>') +
     '<div id="scPergunta"></div>' +
     '<div class="f-actions">' +
       (r ? '<button class="btn danger" data-acao="sal-cad-excluir" data-id="' + r.id + '">' + (pt ? 'Excluir' : 'Delete') + '</button>' : '') +
@@ -21342,9 +21375,9 @@ const Rendas = {
   /* os recorrentes de renda que não são salário nem benefício */
   todos(){ return Recorrente.todos().filter(r => r.grupo === 'RENDA' && !r.sal && !r.ben); },
   cat(tipo){ return CATALOGO_RENDA.find(c => c.id === tipo) || CATALOGO_RENDA[CATALOGO_RENDA.length - 1]; },
-  porMes(){
+  porMes(l){
     let s = 0;
-    this.todos().filter(r => r.ativo !== false && Salarios.vigenteEm(r, hojeISO())).forEach(r => {
+    (l || this.todos()).filter(r => r.ativo !== false && Salarios.vigenteEm(r, hojeISO())).forEach(r => {
       s += Recorrente.valorEm(r, hojeISO()) * (r.regra === 'semanal' ? 52 : r.regra === 'anual' ? 1 : 12 / (r.cada || 1)) / 12;
     });
     return s;
@@ -21369,9 +21402,11 @@ function abrirRenda(id, semente){
   const fonte = info.fonte || s.fonte || (r && !info.tipo ? r.nome.replace(/^[^·]+·\s*/, '') : '') || '';
 
   $('#assetModalTitle').textContent = r ? (pt ? 'Editar renda' : 'Edit income') : (pt ? 'Nova renda' : 'New income');
-  $('#assetModalBody').innerHTML = Verter.html(
-    campo(pt ? 'Que renda é' : 'What income',
-      '<select id="rdTipo">' + CATALOGO_RENDA.map(c => '<option value="' + c.id + '"' + (c.id === tipo ? ' selected' : '') + '>' + c.ico + ' ' + esc(c[L]) + '</option>').join('') + '</select>') +
+  /* 3.153 (RN-20): pró-labore e PJ agora são do bloco Trabalho; a lista nova não os repete (o que já existe continua editável) */
+  const catNova = CATALOGO_RENDA.filter(c => (c.id !== 'prolabore' && c.id !== 'freelance') || c.id === tipo);
+  $('#assetModalBody').innerHTML = Verter.html((s.prefixo || '') +
+    '<div' + (s.prefixo ? ' class="hidden"' : '') + '>' + campo(pt ? 'Que renda é' : 'What income',
+      '<select id="rdTipo">' + catNova.map(c => '<option value="' + c.id + '"' + (c.id === tipo ? ' selected' : '') + '>' + c.ico + ' ' + esc(c[L]) + '</option>').join('') + '</select>') + '</div>' +
     '<div id="rdNomeCaixa"' + (tipo === 'outro' ? '' : ' class="hidden"') + '>' +
       campo(pt ? 'Nome da renda' : 'Income name', '<input id="rdNome" value="' + esc(r && tipo === 'outro' ? (r.sub || '') : (s.sub || '')) + '" placeholder="' + (pt ? 'ex.: Aulas particulares' : 'e.g. Private lessons') + '">') + '</div>' +
     '<div class="grid g2">' +
@@ -21474,10 +21509,41 @@ function salvarRenda(){
   toast(pt ? 'Renda guardada: entra na agenda e no caixa.' : 'Income saved: it joins the calendar and the cash flow.');
 }
 
+/* 3.153 (ficha salario RN-20, protótipo C): um botão só, "+ Nova renda"; "Que renda é" em grupos (Trabalho → bloco Trabalho;
+   Empresa sua → Faturamento Empresas; Patrimônio, Governo e Pontuais → Outras rendas). Os campos de cada tipo são os de hoje. */
+const GRUPOS_NOVA_RENDA = [
+  {ico:'💼', t:['TRABALHO', 'WORK', 'TRABAJO'], vai:['vai para o bloco Trabalho', 'goes to Work', 'va a Trabajo'],
+   tipos:[['clt', 'Salário (CLT)', 'Salary (payroll)', 'Salario (nómina)'], ['prolabore', 'Pró-labore', 'Partner draw', 'Retiro de socio'], ['pj', 'PJ (você emite nota)', 'Contractor (you invoice)', 'Autónomo (emites factura)']]},
+  {ico:'🏢', t:['EMPRESA SUA', 'YOUR COMPANY', 'TU EMPRESA'], vai:['vai para Faturamento Empresas', 'goes to Company revenue', 'va a Facturación de empresas'],
+   tipos:[['lucros', 'Lucros de empresa (sócio)', 'Company profits (partner)', 'Beneficios de empresa (socio)']]},
+  {ico:'🏘️', t:['PATRIMÔNIO · GOVERNO · PONTUAIS', 'ASSETS · GOVERNMENT · ONE-OFF', 'PATRIMONIO · GOBIERNO · PUNTUALES'], vai:['Outras rendas (como hoje)', 'Other income (as today)', 'Otros ingresos (como hoy)'],
+   tipos:['aluguel', 'dividendos', 'aposentadoria', 'pensao', 'restituicao', 'bonus', 'venda', 'outro'].map(id => { const c = CATALOGO_RENDA.find(x => x.id === id); return [id, c.pt, c.en, ({aluguel:'Alquiler recibido', dividendos:'Dividendos', aposentadoria:'Jubilación / pensión INSS', pensao:'Pensión alimenticia recibida', restituicao:'Devolución del IR', bonus:'Bonus / paga extra', venda:'Venta de un bien', outro:'Otro ingreso…'})[id]]; })}
+];
+function chipsNovaRenda(sel){
+  const k = I18n.atual === 'pt' ? 1 : I18n.atual === 'es' ? 3 : 2, g = I18n.atual === 'pt' ? 0 : I18n.atual === 'es' ? 2 : 1;
+  return '<fieldset class="nr-grupos"><legend>' + (I18n.atual === 'pt' ? 'Que renda é' : I18n.atual === 'es' ? 'Qué ingreso es' : 'What income') + '</legend>' +
+    GRUPOS_NOVA_RENDA.map(gr => '<div class="nr-grupo"><div class="tiny muted">' + gr.ico + ' ' + esc(gr.t[g]) + ' → ' + esc(gr.vai[g]) + '</div><div class="chips">' +
+      gr.tipos.map(x => '<button type="button" class="chip click' + (x[0] === sel ? ' on' : '') + '" data-acao="renda-tipo" data-tipo="' + x[0] + '" aria-pressed="' + (x[0] === sel) + '">' + esc(x[k]) + '</button>').join('') + '</div></div>').join('') +
+    '</fieldset>';
+}
+function abrirNovaRenda(tipo){
+  const pt = I18n.atual === 'pt', tr = (a, b, c) => pt ? a : (I18n.atual === 'es' && c != null ? c : b);
+  const pre = chipsNovaRenda(tipo);
+  if(tipo === 'clt' || tipo === 'prolabore' || tipo === 'pj') return abrirCadastroSalario(null, {tipo: tipo, prefixo: pre});
+  if(tipo && tipo !== 'lucros') return abrirRenda(null, {tipo: tipo, prefixo: pre});
+  $('#assetModalTitle').textContent = tr('Nova renda', 'New income', 'Nuevo ingreso');
+  $('#assetModalBody').innerHTML = Verter.html(pre + (tipo === 'lucros'
+    ? '<p class="small">' + tr('Os lucros não pedem valor: vêm do que cai no banco, pela empresa cadastrada no Cofre da empresa. Eles aparecem em "Faturamento Empresas", na Renda.',
+        'Profits need no amount: they come from what lands in the bank, through the company in the Company vault. They show under "Company revenue", in Income.', 'Los beneficios no piden valor: vienen de lo que llega al banco, por la empresa del Cofre de la empresa.') + '</p>' +
+      '<div class="f-actions"><button class="btn" data-close="assetModal">' + tr('Fechar', 'Close', 'Cerrar') + '</button><button class="btn primary" data-acao="renda-cofre">' + tr('Abrir o Cofre da empresa', 'Open the Company vault', 'Abrir el Cofre de la empresa') + '</button></div>'
+    : '<p class="small muted">' + tr('Escolha o tipo: os campos aparecem aqui embaixo.', 'Pick the type: the fields show up below.', 'Elige el tipo: los campos aparecen abajo.') + '</p>'));
+  abrir('assetModal');
+}
+
 /* o cartão "Outras rendas" na tela de Renda */
 function blocoOutrasRendas(){
   const pt = I18n.atual === 'pt';
-  const lista = Rendas.todos().slice().sort((a, b) => (b.ativo !== false) - (a.ativo !== false));
+  const lista = Rendas.todos().filter(r => !r.vinculoId).sort((a, b) => (b.ativo !== false) - (a.ativo !== false));   /* 3.153 (RN-18): pró-labore e PJ ficam em Trabalho */
   const jan = Gasto.janela();
   const avulsas = Gasto.filtrar({de: jan.de, ate: jan.ate, fluxo:'entrada'}).filter(g => !/sal[aá]rio/i.test(g.sub || ''));
   let h = '<div class="card"><div class="card-head"><h3>' + (pt ? 'Outras rendas' : 'Other income') + '</h3>' +
@@ -21485,7 +21551,7 @@ function blocoOutrasRendas(){
   if(!lista.length) h += '<p class="small muted" style="margin:0 0 10px">' + (pt
     ? 'Aluguel recebido, pró-labore, freelance, aposentadoria, pensão, dividendos, restituição, bônus, venda de um bem. Com o dia em que cai e o banco onde entra, vai para a agenda e para o caixa.'
     : 'Rent received, partner draw, freelance, pension, dividends, refund, bonus, a sale. With the day it lands and the bank, it joins the calendar and the cash flow.') + '</p>';
-  else h += '<div class="kpis kpis-3"><div class="kpi"><div class="lbl">' + (pt ? 'Por mês, hoje' : 'Per month, today') + '</div><div class="val up">' + fmt(Rendas.porMes()) + '</div>' +
+  else h += '<div class="kpis kpis-3"><div class="kpi"><div class="lbl">' + (pt ? 'Por mês, hoje' : 'Per month, today') + '</div><div class="val up">' + fmt(Rendas.porMes(lista)) + '</div>' +
       '<div class="sub">' + lista.filter(r => r.ativo !== false && Salarios.vigenteEm(r, hojeISO())).length + (pt ? ' em vigor' : ' in force') + '</div></div></div>' +
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + (pt ? 'Renda' : 'Income') + '</th><th>' + (pt ? 'Quando' : 'When') + '</th><th class="num" data-principal>' + (pt ? 'Valor' : 'Amount') + '</th></tr></thead><tbody>' +
     lista.map(r => { const c = Rendas.cat((r.renda || {}).tipo || 'outro'); const vig = r.ativo !== false && Salarios.vigenteEm(r, hojeISO());
@@ -22977,6 +23043,7 @@ function salvarDeclaracaoTela(){
   antigas.forEach(x => { if(!x.exercicio && x.anoCalendario) x.exercicio = x.anoCalendario + 1; if(x.exercicio) Tax.salvarDeclaracao(x); });   /* 3.150 (RN-13): só o histórico */
   Tax.salvarDeclaracao(d);
   const resDec = escolhasDec ? DeclEscolhas.aplicar(d, escolhasDec) : null;
+  if(window.Vinculos && !(escolhasDec && escolhasDec.historico)) Vinculos.daDeclaracao(d);   /* 3.153 (ficha salario RN-7): as fontes pagadoras confirmam os vínculos do ano; nunca criam salário */
   let n = 0;
   escolhidas.forEach(p => { if(!Gasto.jaExiste(p.g)){ Gasto.add(p.g); n++; } });
   Gasto._idx = null;
@@ -28683,6 +28750,7 @@ const INBOX_GRUPOS = [
   ['docs', '📄', 'Documentos que o app pede', 'Documents the app asks for', 'Cada item diz qual documento: os que o app pede de tempos em tempos e os que faltam para os números ficarem certos.', 'Files the app asks for from time to time to keep the numbers right.', 'Documentos por subir', 'Archivos que la app pide de vez en cuando para mantener los números correctos.'],
   ['viagem', '🧳', 'Foi viagem?', 'Was it a trip?', 'Combustível acima do normal em poucos dias. Se foi viagem, sai da média.', 'Fuel above normal in a few days. If it was a trip, it leaves the average.', '¿Fue un viaje?', 'Combustible por encima de lo normal en pocos días. Si fue un viaje, sale del promedio.'],
   ['familia', '👪', 'Família e segurança', 'Family and security', 'Os passos, na ordem, para a família usar o app com segurança.', 'The steps, in order, for the family to use the app safely.', 'Familia y seguridad', 'Los pasos, en orden, para que la familia use la app con seguridad.'],
+  ['trabalho', '💼', 'Trabalho e renda', 'Work and income', 'Precisa de você: responda para a renda e a previsão ficarem certas.', 'Needs you: answer so income and the forecast stay right.', 'Trabajo e ingresos', 'Te necesita: responde para que los ingresos y la previsión sean correctos.'],   /* 3.153 (ficha salario RN-6, RN-14, RN-22) */
   ['dividas', '💳', 'Dívidas e parcelas', 'Debts and instalments', 'Precisa de você: a parcela de uma dívida mudou ou faz tempo que não chega dado novo. Responda para a previsão ficar certa.', 'Needs you: a debt instalment changed or no new data has arrived for a while. Answer so the forecast stays right.', 'Deudas y cuotas', 'Te necesita: la cuota de una deuda cambió o hace tiempo que no llegan datos nuevos. Responde para que la previsión sea correcta.'],   /* 3.152 (RN-7d) */
   ['avisos', '🔔', 'Avisos do app', 'App notices', 'Só informação: contas que vencem logo, o que entra hoje.', 'Information only: bills due soon, what lands today.', 'Avisos de la app', 'Solo información: pagos que vencen pronto, lo que entra hoy.']
 ];
@@ -30151,7 +30219,10 @@ function ligarEventos(){
       case 'sal-cad-excluir': excluirCadastroSalario(d.id); break;
       case 'sal-holerite':    { const a = $('#scArquivo'); if(a) a.click(); break; }
       /* ---- outras rendas ---- */
-      case 'renda-nova':    abrirRenda(null, d.recebe ? {recebe: d.recebe} : null); break;
+      case 'renda-nova':    if(d.recebe) abrirRenda(null, {recebe: d.recebe}); else abrirNovaRenda(); break;   /* 3.153 (RN-20): um botão só */
+      case 'renda-tipo':    abrirNovaRenda(d.tipo); break;
+      case 'renda-cofre':   fechar('assetModal'); abrirApp('tax'); irPara('t-empresa'); render(); break;
+      case 'renda-ir':      { const c = document.getElementById(d.alvo); if(c) c.scrollIntoView({behavior: 'smooth', block: 'start'}); } break;
       case 'renda-editar':  abrirRenda(d.id); break;
       case 'renda-salvar':  salvarRenda(); break;
       case 'renda-excluir': if(confirm(I18n.atual === 'pt' ? 'Excluir esta renda? O que já entrou continua.' : 'Delete this income? Past entries stay.')){ Recorrente.excluir(d.id); rendaCad = null; Store.salvar(); fechar('assetModal'); render(); renderFita(); } break;
@@ -30877,6 +30948,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/invest-banco.js?v=1.3.1"></script>
 <script src="modulos/patrimonio-mes.js?v=1.2.0"></script>
 <script src="modulos/dividas.js?v=1.3.1"></script>
+<script src="modulos/vinculos.js?v=1.0.0"></script>
 <script src="modulos/carteira-partes.js?v=1.0.0"></script>
 <script src="modulos/seguros.js?v=1.0.3"></script>
 <script src="modulos/mes-a-mes.js?v=1.0.2"></script>
@@ -30906,7 +30978,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/comprovantes.js?v=1.11.0"></script>
 <script src="modulos/irpf-dec.js?v=1.3.0"></script>
 <script src="modulos/repetidos.js?v=1.0.0"></script>
-<script src="modulos/importacoes.js?v=1.0.0"></script>
+<script src="modulos/importacoes.js?v=1.0.1"></script>
 <script src="modulos/compra-itens.js?v=1.0.0"></script>
 <script src="modulos/conta-servicos.js?v=1.0.0"></script>
 <script src="modulos/consumo.js?v=1.0.0"></script>

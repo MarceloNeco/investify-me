@@ -2948,3 +2948,41 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .proj-tbl .proj-dividas th{text-transform:none; letter-spacing:normal; font-size:1.02em; color:var(--txt)}
 .proj-tbl .proj-dividas th .t-sub{white-space:normal; max-width:36ch; font-weight:normal; font-size:.78rem; color:var(--txt2); margin-top:4px}
 @media (max-width:560px){ .proj-tbl .proj-dividas th .t-sub{max-width:22ch} }
+
+/* ===== 3.153 (ficha salario RN-18): Renda — índice, Trabalho (vínculos), Faturamento Empresas, Nova renda em grupos ===== */
+.renda-indice{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 14px}
+.renda-indice .chip{min-height:36px; padding:6px 12px}
+.renda-h2{font-size:18px; margin:4px 0 10px}
+.renda-geral{margin-bottom:14px}
+.vc-lista{display:flex; flex-direction:column; gap:10px; margin-top:12px}
+.vc-item{border:1px solid var(--line); border-radius:var(--r-sm, 10px); background:var(--card2); overflow:hidden; min-width:0}
+.vc-cab{all:unset; box-sizing:border-box; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; width:100%; padding:12px 14px; cursor:pointer; color:var(--txt); min-height:44px}
+.vc-cab:focus-visible{outline:2px solid var(--accent2); outline-offset:-2px}
+.vc-nome{flex:1 1 260px; min-width:0; display:flex; flex-direction:column; gap:2px}
+.vc-nome b{overflow-wrap:anywhere}
+.vc-val{display:flex; flex-direction:column; align-items:flex-end; text-align:right; margin-left:auto}
+.vc-caiu{font-size:12px; border:1px solid var(--line2); border-radius:999px; padding:3px 10px; white-space:normal}
+.vc-caiu.ok{color:var(--up); border-color:color-mix(in srgb, var(--up) 40%, transparent)}
+.vc-caiu.dif{color:var(--warn); border-color:color-mix(in srgb, var(--warn) 40%, transparent)}
+.vc-corpo{border-top:1px solid var(--line); padding:12px 14px; display:flex; flex-direction:column; gap:10px}
+.vc-tl{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; font-size:14px}
+.vc-tl li{display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline}
+.vc-tl li b{min-width:110px}
+.vc-fonte{color:var(--txt2); font-size:13px}
+.vc-acoes{display:flex; flex-wrap:wrap; gap:8px}
+.vc-enc{margin-top:12px}
+.vc-enc summary{cursor:pointer; color:var(--txt2); min-height:36px; display:flex; align-items:center}
+.vc-emp{border:1px solid var(--line); border-radius:var(--r-sm, 10px); padding:12px 14px; margin-top:10px}
+.vc-emp-cab{margin-bottom:8px; overflow-wrap:anywhere}
+.vc-passos{display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:12px}
+.vc-passo{border:1px solid var(--line); border-radius:var(--r-sm, 10px); padding:10px 12px; display:flex; flex-direction:column; gap:6px; align-items:flex-start}
+.vc-passo.feito{border-color:color-mix(in srgb, var(--up) 45%, transparent)}
+.vc-previa input{font:inherit; min-width:0; width:100%; box-sizing:border-box}
+.vc-previa td{vertical-align:middle}
+.vc-previa td:first-child{min-width:200px}
+.vc-hol{border:1px solid var(--line); border-radius:var(--r-sm, 10px); padding:12px 14px; margin-top:12px}
+.vc-hol .g3{display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-top:8px}
+.nr-grupos{border:1px solid var(--line); border-radius:var(--r-sm, 10px); padding:10px 12px; margin:0 0 14px; display:flex; flex-direction:column; gap:10px}
+.nr-grupos legend{padding:0 6px; color:var(--txt2)}
+.nr-grupo .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+.nr-grupo .chip{min-height:40px; padding:8px 12px}

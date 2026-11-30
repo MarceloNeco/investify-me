@@ -43,3 +43,10 @@ Respondidas (29/Nov/2026):
 - P-2: o botão Bruto · Líquido também no gráfico "Evolução do patrimônio" do Painel do InvestifyONE? (proposta: sim) — **🟢 respondida (dono, 29/Nov/2026): sim.**
 - P-3: na Projeção, a parcela sem IPCA, com o aviso "valor de hoje, sem a correção anual do consórcio"? (proposta: sim) — **🟢 respondida (dono, 29/Nov/2026): COM correção anual (RN-7e).**
 
+## Salário com histórico (ficha salario.md, proposta)
+- Regra da PJ 🟢 (dono, 30/Nov/2026; RN-11 a RN-16): no vínculo PJ, só o pró-labore é salário; o resto das transferências da PJ é distribuição de lucros (isenta); o faturamento em US$ é da PJ, e a renda da PF é só o que chega a ela.
+- P-1 🟢 (dono, 30/Nov/2026: sim, só meses passados e só CLT; outra fonte do mês substitui) (RN-4): o bruto estimado pelo FGTS (depósito ÷ 8%) aparece na linha do tempo, marcado "estimado pelo FGTS", quando não há holerite nem banco daquele mês? Proposta: sim, só meses passados e só CLT.
+- P-2 🟢 (dono, 30/Nov/2026: o 📥 pergunta; 13º/férias/PLR/adiantamento nunca mudam o salário) (RN-6): crédito no banco que muda 2 meses seguidos → o 📥 pergunta "novo valor a partir de…?" (proposta) ou muda sozinho? 13º, férias, PLR e adiantamento nunca mudam o salário (pela descrição e pelo mês)?
+- P-3 🟢 (dono, 30/Nov/2026: todas as pessoas da casa) (RN-1): o histórico vale para todas as pessoas da casa (proposta: sim, cada uma no cofre reservado) ou só para os responsáveis?
+- P-4 🟢 (dono, 30/Nov/2026: só confirma) (RN-7): a declaração só confirma vínculos (proposta) ou também cria o salário mensal quando não há nenhum?
+- P-5 🟢 (dono, 30/Nov/2026: CLT e pró-labore agora; servidor depois) (RN-5): holerite de pró-labore e de servidor público já nesta versão? Proposta: CLT e pró-labore agora; servidor depois, com amostra.
