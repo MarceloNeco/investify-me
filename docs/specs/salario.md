@@ -1,6 +1,6 @@
 # Ficha: Salário com histórico — vínculos, "novo valor a partir de…" e importação (FGTS, holerites, créditos no banco, declaração)
 
-App: MoneyTRIO · Unidade: `salario` · Versão: 3.153 · Estado: **feita (3.153)**; desenho aprovado ("pode o salário", dono, 30/Nov/2026, protótipo hoje × proposta); P-1 a P-5 respondidas (dono, 30/Nov/2026): pronta para construir**; a regra da PJ, RN-11 a RN-16, é 🟢 do dono em 30/Nov/2026
+App: MoneyTRIO · Unidade: `salario` · Versão: 3.153 · Estado: **feita (3.153)**; seção 8 (filtros da Renda, 3.156) em proposta; desenho aprovado ("pode o salário", dono, 30/Nov/2026, protótipo hoje × proposta); P-1 a P-5 respondidas (dono, 30/Nov/2026): pronta para construir**; a regra da PJ, RN-11 a RN-16, é 🟢 do dono em 30/Nov/2026
 Arquivos (a mexer): `index.html` (`Salarios`, `Salario`, `abrirRenda()`/o cadastro de salário, `lerHolerite()`, `Recorrente.valorEm/historicoValor`, `viewBRenda()`), `modulos/fgts.js` (`lerExtrato`: empregador, admissão, afastamento), `modulos/declaracao-escolhas.js` (fontes pagadoras → Rendas), `modulos/pj.js` (`PJ.categoria`, `resumo`, `fatorR`; só para ler, sem duplicar), um módulo novo `modulos/vinculos.js`
 Origem: pedido do dono pelo chat principal (29/Nov/2026): o salário com histórico de vínculos, "novo valor a partir de…" e a importação pelo extrato do FGTS, pelos holerites, pelos créditos no banco e pela declaração
 Testes: `teste/teste-salario-vinculos.js` (dados fictícios; personas Família Exemplo e Família Smith)
@@ -82,8 +82,65 @@ Nada novo sai do aparelho: os PDFs (holerite, FGTS) são lidos no aparelho, sem 
 ## 7. Histórico
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
+| 30/Nov/2026 | proposta 3.156 | Seção 8: na Renda, o filtro é pela origem do dinheiro (RN-23 a RN-34, CA-14 a CA-21, P-R1 a P-R4); feedback 1 do dono | dono, pelo chat principal |
 | 30/Nov/2026 | 3.153 | Revisão do PR #111 (chat principal), casos nas personas antes da correção: (1) o topo conta também o pró-labore e os lucros da PJ ("N lançamentos desde"); (2) o vínculo sem admissão mostra desde o primeiro valor, ou "desde: sem data"; (3) os 3 cartões do Trabalho contam todo vínculo em vigor, o PJ também; (4) no índice, número só onde bate com o bloco (Benefícios e Outras rendas sem número); (5) a Mary (Smith) recebe salário todo mês e o Entrou fecha com salários + pró-labore + lucros; (6) a prévia em R$, nomes sem corte, caixa de 20 px com toque de 44 px, cabeçalhos alinhados; (7) o botão do 📥 com o texto inteiro ("Sim, informar o valor novo e a data"); (8) o eixo do gráfico já era assim na 3.152.1: pendência | chat principal |
 | 30/Nov/2026 | 3.153 | Feita: `modulos/vinculos.js` 1.0.0 (RN-1 a RN-22), tela Renda nova, "+ Nova renda" em grupos, importar histórico, 📥 "Trabalho e renda". Detalhes do desenho: (a) o mês com holerite usa os números do holerite (`v.holerites`); (b) o mesmo empregador = todas as palavras que distinguem o nome mais curto estão no outro; (c) a PJ vira vínculo `pj` quando a empresa tem pró-labore (pessoa: o "seu nome no extrato da PJ" do Cofre); (d) o PDF da Carteira de Trabalho pelo leiaute conferido no PDF real (P-S1 🟢, chat principal): a linha "DD/MM/AAAA - DD/MM/AAAA" abre cada contrato (a data do aviso prévio não é a saída), os rótulos em linhas próprias, as ANOTAÇÕES do mais novo para o mais antigo ("com efeito a partir de" pode vir na linha de baixo; das 2 registradas no mesmo mês vale a de cima), rodapé e cabeçalho de página pulados, dados pessoais ignorados; (e) RN-13 só na tela Renda nesta versão (P-S2 🟢): **pendência — Fluxo e Painel na próxima versão**. Teste `teste-salario-vinculos.js` | chat principal |
 | 30/Nov/2026 | proposta | "Pode o salário" no desenho (protótipo hoje × proposta): RN-17 (PDF da Carteira de Trabalho), RN-18 (tela Renda: Visão geral primeiro, sem abas, vínculos fechados), RN-19 ("Faturamento Empresas"), RN-20 (um botão "+ Nova renda"), RN-21 (holerite: benefícios, descontos, adiantamento), RN-22 (bônus no 📥); RN-8 com a prévia editável; CA-11 a CA-13. P-1 a P-5 🟢 no mesmo dia (todas como a proposta). | dono, pelo chat principal |
 | 30/Nov/2026 | proposta | Regra do dono para a PJ (🟢): RN-11 a RN-16 (só o pró-labore é salário; o resto é distribuição de lucros, isenta; o faturamento em US$ é da PJ; a renda da PF é só o que chega a ela; como achar o pró-labore e a pergunta do 📥; FiscalONE sem duplicar); CA-9 (John, Família Smith, PJ) e CA-10. O código espera o "pode o salário". | dono, pelo chat principal |
 | 29/Nov/2026 | proposta | Ficha nasce: vínculos, "novo valor a partir de…", importação por FGTS, holerites, créditos no banco e declaração; perguntas P-1 a P-5 | dono, pelo chat principal |
+
+## 8. Proposta 3.156: na Renda, o filtro é pela origem do dinheiro (feedback 1 do dono, 30/Nov/2026)
+Estado: **proposta, esperando o "pode" do dono**. Vem do feedback do dono pelo chat principal.
+
+### 8.0 O que existe hoje (o defeito)
+- A Renda (`viewBRenda()`, index.html) usa a mesma `barraFiltros()` de Lançamentos, Fluxo e Painel. O "mais filtros" abre **GRUPO**
+  (Renda, Habitação, Dependentes…), **CATEGORIA** (Condomínio, IPTU, Mercado…), **QUEM PAGOU/RECEBEU**, **COMO PAGOU**,
+  **MARCADOS** e as datas.
+- O estado é um só (`bFiltro`), dividido com Lançamentos. Marcar "Habitação" (aqui ou em Lançamentos) deixa a Renda vazia:
+  "0 lançamentos desde —".
+- Os números da Visão geral não seguem o filtro de forma igual. "Entrou por mês" usa sempre os 12 meses (`Gasto.janela()`);
+  "De onde vem" e o gráfico usam o recorte da tela (`bLista`). O pró-labore e os lucros da PJ (`PJ.lancamentos`) só seguem o período.
+- **Origem de cada entrada**, que já dá para saber sem perguntar nada:
+  - a categoria (`sub`) da RENDA. Salário, Pró-labore, Freelance, Aluguel recebido / Aluguel Imoveis, Dividendos,
+    Aposentadoria, Pensão recebida, Restituição, Bônus, Venda de bem e Vale alimentação/refeição já são categorias;
+  - o tipo do vínculo (`vinculos.js`: clt, prolabore, pj, estágio, outro);
+  - o recorrente com `renda.tipo` (`CATALOGO_RENDA` do "+ Nova renda");
+  - `PJ.categoria(g)` ('prolabore', 'lucros') para o que vem da empresa.
+
+### 8.1 Regras
+| # | Regra | Confiança | Onde |
+|---|---|---|---|
+| RN-23 | **Na Renda, saem do painel de filtros** o GRUPO, a CATEGORIA de custo e o COMO PAGOU. Nenhum grupo ou categoria de custo aparece no painel da Renda. | 🟢 (dono, feedback 1) | `viewBRenda()`, filtro novo da Renda |
+| RN-24 | **Entra "ORIGEM"**, com os tipos do "+ Nova renda". Trabalho: Salário (CLT), Pró-labore, PJ (nota), Lucros de empresa. Outras: Aluguel, Dividendos, Aposentadoria/pensão, Restituição do IR, Bônus/13º, Venda de bem, Outra. **Só aparecem as origens que existem nos dados do período**, cada uma com o total entre parênteses. | 🟢 (dono, feedback 1) | `origemDe(g)` |
+| RN-25 | **Como o app sabe a origem** (nada a digitar), na ordem: (a) o que é da PJ por `PJ.categoria`: pró-labore → Pró-labore; lucros → Lucros de empresa; (b) o salário ligado a um vínculo pelo tipo dele: clt/estágio → Salário (CLT); prolabore → Pró-labore; pj → PJ (nota); (c) o recorrente com `renda.tipo` (freelance → PJ (nota), pensão → Aposentadoria/pensão); (d) a categoria da RENDA: Salário → Salário (CLT); Pró-labore; Freelance → PJ (nota); Aluguel… → Aluguel; Dividendos; Aposentadoria e Pensão recebida → Aposentadoria/pensão; Restituição → Restituição do IR; Bônus → Bônus/13º; Venda de bem; (e) o resto → Outra. O 13º que cai como "Salário" em dezembro continua Salário (CLT), como no vínculo (P-2 da ficha). | 🟡 proposta | `origemDe(g)` (função nova, num módulo) |
+| RN-26 | **Benefícios** (vale-refeição/alimentação, auxílio-creche) também são uma origem, "Benefícios", porque já têm bloco próprio na Renda. Ver P-R1. | 🟡 proposta (P-R1) | `origemDe(g)` |
+| RN-27 | **"EMPRESA"**: com pelo menos uma empresa no Cofre da empresa (`ST.empresas`) ou um vínculo com empregador, entra o filtro **Empresa**. Ele lista cada PJ ou empresa do Cofre e cada empregador dos vínculos, pelo nome. Marcar uma empresa deixa só o que veio dela: o pró-labore e os lucros (`PJ.empresaDe`), o salário do vínculo daquele empregador, as notas da PJ. No bloco "Faturamento Empresas", só ficam as empresas marcadas. O dono vai ter várias PJs e uma empresa nova. | 🟢 (dono, feedback 1); "empregador" 🟡 proposta (P-R2) | filtro novo, `vinculos.js` |
+| RN-28 | **Ficam**: **QUEM RECEBEU** (era "Quem pagou/recebeu"), **ONDE CAIU** (a conta em que entrou, a mesma "Conta" da coluna de Lançamentos 3.151; no lugar de "Como pagou"), **MARCADOS** (Favoritos, Para revisar, IRPF, A confirmar, A identificar) e o **período** (os mesmos chips e datas de hoje). | 🟢 (dono, feedback 1) | filtro novo da Renda |
+| RN-29 | **O mesmo componente de filtro de sempre**, o de Lançamentos (`bf-menu`): cada filtro num botão com menu de marcar vários, "Marcar todos" e "Limpar", **um aberto por vez**, sem rótulo repetido e sem `<select>`. No celular, a folha de baixo (como em Lançamentos). | 🟢 (dono, feedback 1) | `bf-menu` |
+| RN-30 | **O filtro da Renda é da Renda**: o estado é próprio (`rendaFiltro`), lembrado no aparelho e separado do de Lançamentos. Marcar "Habitação" em Lançamentos não mexe na Renda, e a ORIGEM da Renda não vai para Lançamentos. **O período é dividido com as outras telas**, como hoje. | 🟡 proposta | `viewBRenda()` |
+| RN-31 | **O filtro vale para tudo na Renda.** "N lançamentos desde" conta só o filtrado. Visão geral: "Entrou por mês" é a média do filtrado nos 12 meses. "De onde vem" e "A renda ao longo do tempo" mostram só o filtrado. Os blocos Trabalho, Faturamento Empresas, Benefícios e Outras rendas mostram só o que passa no filtro; o bloco que fica vazio some e dá lugar a uma linha "Escondido pelo filtro: Benefícios · Limpar filtros". | 🟢 (dono, feedback 1) | `viewBRenda()`, `Vinculos.bloco()`, `blocoBeneficios()`, `blocoOutrasRendas()` |
+| RN-32 | **"Saiu por mês" e "Sobra" com filtro de origem ou empresa** (a saída não tem origem): o "Saiu" continua o da casa inteira, com a nota "da casa toda". No lugar de "Sobra", o cartão mostra "**Peso desta renda**: X% do que entra". Sem filtro de origem ou empresa, continua "Sobra", como hoje. Ver P-R3. | 🟡 proposta (P-R3) | `viewBRenda()` |
+| RN-33 | **Nada filtrado**: "Nenhuma renda com estes filtros" e o botão "Limpar filtros", nunca "0 lançamentos desde —". | 🟢 (dono, feedback 1) | `viewBRenda()` |
+| RN-34 | **Visão da casa**: as origens reservadas (salário, pró-labore, lucros, PJ) não aparecem para quem vê só a casa, como hoje. | 🟢 padrão do app | `Escopo` |
+
+### 8.2 Critérios de aceite (personas Família Exemplo e Família Smith; dados inventados)
+| # | Dado | Quando | Então |
+|---|---|---|---|
+| CA-14 | a Renda da Família Exemplo | abro o painel de filtros | não há GRUPO, CATEGORIA nem COMO PAGOU. Há ORIGEM, QUEM RECEBEU, ONDE CAIU, MARCADOS e o período. Nenhum nome de grupo ou categoria de custo (Habitação, Condomínio, IPTU, Mercado…) aparece no painel. |
+| CA-15 | idem | abro ORIGEM | só as origens que existem no período (ex.: Salário (CLT), Pró-labore, Aluguel), cada uma com o total; nenhuma origem sem dado |
+| CA-16 | idem | marco só "Aluguel" | "Entrou por mês", "De onde vem" (só a barra Aluguel), o gráfico, o "N lançamentos desde" e os blocos passam a mostrar só o aluguel. Os números batem com a soma dos lançamentos de aluguel. "Saiu" continua o da casa ("da casa toda") e o terceiro cartão mostra "Peso desta renda". |
+| CA-17 | Família Smith com a PJ de John (pró-labore e lucros) e uma segunda empresa fictícia | marco a Empresa 1 | só o pró-labore e os lucros dela entram nos números; "Faturamento Empresas" mostra só a Empresa 1 |
+| CA-18 | "Habitação" marcado em Lançamentos | abro a Renda | a Renda não fica vazia (o filtro de Lançamentos não vale aqui); volto a Lançamentos e "Habitação" continua lá |
+| CA-19 | filtro que não deixa nada | abro a Renda | "Nenhuma renda com estes filtros" + "Limpar filtros"; nunca "0 lançamentos desde —" |
+| CA-20 | os menus de filtro | abro ORIGEM e depois ONDE CAIU | só um aberto; "Marcar todos" e "Limpar" em cada um; sem `<select>`; no celular (390), a folha de baixo e nada sai da tela |
+| CA-21 | idem em EN e ES | idem | textos traduzidos (ES "rascunho, revisar") |
+
+### 8.3 Perguntas (também em PERGUNTAS.md)
+- **P-R1** (RN-26): **Benefícios** (VR/VA, auxílio-creche) entram como uma origem do filtro? Proposta: **sim**. Eles já têm bloco próprio na Renda e entram no "Entrou".
+- **P-R2** (RN-27): o filtro **Empresa** lista só as empresas do Cofre (as PJs do dono) ou também os **empregadores** dos vínculos CLT (ex.: Empresa Exemplo)? Proposta: **os dois**, num menu só, separados em "Suas empresas" e "Empregadores".
+- **P-R3** (RN-32): com origem ou empresa marcada, o que mostrar no terceiro cartão? Proposta: **"Peso desta renda: X% do que entra"**, porque "Sobra" sem a renda toda engana. Alternativa: manter "Sobra" com a nota "só com esta renda".
+- **P-R4** (RN-30): o filtro da Renda fica **separado** do de Lançamentos (proposta) e o **período continua dividido** entre as telas, como hoje?
+
+### 8.4 Fora do escopo
+- Mudar a categoria das entradas já gravadas (a origem é lida, nada é regravado).
+- Filtros de Fluxo e Painel (continuam como hoje). Se o dono quiser a origem lá também, fica para outra versão.
