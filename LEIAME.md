@@ -39,5 +39,5 @@ Uma foto por defeito, nos temas escuro (`dark`) e claro (`light`), em 1366 e 390
 6. `06-material-previsto` — "previsto Jan/<ano>" pelo começo do ano anterior
 7. `07a-veiculo-detalhamento` e `07b-veiculo-acompanhamento` — uma conta só (12 meses e média iguais); só "Meus veículos"
 8. `08-mes-3-letras` — nenhum mês por extenso
-9. `09-configuracoes-tabela` — Categoria · Todo mês · Varia um pouco · Avisar acima de; a explicação uma vez
+9. `09-configuracoes-tabela` — Categoria · Todo mês · Varia um pouco · Avisar acima de; a explicação uma vez; caixas de 20 px no tema (nos 3 temas: dark, perola, light)
 10–11. `10-11-nova-viagem-data-hora` — a data inteira, começando hoje; hora em 24 h (08:00 e 20:00)
