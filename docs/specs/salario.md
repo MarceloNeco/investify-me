@@ -1,9 +1,9 @@
 # Ficha: Salário com histórico — vínculos, "novo valor a partir de…" e importação (FGTS, holerites, créditos no banco, declaração)
 
-App: MoneyTRIO · Unidade: `salario` · Versão: proposta (depois da 3.152) · Estado: **desenho aprovado ("pode o salário", dono, 30/Nov/2026, protótipo hoje × proposta); P-1 a P-5 respondidas (dono, 30/Nov/2026): pronta para construir**; a regra da PJ, RN-11 a RN-16, é 🟢 do dono em 30/Nov/2026
+App: MoneyTRIO · Unidade: `salario` · Versão: 3.153 · Estado: **feita (3.153)**; desenho aprovado ("pode o salário", dono, 30/Nov/2026, protótipo hoje × proposta); P-1 a P-5 respondidas (dono, 30/Nov/2026): pronta para construir**; a regra da PJ, RN-11 a RN-16, é 🟢 do dono em 30/Nov/2026
 Arquivos (a mexer): `index.html` (`Salarios`, `Salario`, `abrirRenda()`/o cadastro de salário, `lerHolerite()`, `Recorrente.valorEm/historicoValor`, `viewBRenda()`), `modulos/fgts.js` (`lerExtrato`: empregador, admissão, afastamento), `modulos/declaracao-escolhas.js` (fontes pagadoras → Rendas), `modulos/pj.js` (`PJ.categoria`, `resumo`, `fatorR`; só para ler, sem duplicar), um módulo novo `modulos/vinculos.js`
 Origem: pedido do dono pelo chat principal (29/Nov/2026): o salário com histórico de vínculos, "novo valor a partir de…" e a importação pelo extrato do FGTS, pelos holerites, pelos créditos no banco e pela declaração
-Testes (a escrever): `teste/teste-salario-vinculos.js` (dados fictícios; personas Família Exemplo e Família Smith)
+Testes: `teste/teste-salario-vinculos.js` (dados fictícios; personas Família Exemplo e Família Smith)
 
 ## 0. O que já existe hoje (para não refazer)
 - **Cadastro de salário** (`Salarios`): um recorrente com `sal` (CLT, pró-labore etc.; bruto, INSS, IRRF, líquido, dependentes, descontos, holerite), `desde`/`até`, "substituir" (encerra o anterior na véspera) ou "complementar".
@@ -82,6 +82,7 @@ Nada novo sai do aparelho: os PDFs (holerite, FGTS) são lidos no aparelho, sem 
 ## 7. Histórico
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
+| 30/Nov/2026 | 3.153 | Feita: `modulos/vinculos.js` 1.0.0 (RN-1 a RN-22), tela Renda nova, "+ Nova renda" em grupos, importar histórico, 📥 "Trabalho e renda". Detalhes do desenho: (a) o mês com holerite usa os números do holerite (`v.holerites`); (b) o mesmo empregador = todas as palavras que distinguem o nome mais curto estão no outro; (c) a PJ vira vínculo `pj` quando a empresa tem pró-labore (pessoa: o "seu nome no extrato da PJ" do Cofre); (d) o leiaute do PDF da Carteira de Trabalho é presumido ("Empregador:", "Data de admissão", "Data de desligamento", "Cargo", "Salário definido para R$ X … com efeito a partir de") até chegar um PDF de verdade (P-S1); (e) RN-13 só na tela Renda nesta versão (P-S2). Teste `teste-salario-vinculos.js` | chat principal |
 | 30/Nov/2026 | proposta | "Pode o salário" no desenho (protótipo hoje × proposta): RN-17 (PDF da Carteira de Trabalho), RN-18 (tela Renda: Visão geral primeiro, sem abas, vínculos fechados), RN-19 ("Faturamento Empresas"), RN-20 (um botão "+ Nova renda"), RN-21 (holerite: benefícios, descontos, adiantamento), RN-22 (bônus no 📥); RN-8 com a prévia editável; CA-11 a CA-13. P-1 a P-5 🟢 no mesmo dia (todas como a proposta). | dono, pelo chat principal |
 | 30/Nov/2026 | proposta | Regra do dono para a PJ (🟢): RN-11 a RN-16 (só o pró-labore é salário; o resto é distribuição de lucros, isenta; o faturamento em US$ é da PJ; a renda da PF é só o que chega a ela; como achar o pró-labore e a pergunta do 📥; FiscalONE sem duplicar); CA-9 (John, Família Smith, PJ) e CA-10. O código espera o "pode o salário". | dono, pelo chat principal |
 | 29/Nov/2026 | proposta | Ficha nasce: vínculos, "novo valor a partir de…", importação por FGTS, holerites, créditos no banco e declaração; perguntas P-1 a P-5 | dono, pelo chat principal |

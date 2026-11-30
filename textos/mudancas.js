@@ -1,11 +1,18 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.152.1 · 30/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.153 · 30/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.153', d:'2026-11-30', t:'Renda: o histórico do trabalho, "novo valor a partir de…" e a importação', itens:[
+    '💼 A Renda começa pela Visão geral e tem um índice no topo para pular para cada parte (a página continua uma só). "Salários" virou "Trabalho": CLT, pró-labore e PJ juntos; cada emprego começa fechado e abre com ▸ a linha do tempo do salário, com a origem de cada valor e o que caiu no banco no mês ("caiu R$ X ✓" ou "esperado R$ Y").',
+    '📈 "Novo valor a partir de…": o aumento, o dissídio ou a promoção entram com a data. O salário continua um só; cada mês usa o valor da época na renda prevista, na Projeção e no IR do FiscalONE.',
+    '📎 "Importar histórico": o PDF da Carteira de Trabalho (todos os empregos e reajustes), os extratos do FGTS (conferem; sem a Carteira, estimam o bruto) e os holerites em PDF, TXT ou foto (benefícios para confirmar, descontos e o adiantamento quinzenal). Tudo aparece numa prévia que dá para corrigir antes de gravar, e dá para desfazer por 7 dias. Lido no aparelho, sem IA; nenhum CPF é guardado.',
+    '🏢 "Faturamento Empresas": para quem tem empresa, os lucros que chegaram para você, o faturamento da empresa e o que ficou nela ou em dólar. Na renda, entram só o pró-labore (o salário da PJ) e os lucros; o faturamento é da empresa.',
+    '➕ Um botão só, "+ Nova renda", com os tipos em grupos (Trabalho, Empresa sua, Patrimônio · Governo · Pontuais). No 📥, "Trabalho e renda": o salário que caiu mudou, a transferência da empresa é pró-labore ou lucros, e a entrada bem acima do salário (bônus, férias).'
+  ]},
   {v:'3.152.1', d:'2026-11-30', t:'Fluxo: as parcelas de dívidas no grupo certo', itens:[
     '🏷️ No Fluxo → "Por categoria", as parcelas de consórcio e financiamento não aparecem mais em "❔ Sem grupo": a de imóvel vai para Habitação, a de carro para Veículo, e outra dívida fica no grupo dos pagamentos dela (sem nenhum, em Bancários).'
   ]},

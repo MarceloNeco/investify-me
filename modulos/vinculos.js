@@ -50,7 +50,7 @@
     declaracao: ['média da declaração', 'tax return average', 'media de la declaración'], digitado: ['digitado', 'typed in', 'escrito a mano'],
     prolabore: ['pró-labore (PJ)', 'partner draw (company)', 'retiro de socio (empresa)']
   };
-  var PARADAS = ['ltda', 'sa', 's', 'a', 'brasil', 'do', 'da', 'de', 'dos', 'das', 'e', 'me', 'epp', 'eireli', 'cia', 'companhia', 'servicos', 'grupo', 'salario', 'pagto', 'pagamento', 'credito', 'pix', 'ted', 'transf'];
+  var PARADAS = ['ltda', 'sa', 's', 'a', 'brasil', 'do', 'da', 'de', 'dos', 'das', 'e', 'me', 'epp', 'eireli', 'cia', 'companhia', 'servicos', 'grupo', 'salario', 'pagto', 'pagamento', 'credito', 'pix', 'ted', 'transf', 'empresa'];
   var MESES = { janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6, julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12 };
   var abertos = {}, imp = null;
 
@@ -62,7 +62,10 @@
   function n2(v) { return Math.round((Number(v) || 0) * 100) / 100; }
   function N(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   function chaves(t) { return N(t).split(' ').filter(function (w) { return w.length > 1 && PARADAS.indexOf(w) < 0 && !/^\d+$/.test(w); }); }
-  function parecido(a, b) { var x = chaves(a), y = chaves(b); return x.length && y.length && x.some(function (w) { return y.indexOf(w) >= 0; }); }
+  /* o mesmo empregador: todas as palavras que distinguem o nome mais curto estão no outro ("Empresa Exemplo" = "EMPRESA EXEMPLO LTDA";
+     "Empresa Alfa Fictícia" ≠ "Empresa Beta Fictícia") */
+  function parecido(a, b) { var x = chaves(a), y = chaves(b); if (!x.length || !y.length) return false; var c = x.length <= y.length ? [x, y] : [y, x];
+    return c[0].every(function (w) { return c[1].indexOf(w) >= 0; }); }
   function dig(t) { return String(t || '').replace(/\D/g, ''); }
   function num(t) { var m = /(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})/.exec(String(t || '')); return m ? parseFloat(m[1].replace(/\./g, '').replace(',', '.')) : null; }
   function br2iso(t) { var m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(String(t || '')); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
@@ -87,10 +90,9 @@
   /* põe um valor na linha do tempo do salário (substitui o do mesmo mês) e acerta o líquido do recorrente (previsto, Fluxo) */
   function porValor(r, v) {
     var s = r.sal; if (!s) return;
-    if (!Array.isArray(s.valores) || !s.valores.length) s.valores = [base(r)];
+    if (!Array.isArray(s.valores)) s.valores = [base(r)];   /* [] = salário nascido da importação: começa pelo primeiro valor importado */
     var mes = String(v.de).slice(0, 7);
     s.valores = s.valores.filter(function (x) { return String(x.de).slice(0, 7) !== mes; }).concat([v]).sort(function (a, b) { return String(a.de).localeCompare(String(b.de)); });
-    if (s.valores[0].de > (r.desde || s.valores[0].de)) s.valores[0].de = r.desde;
     if (r.desde && v.de < r.desde) r.desde = v.de;
     r.valores = s.valores.map(function (x) { return { de: x.de, valor: n2(x.liquido) }; });
     var agora = API.salEm(r, hoje());
@@ -115,7 +117,10 @@
       var s = r && r.sal ? r.sal : {}, d = String(iso || hoje()).slice(0, 10), l = Array.isArray(s.valores) ? s.valores : [], ach = null;
       for (var i = 0; i < l.length; i++) if (l[i].de <= d) ach = l[i];
       if (!ach && l.length) ach = l[0];
-      return ach ? Object.assign({}, s, ach) : s;
+      var out = ach ? Object.assign({}, s, ach) : s;
+      /* RN-5 / CA-3: o mês com holerite usa os números do holerite (manda sobre banco, FGTS e declaração) */
+      var v = r && r.vinculoId ? API.achar(r.vinculoId) : null, h = v && v.holerites ? v.holerites[d.slice(0, 7)] : null;
+      return h ? Object.assign({}, out, h, { fonte: 'holerite' }) : out;
     },
 
     /* ---------- retrocompatibilidade: o salário de hoje vira vínculo, sem perder nada ---------- */
@@ -287,7 +292,7 @@
       var marca = /demonstrativo de pagamento|folha mensal|recibo de pagamento de sal/ig, pos = [], m;
       while ((m = marca.exec(plano))) pos.push(m.index);
       if (pos.length >= 2) { t = t.slice(0, pos[1]); plano = plano.slice(0, pos[1]); }
-      var linhas = plano.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+      var linhas = t.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
       var r = { competencia: '', empregador: '', admissao: '', salarioBase: null, bruto: null, descontosTotal: null, liquido: null, inss: null, irrf: null, adiantamento: null,
         beneficios: [], descontos: [], vencimentos: [], fgtsMes: null, baseFgts: null };
       var achaNum = function (rx) { for (var i = 0; i < linhas.length; i++) { var x = rx.exec(linhas[i]); if (x) { var v = num(linhas[i].slice(x.index + x[0].length)); if (v != null) return v; } } return null; };
@@ -347,7 +352,7 @@
         meses[mes] = n2((meses[mes] || 0) + l.v);
       });
       var est = {}; Object.keys(meses).forEach(function (m) { est[m] = n2(meses[m] / 0.08); });
-      return { empregador: ext.empregador, cnpj: dig(ext.cnpj), admissao: ext.admissao, saida: ext.afastamento, estimado: est, extras: extras };
+      return { empregador: titulo(ext.empregador), cnpj: dig(ext.cnpj), admissao: ext.admissao, saida: ext.afastamento, estimado: est, extras: extras };
     },
 
     /* ---------- a prévia (RN-8): Carteira > holerite > FGTS (estimado) > declaração ---------- */
@@ -374,7 +379,7 @@
       hol.forEach(function (h) {
         var v = acha(h.empregador, '') || (vincs.length === 1 ? vincs[0] : null);
         if (!v) { v = { empregador: h.empregador || tr('Empregador do holerite', 'Payslip employer', 'Empleador de la nómina'), admissao: h.admissao, saida: '', tipo: 'clt' }; vincs.push(v); }
-        (v.holerites = v.holerites || []).push(h);
+        (v.hols = v.hols || []).push(h);
         var b = h.salarioBase != null ? h.salarioBase : h.bruto, mesH = h.competencia;
         var ja = linhas.filter(function (l) { return l.v === v && l.marcado && l.de.slice(0, 7) <= mesH; }).sort(function (a, c) { return a.de < c.de ? 1 : -1; })[0];
         if (!ja || Math.abs(ja.bruto - b) > 0.01) linhas.push({ v: v, de: mesH + '-01', bruto: b, fonte: 'holerite', liquido: h.liquido, h: h, marcado: true });
@@ -412,6 +417,9 @@
         var v = lista().filter(function (x) { return N(x.quem) === N(quem) && ((pv.cnpj && x.cnpj === pv.cnpj) || parecido(x.empregador, pv.empregador)); })[0];
         if (!v) { v = { id: novoId(), quem: quem, empregador: pv.empregador, cnpj: pv.cnpj || '', tipo: pv.tipo || 'clt', admissao: pv.admissao || (ls[0] || {}).de || '', saida: pv.saida || '', cargo: pv.cargo || '', origem: 'importacao', criadoEm: hoje() }; lista().push(v); }
         else { if (pv.admissao && (!v.admissao || pv.admissao < v.admissao)) v.admissao = pv.admissao; if (pv.saida) v.saida = pv.saida; if (pv.cnpj && !v.cnpj) v.cnpj = pv.cnpj; if (pv.cargo) v.cargo = pv.cargo; }
+        /* CA-3: os números de cada mês com holerite ficam no vínculo */
+        (pv.hols || []).forEach(function (h) { if (!h.competencia) return; v.holerites = v.holerites || {};
+          v.holerites[h.competencia] = { bruto: n2(h.bruto), inss: n2(h.inss), irrf: n2(h.irrf), liquido: n2((h.liquido || 0) + (h.adiantamento || 0)) }; });
         if (!ls.length) return;
         var r = API.atual(v);
         if (!r) {
@@ -419,14 +427,13 @@
           r = Salarios.salvar({ quem: quem, fonte: v.empregador, tipo: v.tipo === 'pj' ? 'pj' : v.tipo === 'prolabore' ? 'prolabore' : 'clt', base: 'bruto', valor: ult.bruto, calcular: true,
             desde: v.admissao || ls[0].de, ate: v.saida || '', dia: 5, regra: 'diaUtil' }, 'complementar');
           r.vinculoId = v.id; r.sal.origemImport = ls[0].fonte;
-          r.sal.valores = null;
+          r.sal.valores = [];
         }
         ls.forEach(function (l) {
           var c = calcula(r, l.bruto, 'bruto');
           if (l.h && l.h.liquido > 0) c = { bruto: l.bruto, inss: l.h.inss != null ? l.h.inss : c.inss, irrf: l.h.irrf != null ? l.h.irrf : c.irrf, liquido: n2(l.h.liquido + (l.h.adiantamento || 0)) };
           API.novoValor(r.id, { de: l.de, valor: l.bruto, base: 'bruto', calc: c, fonte: l.fonte2 ? l.fonte + '+' + l.fonte2 : l.fonte, retroativo: l.retroativo }); n++;
         });
-        if (r.sal.valores && r.sal.valores.length > 1 && r.sal.valores[0].fonte === 'digitado' && ls.some(function (l) { return l.de <= r.sal.valores[0].de; })) r.sal.valores.shift();
         /* RN-21: os benefícios do holerite que a pessoa deixou marcados */
         (p.beneficios || []).filter(function (b) { return b.marcado && b.v === pv; }).forEach(function (b) {
           if (Beneficios.doSalario(r.id).some(function (x) { return x.tipo === b.tipo; })) return;
@@ -586,7 +593,7 @@
       }).join('') + '</tbody></table></div>';
     /* RN-21: o que os holerites trouxeram */
     p.holerites.forEach(function (h) {
-      var v = p.vincs.filter(function (x) { return (x.holerites || []).indexOf(h) >= 0; })[0], cf = API.conferirHolerite(h, v);
+      var v = p.vincs.filter(function (x) { return (x.hols || []).indexOf(h) >= 0; })[0], cf = API.conferirHolerite(h, v);
       out += '<div class="vc-hol"><b>' + esc(tr('O que o holerite trouxe', 'What the payslip brought', 'Lo que trajo la nómina') + (h.competencia ? ' (' + mesData(h.competencia) + ')' : '')) + '</b><div class="grid g3">' +
         '<div><div class="tiny muted">' + esc(tr('Benefícios achados (confirmar)', 'Benefits found (confirm)', 'Beneficios encontrados (confirmar)')) + '</div>' + (h.beneficios.length ? h.beneficios.map(function (b) {
           var k = p.beneficios.indexOf(b); return '<label class="linha-check small"><input type="checkbox" class="vc-ben" data-k="' + k + '"' + (b.marcado ? ' checked' : '') + '> ' + esc(b.nome + (b.valor ? ' ' + fmt(b.valor) : b.desconto != null ? ' (' + tr('desconto ', 'deduction ', 'descuento ') + fmt(b.desconto) + ')' : '')) + '</label>'; }).join('') : '<span class="small muted">—</span>') + '</div>' +
@@ -606,7 +613,7 @@
     var quem = imp.p ? imp.p.quem : imp.quem;
     imp.p = API.previa({ carteira: imp.carteira, fgts: imp.fgts, holerites: imp.holerites, quem: quem });
     imp.p.beneficios = [];
-    imp.p.vincs.forEach(function (v) { (v.holerites || []).forEach(function (h) { h.beneficios.forEach(function (b) { b.v = v; b.marcado = true; imp.p.beneficios.push(b); }); }); });
+    imp.p.vincs.forEach(function (v) { (v.hols || []).forEach(function (h) { h.beneficios.forEach(function (b) { b.v = v; b.marcado = true; imp.p.beneficios.push(b); }); }); });
   }
   function mostrar() { $('#genTitle').textContent = tr('Importar histórico de salários', 'Import salary history', 'Importar historial de salarios'); $('#genBody').innerHTML = Verter.html(telaImportar()); abrir('genModal'); }
   /* os arquivos (vários de uma vez, no Fundo): PDF pelo PdfTexto (com lixo antes do %PDF: corta), foto pelo Ocr, TXT direto */
@@ -702,7 +709,7 @@
           var l = imp.p.linhas[Number(el.dataset.i)]; if (!l) return;
           if (el.dataset.k === 'de' && el.value) l.de = el.value;
           if (el.dataset.k === 'bruto') l.bruto = Number(el.value) || l.bruto;
-          if (el.dataset.k === 'nome') { var nome = el.value.split('·')[0].trim(); if (nome && nome !== l.v.empregador) l.v.empregador = nome; }
+          if (el.dataset.k === 'nome' && el.value !== el.defaultValue) { var nome = el.value.split('·')[0].trim(); if (nome) l.v.empregador = nome; }   /* só o que a pessoa mudou (as outras linhas do mesmo vínculo trazem o nome antigo) */
         });
         document.querySelectorAll('#genBody .vc-ok').forEach(function (el) { var l = imp.p.linhas[Number(el.dataset.i)]; if (l) l.marcado = el.checked; });
         document.querySelectorAll('#genBody .vc-ben').forEach(function (el) { var b = imp.p.beneficios[Number(el.dataset.k)]; if (b) b.marcado = el.checked; });
