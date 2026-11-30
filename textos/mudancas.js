@@ -1,11 +1,19 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.154 · 30/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.155 · 30/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.155', d:'2026-11-30', t:'Custos em 3 abas e "Sincronizar com o banco agora"', itens:[
+    '📌 "Contas fixas" voltou a se chamar Custos e ganhou 3 abas: Gestão de gastos, Gastos planejados e Detalhamento. Viagens, Carro e Material escolar saíram do menu e moram dentro de Custos (um link ou atalho antigo leva ao lugar novo).',
+    '🗂 Gestão de gastos: os dois cartões do topo continuam; Por categoria mostra cada grupo com o que tem dentro, a média de 12 meses e o que está "a confirmar" (nunca some); Vencimentos junta "Este mês" e "Próximos 45 dias", por semana, com os filtros Só pendentes, Categoria e Conta; o saldo previsto ficou uma linha por conta, e o gráfico abre ao tocar.',
+    '🧭 Gastos planejados: Impostos do ano (o IPTU de cada imóvel, com o repasse da inquilina, e o IPVA), Viagens e eventos, Parcelados no cartão e Material escolar. Na Nova viagem, você diz o nome, quando sai e quando volta (dia e hora) e o orçamento: tudo o que for gasto nesse período conta para a viagem, menos contas fixas, transferências, investimentos e a fatura do cartão. Dá para tirar um lançamento da viagem depois.',
+    '🔍 Detalhamento: Veículo por tipo (o combustível das viagens fica com a viagem), Habitação (o consórcio do imóvel, com o saldo em Dívidas) e Dependentes por pessoa. Tocar num grupo abre o acompanhamento: o gráfico por mês, o mês fora da média, as configurações de cada categoria ("Acontece todo mês", "Varia um pouco", "Avisar se passar de") e os lançamentos.',
+    '🔄 Novo botão "Sincronizar com o banco agora" (em Configurações → BudgetONE e no fim do "Limpar e recarregar"), para quem vê tudo da família: pede ao robô os dados novos do banco sem esperar a próxima rodada (até 10 vezes por dia).',
+    '🚗 A calculadora de quilometragem ("Carro e deslocamentos") saiu: o combustível previsto passa a ser a média do que você já gastou. O que estava cadastrado nela continua guardado.'
+  ]},
   {v:'3.154', d:'2026-11-30', t:'Configurações: "Limpar e recarregar os dados financeiros"', itens:[
     '🧹 Em Configurações → BudgetONE, "Limpar e recarregar os dados financeiros" (só para quem vê tudo): limpa o que veio dos bancos, do robô e das confirmações (lançamentos, transferências, contas fixas que o app detectou ou criou pela declaração, pagamentos marcados, extratos, saldos, faturas, os investimentos que vieram do banco, comprovantes e a declaração importada) e o robô traz de novo os últimos ~12 meses, limpos, normalmente em minutos.',
     '✅ O que você fez à mão continua: lançamentos e investimentos digitados, pessoas, bancos e cartões, salário e vínculos, benefícios, outras rendas e contas fixas que você criou, consórcios, viagens, orçamentos, empresas, veículos, seguros, regras de categoria, arquivos e configurações.',

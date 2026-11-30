@@ -111,12 +111,10 @@ const IT = (papel, valor, extra) => Object.assign({ arquivo: 'canhoto.jpg', pape
     ok(r.blocos.ter === 200 && r.blocos.usar === 300 && r.blocos.manut === 1300 && r.total === 1800, 'novembro do carro: ter 200 (seguro) · usar 300 (combustível) · manutenção 1.300 (a parcela da funilaria)');
     ok(r.contratado.length === 1 && r.contratado[0].f.total === 6500 && r.contratado[0].caiu === 1300, 'o serviço pelo valor contratado (6.500 em 5x) e pelo que caiu no mês (1.300)');
     ok(r.ano === 2370 && r.media === 197.5, '12 meses: 2.370 = 200 + 300 + 1.300 + 450 + 120 (média 197,50 por mês)');
-    await p.evaluate(() => { irPara('b-carro'); render(); });
-    await p.evaluate(() => { const s = document.getElementById('vcSel'); if (s) { s.value = Veiculos.ativos()[0].id; s.dispatchEvent(new Event('change', { bubbles: true })); } });
-    for (let i = 0; i < 12; i++) { if (await p.evaluate(() => /novembro de 2026/i.test(document.querySelector('.vc-mes').textContent))) break; await p.click('[data-acao="vc-mes"][data-d="-1"]'); }
-    const tx = await p.evaluate(() => document.getElementById('view-b-carro').textContent);
-    ok(/Ter o carro/.test(tx) && /Usar/.test(tx) && /Manutenção/.test(tx) && /contratado R\$\s?6\.500,00 em 5x · caiu no mês R\$\s?1\.300,00/.test(tx) && /Últimos 12 meses/.test(tx), 'a tela mostra os 3 blocos, o contratado × caiu no mês e os 12 meses');
-    ok(await p.evaluate(() => !!document.querySelector('#view-b-carro .vc-contrato [data-acao="vc-doc"]')), 'com o documento ligado (📄)');
+    await p.evaluate(() => { irPara('b-carro'); render(); });   /* 3.155 (revisão do PR #113): b-carro abre o Acompanhamento do Veículo */
+    const tx = await p.evaluate(() => document.getElementById('view-b-custos').textContent + (document.getElementById('vcSel') ? ' [vcSel]' : ''));
+    ok(/Meus veículos/.test(tx) && /Carro Exemplo 2019/.test(tx) && !/Ter o carro|Quanto o carro custa|\[vcSel\]/.test(tx), 'o Acompanhamento do Veículo tem só o cadastro "Meus veículos" (sem o resumo antigo Ter/Usar/Manutenção e o mês)');
+    ok(/contratado R\$\s?6\.500,00 em 5x · caiu no mês R\$\s?1\.300,00/.test(tx) && await p.evaluate(() => !!document.querySelector('#view-b-custos .vc-contrato [data-acao="vc-doc"]')), 'nos lançamentos do mês continuam o serviço parcelado (contratado × caiu no mês) e o documento (📄)');
     const ev = await p.evaluate(() => Veiculos.eventoServico(CompraParcelada.lista()[0]));
     ok(ev && ev.veiculo_ref === car1 && ev.data === '2026-11-23' && ev.oficina === 'OFICINA FICTICIA' && ev.categoria === 'Funilaria e pintura' && ev.valor_pago === 6500 && ev.parcelas === 5 && !!ev.ref_documento, 'o ponto de saída monta {veiculo_ref, data, oficina, categoria, valor_pago, parcelas, ref_documento} (sem enviar nada)');
 
@@ -128,7 +126,7 @@ const IT = (papel, valor, extra) => Object.assign({ arquivo: 'canhoto.jpg', pape
     ok(true, '"Nota, canhoto ou orçamento" vai para o "📷 Foto de nota ou recibo" (antes "Conferir canhotos")');
     await p.evaluate(() => fechar('genModal'));
     ok(await p.evaluate(() => Escopo.de('veiculos', Veiculos.ativos()[0]) === 'casa'), 'visão da casa: o carro é da casa');
-    ok(await p.evaluate(() => { I18n.atual = 'en'; render(); const a = document.getElementById('view-b-carro').textContent; I18n.atual = 'es'; render(); const b = document.getElementById('view-b-carro').textContent; I18n.atual = 'pt'; render(); return /What the car costs/.test(a) && /Cuánto cuesta el coche/.test(b); }), 'EN e ES (rascunho)');
+    ok(await p.evaluate(() => { I18n.atual = 'en'; render(); const a = document.getElementById('view-b-custos').textContent; I18n.atual = 'es'; render(); const b = document.getElementById('view-b-custos').textContent; I18n.atual = 'pt'; render(); return /My vehicles/.test(a) && /Mis vehículos/.test(b); }), 'EN e ES (rascunho)');
     ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros[0] : ''));
   } catch (e) { falhas++; console.log('  ✗ ERRO: ' + (e && e.stack || e)); }
   await b.close(); srv.close();

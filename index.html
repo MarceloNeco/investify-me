@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoneyTRIO">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=3.154">
+<link rel="stylesheet" href="estilo.css?v=3.155">
 <link rel="stylesheet" href="assistone/assistone-visual.css?v=1.2.3">
 </head>
 <body>
@@ -328,8 +328,7 @@ const TEXTOS = {
   'nav.config':        {pt:'Configurações',     en:'Settings'},
   'nav.lancamentos':   {pt:'Lançamentos',       en:'Entries', es:'Movimientos'},
   'nav.fluxo':         {pt:'Fluxo',             en:'Cash flow', es:'Flujo de caja'},
-  'nav.custos':        {pt:'Contas fixas',      en:'Fixed bills'},   /* 3.74: antes "Custos"; o id da tela continua b-custos */
-  'nav.custos.sub':    {pt:'e gastos recorrentes', en:'and recurring expenses'},
+  'nav.custos':        {pt:'Custos',            en:'Costs',             es:'Gastos'},   /* 3.155 (ficha custos RN-29): de novo "Custos" (ES rascunho, revisar); o id da tela continua b-custos */
   'nav.renda':         {pt:'Renda',             en:'Income', es:'Ingresos'},
   'nav.desloc':        {pt:'Deslocamentos',     en:'Commutes'},
   'nav.futuro':        {pt:'Projeção',          en:'Projection'},   /* 3.76: antes "Futuro" */
@@ -686,8 +685,8 @@ const I18n = {
 const t = (k, v) => I18n.t(k, v);
 
 </script>
-<script src="textos/frases-en.js?v=3.154"></script>
-<script src="textos/frases-es.js?v=3.154"></script>
+<script src="textos/frases-en.js?v=3.155"></script>
+<script src="textos/frases-es.js?v=3.155"></script>
 <script>
 /* =========================================================
    MoneyTRIO — o resto da tradução
@@ -7766,7 +7765,7 @@ const Importador = {
 };
 
 </script>
-<script src="textos/mudancas.js?v=3.154"></script>
+<script src="textos/mudancas.js?v=3.155"></script>
 <script>
 /* =========================================================
    MoneyTrio — versão e histórico de mudanças
@@ -9917,16 +9916,18 @@ const ABAS = {
   budget: [
     {v:'b-painel',   ico:'📊', chave:'nav.painel',      mobile:true,  fixa:true},
     {v:'b-lanc',     ico:'🧾', chave:'nav.lancamentos', mobile:true},
-    {v:'b-custos',   ico:'📌', chave:'nav.custos',      mobile:true, sub:'nav.custos.sub'},
+    {v:'b-custos',   ico:'📌', chave:'nav.custos',      mobile:true},
     {v:'b-renda',    ico:'💰', chave:'nav.renda',       mobile:false},
     {v:'b-fluxo',    ico:'📈', chave:'nav.fluxo',       mobile:true},
     /* 3.76: "Deslocamentos" saiu do menu (virou Contas fixas → Gastos planejados → Carro e deslocamentos; o id b-desloc
        continua e leva para lá); "Futuro" passou a se chamar "Projeção" (o id b-futuro continua) */
     {v:'b-futuro',   ico:'🔮', chave:'nav.futuro',      mobile:false},
     {v:'b-precos',   ico:'🏷️', chave:'nav.precos',      mobile:false},
-    {v:'b-viagens',  ico:'✈️', chave:'nav.viagens',     mobile:false},   /* 3.98: modulos/viagem.js */
-    {v:'b-carro',    ico:'🚗', chave:'nav.carro',       mobile:false},   /* 3.99: modulos/veiculos.js */
-    {v:'b-material', ico:'📚', chave:'nav.material',    mobile:false},   /* 3.102: modulos/material-escolar.js */
+    /* 3.155 (ficha custos RN-29, P-C10): Viagens, Carro e Material escolar saíram do menu (moram dentro de Custos; irPara leva para
+       lá). Ficam aqui com menu:false só para o atalho que alguém já fixou na barra de baixo continuar e abrir Custos no lugar certo. */
+    {v:'b-viagens',  ico:'✈️', chave:'nav.viagens',     mobile:false, menu:false},
+    {v:'b-carro',    ico:'🚗', chave:'nav.carro',       mobile:false, menu:false},
+    {v:'b-material', ico:'📚', chave:'nav.material',    mobile:false, menu:false},
     {v:'b-rachai',   ico:'🍽️', chave:'nav.rachai',      mobile:false},   /* 3.93: modulos/rachai.js */
     {v:'config',     ico:'⚙️', chave:'nav.config',      mobile:false}
   ],
@@ -10044,7 +10045,8 @@ function mostrarHub(){
 function montarNav(){
   const app = ST.appAtual || 'investify';
   /* telas atrás de uma flag (o RootifyONE vai publicar) só entram quando ligadas */
-  const abas = (ABAS[app] || ABAS.investify).filter(a => a.v !== 'b-desloc' || (typeof Flags === 'undefined' || Flags.ligada('deslocamentos')));
+  const todas = (ABAS[app] || ABAS.investify).filter(a => a.v !== 'b-desloc' || (typeof Flags === 'undefined' || Flags.ligada('deslocamentos')));
+  const abas = todas.filter(a => a.menu !== false);   /* 3.155: as que saíram do menu (menu:false) só valem para o atalho já fixado */
   const lado = $('#navLista');
   if(lado) lado.innerHTML = Verter.html(abas.map(a =>
     '<button class="nav-item" data-view="' + a.v + '"><span>' + a.ico + '</span> ' + esc(nomeAba(a)) +
@@ -10054,7 +10056,7 @@ function montarNav(){
   if(baixo){
     /* quais botões ficam fixos embaixo é escolha de quem usa */
     const escolhidas = (typeof Barra !== 'undefined')
-      ? Barra.atual(app).map(v => abas.find(a => a.v === v)).filter(Boolean)
+      ? Barra.atual(app).map(v => todas.find(a => a.v === v)).filter(Boolean)
       : abas.filter(a => a.mobile).slice(0,4);
     /* Sem ☰ nem "Mais" aqui embaixo: quem quer a lista inteira usa o
        ☰ do topo, que abre a gaveta com todas as telas. Dois menus
@@ -10292,7 +10294,7 @@ const B_VAZIO = {
                p:'O jeito mais fácil de começar é tirar uma foto de um comprovante. Também dá para subir a planilha que você já usa, ou lançar o primeiro custo na mão.'},
   'b-lanc':   {h:'Lançamentos', ico:'🧾', t:'Seus gastos vão aparecer aqui',
                p:'Cada compra, conta ou recebimento vira uma linha nesta lista. Comece por uma foto, pela planilha ou na mão.'},
-  'b-custos': {h:'Contas fixas', ico:'📌', t:'Nenhum custo fixo ainda',
+  'b-custos': {h:'Custos', ico:'📌', t:'Nenhum custo ainda',
                p:'Aluguel, luz, internet, escola: o que se repete todo mês entra aqui e vira aviso antes de vencer.',
                acoes:[['rec-novo','📌 Novo compromisso',true],['rec-importar','⬆ Importar compromissos'],['cdl-contrato','📄 Compromisso de um contrato (PDF)'],['cd-abrir','📎 Carregar arquivos e fotos'],['b-novo','+ Novo lançamento']]},
   'b-fluxo':  {h:'Fluxo',       ico:'📈', t:'O fluxo aparece com o primeiro lançamento',
@@ -13010,14 +13012,14 @@ const MAX_BARRA = 5;   /* o ☰ saiu do rodapé, então cabe mais um favorito */
 const Barra = {
   /* as abas que o app escolhido oferece, fora Configurações */
   disponiveis(app){
-    return (ABAS[app] || []).filter(a => a.v !== 'config');
+    return (ABAS[app] || []).filter(a => a.v !== 'config' && a.menu !== false);   /* 3.155: quem saiu do menu não é oferecido */
   },
 
   /* a escolha do usuário, ou o padrão marcado em ABAS */
   atual(app){
     const cfg = (ST.config && ST.config.barra) || {};
     const salvo = cfg[app];
-    const validas = this.disponiveis(app).map(a => a.v);
+    const validas = (ABAS[app] || []).filter(a => a.v !== 'config').map(a => a.v);   /* 3.155 (P-C10): o atalho já fixado continua */
     if(Array.isArray(salvo) && salvo.length){
       const limpo = salvo.filter(v => validas.indexOf(v) >= 0).slice(0, MAX_BARRA);
       if(limpo.length) return limpo;
@@ -17820,41 +17822,36 @@ function linhaOcorrencia(o, op){
    foi pontual. E o calendário do mês por cima de tudo.
    ========================================================= */
 
-let custosSecao = 'contas';       /* 3.76: contas | planejados */
-let planejadosParte = '';        /* 3.76: carro | viagens | parcelados | manutencao ('' = a primeira) */
-let custosAba = 'recorrentes';    /* todos | recorrentes | pontuais | calendario | revisar */
-
+/* 3.155 (ficha custos-e-categorias RN-28 a RN-42): Custos em 3 abas — Gestão de gastos · Gastos planejados · Detalhamento
+   (modulos/custos.js). As abas de antes (Todas as contas fixas · Pontuais · Agenda) viraram filtro dentro de Vencimentos
+   (modulos/contas-mes.js) e "Gastos planejados" virou uma das 3 abas. */
 function viewBCustos(){
-  if(!Gasto.todos().length && !Recorrente.todos().length) return bVazio('b-custos');
+  /* sem nada ainda: a tela vazia vale só para Gestão; as abas continuam à vista (Material escolar e Viagens abrem mesmo assim) */
+  if(!Gasto.todos().length && !Recorrente.todos().length && (!window.Custos || (!Custos.acomp() && Custos.aba() === 'gestao')))
+    return (window.Custos ? Custos.htmlAbas() : '') + bVazio('b-custos');
 
   const dec = Recorrente.porMes();
   const atrasados = Recorrente.atrasados();
   const pt = I18n.atual === 'pt';
-  /* 3.76: "Revisar" e "Todos" saíram daqui: o que é para conferir vai para o 📥 */
-  if(custosAba === 'todos' || custosAba === 'revisar') custosAba = 'recorrentes';
-
-  const ABAS_C = [
-    {id:'recorrentes', ico:'🔁', nome: pt ? 'Todas as contas fixas' : 'All fixed bills', n: Recorrente.ativos().length},
-    {id:'pontuais',    ico:'📍', nome: t('per.pontuais')},
-    {id:'calendario',  ico:'📅', nome: t('nav.agenda')}
-  ];
 
   /* 3.76: um botão só, "+ Adicionar", com as opções explicadas (o menu junta as do app e as dos módulos) */
   let h = '<div class="card-head"><h1>' + esc(t('nav.custos')) + '</h1>' +
-    '<div class="head-acoes"><button class="btn primary sm" data-acao="cf-adicionar" data-ajuda="conta-fixa-nova">+ ' + (pt ? 'Adicionar' : 'Add') + '</button></div></div>';
-  /* 3.76: duas partes — as contas que se repetem e os gastos que dá para prever (viagens, carro, parcelados) */
-  const sec = (s, rot) => '<button type="button" class="btn sm' + (custosSecao === s ? ' primary' : '') + '" data-acao="cf-secao" data-v="' + s + '" aria-pressed="' + (custosSecao === s) + '">' + rot + '</button>';
-  h += '<div class="seg cf-secoes" role="group" style="margin:0 0 12px">' + sec('contas', '📌 ' + esc(pt ? 'Contas fixas' : 'Fixed bills')) + sec('planejados', '🧭 ' + esc(pt ? 'Gastos planejados' : 'Planned expenses')) + '</div>';
-  if(custosSecao === 'planejados')
-    return h + (window.MoneyModulos ? MoneyModulos.html('custos.planejados', {parte: planejadosParte}) : '');
+    '<div class="head-acoes"><button class="btn primary sm" data-acao="cf-adicionar" data-ajuda="conta-fixa-nova">+ ' + esc(I18n.tr('Adicionar', 'Add', 'Añadir')) + '</button></div></div>';
+  if(window.Custos){
+    h += Custos.htmlAbas();
+    if(Custos.acomp()){ const a = Custos.htmlAcomp(); if(a) return h + a; }
+    if(Custos.aba() === 'planejados') return h + Custos.htmlPlanejados();
+    if(Custos.aba() === 'detalhe') return h + Custos.htmlDetalhe();
+  }
 
-  /* sem renda cadastrada, "Sobrou" seria só o gasto com sinal trocado: no lugar, o convite para cadastrar a renda */
+  /* RN-31: os 2 cartões do topo continuam iguais.
+     Sem renda cadastrada, "Sobrou" seria só o gasto com sinal trocado: no lugar, o convite para cadastrar a renda */
   const temRenda = dec.entra > 0 || Recorrente.ativos().some(r => (GRUPOS[r.grupo] || {}).fluxo === 'entrada');
   if(temRenda)
     h += '<div class="kpis kpis-3">' +
       kpiB(pt ? 'Entra todo mês' : 'In every month', fmt(dec.entra), null, pt ? 'a renda que se repete' : 'recurring income', 'up') +
       kpiB(pt ? 'Sai todo mês' : 'Out every month', fmt(dec.sai), null, null, 'down') +
-      kpiB(t('fin.sobrou'), fmt(dec.sobra), null,
+      kpiB(t('fin.sobrou'), window.ValorExibido ? ValorExibido.moeda(dec.sobra) : fmt(dec.sobra), null,   /* revisão do PR #113: "−R$" */
            pt ? 'antes do gasto variável' : 'before variable spending',
            dec.sobra >= 0 ? 'up' : 'down') +
       '</div>';
@@ -17866,7 +17863,9 @@ function viewBCustos(){
         '<button class="btn sm" data-irpara="b-renda">💰 ' + esc(pt ? 'Cadastrar renda' : 'Add income') + '</button></div>' +
       '</div>';
 
-  h += (window.MoneyModulos ? MoneyModulos.html('custos.contas', {}) : '');   /* 3.75: o mês com o status de cada conta (modulos/contas-mes.js) */
+  /* RN-32 a RN-34: Por categoria, Vencimentos (modulos/contas-mes.js) e o saldo previsto uma linha por conta (modulos/saldo-previsto.js) */
+  h += window.Custos ? Custos.htmlGestao() : (window.MoneyModulos ? MoneyModulos.html('custos.contas', {}) : '');
+  /* RN-35: igual a antes, embaixo — transferências agendadas e os outros cartões dos módulos, o aviso de vencimentos sem marcação, os compromissos */
   h += (window.MoneyModulos ? MoneyModulos.html('custos.topo', {}) : '');
   const econ = Abat.doAno(hojeISO().slice(0,4));
   if(econ.n)
@@ -17882,22 +17881,7 @@ function viewBCustos(){
         ? 'Pode ser que já tenham sido pagos e ninguém avisou o app. Veja no 📥 (Contas atrasadas).'
         : 'They may already be paid and nobody told the app. Check 📥 (Overdue bills).') + '</p></div>';
 
-  h += '<div class="abas-c">' + ABAS_C.map(a =>
-    '<button class="aba-c' + (custosAba === a.id ? ' on' : '') + '" data-custaba="' + a.id + '">' +
-    a.ico + ' ' + esc(a.nome) + (a.n ? ' <b>' + a.n + '</b>' : '') + '</button>').join('') + '</div>';
-
-  /* uma linha dizendo o que é a aba aberta */
-  const EXPLICA_C = {
-    recorrentes: pt ? 'O que se repete (aluguel, escola, assinaturas), com o dia em que cai e o período em que vale.' : 'What repeats (rent, school, subscriptions), with the day it falls and the period it applies.',
-    pontuais:    pt ? 'Gastos que aconteceram uma vez e acabaram.' : 'Costs that happened once and ended.',
-    calendario:  pt ? 'O mês no calendário: o que entra e o que sai em cada dia.' : 'The month on a calendar: what comes in and goes out each day.'
-  };
-  h += '<p class="small muted aba-explica" style="margin:-8px 0 14px">' + esc(EXPLICA_C[custosAba] || EXPLICA_C.recorrentes) + '</p>';
-
-  if(custosAba === 'calendario')      h += blocoCalendario();
-  else if(custosAba === 'pontuais')   h += blocoPontuais();
-  else                                h += blocoRecorrentes();
-
+  h += blocoRecorrentes();
   return h;
 }
 
@@ -17950,14 +17934,7 @@ function blocoRecorrentes(){
   const off = rec.filter(r => r.ativo === false);
   let h = '';
 
-  const prox = Recorrente.proximos(45);
-  if(prox.length){
-    h += '<div class="card"><div class="card-head"><h3>' +
-      (I18n.atual === 'pt' ? 'Próximos 45 dias' : 'Next 45 days') + '</h3>' +
-      '<button class="linkinho" data-acao="conciliar">' +
-      (I18n.atual === 'pt' ? 'conferir com os lançamentos' : 'match against entries') + '</button></div>' +
-      '<div class="oc-lista">' + prox.map(o => linhaOcorrencia(o)).join('') + '</div></div>';
-  }
+  /* 3.155 (RN-33): o "Próximos 45 dias" que ficava aqui foi para Vencimentos (modulos/contas-mes.js) */
 
   if(ativos.length || off.length){
     const linha = r => {
@@ -28311,8 +28288,12 @@ function toast(msg, op){
 }
 
 function irPara(v){
-  /* 3.76: links antigos — Deslocamentos virou uma parte de Contas fixas (Gastos planejados → Carro e deslocamentos) */
-  if(v === 'b-desloc'){ custosSecao = 'planejados'; planejadosParte = 'carro'; v = 'b-custos'; }
+  /* 3.155 (ficha custos RN-29, RN-42): os ids antigos levam ao lugar novo dentro de Custos (link antigo, atalho, AssistONE) */
+  if(window.Custos){
+    if(v === 'b-desloc' || v === 'b-viagens'){ Custos.irAba('planejados'); v = 'b-custos'; }
+    else if(v === 'b-carro'){ Custos.abrirAcomp('g:VEICULO', 'detalhe'); v = 'b-custos'; }
+    else if(v === 'b-material'){ Custos.abrirAcomp('m:material', 'planejados'); v = 'b-custos'; }
+  }
   if(v !== 'config' && appsVisiveis().indexOf(appDaView(v)) < 0) v = 'b-painel';   /* 3.66: visão da casa */
   /* clicou numa aba do outro app: troca de app junto */
   const dono = appDaView(v);
@@ -29498,7 +29479,6 @@ function ligarEventos(){
     if(d.bid){ abrirLancamento(d.bid); return; }
     if(d.bpreco){ verHistoriaPreco(d.bpreco); return; }
     if(d.idioma !== undefined){ I18n.definir(d.idioma || I18n.outro()); return; }
-    if(d.custaba){ custosAba = d.custaba; render(); return; }
     if(d.contaba){ contaAba = d.contaba; renderConta(); return; }
     if(d.asaba){ assistAba = d.asaba; Assist.render(); return; }
     if(d.vercomo !== undefined){
@@ -29986,7 +29966,6 @@ function ligarEventos(){
       case 'inb-visto': inboxVistos()[d.k] = 1; Store.salvar(); renderInboxN(); break;   /* 3.76: aviso do 📥 visto */
       case 'inb-pago': Pagamento.marcar(d.rid, d.data, 'pago'); Store.salvar(); render(); renderFita(); break;            /* 3.76: conta atrasada resolvida no 📥 */
       case 'inb-nao-pago': Pagamento.marcar(d.rid, d.data, 'cancelado'); Store.salvar(); render(); renderFita(); break;   /* 3.76: o menu único de Contas fixas */
-      case 'cf-secao': custosSecao = d.v === 'planejados' ? 'planejados' : 'contas'; if(d.parte) planejadosParte = d.parte; render(); break;
       case 'rec-importar': ImportRec.escolher(); break;
       case 'rec-importar-ok': ImportRec.importar(); break;
       case 'rec-detectar-ok': {
@@ -30941,31 +30920,33 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/cartao-foto.js?v=1.0.0"></script>
 <script src="modulos/contraparte.js?v=1.0.1"></script>
 <script src="modulos/declaracao-escolhas.js?v=1.5.2"></script>
-<script src="modulos/origem.js?v=1.1.2"></script>
+<script src="modulos/origem.js?v=1.1.3"></script>
 <script src="modulos/apelido.js?v=1.1.1"></script>
 <script src="modulos/lancamento-form.js?v=1.0.0"></script>
 <script src="modulos/categorias.js?v=1.1.0"></script>
 <script src="modulos/visao-casa.js?v=1.6.3"></script>
-<script src="modulos/previsao.js?v=1.3.0"></script>
+<script src="modulos/previsao.js?v=1.4.0"></script>
 <script src="modulos/orcamento.js?v=1.2.0"></script>
 <script src="modulos/fluxo-categorias.js?v=1.0.0"></script>
 <script src="modulos/invest-banco.js?v=1.3.1"></script>
 <script src="modulos/patrimonio-mes.js?v=1.2.0"></script>
 <script src="modulos/dividas.js?v=1.3.1"></script>
 <script src="modulos/vinculos.js?v=1.0.0"></script>
-<script src="modulos/limpar-recarregar.js?v=1.0.0"></script>
+<script src="modulos/sincronizar.js?v=1.0.0"></script>
+<script src="modulos/limpar-recarregar.js?v=1.0.1"></script>
+<script src="modulos/custos.js?v=1.0.0"></script>
 <script src="modulos/carteira-partes.js?v=1.0.0"></script>
 <script src="modulos/seguros.js?v=1.0.3"></script>
 <script src="modulos/mes-a-mes.js?v=1.0.2"></script>
 <script src="modulos/parcelados.js?v=1.0.1"></script>
 <script src="modulos/contas-fixas.js?v=1.0.0"></script>
 <script src="modulos/documentos.js?v=1.1.1"></script>
-<script src="modulos/contas-mes.js?v=1.4.1"></script>
+<script src="modulos/contas-mes.js?v=1.5.0"></script>
 <script src="modulos/contas-auto.js?v=1.1.1"></script>
-<script src="modulos/planejados.js?v=1.0.0"></script>
-<script src="modulos/saldo-previsto.js?v=1.5.0"></script>
+<script src="modulos/planejados.js?v=1.1.0"></script>
+<script src="modulos/saldo-previsto.js?v=1.6.0"></script>
 <script src="modulos/juntar-fixas.js?v=1.0.0"></script>
-<script src="modulos/valor-exibido.js?v=1.0.0"></script>
+<script src="modulos/valor-exibido.js?v=1.1.0"></script>
 <script src="modulos/debito-auto.js?v=1.0.2"></script>
 <script src="modulos/cofre-empresa.js?v=1.3.0"></script>
 <script src="modulos/a-receber.js?v=1.2.1"></script>
@@ -30999,9 +30980,9 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/abrir-no-chrome.js?v=1.2.0"></script>
 <script src="modulos/toast-fechavel.js?v=1.0.0"></script>
 <script src="modulos/folha-editar.js?v=1.0.1"></script>
-<script src="modulos/viagem.js?v=1.0.4"></script>
+<script src="modulos/viagem.js?v=1.1.0"></script>
 <script src="modulos/compra-parcelada.js?v=1.1.0"></script>
-<script src="modulos/veiculos.js?v=1.0.4"></script>
+<script src="modulos/veiculos.js?v=1.0.5"></script>
 <script src="modulos/google-drive.js?v=1.0.0"></script>
 <script src="modulos/carro-drive.js?v=1.0.2"></script>
 <script src="modulos/debito-nao-caiu.js?v=1.2.0"></script>
@@ -31013,6 +30994,6 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/pj-notas.js?v=1.0.1"></script>
 <script src="modulos/email-entrada.js?v=1.0.0"></script>
 <script src="modulos/fundo-animado.js?v=1.0.0"></script>
-<script src="nuvem.js?v=1.20.0"></script>
+<script src="nuvem.js?v=1.21.0"></script>
 </body>
 </html>

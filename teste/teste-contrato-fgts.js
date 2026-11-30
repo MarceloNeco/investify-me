@@ -129,7 +129,7 @@ const LOCAL = { v: 1, posicoes: [], config: {}, gastos: [], recorrentes: [],
       ok(b1.tipo === 'boleto' && b1.bruto === 1534 && b1.desconto === 121 && b1.pagar === 1413 && b1.venc === '2026-10-30', 'boleto da matrícula: bruto, desconto, a pagar e vencimento');
       ok(await p.evaluate(() => CompromissoDe.lerModelo('Contrato de prestacao de servicos qualquer') === null), 'texto de outro contrato: não é modelo (fica o leitor genérico)');
 
-      await p.evaluate(() => { abrirApp('budget'); irPara('b-custos'); custosAba = 'recorrentes'; render(); });
+      await p.evaluate(() => { abrirApp('budget'); irPara('b-custos'); render(); });
       await p.waitForFunction(() => window.scrollY === 0); await semToasts();
       const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#view-b-custos [data-acao="cdl-contrato"]')]);
       await fc.setFiles([fEsc, fAmp, fBol]); await p.waitForSelector('#genModal:not(.hidden) .cdl-item');

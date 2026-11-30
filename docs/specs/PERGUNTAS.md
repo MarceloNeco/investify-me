@@ -54,3 +54,11 @@ Respondidas (29/Nov/2026):
 - **salario P-S2 🟢** (chat principal, 30/Nov/2026): RN-13 nesta versão só na tela Renda; Fluxo e Painel na próxima.
 - **limpar-e-recarregar P-R1 a P-R4** 🟢 (aplicação da R-1 do dono, 30/Nov/2026: o que veio do robô sai, o feito à mão fica; na dúvida, fica): backup com "Baixei"; `boletos` sai; investimentos e contas fixas saem pela origem (`doBanco`/`doExtrato`, `auto`, `dirpf`).
 - **limpar-e-recarregar P-R5** 🟢 (dono, 30/Nov/2026): lançamentos sem marca de origem: o dono decide na hora (grupo próprio com 5+5 exemplos e a caixa "Apagar também" desmarcada).
+- **custos P-C4 🟢** (dono, 30/Nov/2026: ok na proposta) (RN-41): na viagem, as contas fixas do período, as transferências entre contas, os aportes e o pagamento da fatura também entram? Proposta: não; entra o resto.
+- **custos P-C5 🟢** (dono, 30/Nov/2026: ok na proposta) (RN-41): os sinais (cidade do destino) e a margem antes/depois saem do cálculo da viagem (o período com hora manda)? Proposta: saem; viram só dica.
+- **custos P-C6 🟢** (dono, 30/Nov/2026: ok na proposta) (RN-36): IPTU por imóvel: pela categoria IPTU ligada ao bem (nome/endereço) ou pergunta no 📥 na primeira vez; repasse da inquilina pelo demonstrativo do aluguel.
+- **custos P-C7 🟢** (dono, 30/Nov/2026: ok na proposta) (RN-38): condomínio aberto só quando o boleto lido traz os itens; senão, o total.
+- **custos P-C8 🟢** (dono, 30/Nov/2026: ok na proposta) (RN-28): "Acontece todo mês" e "Varia um pouco" por categoria e, na conta fixa, no campo que já existe.
+- **custos P-C9 🟢** (dono, 30/Nov/2026: ok na proposta) (RN-37): acompanhamento da viagem por dia e total × orçamento; do material, por filha.
+- **custos P-C10 🟢** (dono, 30/Nov/2026: ok na proposta) (RN-29): atalho fixado de Viagens/Carro/Material passa a abrir Custos no lugar certo.
+

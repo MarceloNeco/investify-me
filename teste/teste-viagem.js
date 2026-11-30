@@ -1,5 +1,9 @@
 /* =====================================================================
    teste/teste-viagem.js — 3.98: viagem por janela de tempo. Dados FICTÍCIOS (o caso real, com nomes e valores trocados).
+   3.155 (ficha custos-e-categorias RN-41, RN-42, P-C4, P-C5; viagem.js 1.1.0): o PERÍODO manda. Tudo o que foi gasto entre a
+   saída e a volta entra sozinho (sem confirmar um a um); ficam fora as contas fixas, assinaturas, parcelas de antes, a PJ e o
+   cartão de quem não foi; dá para tirar um lançamento. Os sinais viraram dica só para o que ficou fora do período (a passagem e o
+   hotel pagos antes, o estorno depois). A margem e as perguntas "primeiro/último gasto" saíram (a hora vem no cadastro).
    Caso: janela 18–22/11 (margem 1 dia); passagens compradas meses antes; hotel pago antes, com estorno; extras do hotel no dia
    da saída; restaurante e loja de chocolate no destino; uma assinatura e uma parcela antiga na janela (ficam fora); o posto
    no cartão de quem não foi (fora); conta fixa e PJ (fora); uma compra pendente (entra quando virar definitiva, sem dobrar).
@@ -75,76 +79,73 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [],
     ok(await p.evaluate(() => document.getElementById('vgOrc').value === '3000'), 'o orçamento vem do planejado em Viagens (R$ 3.000)');
     await p.click('#genBody [data-acao="vg-salvar"]'); await p.waitForTimeout(300);
     const v0 = await p.evaluate(() => JSON.parse(JSON.stringify(Viagem.lista()[0])));
-    ok(v0 && v0.antes === 1 && v0.depois === 1 && v0.orcamento === 3000 && v0.link === 'https://exemplo.invalid/roteiro' && v0.pessoas.join() === 'p1,p2' && !!v0.eventoId, 'salva com margem de 1 dia, orçamento, link do roteiro, quem foi e o evento da viagem (sai da média do mês)');
+    ok(v0 && v0.horaInicio === '00:00' && v0.horaFim === '23:59' && v0.orcamento === 3000 && v0.link === 'https://exemplo.invalid/roteiro' && v0.pessoas.join() === 'p1,p2' && !!v0.eventoId, 'salva sem hora = o dia inteiro (00:00–23:59), orçamento, link do roteiro, quem foi e o evento da viagem (sai da média do mês)');
+    ok(await p.evaluate(() => !document.getElementById('vgAntes') && !document.getElementById('vgKm')), '3.155: o cadastro não tem mais "dias antes/depois" nem "km"');
     ok(await p.evaluate(() => Escopo.de('viagens', Viagem.lista()[0]) === 'casa'), 'quem foi é da casa: a viagem é da casa');
     ok(!/Parece que você está viajando/.test(await inbox()), 'com a viagem criada, o 📥 não pergunta mais');
 
-    console.log('2b) ida e volta: o primeiro e o último gasto');
-    let ib = await inbox();
-    ok(/ida \(18\/Nov\): Qual foi o PRIMEIRO gasto da viagem\?/.test(ib) && /volta \(22\/Nov\): Qual foi o ÚLTIMO gasto da viagem\?/.test(ib), '📥: "Qual foi o PRIMEIRO gasto da viagem?" (ida) e "Qual foi o ÚLTIMO?" (volta)');
-    const ordem = await p.evaluate(() => Viagem.perguntasHora(Viagem.lista()[0]).map((q) => q.lado + ':' + q.l.map((g) => (g.hora || 'sem') + '/' + g.id).join(',')));
-    ok(ordem[0] === 'ida:07:00/rb_i1,09:00/rb_i2,10:00/rb_i3' && /^volta:15:00\/rb_v1,17:00\/rb_v2,19:00\/rb_v3,.*sem\//.test(ordem[1]), 'a lista do dia em ordem de hora, os sem hora no fim: ' + ordem.join(' | '));
-    await p.evaluate(() => (abrirInbox(), document.querySelectorAll('#genBody details.inb-grupo').forEach((d) => { d.open = true; })));
-    await p.click('#genBody .vg-hora[data-lado="ida"] li[data-g="rb_i2"] [data-acao="vg-primeiro"]'); await p.waitForTimeout(300);
-    await p.click('#genBody .vg-hora[data-lado="volta"] li[data-g="rb_v2"] [data-acao="vg-ultimo"]'); await p.waitForTimeout(300);
-    await p.evaluate(() => fechar('genModal'));
-    ok(await p.evaluate(() => { const v = Viagem.lista()[0]; return v.horaInicio === '09:00' && v.horaFim === '17:00'; }), 'a resposta grava a hora de saída (09:00) e de chegada (17:00)');
-    ok(!/PRIMEIRO|ÚLTIMO/.test(await inbox()), 'respondido, o 📥 não pergunta mais');
-
-    console.log('3) o que entra e o que fica fora');
-    const sg = await p.evaluate(() => Viagem.sugestoes(Viagem.lista()[0]).map((s) => s.g.id + ':' + s.fase + (s.pend ? ':pend' : '') + (s.estorno ? ':est' : '')));
-    const tem = (id) => sg.some((x) => x.indexOf(id + ':') === 0);
-    ok(tem('rb_a1') && tem('rb_a2') && sg.includes('rb_a1:antes'), 'antes: a passagem (meses antes) e o hotel pago antes');
-    ok(tem('rb_d1') && tem('rb_d2') && tem('rb_d3') && tem('rb_d6'), 'durante: extras do hotel no dia da saída, restaurante, loja de chocolate (a cidade no texto do banco) e o mercado');
-    ok(sg.includes('pa_px:durante:pend'), 'a compra pendente aparece (⏳), para entrar quando virar definitiva');
-    ok(sg.includes('rb_a3:depois:est'), 'o estorno do hotel aparece ligado à viagem');
-    ok(!tem('rb_i1') && tem('rb_i2') && tem('rb_i3') && tem('rb_v1') && tem('rb_v2') && !tem('rb_v3'), 'ida: padaria às 7h fora, Uber às 9h e lanche às 10h dentro; volta: lanche às 15h e Uber às 17h dentro, mercado às 19h fora');
-    ok(tem('rb_d11') && !tem('rb_h7'), 'o lanche no aeroporto de casa no dia da volta entra; o mesmo lanche em casa fora da janela não');
-    ok(tem('rb_d12') && await p.evaluate(() => /destino/.test(Viagem.sugestoes(Viagem.lista()[0]).find((s) => s.g.id === 'rb_d12').motivo)), 'vários destinos: Canela no texto do banco é sinal forte');
-    ok(!tem('rb_d4') && !tem('rb_d5') && !tem('rb_d7') && !tem('rb_d8') && !tem('rb_d9') && !sg.some((x) => /rb_h/.test(x)), 'ficam fora: a assinatura, a parcela antiga (3/10), o posto no cartão de quem não foi, a conta fixa, a PJ e os gastos de casa: ' + sg.join());
-    ok(await p.evaluate(() => Viagem.fora(Viagem.lista()[0], Gasto.todos().find((x) => x.id === 'rb_d5'), 'durante') === 'parcela' && Viagem.fora(Viagem.lista()[0], Gasto.todos().find((x) => x.id === 'rb_d4'), 'durante') === 'assinatura'), 'o motivo: "parcela" e "assinatura"');
-
-    console.log('4) confirmar: ✅ ❌ ✂️ e todos');
+    console.log('2b) a hora da saída e da volta (no cadastro; 3.155: as perguntas "primeiro/último gasto" saíram)');
     await p.evaluate(() => { Viagem.abrir(Viagem.lista()[0].id); render(); });
-    ok(await p.evaluate(() => /Gastos da viagem: confirme \(14\)/.test(document.getElementById('view-b-viagens').textContent)), 'tela da viagem: "Gastos da viagem: confirme (14)"');
-    await p.click('#view-b-viagens .vg-sug[data-g="rb_d6"] [data-acao="vg-nao"]'); await p.waitForTimeout(200);
-    ok(await p.evaluate(() => { const v = Viagem.lista()[0], o = Origem.origemDe(Gasto.todos().find((x) => x.id === 'rb_d6')); return v.decisoes.rb_d6 === 'nao' && ST.config.viagemRegras[o] === 'nao'; }), '❌ "Não é": sai e vira regra da loja');
+    await p.click('#view-b-custos [data-acao="vg-editar"]'); await p.waitForTimeout(150);
+    await p.evaluate(() => { document.getElementById('vgHIni').value = '09:00'; document.getElementById('vgHFim').value = '17:00'; });
+    await p.click('#genBody [data-acao="vg-salvar"]'); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => { const v = Viagem.lista()[0]; return v.horaInicio === '09:00' && v.horaFim === '17:00' && Viagem.perguntasHora(v).length === 0; }), 'a hora de saída (09:00) e de chegada (17:00) gravadas; o 📥 não pergunta');
+    ok(!/PRIMEIRO|ÚLTIMO/.test(await inbox()), 'sem as perguntas de primeiro/último gasto');
+
+    console.log('3) o período manda: o que entra sozinho, o que fica fora e as dicas de fora do período');
+    const its = await p.evaluate(() => Viagem.itens(Viagem.lista()[0]).map((g) => g.id));
+    const sg = await p.evaluate(() => Viagem.sugestoes(Viagem.lista()[0]).map((s) => s.g.id + ':' + s.fase + (s.pend ? ':pend' : '') + (s.estorno ? ':est' : '')));
+    const tem = (id) => sg.some((x) => x.indexOf(id + ':') === 0), dentro = (id) => its.indexOf(id) >= 0;
+    ok(['rb_d1', 'rb_d2', 'rb_d3', 'rb_d6', 'rb_d11', 'rb_d12'].every(dentro), 'no período, sem confirmar: os extras do hotel, o restaurante, o chocolate, o mercado, o lanche no aeroporto de casa na volta e Canela: ' + its.join());
+    ok(!dentro('rb_i1') && dentro('rb_i2') && dentro('rb_i3') && dentro('rb_v1') && dentro('rb_v2') && !dentro('rb_v3'), 'pela hora: padaria às 7h fora, Uber às 9h e lanche às 10h dentro; na volta, lanche às 15h e Uber às 17h dentro, mercado às 19h fora');
+    ok(!['rb_d4', 'rb_d5', 'rb_d7', 'rb_d8', 'rb_d9', 'rb_h7'].some(dentro) && !its.some((x) => /^rb_h/.test(x)), 'ficam fora (P-C4): a assinatura, a parcela antiga (3/10), o posto no cartão de quem não foi, a conta fixa, a PJ e os gastos de casa');
+    ok(await p.evaluate(() => Viagem.fora(Viagem.lista()[0], Gasto.todos().find((x) => x.id === 'rb_d5'), 'durante') === 'parcela' && Viagem.fora(Viagem.lista()[0], Gasto.todos().find((x) => x.id === 'rb_d4'), 'durante') === 'assinatura'), 'o motivo: "parcela" e "assinatura"');
+    ok(sg.includes('rb_a1:antes') && tem('rb_a2') && sg.includes('rb_a3:depois:est') && sg.includes('pa_px:durante:pend') && !sg.some((x) => /^rb_d|^rb_i|^rb_v/.test(x)), 'dicas só de fora do período: a passagem e o hotel pagos antes, o estorno depois e a compra pendente: ' + sg.join());
+
+    console.log('4) tirar, pôr, ✂️ parte e "pôr todos"');
+    await p.evaluate(() => { Viagem.abrir(Viagem.lista()[0].id); render(); });
+    ok(await p.evaluate(() => /Parece desta viagem: pôr\? \(4\)/.test(document.getElementById('view-b-custos').textContent) && /Gastos da viagem \(\d+\)/.test(document.getElementById('view-b-custos').textContent)), 'tela da viagem (dentro de Custos): "Gastos da viagem (N)" e "Parece desta viagem: pôr? (4)"');
+    await p.click('#view-b-custos .vg-item-g[data-g="rb_d6"] [data-acao="vg-tirar-item"]'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => { const v = Viagem.lista()[0]; return v.decisoes.rb_d6 === 'nao' && !Viagem.itens(v).some((g) => g.id === 'rb_d6'); }), '"Tirar da viagem": o mercado sai');
     await p.evaluate(() => { Gasto.add({ id: 'rb_d10', idRobo: 'd10', data: '2026-11-21', valor: 45, desc: 'MERCADO FICTICIO', descRobo: 'MERCADO FICTICIO', fluxo: 'saida', grupo: 'OUTROS', sub: '', origem: 'robo', cartaoId: 'c1' }); });
-    ok(await p.evaluate(() => !Viagem.sugestoes(Viagem.lista()[0]).some((s) => s.g.id === 'rb_d10')), 'a mesma loja de novo: não é sugerida (a regra vale)');
-    await p.click('#view-b-viagens .vg-sug[data-g="rb_d1"] [data-acao="vg-parte"]');
-    await p.fill('#view-b-viagens .vg-parte-box[data-g="rb_d1"] .vg-parte-v', '100');
+    ok(await p.evaluate(() => Viagem.itens(Viagem.lista()[0]).some((g) => g.id === 'rb_d10')), 'outra compra na mesma loja, no período: entra (tirar vale para aquele lançamento, não para a loja)');
+    await p.click('#view-b-custos .vg-sug[data-g="rb_a2"] [data-acao="vg-parte"]');
+    await p.fill('#view-b-custos .vg-parte-box[data-g="rb_a2"] .vg-parte-v', '1000');
     await p.evaluate(() => render());   /* 3.105: a tela se redesenha sozinha no meio da digitação */
-    ok(await p.evaluate(() => { const b = document.querySelector('#view-b-viagens .vg-parte-box[data-g="rb_d1"]'); return !!b && !b.hidden && b.querySelector('.vg-parte-v').value === '100'; }), 'a caixa "✂️ Parte" e o valor digitado continuam lá quando a tela se redesenha');
-    await p.click('#view-b-viagens .vg-parte-box[data-g="rb_d1"] [data-acao="vg-parte-ok"]'); await p.waitForTimeout(200);
-    const pt1 = await p.evaluate(() => Gasto.todos().filter((x) => x.id === 'rb_d1' || x.id.indexOf('rb_d1~') === 0).map((x) => x.id + '=' + x.valor + ':' + (x.viagem ? 'v' : '-')).sort());
-    ok(pt1.join() === 'rb_d1=100:v,rb_d1~2=80:-', '✂️ "Parte": divide em 100 (da viagem) + 80 (fora): ' + pt1.join());
-    await p.click('#view-b-viagens [data-acao="vg-todos"]'); await p.waitForTimeout(300);
-    const d2 = await g('rb_d2');
-    ok(d2.viagem && d2.grupo === 'LAZER' && d2.sub === 'Restaurantes' && d2.evento, '"Confirmar todos": a etiqueta da viagem; a categoria continua Restaurantes');
-    ok(await p.evaluate(() => Viagem.sugestoes(Viagem.lista()[0]).length === 0), 'nada mais para confirmar');
+    ok(await p.evaluate(() => { const b = document.querySelector('#view-b-custos .vg-parte-box[data-g="rb_a2"]'); return !!b && !b.hidden && b.querySelector('.vg-parte-v').value === '1000'; }), 'a caixa "✂️ Parte" e o valor digitado continuam lá quando a tela se redesenha');
+    await p.click('#view-b-custos .vg-parte-box[data-g="rb_a2"] [data-acao="vg-parte-ok"]'); await p.waitForTimeout(200);
+    const pt1 = await p.evaluate(() => Gasto.todos().filter((x) => x.id === 'rb_a2' || x.id.indexOf('rb_a2~') === 0).map((x) => x.id + '=' + x.valor + ':' + (x.viagem ? 'v' : '-')).sort());
+    ok(pt1.join() === 'rb_a2=1000:v,rb_a2~2=200:-', '✂️ "Parte" no hotel pago antes: 1.000 da viagem + 200 fora: ' + pt1.join());
+    await p.click('#view-b-custos [data-acao="vg-todos"]'); await p.waitForTimeout(300);
+    const a1 = await g('rb_a1');
+    ok(a1.viagem && a1.grupo === 'OUTROS', '"Pôr todos": a passagem ganha a etiqueta da viagem; a categoria não muda');
+    ok(await p.evaluate(() => Viagem.sugestoes(Viagem.lista()[0]).length === 0), 'nada mais para pôr');
 
     console.log('5) a pendente vira definitiva (sem dobrar)');
+    const ESP = ['rb_a1', 'rb_a2', 'rb_a3', 'rb_i2', 'rb_i3', 'rb_d1', 'rb_d2', 'rb_d3', 'rb_d11', 'rb_d12', 'rb_v1', 'rb_v2', 'rb_d10'];
     let r = await p.evaluate(() => Viagem.resumo(Viagem.lista()[0]));
-    ok(r.total === 3650 && r.pendentes === 120, 'total 1.800 + 1.200 + 100 + 230 + 150 + 45 + 120 + 60 + 35 + 40 + 70 − 200 = R$ 3.650; a pendente (120) ainda não conta: ' + r.total + ' / ' + r.pendentes);
+    const ids0 = await p.evaluate(() => Viagem.itens(Viagem.lista()[0]).map((g) => g.id).sort().join());
+    ok(ids0 === ESP.slice().sort().join(), 'os lançamentos da viagem: ' + ids0);
+    ok(r.total === 3575 && r.pendentes === 120, 'total 1.800 + 1.000 − 200 + 60 + 35 + 180 + 230 + 150 + 45 + 120 + 40 + 70 + 45 = R$ 3.575; a pendente (120) ainda não conta: ' + r.total + ' / ' + r.pendentes);
     await p.evaluate(() => { const g = Gasto.add({ id: 'rb_def', idRobo: 'def', data: '2026-11-22', valor: 120, desc: 'CAFE COLONIALGRAMADOBR', descRobo: 'CAFE COLONIALGRAMADOBR', fluxo: 'saida', grupo: 'OUTROS', sub: '', origem: 'robo', cartaoId: 'c1' }); PreAut.substituir(Gasto.todos().find((x) => x.id === 'rb_def')); Viagem.ligarTudo(); });
     r = await p.evaluate(() => Viagem.resumo(Viagem.lista()[0]));
-    ok(r.total === 3770 && r.pendentes === 0 && (await g('rb_def')).viagem, 'o definitivo chegou: entra na viagem uma vez (R$ 3.770), sem dobrar');
+    ok(r.total === 3695 && r.pendentes === 0 && (await g('rb_def')).viagem, 'o definitivo chegou: entra na viagem uma vez (R$ 3.695), sem dobrar');
 
     console.log('6) o resumo');
-    ok(r.porCat['Lazer · Restaurantes'] === 230 && r.porCat['Lazer · Hospedagem'] === 1200, 'por categoria (Restaurantes 230, Hospedagem 1.200)');
-    ok(r.porDia['2026-11-19'] === 230 && r.porDia['2026-08-10'] === 1800 && r.porCartao['Cartao Ficticio ••1234'] === 3770 && r.porPessoa.todos === 3770, 'por dia, por cartão e por pessoa');
-    ok(r.fases.antes === 3000 && r.fases.durante === 970 && r.fases.depois === -200, 'antes 3.000 · durante 970 · depois −200 (o estorno)');
-    ok(r.orcamento === 3000 && r.diferenca === 770 && r.dias === 5 && r.porDiaMedio === 754 && r.porPessoaMedio === 1885, 'previsto 3.000 × realizado 3.770 (passou 770); por dia 754 (5 dias); por pessoa 1.885 (2 pessoas)');
+    ok(r.porCat['Lazer · Restaurantes'] === 230 && r.porCat['Lazer · Hospedagem'] === 1000, 'por categoria (Restaurantes 230, Hospedagem 1.000)');
+    ok(r.porDia['2026-11-19'] === 230 && r.porDia['2026-08-10'] === 1800 && r.porCartao['Cartao Ficticio ••1234'] === 3695 && r.porPessoa.todos === 3695, 'por dia, por cartão e por pessoa');
+    ok(r.fases.antes === 2800 && r.fases.durante === 1095 && r.fases.depois === -200, 'antes 2.800 · durante 1.095 · depois −200 (o estorno)');
+    ok(r.orcamento === 3000 && r.diferenca === 695 && r.dias === 5 && r.porDiaMedio === 739 && r.porPessoaMedio === 1847.5, 'previsto 3.000 × realizado 3.695 (passou 695); por dia 739 (5 dias); por pessoa 1.847,50 (2 pessoas)');
     await p.evaluate(() => render());
-    const tx = await p.evaluate(() => document.getElementById('view-b-viagens').textContent);
-    ok(/Previsto R\$\s?3\.000,00 × realizado R\$\s?3\.770,00 · passou R\$\s?770,00/.test(tx) && /Por categoria/.test(tx) && /Por cartão/.test(tx), 'a tela mostra o previsto × realizado e os blocos');
+    const tx = await p.evaluate(() => document.getElementById('view-b-custos').textContent);
+    ok(/Previsto R\$\s?3\.000,00 × realizado R\$\s?3\.695,00 · passou R\$\s?695,00/.test(tx) && /Por categoria/.test(tx) && /Por cartão/.test(tx), 'a tela mostra o previsto × realizado e os blocos');
     ok(await p.evaluate(() => Viagem.noMes('2026-11') && !Viagem.noMes('2026-10')), 'Mês a mês: ✈️ em novembro');
-    ok(await p.evaluate(() => { abrirLancamento('rb_d2'); const t = document.getElementById('assetModal').textContent; fechar('assetModal'); return /Da viagem: Serra em novembro/.test(t); }), 'a edição do lançamento mostra "✈️ Da viagem: Serra em novembro"');
+    ok(await p.evaluate(() => { abrirLancamento('rb_d2'); const t = document.getElementById('assetModal').textContent; fechar('assetModal'); return /Da viagem: Serra em novembro/.test(t) && /Tirar da viagem/.test(t); }), 'a edição do lançamento (entrou pelo período) mostra "✈️ Da viagem: Serra em novembro" e "Tirar da viagem"');
 
     console.log('7) visão da casa e idiomas');
     await p.evaluate(() => { Viagem.salvar({ nome: 'Congresso', destinos: ['Recife'], inicio: '2026-10-05', fim: '2026-10-07', pessoas: ['p3'], escopo: 'reservado' }); });
     ok(await p.evaluate(() => { Escopo.soCasa = () => true; const n = Viagem.lista().filter((v) => Escopo.de('viagens', v) === 'casa').length; Escopo.soCasa = () => false; return n === 1; }), 'a viagem marcada como reservada fica fora da visão da casa');
-    ok(await p.evaluate(() => { I18n.atual = 'en'; render(); const a = document.getElementById('view-b-viagens').textContent; I18n.atual = 'es'; render(); const b = document.getElementById('view-b-viagens').textContent; I18n.atual = 'pt'; render(); return /Trip summary/.test(a) && /Resumen del viaje/.test(b); }), 'EN e ES (rascunho)');
+    ok(await p.evaluate(() => { I18n.atual = 'en'; render(); const a = document.getElementById('view-b-custos').textContent; I18n.atual = 'es'; render(); const b = document.getElementById('view-b-custos').textContent; I18n.atual = 'pt'; render(); return /Trip summary/.test(a) && /Resumen del viaje/.test(b); }), 'EN e ES (rascunho)');
     console.log('8) guardar no aparelho (mais de 200 lançamentos)');
     const cod = await p.evaluate(() => {
       const l = [{ id: 'x1', data: '2026-11-19', valor: 230, grupo: 'LAZER', sub: 'Restaurantes', desc: 'R', fluxo: 'saida', descRobo: 'R GRAMADOBR', idRobo: 'x1', viagem: 'vg1', evento: 'ev1', hora: '12:30', contraparte: { nome: 'R' }, divisao: { id: 'd', total: 300, n: 2, k: 1 }, ficha: { cid: 'c' } },
@@ -167,12 +168,12 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [],
       const vc = Viagem.salvar({ nome: 'Praia de carro', destinos: ['Praia Ficticia'], inicio: '2026-10-10', fim: '2026-10-12', pessoas: ['p1'], meio: 'carro', km: 400 });
       const vo = Viagem.salvar({ nome: 'Ônibus', destinos: ['Cidade Ficticia'], inicio: '2026-09-20', fim: '2026-09-21', pessoas: ['p1'], meio: 'onibus' });
       const ids = (v) => Viagem.sugestoes(v).map((x) => x.g.id);
-      Viagem.confirmarTodos(vc);
-      return { c: ids(vo).length >= 0 && Viagem.itens(vc).map((g) => g.id).sort().join(), o: ids(vo).sort().join(), motivo: (Viagem.sugestoes(vo).find((x) => x.g.id === 'rb_o2') || {}).motivo, est: Viagem.resumo(vc).combEstimado,
+      /* 3.155: no período entra sozinho; não precisa confirmar */
+      return { c: ids(vo).length >= 0 && Viagem.itens(vc).map((g) => g.id).sort().join(), o: ids(vo).sort().join(), oItens: Viagem.itens(vo).map((g) => g.id).join(), est: Viagem.resumo(vc).combEstimado,
         carroSemOnibus: !Viagem.sugestoes(vc).some((x) => x.g.id === 'rb_o1') };
     });
-    ok(meios.c === 'rb_f1,rb_f2,rb_f3', 'de carro: o combustível do dia da ida, o pedágio e o lanche de estrada entram; o combustível da semana anterior fica fora: ' + meios.c);
-    ok(meios.o.split(',').includes('rb_o1') && meios.o.split(',').includes('rb_o2') && /rodovi/.test(meios.motivo), 'de ônibus: a passagem comprada antes e o lanche na rodoviária entram: ' + meios.o);
+    ok(meios.c === 'rb_f1,rb_f2,rb_f3', 'de carro: o combustível do dia da ida, o pedágio e o lanche de estrada entram (período); o combustível da semana anterior fica fora: ' + meios.c);
+    ok(meios.o.split(',').includes('rb_o1') && /rb_o2/.test(meios.oItens), 'de ônibus: a passagem comprada antes vira dica; o lanche na rodoviária, no período, entra: ' + meios.o + ' / ' + meios.oItens);
     ok(meios.carroSemOnibus && meios.est === 225.45, 'a passagem de ônibus não aparece na viagem de carro; 400 km → combustível estimado R$ 225,45 (11 km/l, R$ 6,20)');
     ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros[0] : ''));
   } catch (e) { falhas++; console.log('  ✗ ERRO: ' + (e && e.stack || e)); }

@@ -1,7 +1,7 @@
 /* =====================================================================
    teste/teste-contas-fixas.js — 3.74: a tela "Contas fixas" (antes "Custos") e o cartão do Painel
    (modulos/contas-fixas.js). Dados FICTÍCIOS.
-   Confere: o menu mostra "Contas fixas" com o subtítulo "e gastos recorrentes" e a tela abre no id b-custos;
+   Confere: o menu mostra "Custos" (3.155: de novo, sem o subtítulo) e a tela abre no id b-custos;
    o cartão "Contas fixas do mês" (quantas, total, 3 próximas, "Ver todas" leva a b-custos); a visão da casa só
    conta os compromissos dela.
    Uso: node teste/teste-contas-fixas.js
@@ -38,9 +38,9 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos: [{ id
 
     console.log('1) o nome no menu');
     const nav = await p.evaluate(() => { const b = [...document.querySelectorAll('#navLista .nav-item')].find((x) => x.dataset.view === 'b-custos'); return b ? b.textContent.replace(/\s+/g, ' ').trim() : ''; });
-    ok(/Contas fixas/.test(nav) && /e gastos recorrentes/.test(nav), 'o menu diz "Contas fixas" com "e gastos recorrentes" (' + nav + ')');
+    ok(/Custos/.test(nav) && !/e gastos recorrentes/.test(nav), '3.155 (ficha custos RN-29): o menu diz "Custos", sem a linha de baixo (' + nav + ')');
     await p.evaluate(() => { irPara('b-custos'); render(); });
-    ok(await p.evaluate(() => !document.getElementById('view-b-custos').classList.contains('hidden') && /Contas fixas/.test(document.querySelector('#view-b-custos h1').textContent)), 'a tela (id b-custos) abre com o título "Contas fixas"');
+    ok(await p.evaluate(() => !document.getElementById('view-b-custos').classList.contains('hidden') && /Custos/.test(document.querySelector('#view-b-custos h1').textContent)), 'a tela (id b-custos) abre com o título "Custos"');
 
     console.log('2) o cartão do Painel');
     await p.evaluate(() => { irPara('b-painel'); render(); });

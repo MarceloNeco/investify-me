@@ -21,6 +21,11 @@
        pagamento visto; o teste os cadastra (dividasGrupo) junto dos 2 consórcios           (Fluxo → Por categoria: "Parcelas de dívidas" em "Sem grupo")
      · (salário, 3.153) Carlos é CLT na Empresa Exemplo (desde Mar/AAAA-2); Ana tem pró-labore da Consultoria Fictícia; o crédito
        do salário caiu R$ 7.900,00 por meses e R$ 7.650,00 nos 2 últimos; o 13º em dezembro; uma entrada fora do normal (bônus)   (salario: CA-1, CA-4, RN-22)
+     · (Custos, 3.155) custosExemplo/comCustos: 12 meses de Veículo e Habitação, a revisão de 40 mil km num mês só, o IPTU de 2 imóveis
+       (um alugado, com o demonstrativo do aluguel), o IPVA em 3 parcelas, uma viagem com hora, a "Nova viagem" do teste e um lanche
+       "a confirmar" para CADA filha                                                          (Custos: "Dependentes só mostrava 1 a confirmar")
+     · (Custos, revisão do PR #113) a renda (salário e pró-labore), o IPVA em duas contas (cota e parcela detectada) e o material escolar de
+       janeiro (o previsto do ano que vem)                                         (IPVA duas vezes; Material sem previsto; Sobrou negativo)
    Família Smith — chefe John Doe Smith; Mary (responsável); Tom (dependente)
      · (salário, 3.153) John é PJ: a Smith Consulting Fictícia fatura em "US$" (as notas sobre tudo), paga pró-labore FIXO de
        R$ 3.115,00 todo mês e lucros variáveis nos 3 últimos meses; parte fica na conta em dólar; uma transferência nova, de
@@ -101,6 +106,90 @@ function salarioSmith(h) {
       { id: 'sb_alfa-pj', tipo: 'conta', banco: 'Banco Alfa', conta: 'Alfa PJ', saldo: 4200, data: h, hist: [] }],
     pjPessoa: 'John', proLabore: 3115, lucros
   };
+}
+
+/* ---------- Custos 3.155 (ficha custos-e-categorias, seção 10; CA-20 a CA-30): o que o teste e as fotos cadastram por cima da Família Exemplo.
+   Fica fora do "local" para não mudar os totais dos outros testes. Tudo inventado (nomes, lojas, valores).
+   · CA-22 (defeito do dono: "Dependentes só mostrava 1 item a confirmar"): um lanche "a confirmar" para CADA filha
+   · CA-25: IPTU de 2 imóveis (um alugado, com o demonstrativo do aluguel trazendo o IPTU) e o IPVA do carro
+   · CA-26/27: 12 meses de Veículo (combustível, seguro, consórcio, estacionamento) com a revisão de 40 mil km num mês só; o consórcio do
+     apartamento e o condomínio; uma viagem com hora (Serra Fictícia) com combustível dentro do período
+   · CA-28: os gastos de uma viagem que o teste cria pela "Nova viagem" (posto e restaurante no período; escola paga no período; padaria antes da saída)
+   · CA-29: trajetos, lugares, viagens longas e o veículo da calculadora de km (não podem ser apagados nem aparecer)
+   · RN-42: uma viagem antiga sem hora e sem nome, um evento antigo "de carro" e uma campanha de material escolar ---------- */
+function custosExemplo(h) {
+  const ano = Number(h.slice(0, 4)), gastos = [], G = (o) => Object.assign({ fluxo: 'saida', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222' }, o);
+  for (let k = 1; k <= 12; k++) {
+    gastos.push(G({ id: 'cuComb' + k, data: diaDoMes(h, 5, -k), valor: 300, grupo: 'VEICULO', sub: 'Combustível', desc: 'POSTO FICTICIO' }));
+    gastos.push(G({ id: 'cuSeg' + k, data: diaDoMes(h, 10, -k), valor: 240, grupo: 'VEICULO', sub: 'Seguro Auto', desc: 'SEGURADORA FICTICIA' }));
+    gastos.push(G({ id: 'cuConsA' + k, data: diaDoMes(h, 15, -k), valor: 620, grupo: 'VEICULO', sub: 'Consórcio automotivo', desc: 'CONSORCIO AUTO FICTICIO' }));
+    gastos.push(G({ id: 'cuEst' + k, data: diaDoMes(h, 20, -k), valor: 30, grupo: 'VEICULO', sub: 'Estacionamento', desc: 'ESTACIONAMENTO FICTICIO' }));
+    gastos.push(G({ id: 'cuConsI' + k, data: diaDoMes(h, 15, -k), valor: 1500, grupo: 'HABITACAO', sub: 'Consórcio imobiliário', desc: 'CONSORCIO IMOVEL FICTICIO' }));
+    gastos.push(G({ id: 'cuCond' + k, data: diaDoMes(h, 8, -k), valor: 1000, grupo: 'HABITACAO', sub: 'Condomínio', desc: 'CONDOMINIO FICTICIO' }));
+    gastos.push(G({ id: 'cuLancheB' + k, data: diaDoMes(h, 6, -k), valor: 400, grupo: 'DEPENDENTES', sub: 'Lanche', desc: 'CANTINA FICTICIA', paraQuemId: 'pB', paraQuem: 'Bia' }));
+    gastos.push(G({ id: 'cuLancheC' + k, data: diaDoMes(h, 6, -k), valor: 380, grupo: 'DEPENDENTES', sub: 'Lanche', desc: 'CANTINA FICTICIA', paraQuemId: 'pL', paraQuem: 'Clara' }));
+  }
+  /* o IPVA em 3 parcelas (CA-27) e o IPTU dos 2 imóveis, pagos nos últimos meses (CA-27: Habitação) */
+  for (let k = 8; k <= 10; k++) gastos.push(G({ id: 'cuIpvaPago' + k, data: diaDoMes(h, 15, -k), valor: 300, grupo: 'VEICULO', sub: 'IPVA e licenciamento', desc: 'IPVA CARRO FICTICIO PARCELA' }));
+  for (let k = 1; k <= 6; k++) {
+    gastos.push(G({ id: 'cuIptuPagoM' + k, data: diaDoMes(h, 10, -k), valor: 380, grupo: 'HABITACAO', sub: 'IPTU', desc: 'IPTU APARTAMENTO FICTICIO', recorrenteId: 'cuIptuMora' }));
+    gastos.push(G({ id: 'cuIptuPagoA' + k, data: diaDoMes(h, 10, -k), valor: 210, grupo: 'HABITACAO', sub: 'IPTU', desc: 'IPTU APTO FICTICIO', recorrenteId: 'cuIptuAlug' }));
+  }
+  /* revisão do PR #113 (defeito 6): o material escolar do começo do ano, para o previsto do ano que vem */
+  gastos.push(G({ id: 'cuMatBia', data: ano + '-01-20', valor: 450, grupo: 'DEPENDENTES', sub: 'Material escolar', desc: 'PAPELARIA FICTICIA', paraQuemId: 'pB', paraQuem: 'Bia' }));
+  gastos.push(G({ id: 'cuMatClara', data: ano + '-01-21', valor: 380, grupo: 'DEPENDENTES', sub: 'Material escolar', desc: 'PAPELARIA FICTICIA', paraQuemId: 'pL', paraQuem: 'Clara' }));
+  /* o mês fora da média: a revisão de 40 mil km (CA-26) */
+  gastos.push(G({ id: 'cuRevisao', data: diaDoMes(h, 22, -5), valor: 640, grupo: 'VEICULO', sub: 'Mecânica e revisão', desc: 'OFICINA FICTICIA REVISAO 40 MIL KM' }));
+  /* a viagem com hora (Serra Fictícia): o combustível dela fica fora do "combustível fora das viagens" (CA-27) */
+  const sIni = mais(h, -25), sFim = mais(h, -23);
+  gastos.push(G({ id: 'cuSerraPosto', data: sIni, hora: '10:15', valor: 210, grupo: 'VEICULO', sub: 'Combustível', desc: 'POSTO SERRA FICTICIO' }));
+  gastos.push(G({ id: 'cuSerraRest', data: mais(h, -24), hora: '13:00', valor: 150, grupo: 'LAZER', sub: 'Restaurante', desc: 'RESTAURANTE SERRA FICTICIO' }));
+  /* CA-28: a viagem que o teste cria pela "Nova viagem" (Praia Fictícia, de h−40 às 08:00 a h−38 às 20:00) */
+  gastos.push(G({ id: 'cuPraiaPadaria', data: mais(h, -40), hora: '07:10', valor: 25, grupo: 'ALIMENTACAO', sub: 'Padaria', desc: 'PADARIA DE CASA FICTICIA' }));
+  gastos.push(G({ id: 'cuPraiaPosto', data: mais(h, -40), hora: '09:40', valor: 260, grupo: 'VEICULO', sub: 'Combustível', desc: 'POSTO PRAIA FICTICIO' }));
+  gastos.push(G({ id: 'cuPraiaRest', data: mais(h, -39), hora: '12:30', valor: 190, grupo: 'LAZER', sub: 'Restaurante', desc: 'RESTAURANTE PRAIA FICTICIO' }));
+  gastos.push(G({ id: 'cuPraiaEscola', data: mais(h, -39), hora: '08:00', valor: 1980, grupo: 'DEPENDENTES', sub: 'Escola', desc: 'PAGAMENTO COLEGIO BETA', recorrenteId: 'escBeta' }));
+  gastos.push(G({ id: 'cuPraiaFatura', data: mais(h, -39), hora: '09:00', valor: 900, grupo: 'OUTROS', sub: 'Outros', desc: 'PAG FATURA ITAU CARTAO' }));
+  gastos.push(G({ id: 'cuPraiaVolta', data: mais(h, -38), hora: '21:30', valor: 40, grupo: 'ALIMENTACAO', sub: 'Padaria', desc: 'PADARIA DEPOIS FICTICIA' }));
+  const comp = (k) => { const m = diaDoMes(h, 1, -k).slice(0, 7); return { id: 'cuAlug' + k, tipo: 'comprovante', subtipo: 'outro', loja: 'Imobiliária Fictícia', data: m + '-05', estado: 'novo',
+    ficha: { aluguel: 1800, iptu: 210, taxa_administracao: 180, valor: 1830, competencia: m, previsto_ate: (ano + 1) + '-12-31', imovel: 'Apto Fictício' } }; };
+  return {
+    gastos,
+    recorrentes: [
+      fixa({ id: 'cuIptuMora', nome: 'IPTU Apartamento Fictício Rua Exemplo', valor: 380, dia: 10, grupo: 'HABITACAO', sub: 'IPTU', desde: ano + '-02-01', ate: ano + '-11-30' }),
+      fixa({ id: 'cuIptuAlug', nome: 'IPTU Apto Fictício', valor: 210, dia: 10, grupo: 'HABITACAO', sub: 'IPTU', desde: ano + '-02-01', ate: ano + '-11-30' }),
+      fixa({ id: 'cuIpva', nome: 'IPVA Carro Fictício', valor: 900, dia: 15, regra: 'anual', mes: 1, grupo: 'VEICULO', sub: 'IPVA e licenciamento' }),
+      /* revisão do PR #113 (defeito 5): a parcela do mesmo IPVA virou outra conta (detectada) — o mesmo imposto do mesmo carro, uma linha só */
+      fixa({ id: 'cuIpvaParc', nome: 'IPVA CARRO FICTICIO PARCELA', valor: 300, dia: 15, grupo: 'VEICULO', sub: 'IPVA e licenciamento', auto: true }),
+      /* revisão do PR #113 (defeito 4): a família tem renda (salário do Carlos e pró-labore da Ana, como na Família Exemplo) */
+      fixa({ id: 'cuSalC', nome: 'Salário Empresa Exemplo', valor: 9500, dia: 5, grupo: 'RENDA', sub: 'Salário', fluxo: 'entrada', quem: 'Carlos' }),
+      fixa({ id: 'cuSalA', nome: 'Pró-labore Consultoria Fictícia', valor: 3115, dia: 6, grupo: 'RENDA', sub: 'Pró-labore', fluxo: 'entrada', quem: 'Ana' }),
+      fixa({ id: 'cuCondo', nome: 'Condomínio Fictício', valor: 1000, dia: 8, grupo: 'HABITACAO', sub: 'Condomínio' }),
+      fixa({ id: 'cuLancheBia', nome: 'Lanche da escola (Bia)', valor: 400, dia: 6, grupo: 'DEPENDENTES', sub: 'Lanche', quem: 'Bia', aConfirmar: true, origem: 'contrato' }),
+      fixa({ id: 'cuLancheClara', nome: 'Lanche da escola (Clara)', valor: 380, dia: 6, grupo: 'DEPENDENTES', sub: 'Lanche', quem: 'Clara', aConfirmar: true, origem: 'contrato' })],
+    patrimonio_iliquido: [{ id: 'cuImMora', nome: 'Apartamento Fictício Rua Exemplo', tipo: 'imovel', valor: 500000, data: h }, { id: 'cuImAlug', nome: 'Apto Fictício', tipo: 'imovel', valor: 300000, data: h }],
+    comprovantes: [comp(1), comp(2)],
+    veiculos: [{ id: 'cuCarro', apelido: 'Carro Fictício', ativo: true, criadoEm: '2025-01-01' }],
+    viagens: [
+      { id: 'cuSerra', nome: 'Serra Fictícia', destinos: ['Serra Ficticia'], inicio: sIni, fim: sFim, horaInicio: '08:00', horaFim: '20:00', orcamento: 1200, pessoas: [], cartoes: [], contas: [], decisoes: {}, criadoEm: sIni },
+      { id: 'cuVelha', nome: '', destinos: ['Cidade Antiga Ficticia'], inicio: mais(h, -200), fim: mais(h, -197), antes: 1, depois: 1, pessoas: [], cartoes: [], contas: [], decisoes: {}, criadoEm: mais(h, -210) }],
+    eventos: [{ id: 'cuEvento', tipo: 'viagem', destino: 'Evento Fictício', de: mais(h, 30), ate: mais(h, 32), carro: true, km: 200 }],
+    materiais: [{ id: 'cuMat', nome: 'Material escolar ' + (ano + 1), ano: ano + 1, de: ano + '-11-01', ate: (ano + 1) + '-02-28', filhos: ['pB', 'pL'], decisoes: {}, quem: {}, criadoEm: h }],
+    lugares: [{ id: 'cuLuCasa', nome: 'Casa Fictícia', tipo: 'casa' }, { id: 'cuLuEsc', nome: 'Escola Fictícia', tipo: 'outro' }],
+    trajetos: [{ id: 'cuTj', plano: 'rotina', origemId: 'cuLuCasa', destinoId: 'cuLuEsc', modo: 'carro', freq: 'semana', vezes: 5, dias: [1, 2, 3, 4, 5], idaVolta: true, km: 6, ativo: true }],
+    viagens_longas: [{ id: 'cuVl', destino: 'Interior Fictício', km: 300, vezesAno: 2, pedagio: 40 }],
+    veiculo: { consumo: 12, precoLitro: 6.1, tanque: 50, tarifaPublico: 5 },
+    /* CA-28: o que tem de entrar e o que fica fora da "Praia Fictícia" */
+    praia: { nome: 'Praia Fictícia', sai: mais(h, -40), saiHora: '08:00', volta: mais(h, -38), voltaHora: '20:00', orcamento: 800,
+      entra: ['cuPraiaPosto', 'cuPraiaRest'], fora: ['cuPraiaEscola', 'cuPraiaFatura', 'cuPraiaPadaria', 'cuPraiaVolta'] }
+  };
+}
+/* junta o de Custos por cima do local (listas somadas; o veículo da calculadora no config) */
+function comCustos(local, h) {
+  const c = custosExemplo(h), out = JSON.parse(JSON.stringify(local));
+  ['gastos', 'recorrentes', 'patrimonio_iliquido', 'comprovantes', 'veiculos', 'viagens', 'eventos', 'materiais', 'lugares', 'trajetos', 'viagens_longas'].forEach((k) => { out[k] = (out[k] || []).concat(c[k]); });
+  out.config = Object.assign({}, out.config, { veiculo: c.veiculo });
+  return out;
 }
 
 function exemplo(h) {
@@ -215,4 +304,4 @@ function smith(h) {
   };
 }
 
-module.exports = { exemplo, smith, mais, proximo, salarioExemplo, salarioSmith };
+module.exports = { exemplo, smith, mais, proximo, salarioExemplo, salarioSmith, custosExemplo, comCustos };

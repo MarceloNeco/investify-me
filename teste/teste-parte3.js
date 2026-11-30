@@ -90,7 +90,7 @@ const LOCAL = { v: 1, posicoes: [], gastos, config: {}, recorrentes: [
       ok(/economizou/.test(await p.textContent('#view-b-custos')) || !/^\d{4}/.test(g.data) || g.data.slice(0, 4) !== String(ANO), 'Custos mostra quanto economizou com pontos no ano');
 
       /* N28 */
-      await p.evaluate(() => { custosAba = 'recorrentes'; render(); abrirRecorrente('r-cond'); });
+      await p.evaluate(() => { render(); abrirRecorrente('r-cond'); });
       await p.waitForSelector('#rcVariaInfo .rc-var');
       const vi = await p.textContent('#rcVariaInfo');
       ok(/média/.test(vi) && /2\.396,88/.test(vi) && /2\.829,76/.test(vi), 'valor que varia: média dos 6 meses e a faixa (R$ 2.396,88 – R$ 2.829,76)');

@@ -224,7 +224,7 @@ async function janelasTravam(p, nome, celular) {
     await p.setViewportSize({ width: 1920, height: 1080 });
     await p.evaluate(() => {
       for (let i = 0; i < 6; i++) Recorrente.add({ nome: 'Consorcio_imovel_Porto_seis_cartas_com_um_nome_bem_comprido_sem_espaco_' + 'X'.repeat(40) + i, valor: 1000 + i, grupo: 'HABITACAO', sub: 'Aluguel', regra: 'dia', dia: 5 + i });
-      custosAba = 'recorrentes'; irPara('b-custos'); render();
+      irPara('b-custos'); render();
     });
     await p.waitForTimeout(300);
     const acoes = async () => p.evaluate(() => {

@@ -32,7 +32,7 @@ const LOCAL = { v: 1, posicoes: [], gastos, config: { contasAuto: false }, recor
       await ctx.addInitScript((t) => { if (!sessionStorage.getItem('semeado')) { localStorage.setItem('investifyme.dados.v1', t); localStorage.setItem('moneytrio.soNesteAparelho', '1'); localStorage.setItem('moneytrio.tutorial.v1', 'visto'); sessionStorage.setItem('semeado', '1'); } }, JSON.stringify(LOCAL));
       const p = await ctx.newPage(); const erros = []; p.on('pageerror', (e) => erros.push(String(e)));
       await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && (Store.estado.recorrentes || []).length === 2);
-      await p.evaluate(() => { I18n.atual = 'pt'; abrirApp('budget'); irPara('b-custos'); custosAba = 'recorrentes'; render(); });
+      await p.evaluate(() => { I18n.atual = 'pt'; abrirApp('budget'); irPara('b-custos'); render(); });
       const recs = () => p.evaluate(() => Store.estado.recorrentes.map((r) => JSON.parse(JSON.stringify(r))));
       const novo = async () => { await p.click('#view-b-custos [data-acao="cf-adicionar"]'); await p.click('#genBody [data-acao="rec-novo"]');   /* 3.76: "+ Adicionar" */ await p.waitForSelector('#assetModal:not(.hidden) #rcNome'); await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'rcNome', null, { timeout: 1000 }).catch(() => {});   /* o app põe o foco no nome depois de 30 ms (3.97: senão o que se digita a seguir pode cair no nome) */ };
 

@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/limpar-recarregar.js — "Limpar e recarregar os dados financeiros" (3.154; ficha docs/specs/limpar-e-recarregar.md)   1.0.0 · 30/Nov/2026
+   modulos/limpar-recarregar.js — "Limpar e recarregar os dados financeiros" (3.154; ficha docs/specs/limpar-e-recarregar.md)   1.0.1 · 30/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 30/Nov/2026: R-1 o que veio do robô sai, porque volta, e o que a pessoa fez à mão fica; R-2 o
    robô recarrega ~12 meses; R-3 isto primeiro. Nome trocado pelo dono: era "Recomeçar")
@@ -11,6 +11,7 @@
           MoneyNuvem.limparRecarregar(): sobe as exclusões sem a trava de 20 (só aqui) e esvazia a caixa velha do robô
           (money_entrada_limpar, que já existe). Roda no Fundo (pílula de andamento).
        A tela final diz o que acontece depois e mostra a última entrega da caixa do robô (atualiza sozinha).
+       1.0.1 (3.155): com a nuvem, a tela final traz o botão "Sincronizar com o banco agora" (modulos/sincronizar.js; ficha sincronizar).
      Regra da origem (R-1; na dúvida, FICA):
        · lançamentos: saem os do robô e os importados (idRobo, rb_…, origem robo/ofx/planilha/print/importado/extrato) e as
          confirmações de conta fixa (origem recorrente); manual e rachai ficam sempre; os SEM marca nenhuma aparecem num grupo
@@ -163,7 +164,8 @@
       (!r.nuvem ? '' : '<p>' + esc(tr('Os dados do banco voltam sozinhos na próxima rodada do robô (normalmente em minutos), com os últimos ~12 meses. Aqui você vê quando chegaram:',
         'The bank data comes back by itself on the robot\'s next run (usually within minutes), with the last ~12 months. Here you see when it arrived:',
         'Los datos del banco vuelven solos en la próxima ronda del robot (normalmente en minutos), con los últimos ~12 meses. Aquí ves cuándo llegaron:')) + '</p>' +
-        '<p class="lr-entrega" id="lrEntrega" role="status">' + esc(entrega()) + '</p>') +
+        '<p class="lr-entrega" id="lrEntrega" role="status">' + esc(entrega()) + '</p>' +
+        (window.Sincronizar ? Sincronizar.html() : '')) +   /* 1.0.1 (3.155): o botão só para quem vê tudo */
       '<p>' + esc(tr('A declaração do IR precisa ser reenviada por e-mail.', 'The tax return needs to be sent again by e-mail.', 'La declaración de la renta tiene que reenviarse por correo.')) + '</p>' +
       '<p>' + esc(tr('Para desfazer: Configurações → Restaurar de arquivo, com o backup baixado.', 'To undo: Settings → Restore from file, with the downloaded backup.', 'Para deshacer: Ajustes → Restaurar desde archivo, con la copia descargada.')) + '</p>' +
       (r.erroNuvem ? '<p class="small down">' + esc(tr('A nuvem ainda não recebeu tudo: ', 'The cloud has not received everything yet: ', 'La nube aún no recibió todo: ') + r.erroNuvem) + '</p>' :
@@ -196,7 +198,7 @@
 
   MoneyModulos.registrar({
     id: 'limpar-recarregar',
-    versao: '1.0.0',
+    versao: '1.0.1',
     colecoes: [],
     pontos: { 'config.todos': cartao },
     acoes: {

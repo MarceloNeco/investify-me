@@ -54,6 +54,7 @@ const LOCAL = { v: 1, config: { fitaLigada: false, pessoasV: 2, pessoasFora3142:
     await p.evaluate(() => { irPara('b-custos'); render(); }); await p.waitForTimeout(150);
     const t2 = await p.evaluate(() => [...document.querySelectorAll('.cm-linha')].map((l) => l.textContent.replace(/\s+/g, ' ').trim()));
     ok(t2.filter((x) => /ESCOLA EXEMPLO|Escola Exemplo/i.test(x) && /detectada automaticamente/.test(x) && /Paga/.test(x)).length === 2, 'as duas aparecem em Contas fixas de novembro, pagas, com "detectada automaticamente" — ' + t2.join(' | ').slice(0, 200));
+    await p.evaluate(() => document.querySelectorAll('.cu-venc details').forEach((d) => { d.open = true; }));   /* 3.155: Vencimentos por semana, recolhido */
     await p.click('.cm-linha[data-acao="ca-abrir"]'); await p.waitForTimeout(100);
     const m2 = await p.evaluate(() => ({ t: document.getElementById('genBody').textContent, b: [...document.querySelectorAll('#genBody button')].map((x) => x.textContent) }));
     ok(/Detectada automaticamente/.test(m2.t) && m2.b.join('|') === 'Não é conta fixa|Editar', 'tocar abre "Não é conta fixa" e "Editar" (' + m2.b.join(' | ') + ')');

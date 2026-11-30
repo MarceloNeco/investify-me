@@ -3,7 +3,7 @@
    Confere: novembro na metade (combustível média 500, gastou 300 → falta ~200, corrigido pelo IPCA do grupo); a escola
    que vence dia 10 vista no dia 8 (comprometida, "vem dia 10") e depois substituída pelo real sem contar duas vezes;
    julho com peso menor (entre 0,6 e 1,5); uma viagem descoberta pelo combustível, confirmada, saindo da média; a viagem
-   registrada no Futuro somando gasolina; o cartão no Painel; a visão da casa sem renda nem sobra.
+   "de carro" que não soma gasolina (3.155); o cartão no Painel; a visão da casa sem renda nem sobra.
    Uso: node teste/teste-previsao.js
    ===================================================================== */
 'use strict';
@@ -80,12 +80,12 @@ const IPCA = JSON.stringify({ s1639: { codigo: 1639, ano: 4, meses: [], em: Date
     ok(j.r.peso === 0.6 && Math.abs(j.r.previsto - 240) < 0.01, 'julho: o do ano passado foi metade da média → peso 0,6 (o mínimo) → previsto 240 em vez de 400');
     ok(j.ag.peso === 1 && Math.abs(j.ag.previsto - 400) < 0.01, 'agosto (mês comum no ano passado): peso 1, previsto 400');
 
-    console.log('5) viagem registrada no Futuro');
+    console.log('5) viagem "de carro" guardada não soma gasolina (3.155)');
     const f = await p.evaluate(() => { Previsao._hoje = '2026-11-15'; ST.config.veiculo = { consumo: 10, precoLitro: 6 }; const sem = Previsao.previstoMes('VEICULO', 'Combustível', '2026-12').previsto;
       const e = Previsao.salvarEvento({ destino: 'Serra Exemplo', de: '2026-12-20', ate: '2026-12-27', carro: true, km: 300 }); return { g: Previsao.gasolinaDe(e), sem, com: Previsao.previstoMes('VEICULO', 'Combustível', '2026-12').previsto }; });
-    ok(f.g === 360 && Math.abs(f.com - f.sem - 360) < 0.01, '300 km de ida × 2 ÷ 10 km/l × R$ 6 = R$ 360 a mais no combustível de dezembro');
-    await p.evaluate(() => { irPara('b-custos'); custosSecao = 'planejados'; planejadosParte = 'viagens'; render(); });   /* 3.76: saiu do Futuro */
-    ok(await p.evaluate(() => /Serra Exemplo/.test((document.querySelector('#view-b-custos .pv-eventos') || {}).textContent || '')), 'Contas fixas → Gastos planejados → Viagens e eventos lista a viagem');
+    ok(f.g === 360 && Math.abs(f.com - f.sem) < 0.01, 'a gasolina do evento ainda é calculável (360), mas o combustível previsto de dezembro não muda (' + f.sem + ' = ' + f.com + ')');
+    await p.evaluate(() => { Custos.irAba('planejados'); irPara('b-custos'); render(); });   /* 3.155: Gastos planejados é uma aba de Custos */
+    ok(await p.evaluate(() => /Serra Exemplo/.test((document.querySelector('#view-b-custos .cu-viagens') || {}).textContent || '')), 'Custos → Gastos planejados → Viagens e eventos lista o evento guardado (RN-42)');
 
     console.log('6) o cartão do Painel');
     await p.evaluate(() => { irPara('b-painel'); render(); });

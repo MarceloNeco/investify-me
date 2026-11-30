@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/origem.js — "A confirmar" / "A identificar" e confirmar por ORIGEM (3.65)        1.1.2 · 28/Nov/2026
+   modulos/origem.js — "A confirmar" / "A identificar" e confirmar por ORIGEM (3.65)        1.1.3 · 30/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ
      · Selo na coluna Categoria (no lugar do "palpite do robô"): amarelo "A confirmar" (o robô tem sugestão,
@@ -149,7 +149,8 @@
       if (!window.Viagem) return null;
       var ids = {}; x.itens.forEach(function (g) { ids[g.id] = 1; });
       var achou = null;
-      (Viagem.lista() || []).some(function (v) { var n = Viagem.sugestoes(v).filter(function (s) { return ids[s.g.id]; }).length; if (n) achou = { v: v, n: n }; return !!n; });
+      /* 1.1.3 (3.155, viagem.js 1.1.0): o que caiu no período já conta para a viagem (itens); fora dele, a sugestão */
+      (Viagem.lista() || []).some(function (v) { var n = Viagem.sugestoes(v).map(function (s) { return s.g; }).concat(Viagem.itens(v)).filter(function (g) { return ids[g.id]; }).length; if (n) achou = { v: v, n: n }; return !!n; });
       if (achou) return achou;
       var c = ''; x.itens.some(function (g) { c = Viagem.cidadeDe(g); return !!c; });
       if (!c) return null;
@@ -228,7 +229,7 @@
 
   MoneyModulos.registrar({
     id: 'origem',
-    versao: '1.1.2',
+    versao: '1.1.3',
     pontos: {
       'lancamento.categoria': function (ctx) { return selo(ctx.g); },
       'lancamentos.topo': function () {

@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/saldo-previsto.js — o saldo previsto da conta, dia a dia, e a sugestão de resgate (3.77)        1.5.0 · 29/Nov/2026
+   modulos/saldo-previsto.js — o saldo previsto da conta, dia a dia, e a sugestão de resgate (3.77)        1.6.0 · 30/Nov/2026
    1.3.0 (3.116, dono: "que conta é essa?"): o aviso diz o primeiro dia negativo E o pior dia ("fica negativa em 30/11 (−R$ 123,45) e chega a
    −R$ 1.9xx em 05/12. Resgate R$ 2.100 até 29/11 (cobre o pior dia + 5% de folga)") e "ver por quê" lista as maiores saídas até o pior dia;
    a conta aparece inteira como o banco manda (agência e conta, dígito com hífen nos bancos conhecidos); o nome da pessoa abre a ficha dela.
@@ -7,6 +7,8 @@
    a conta de cada conta fixa vem dos últimos pagamentos dela (RN-20; migração única grava contaId e guarda contaIdAntes31511);
    sem conta certa o aviso diz "Pode ficar negativa se estes pagamentos saírem desta conta: confira", sem valor (RN-21);
    o texto do aviso em linhas: "Conta Itaú da Ana ···1111", "Fica negativa em…", "Pior dia: …", "Resgatar … até …, da …" (RN-18).
+   1.6.0 (3.155, ficha custos-e-categorias RN-34): em Custos → Gestão, uma linha por conta ("hoje R$ X · em 45 dias R$ Y · menor R$ Z em
+   DD/Mmm"); o gráfico abre só ao tocar. O Painel continua com o cartão de antes.
    RN-22 (dono, P-S2): em cada pagamento "a confirmar" do aviso, o seletor "Sai de:"; no cadastro da conta fixa, "Sai da conta". Grava contaId.
    ---------------------------------------------------------------------
      · 1.3.2 (3.144): o dono da conta pelo nome atual da pessoa (Pessoas.titularVer), nunca o rótulo cru do robô.
@@ -392,14 +394,31 @@
           (aberto === c.id && aondeForm === 'card' ? formAjuste(c) : '') + '</div>';
       }).join('') + '</div>';
   }
+  /* 1.6.0 (3.155, RN-34): Custos → Gestão: uma linha por conta; o gráfico, o aviso e o "já resgatei" abrem ao tocar */
+  var abertasC = {};
+  function M(v) { return window.ValorExibido && ValorExibido.moeda ? ValorExibido.moeda(v) : fmt(v); }   /* revisão do PR #113: "−R$" */
+  function compacto() {
+    migrar(); var cs = API.contas(); if (!cs.length) return '';
+    return '<div class="card sp-card sp-compacto"><div class="card-head"><h3>📉 ' + esc(tr('Saldo previsto das contas', 'Forecast account balances', 'Saldo previsto de las cuentas')) + '</h3><span class="small muted">' + esc(tr('próximos 45 dias', 'next 45 days', 'próximos 45 días')) + '</span></div>' +
+      cs.map(function (c) {
+        var l = API.linha(c), a = API.alerta(c), fimS = l[l.length - 1].saldo, mn = l.reduce(function (m, p) { return p.saldo < m.saldo ? p : m; }, l[0]);
+        return '<details class="sp-linha sp-conta" data-conta="' + esc(c.id) + '"' + (abertasC[c.id] ? ' open' : '') + '><summary><b>' + esc(nomeConta(c)) + '</b> <span class="small">' +
+          esc(tr('hoje ', 'today ', 'hoy ') + M(c.saldo) + ' · ' + tr('em 45 dias ', 'in 45 days ', 'en 45 días ') + M(fimS) + ' · ' + tr('menor ', 'lowest ', 'mínimo ') + M(mn.saldo) + tr(' em ', ' on ', ' el ') + dm(mn.data)) + '</span>' +
+          (a ? ' <span class="small down">⚠ ' + esc(tr('fica negativa', 'goes negative', 'queda en negativo')) + '</span>' : '') + '</summary>' + selo(c) + grafico(l) +
+          (a ? '<div class="aviso-box sp-alerta"><div class="sp-frase">⚠ ' + frase(c, a) + '</div>' + porque(c, a) + '</div>' : '') +
+          '<p class="tiny muted" style="margin:4px 0 0"><button class="linkinho" data-acao="sp-ajustar" data-id="' + esc(c.id) + '">' + esc(tr('Já resgatei / já agendei', 'Already redeemed / scheduled', 'Ya rescaté / ya programé')) + '</button></p>' +
+          (aberto === c.id && aondeForm === 'card' ? formAjuste(c) : '') + '</details>';
+      }).join('') + '</div>';
+  }
+  document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.classList && d.classList.contains('sp-linha') && d.dataset.conta) { if (d.open) abertasC[d.dataset.conta] = 1; else delete abertasC[d.dataset.conta]; } }, true);
   function migrar() { if (ST.config && !ST.config.contaFixa31511) try { API.migrarContas(); } catch (e) { console.warn('saldo-previsto', e); } }
   function alertas() { migrar(); return API.contas().map(function (c) { var a = API.alerta(c); return a ? { c: c, a: a } : null; }).filter(Boolean); }
 
   MoneyModulos.registrar({
-    id: 'saldo-previsto', versao: '1.5.0', colecoes: [COL],
+    id: 'saldo-previsto', versao: '1.6.0', colecoes: [COL],
     iniciar: function () { setTimeout(function () { try { API.migrarContas(); } catch (e) { console.warn('saldo-previsto', e); } }, 0); },
     pontos: {
-      'budget.painel': cartao, 'custos.contas': cartao,
+      'budget.painel': cartao, 'custos.contas': compacto,   /* 1.6.0 (3.155): em Custos, uma linha por conta */
       /* RN-22: no cadastro da conta fixa (só quando há mais de uma conta corrente) */
       'compromisso.detalhes': function (ctx) {
         var r = ctx.r || {}; if (casa() || API.contas().length < 2 || r.fluxo === 'entrada' || pagoNoCartao(r)) return '';
