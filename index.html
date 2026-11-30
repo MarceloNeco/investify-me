@@ -3158,8 +3158,8 @@ function vizRosca(segmentos, op){
   });
   h += '</svg>';
   if(op.centro){
-    h += '<div class="rosca-centro"><div class="rc-t">' + esc(op.centro) + '</div>' +
-         (op.sub ? '<div class="rc-s">' + esc(op.sub) + '</div>' : '') + '</div>';
+    h += '<div class="rosca-centro"><div class="lr-t">' + esc(op.centro) + '</div>' +
+         (op.sub ? '<div class="lr-s">' + esc(op.sub) + '</div>' : '') + '</div>';
   }
   if(op.semLegenda) return h + '</div></div>';   /* quem já mostra a legenda ao lado não precisa desta */
   h += '</div><div class="rosca-legenda">';
@@ -10686,7 +10686,7 @@ function abrirRecorrente(id, semente, op){
   $('#assetModalTitle').textContent = id ? de('Editar compromisso', 'Edit commitment')
     : (op.copia ? de('Novo compromisso (cópia)', 'New commitment (copy)') : de('Novo compromisso', 'New commitment'));
 
-  const radio = kk => '<label class="rc-radio"><input type="radio" name="rcEstadoR" value="' + kk + '"' + (estado === kk ? ' checked' : '') + '> ' +
+  const radio = kk => '<label class="lr-radio"><input type="radio" name="rcEstadoR" value="' + kk + '"' + (estado === kk ? ' checked' : '') + '> ' +
     '<span><b>' + esc(ESTADOS_COMO_PAGA[kk][L === 'pt' ? 'pt' : 'en'][0]) + '</b><span class="tiny muted"> — ' +
     esc(ESTADOS_COMO_PAGA[kk][L === 'pt' ? 'pt' : 'en'][1]) + '</span></span></label>';
 
@@ -10714,7 +10714,7 @@ function abrirRecorrente(id, semente, op){
     '<label class="linha-check"><input type="checkbox" id="rcVaria"' + (r.varia ? ' checked' : '') + '> ' +
       de('O valor varia todo mês (condomínio, luz, água)', 'The amount varies every month (utilities)') + '</label>' +
     '<div id="rcVariaInfo"></div>' +
-    '<details class="rc-mais" id="rcMais"' + (op.abrirMais ? ' open' : '') + '><summary>' + de('Mais opções', 'More options') + '</summary>' +
+    '<details class="lr-mais" id="rcMais"' + (op.abrirMais ? ' open' : '') + '><summary>' + de('Mais opções', 'More options') + '</summary>' +
     '<div class="grid g2">' +
       campo(t('fin.grupo'),
         '<select id="rcGrupo">' + ORDEM_GRUPOS.map(kk =>
@@ -10736,8 +10736,8 @@ function abrirRecorrente(id, semente, op){
       '<input type="hidden" id="rcRegra" value="' + regra + '">' +
       '<div id="rcCampos"></div>' +
       '<div class="bf-tit" style="margin-top:10px">' + de('Meses em que cai (toque para tirar)', 'Months it falls (tap to remove)') + '</div>' +
-      '<div class="rc-meses">' + [1,2,3,4,5,6,7,8,9,10,11,12].map(m =>
-        '<button type="button" class="rc-mes' + (fora.indexOf(m) >= 0 ? '' : ' on') + '" data-rcmes="' + m + '" aria-pressed="' + (fora.indexOf(m) >= 0 ? 'false' : 'true') + '" title="' + esc(I18n.mesLongo(m)) + '">' +
+      '<div class="lr-meses">' + [1,2,3,4,5,6,7,8,9,10,11,12].map(m =>
+        '<button type="button" class="lr-mes' + (fora.indexOf(m) >= 0 ? '' : ' on') + '" data-rcmes="' + m + '" aria-pressed="' + (fora.indexOf(m) >= 0 ? 'false' : 'true') + '" title="' + esc(I18n.mesLongo(m)) + '">' +
         esc(I18n.mesCurto(m).slice(0,1).toUpperCase()) + '</button>').join('') + '</div>' +
       '<input type="hidden" id="rcFora" value="' + fora.join(',') + '">' +
     '</div>' +
@@ -10771,7 +10771,7 @@ function abrirRecorrente(id, semente, op){
     '<label class="linha-check"><input type="checkbox" id="rcIrpf"' + (r.irpf ? ' checked' : '') + '> ' + de('Entra no imposto de renda', 'Counts for income tax') + '</label>' +
     '<label class="linha-check"><input type="checkbox" id="rcAvisar"' + (r.avisar === false ? '' : ' checked') + '> ' +
       de('Avisar na fita do topo quando estiver perto', 'Warn me in the top ticker when it is close') + '</label>' +
-    (id ? '<div class="rc-acoes2"><button type="button" class="btn sm" data-acao="rec-clonar">⧉ ' + de('Clonar', 'Clone') + '</button> ' +
+    (id ? '<div class="lr-acoes2"><button type="button" class="btn sm" data-acao="rec-clonar">⧉ ' + de('Clonar', 'Clone') + '</button> ' +
       '<button type="button" class="btn sm" data-acao="rec-rolar-um">⏭ ' + de('Rolar para o próximo ano', 'Roll to next year') + '</button></div>' : '') +
     '</details>' +
 
@@ -10815,7 +10815,7 @@ function recVariaInfo(){
   if(!h){ alvo.innerHTML = Verter.html('<p class="tiny muted" style="margin:-4px 0 10px">' + (pt
     ? 'Ainda não há histórico desta categoria. Escreva em Valor o previsto; quando os pagamentos chegarem, cada mês mostra o realizado.'
     : 'No history for this category yet. Type the forecast in Amount; as payments arrive, each month shows the actual.') + '</p>'); return; }
-  alvo.innerHTML = Verter.html('<div class="rc-var"><p class="small" style="margin:0 0 6px">' + (pt ? 'Últimos ' + h.n + ' meses: média ' : 'Last ' + h.n + ' months: average ') +
+  alvo.innerHTML = Verter.html('<div class="lr-var"><p class="small" style="margin:0 0 6px">' + (pt ? 'Últimos ' + h.n + ' meses: média ' : 'Last ' + h.n + ' months: average ') +
     '<b>' + fmt(h.media) + '</b> (' + fmt(h.min) + ' – ' + fmt(h.max) + ')</p>' +
     '<div class="row"><button type="button" class="btn sm" data-acao="rec-var-media" data-para="' + h.media + '">' + (pt ? 'Usar a média' : 'Use the average') + '</button>' +
     (h.comInflacao != null ? '<button type="button" class="btn sm" data-acao="rec-var-media" data-para="' + h.comInflacao + '">' +
@@ -10834,7 +10834,7 @@ function recMostrarSugestao(){
   const x = Sugestor.para(($('#rcNome') || {}).value || '');
   recSugAtual = x;
   if(!x){ alvo.innerHTML = ''; return; }
-  alvo.innerHTML = Verter.html('<div class="rc-sug"><span>✨ <b>' + (I18n.atual === 'pt' ? 'Sugestão' : 'Suggestion') + ':</b> ' + esc(Sugestor.texto(x)) + '</span>' +
+  alvo.innerHTML = Verter.html('<div class="lr-sug"><span>✨ <b>' + (I18n.atual === 'pt' ? 'Sugestão' : 'Suggestion') + ':</b> ' + esc(Sugestor.texto(x)) + '</span>' +
     '<button type="button" class="btn sm primary" data-acao="rec-sug-usar">' + (I18n.atual === 'pt' ? 'Usar' : 'Use') + '</button></div>');
 }
 function recUsarSugestao(){
@@ -17996,7 +17996,7 @@ function blocoRecorrentes(){
               : (I18n.atual === 'pt' ? 'desligar' : 'turn off')) + '</button></td></tr>';
     };
     if(Recorrente.paraRolar().length)
-      h += '<div class="rc-rolar-barra"><button class="btn sm" data-acao="rec-rolar">⏭ ' +
+      h += '<div class="lr-rolar-barra"><button class="btn sm" data-acao="rec-rolar">⏭ ' +
         (I18n.atual === 'pt' ? 'Rolar para o próximo ano (' + Recorrente.paraRolar().length + ')' : 'Roll to next year (' + Recorrente.paraRolar().length + ')') + '</button></div>';
     h += '<div class="card sem-pad"><table class="tbl"><thead><tr><th></th>' +
       '<th>' + (I18n.atual === 'pt' ? 'Compromisso' : 'Commitment') + '</th>' +
@@ -30009,7 +30009,7 @@ function ligarEventos(){
       case 'rec-var-media': { const vv = $('#rcValor'); if(vv){ vv.value = el.dataset.para; recResumo(); } break; }
       case 'rec-sug-usar': recUsarSugestao(); break;
       case 'rec-rasc-usar': { const rs = recRascunho; if(rs) abrirRecorrente(rs.id, null, {doRascunho: true, abrirMais: true}); break; }
-      case 'rec-rasc-fora': { recRascunho = null; const bx = document.querySelector('.rc-rasc'); if(bx) bx.parentNode.removeChild(bx); break; }
+      case 'rec-rasc-fora': { recRascunho = null; const bx = document.querySelector('.lr-rasc'); if(bx) bx.parentNode.removeChild(bx); break; }
       case 'rec-rep-salvar': fechar('genModal'); salvarRecorrente(Object.assign({}, recPendente || {}, {mesmoAssim: true, repetidoOk: el.dataset.para})); break;
       case 'rec-rep-atualizar': fechar('genModal'); salvarRecorrente(Object.assign({}, recPendente || {}, {mesmoAssim: true, atualizar: el.dataset.para})); break;
       case 'rec-clonar': if(recEditando) recClonar(recEditando); break;
@@ -30953,7 +30953,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/patrimonio-mes.js?v=1.2.0"></script>
 <script src="modulos/dividas.js?v=1.3.1"></script>
 <script src="modulos/vinculos.js?v=1.0.0"></script>
-<script src="modulos/recomecar.js?v=1.0.0"></script>
+<script src="modulos/limpar-recarregar.js?v=1.0.0"></script>
 <script src="modulos/carteira-partes.js?v=1.0.0"></script>
 <script src="modulos/seguros.js?v=1.0.3"></script>
 <script src="modulos/mes-a-mes.js?v=1.0.2"></script>

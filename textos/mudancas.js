@@ -6,10 +6,10 @@
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
-  {v:'3.154', d:'2026-11-30', t:'Configurações: "Recomeçar os dados financeiros"', itens:[
-    '🧹 Em Configurações → BudgetONE, "Recomeçar os dados financeiros" (só para quem vê tudo): limpa o que veio dos bancos e das confirmações (lançamentos, transferências, contas fixas que o app detectou, pagamentos marcados, extratos, saldos, faturas, a carteira de investimentos, comprovantes e a declaração importada) e o robô traz de novo os últimos ~12 meses, limpos.',
-    '✅ O que você cadastrou à mão continua: pessoas, bancos e cartões, salário e vínculos, benefícios, outras rendas e contas fixas que você criou, consórcios, viagens, orçamentos, empresas, veículos, seguros, regras de categoria, arquivos e configurações.',
-    '🔒 Antes de apagar, o app pede o backup (sem ele nada é apagado) e a palavra RECOMEÇAR. Para desfazer: Configurações → Restaurar de arquivo. Um celular que estava sem internet com mudanças antigas não traz a sujeira de volta: ele baixa tudo de novo da nuvem.'
+  {v:'3.154', d:'2026-11-30', t:'Configurações: "Limpar e recarregar os dados financeiros"', itens:[
+    '🧹 Em Configurações → BudgetONE, "Limpar e recarregar os dados financeiros" (só para quem vê tudo): limpa o que veio dos bancos, do robô e das confirmações (lançamentos, transferências, contas fixas que o app detectou ou criou pela declaração, pagamentos marcados, extratos, saldos, faturas, os investimentos que vieram do banco, comprovantes e a declaração importada) e o robô traz de novo os últimos ~12 meses, limpos, normalmente em minutos.',
+    '✅ O que você fez à mão continua: lançamentos e investimentos digitados, pessoas, bancos e cartões, salário e vínculos, benefícios, outras rendas e contas fixas que você criou, consórcios, viagens, orçamentos, empresas, veículos, seguros, regras de categoria, arquivos e configurações.',
+    '🔒 Antes de apagar, o app pede o backup (sem ele nada é apagado) e a palavra LIMPAR. Depois, a tela mostra quando o robô entregou os dados de novo. Para desfazer: Configurações → Restaurar de arquivo. Um celular que estava sem internet com mudanças antigas não traz a sujeira de volta: ele baixa tudo de novo da nuvem.'
   ]},
   {v:'3.153', d:'2026-11-30', t:'Renda: o histórico do trabalho, "novo valor a partir de…" e a importação', itens:[
     '💼 A Renda começa pela Visão geral e tem um índice no topo para pular para cada parte (a página continua uma só). "Salários" virou "Trabalho": CLT, pró-labore e PJ juntos; cada emprego começa fechado e abre com ▸ a linha do tempo do salário, com a origem de cada valor e o que caiu no banco no mês ("caiu R$ X ✓" ou "esperado R$ Y").',

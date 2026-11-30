@@ -1,10 +1,10 @@
 /* =====================================================================
-   teste/teste-recomecar.js — 3.154: "Recomeçar os dados financeiros" (ficha docs/specs/recomecar.md, CA-1 a CA-12)
+   teste/teste-limpar-recarregar.js — 3.154: "Limpar e recarregar os dados financeiros" (ficha docs/specs/limpar-e-recarregar.md, CA-1 a CA-12)
    Parte 1, sem nuvem: a Família Exemplo "suja" de propósito (lançamento repetido, confirmações, repSaiu, marcas de
-   "já visto", conta fixa detectada) → backup, palavra, recomeço; o que FICA continua igual byte a byte; restaurar volta.
+   "já visto", conta fixa detectada) → backup, palavra, limpeza; o que FICA continua igual byte a byte; restaurar volta.
    Parte 2, com a nuvem de mentira (teste/mock-escopos.js): trava de 20 só neste fluxo, money_entrada_limpar, espelho sem
    exclusões, o celular velho da Beta (visão "Só a casa") descarta a fila, recarga do robô sem duplicar.
-   Dados inventados. Uso: node teste/teste-recomecar.js
+   Dados inventados. Uso: node teste/teste-limpar-recarregar.js
    ===================================================================== */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
@@ -17,7 +17,7 @@ let BASE = '';
 const servidor = () => new Promise((r) => { const s = http.createServer((req, res) => { const p = path.join(RAIZ, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html'); if (!p.startsWith(RAIZ) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : p.endsWith('.json') ? 'application/json' : 'text/html' }); fs.createReadStream(p).pipe(res); }).listen(0, () => r(s)); });
 
 /* as listas da ficha (RN-5, RN-6): o teste confere o módulo contra elas */
-const SAI = ['gastos', 'pagamentos', 'transferencias', 'extratos', 'movimentos', 'posicoes', 'precos', 'agenda', 'importacoes', 'comprovantes', 'saldos_banco', 'saldo_ajustes',
+const SAI = ['pagamentos', 'transferencias', 'extratos', 'precos', 'agenda', 'importacoes', 'comprovantes', 'saldos_banco', 'saldo_ajustes',
   'cartao_pendentes', 'faturas_cartao', 'compras_parceladas', 'transf_agendadas', 'a_receber', 'nf_status', 'patrimonio_mes', 'resumo', 'pistas_pdf', 'recibos_ext', 'boletos'];
 const SAI_CFG = ['repSaiu', 'repNao', 'saltoBase', 'arRecusados', 'pjRecusadas', 'invUltima', 'inboxVistos', 'aluguelCriadas', 'salarioUnificado'];
 
@@ -26,11 +26,27 @@ function sujar(local) {
   const l = JSON.parse(JSON.stringify(local));
   const g0 = (l.gastos || [])[0];
   if (g0) l.gastos.push(Object.assign({}, g0, { id: g0.id + '-dup' }));                       /* o mesmo lançamento duas vezes */
-  l.pagamentos = (l.pagamentos || []).concat([{ id: 'pg-sujo', rid: 'rc-auto', ref: '2026-10', estado: 'pago' }]);
+  l.pagamentos = (l.pagamentos || []).concat([{ id: 'pg-sujo', rid: 'lr-auto', ref: '2026-10', estado: 'pago' }]);
   l.recorrentes = (l.recorrentes || []).concat([
-    { id: 'rc-auto', nome: 'Academia Ficticia', valor: 99, grupo: 'SAUDE', regra: 'mensal', dia: 10, auto: true, autoChave: 'academia ficticia' },
-    { id: 'rc-mao', nome: 'Escola Ficticia', valor: 1200, grupo: 'EDUCACAO', regra: 'mensal', dia: 5, origem: 'manual' },
-    { id: 'rc-renda', nome: 'Aluguel recebido ficticio', valor: 1500, grupo: 'RENDA', regra: 'mensal', dia: 8, renda: 'aluguel' }]);
+    { id: 'lr-auto', nome: 'Academia Ficticia', valor: 99, grupo: 'SAUDE', regra: 'mensal', dia: 10, auto: true, autoChave: 'academia ficticia' },
+    { id: 'lr-mao', nome: 'Escola Ficticia', valor: 1200, grupo: 'EDUCACAO', regra: 'mensal', dia: 5, origem: 'manual' },
+    { id: 'lr-renda', nome: 'Aluguel recebido ficticio', valor: 1500, grupo: 'RENDA', regra: 'mensal', dia: 8, renda: 'aluguel' },
+    { id: 'lr-dirpf', nome: 'IPTU (da declaração)', valor: 900, grupo: 'HABITACAO', regra: 'dia', dia: 10, origem: 'dirpf', revisar: true }]);
+  /* R-1 (dono): sai o que veio do robô, de importação ou de confirmação; fica o que foi feito à mão */
+  l.gastos = (l.gastos || []).concat([
+    { id: 'gr-robo', idRobo: 'r9', origem: 'robo', data: '2026-10-05', valor: 40, grupo: 'LAZER', sub: 'Bar', desc: 'BAR FICTICIO', fluxo: 'saida' },
+    { id: 'gr-ofx', origem: 'ofx', data: '2026-10-06', valor: 41, grupo: 'LAZER', sub: 'Bar', desc: 'OFX FICTICIO', fluxo: 'saida' },
+    { id: 'gr-conf', origem: 'recorrente', recorrenteId: 'lr-mao', data: '2026-10-05', valor: 1200, grupo: 'EDUCACAO', sub: 'Escola', desc: 'Escola Ficticia', fluxo: 'saida' },
+    { id: 'gm-digitado', data: '2026-10-07', valor: 15, grupo: 'ALIMENTACAO', sub: 'Feira', desc: 'Feira em dinheiro', fluxo: 'saida' },
+    { id: 'gm-rachai', origem: 'rachai', data: '2026-10-08', valor: 33, grupo: 'LAZER', sub: 'Restaurante', desc: 'Jantar dividido', fluxo: 'saida' }]);
+  l.posicoes = (l.posicoes || []).concat([
+    { id: 'pos-banco', ticker: 'CDB FICTICIO', tipo: 'renda-fixa', qtd: 1, pm: 1000, moeda: 'BRL', doBanco: { fonte: 'openfinance' } },
+    { id: 'pos-mao', ticker: 'TESOURO FICTICIO', tipo: 'renda-fixa', qtd: 1, pm: 2000, moeda: 'BRL' },
+    { id: 'pos-arq', ticker: 'FUNDO FICTICIO', tipo: 'fundo', qtd: 1, pm: 3000, moeda: 'BRL', veioDe: 'arquivo' }]);
+  l.movimentos = (l.movimentos || []).concat([
+    { id: 'mv-banco', ativoId: 'pos-banco', tipo: 'aporte', valor: 1000, data: '2026-09-01', origem: 'manual' },
+    { id: 'mv-imp', ativoId: 'pos-mao', tipo: 'compra', valor: 500, data: '2026-09-02', origem: 'importado' },
+    { id: 'mv-mao', ativoId: 'pos-mao', tipo: 'aporte', valor: 1500, data: '2026-09-03', origem: 'manual' }]);
   l.precos = (l.precos || []).concat([{ id: 'pr1', item: 'Cafe ficticio', valor: 20, data: '2026-10-01' }]);
   l.extratos = (l.extratos || []).concat([{ id: 'ex1', banco: 'Banco Ficticio', de: '2026-10-01', ate: '2026-10-31' }]);
   l.saldos_banco = (l.saldos_banco || []).concat([{ id: 'sb1', banco: 'Banco Ficticio', data: '2026-10-31', saldo: 1000 }]);
@@ -57,8 +73,8 @@ async function parteLocal(b) {
   const p = await ctx.newPage(); const erros = []; p.on('pageerror', (e) => erros.push(String(e)));
   await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && window.MoneyModulos);
   await p.evaluate(() => { I18n.atual = 'pt'; ST.config.assistOne = false; if (window.AssistOne) AssistOne.aplicar(); });
-  ok(await p.evaluate(() => !!window.Recomecar), 'o módulo Recomecar existe');
-  if (!(await p.evaluate(() => !!window.Recomecar))) { await ctx.close(); return; }
+  ok(await p.evaluate(() => !!window.LimparRecarregar), 'o módulo LimparRecarregar existe');
+  if (!(await p.evaluate(() => !!window.LimparRecarregar))) { await ctx.close(); return; }
 
   /* o salário, o benefício e o vínculo (feitos à mão; 3.153) */
   await p.evaluate(() => {
@@ -67,14 +83,15 @@ async function parteLocal(b) {
     Store.salvar();
     abrirApp('budget'); irPara('config'); render(); irPara('b-renda'); render(); irPara('config'); render();   /* os módulos criam as listas vazias ao desenhar */
   });
-  const foto = () => p.evaluate((sai) => JSON.stringify(Object.keys(Store.estado).sort().filter((k) => sai.indexOf(k) < 0 && k !== 'recorrentes' && k !== 'config' && k !== 'tax' && k !== 'atualizadoEm' && k !== 'recomecoEm' && k !== 'appAtual').filter((k) => !(Array.isArray(Store.estado[k]) && !Store.estado[k].length)).map((k) => [k, Store.estado[k]])), SAI);   /* lista vazia = ausente (os módulos criam ao desenhar) */
+  const foto = () => p.evaluate((sai) => JSON.stringify(Object.keys(Store.estado).sort().filter((k) => sai.indexOf(k) < 0 && k !== 'recorrentes' && k !== 'config' && k !== 'tax' && k !== 'atualizadoEm' && k !== 'limparEm' && k !== 'appAtual').filter((k) => !(Array.isArray(Store.estado[k]) && !Store.estado[k].length)).map((k) => [k, Store.estado[k]])), SAI.concat(['gastos', 'posicoes', 'movimentos']));   /* lista vazia = ausente (os módulos criam ao desenhar) */
   const cfgFica = () => p.evaluate((sc) => { const c = Object.assign({}, Store.estado.config); sc.forEach((k) => delete c[k]); return JSON.stringify(c); }, SAI_CFG);
-  const recFica = () => p.evaluate(() => JSON.stringify(Store.estado.recorrentes.filter((r) => !r.auto)));
-  const antes = { fica: await foto(), cfg: await cfgFica(), rec: await recFica(), tudo: await p.evaluate(() => Store.paraTexto()), chaves: await p.evaluate(() => JSON.stringify(Store.estado.config.chaves)) };
+  const recFica = () => p.evaluate(() => JSON.stringify(Store.estado.recorrentes.filter((r) => !r.auto && r.origem !== 'dirpf')));
+  const maoFica = () => p.evaluate(() => JSON.stringify({ g: Store.estado.gastos.filter((g) => !LimparRecarregar.saiGasto(g)), p: Store.estado.posicoes.filter((x) => !LimparRecarregar.saiPosicao(x)), m: Store.estado.movimentos.filter((m) => m.ativoId !== 'pos-banco' && m.origem !== 'importado') }));
+  const antes = { mao: await maoFica(), fica: await foto(), cfg: await cfgFica(), rec: await recFica(), tudo: await p.evaluate(() => Store.paraTexto()), chaves: await p.evaluate(() => JSON.stringify(Store.estado.config.chaves)) };
   ok(await p.evaluate(() => Store.estado.recorrentes.some((r) => r.sal) && Store.estado.gastos.length > 3 && (Store.estado.vinculos || []).length > 0), 'a persona tem salário, vínculo e lançamentos (com um repetido)');
 
   console.log('CA-9: toda coleção dos módulos está numa das listas');
-  const cols = await p.evaluate(() => ({ mods: MoneyModulos.colecoes(), sai: Recomecar.SAI, fica: Recomecar.FICA, saiCfg: Recomecar.SAI_CFG }));
+  const cols = await p.evaluate(() => ({ mods: MoneyModulos.colecoes(), sai: LimparRecarregar.SAI, fica: LimparRecarregar.FICA, saiCfg: LimparRecarregar.SAI_CFG }));
   const semLista = cols.mods.filter((c) => cols.sai.indexOf(c) < 0 && cols.fica.indexOf(c) < 0);
   ok(!semLista.length, 'nenhuma coleção sem lista (' + semLista.join(',') + ')');
   ok(SAI.every((c) => cols.sai.indexOf(c) >= 0) && SAI_CFG.every((c) => cols.saiCfg.indexOf(c) >= 0), 'as listas SAI do módulo têm tudo o que a ficha manda tirar');
@@ -82,47 +99,54 @@ async function parteLocal(b) {
 
   console.log('CA-7 (sem nuvem): o botão aparece para quem vê tudo');
   await p.evaluate(() => { abrirApp('budget'); irPara('config'); render(); });
-  ok(await p.evaluate(() => !!document.querySelector('[data-acao="rc-abrir"]')), 'Configurações → BudgetONE: "Recomeçar os dados financeiros"');
+  ok(await p.evaluate(() => !!document.querySelector('[data-acao="lr-abrir"]')), 'Configurações → BudgetONE: "Limpar e recarregar os dados financeiros"');
 
   console.log('CA-3: se o backup falhar, nada é apagado');
   const r3 = await p.evaluate(async () => { const orig = Store.exportar; Store.exportar = () => { throw new Error('disco cheio (teste)'); };
-    const bk = Recomecar.backup(); Store.exportar = orig; const r = await Recomecar.executar('recomeçar'); return { bk, r, n: Store.estado.gastos.length }; });
+    const bk = LimparRecarregar.backup(); Store.exportar = orig; const r = await LimparRecarregar.executar('limpar'); return { bk, r, n: Store.estado.gastos.length }; });
   ok(r3.bk === false && r3.r && !r3.r.ok && r3.n > 3, 'backup falhou → executar recusa e os lançamentos continuam (' + JSON.stringify(r3) + ')');
 
   console.log('CA-4: a tela, o backup e a palavra');
-  await p.evaluate(() => { document.querySelector('[data-acao="rc-abrir"]').click(); });
-  await p.waitForSelector('#genBody [data-acao="rc-baixar"]');
+  await p.evaluate(() => { document.querySelector('[data-acao="lr-abrir"]').click(); });
+  await p.waitForSelector('#genBody [data-acao="lr-baixar"]');
   const t1 = await p.evaluate(() => document.querySelector('#genBody').innerText);
   ok(/O que FICA/i.test(t1) && /O que SAI/i.test(t1), 'explica antes, em duas listas: o que fica e o que sai');
-  const ir = () => p.evaluate(() => document.querySelector('#genBody [data-acao="rc-ir"]').disabled);
+  const ir = () => p.evaluate(() => document.querySelector('#genBody [data-acao="lr-ir"]').disabled);
   ok(await ir(), 'antes do backup, o botão final fica desligado');
-  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#genBody [data-acao="rc-baixar"]')]);
-  const arq = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rc-')), 'backup.json'); await dl.saveAs(arq);
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#genBody [data-acao="lr-baixar"]')]);
+  const arq = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'lr-')), 'backup.json'); await dl.saveAs(arq);
   ok(/backup/.test(dl.suggestedFilename()) && fs.statSync(arq).size > 100, 'o backup baixou (' + dl.suggestedFilename() + ')');
-  await p.check('#genBody #rcBaixei');
-  await p.fill('#genBody #rcPalavra', 'recomecar já');
+  await p.check('#genBody #lrBaixei');
+  await p.fill('#genBody #lrPalavra', 'limpar já');
   ok(await ir(), 'palavra errada: continua desligado');
-  await p.fill('#genBody #rcPalavra', 'recomeçar');
-  ok(!(await ir()), 'com "recomeçar" (minúsculas) liga');
-  await p.click('#genBody [data-acao="rc-ir"]');
+  await p.fill('#genBody #lrPalavra', 'limpar');
+  ok(!(await ir()), 'com "limpar" (minúsculas) liga');
+  await p.click('#genBody [data-acao="lr-ir"]');
   await p.waitForFunction(() => /Pronto/.test((document.querySelector('#genBody') || {}).innerText || ''), null, { timeout: 15000 });
   const fim = await p.evaluate(() => document.querySelector('#genBody').innerText);
-  ok(/12 meses/.test(fim) && /declaração do IR/i.test(fim) && /Restaurar/.test(fim), 'tela final: robô ~12 meses, declaração por e-mail, como desfazer');
+  ok(/12 meses/.test(fim) && /O que acontece depois/.test(fim) && /voltam sozinhos/.test(fim) && /declaração do IR/i.test(fim) && /Restaurar/.test(fim), 'tela final: o que acontece depois, robô ~12 meses, declaração por e-mail, como desfazer');
 
   console.log('CA-1: SAI vazio, FICA igual byte a byte');
   const dep = await p.evaluate((a) => ({ sai: a.sai.filter((c) => Array.isArray(Store.estado[c]) && Store.estado[c].length), tax: ['declaracoes', 'processos', 'docs'].filter((k) => ((Store.estado.tax || {})[k] || []).length),
-    cfg: a.cfg.filter((k) => Store.estado.config[k] !== undefined), chaves: JSON.stringify(Store.estado.config.chaves), velhoVisto: !!(Store.estado.config.inboxVistos || {}).x, rc: Store.estado.recomecoEm }), { sai: SAI, cfg: SAI_CFG });
+    cfg: a.cfg.filter((k) => Store.estado.config[k] !== undefined), chaves: JSON.stringify(Store.estado.config.chaves), velhoVisto: !!(Store.estado.config.inboxVistos || {}).x, rc: Store.estado.limparEm }), { sai: SAI, cfg: SAI_CFG });
   ok(!dep.sai.length && !dep.tax.length, 'as coleções da RN-5 e a declaração estão vazias (' + dep.sai.concat(dep.tax).join(',') + ')');
-  ok(!dep.cfg.filter((k) => k !== 'inboxVistos').length && !dep.velhoVisto, 'as marcas do config saíram; o 📥 recomeça as dele do zero (' + dep.cfg.join(',') + ')');
+  ok(!dep.cfg.filter((k) => k !== 'inboxVistos').length && !dep.velhoVisto, 'as marcas do config saíram; o 📥 começa as dele do zero (' + dep.cfg.join(',') + ')');
   ok(dep.chaves === antes.chaves, 'config.chaves não foi tocado');
-  ok(/^\d{4}-\d\d-\d\dT/.test(dep.rc || ''), 'recomecoEm gravado (' + dep.rc + ')');
+  ok(/^\d{4}-\d\d-\d\dT/.test(dep.rc || ''), 'limparEm gravado (' + dep.rc + ')');
   const fDep = await foto(); const difs = []; { const a = JSON.parse(antes.fica), d = JSON.parse(fDep); const ma = Object.fromEntries(a), md = Object.fromEntries(d); Object.keys(Object.assign({}, ma, md)).forEach((k) => { if (JSON.stringify(ma[k]) !== JSON.stringify(md[k])) difs.push(k); }); }
   ok(fDep === antes.fica, 'tudo o que FICA está igual, byte a byte (' + difs.join(',') + ')');
   ok((await cfgFica()) === antes.cfg, 'o config que fica está igual, byte a byte');
 
-  console.log('CA-2: em recorrentes, só sai a conta fixa detectada');
+  console.log('CA-2: em recorrentes, saem a detectada e a da declaração');
   ok((await recFica()) === antes.rec, 'salário, outra renda e conta fixa à mão continuam iguais');
-  ok(await p.evaluate(() => !Store.estado.recorrentes.some((r) => r.auto)), 'a conta fixa detectada (auto) saiu');
+  ok(await p.evaluate(() => !Store.estado.recorrentes.some((r) => r.auto || r.origem === 'dirpf')), 'a conta fixa detectada (auto) e a da declaração (dirpf) saíram');
+
+  console.log('CA-1b (R-1): pela origem — o do robô sai, o feito à mão fica');
+  const ori = await p.evaluate(() => ({ g: Store.estado.gastos.map((g) => g.id), p: Store.estado.posicoes.map((x) => x.id), m: Store.estado.movimentos.map((x) => x.id), robo: Store.estado.gastos.filter((g) => LimparRecarregar.saiGasto(g)).length }));
+  ok(['gm-digitado', 'gm-rachai'].every((x) => ori.g.indexOf(x) >= 0) && ['gr-robo', 'gr-ofx', 'gr-conf'].every((x) => ori.g.indexOf(x) < 0) && !ori.robo, 'lançamentos: o digitado e o RachAI ficam; robô, OFX e confirmação saem (' + ori.g.join(',') + ')');
+  ok(ori.p.indexOf('pos-mao') >= 0 && ori.p.indexOf('pos-arq') >= 0 && ori.p.indexOf('pos-banco') < 0, 'investimentos: o do banco sai; o digitado e o de arquivo (na dúvida) ficam (' + ori.p.join(',') + ')');
+  ok(ori.m.indexOf('mv-mao') >= 0 && ori.m.indexOf('mv-banco') < 0 && ori.m.indexOf('mv-imp') < 0, 'movimentos: o da posição do banco e o importado saem; o manual fica (' + ori.m.join(',') + ')');
+  ok((await maoFica()) === antes.mao, 'o que ficou está igual, byte a byte');
 
   console.log('CA-11: restaurar o backup volta o estado de antes');
   await p.evaluate((t) => Store.importarTexto(t, 'substituir'), fs.readFileSync(arq, 'utf8'));
@@ -155,7 +179,7 @@ async function parteNuvem(b) {
 
   const A = await aparelho('Ana'); await entrar(A, ANA);
   await A.evaluate(() => { I18n.atual = 'pt'; Store.estado.config = Object.assign(Store.estado.config || {}, { contasAuto: false });
-    for (let i = 0; i < 30; i++) Store.estado.gastos.push({ id: 'g' + i, data: '2026-10-' + String(1 + (i % 28)).padStart(2, '0'), valor: 10 + i, grupo: 'LAZER', sub: 'Bar', desc: 'Loja Ficticia ' + i, fluxo: 'saida' });
+    for (let i = 0; i < 30; i++) Store.estado.gastos.push({ id: 'g' + i, origem: 'robo', idRobo: 'x' + i, data: '2026-10-' + String(1 + (i % 28)).padStart(2, '0'), valor: 10 + i, grupo: 'LAZER', sub: 'Bar', desc: 'Loja Ficticia ' + i, fluxo: 'saida' });
     Store.estado.precos = [{ id: 'pr1', item: 'Cafe ficticio', valor: 20, data: '2026-10-01' }];
     Store.estado.dividas = [{ id: 'dv1', nome: 'Consorcio ficticio' }]; });
   await subir(A);
@@ -172,8 +196,8 @@ async function parteNuvem(b) {
 
   console.log('CA-7 (nuvem): a Beta (só a casa) não vê o botão e não consegue chamar');
   const B = await aparelho('Beta'); await entrar(B, BETA); await B.waitForTimeout(1200);
-  const bv = await B.evaluate(async () => { abrirApp('budget'); irPara('config'); render(); const botao = !!document.querySelector('[data-acao="rc-abrir"]');
-    const r = window.Recomecar ? await Recomecar.executar('recomeçar', { semBackup: true }) : null; return { botao, r, precos: (Store.estado.precos || []).length }; });
+  const bv = await B.evaluate(async () => { abrirApp('budget'); irPara('config'); render(); const botao = !!document.querySelector('[data-acao="lr-abrir"]');
+    const r = window.LimparRecarregar ? await LimparRecarregar.executar('limpar') : null; return { botao, r, precos: (Store.estado.precos || []).length }; });
   ok(!bv.botao && bv.r && !bv.r.ok && bv.precos === 1, 'sem botão e a função recusa (' + JSON.stringify(bv) + ')');
 
   console.log('CA-6 (preparação): o celular da Beta fica sem internet e muda um preço');
@@ -181,15 +205,15 @@ async function parteNuvem(b) {
   await B.evaluate(async () => { Store.estado.precos[0].valor = 999; Store.salvar(); await MoneyNuvem._teste.Sinc.registrar(); });
   ok(await B.evaluate(() => MoneyNuvem._teste.Sinc.fila.size > 0), 'a Beta tem a mudança na fila, sem ter subido');
 
-  console.log('CA-5, CA-8, CA-12: a Ana recomeça (mais de 20 registros)');
+  console.log('CA-5, CA-8, CA-12: a Ana limpa e recarrega (mais de 20 registros)');
   A.dialogos.length = 0; chamadas.length = 0;
   const espAntes = await A.evaluate(async () => (await MoneyNuvem.espelho.pendentes()).length);
-  const ra = await A.evaluate(async () => { Recomecar.backup(); return Recomecar.executar('RECOMEÇAR'); });
+  const ra = await A.evaluate(async () => { LimparRecarregar.backup(); return LimparRecarregar.executar('LIMPAR'); });
   await A.waitForTimeout(800);
-  ok(ra && ra.ok, 'recomeço feito (' + JSON.stringify(ra) + ')');
+  ok(ra && ra.ok, 'limpeza feita (' + JSON.stringify(ra) + ')');
   ok(!A.dialogos.length, 'a trava de 20 não perguntou nada (' + A.dialogos.join(' | ') + ')');
   ok(vivos('gastos') + vivos('r.gastos') === 0 && vivos('precos') === 0, 'na nuvem, os lançamentos e os preços saíram');
-  ok(db.money_docs.some((r) => /recomecoEm/.test(r.id) && r.colecao === 'config' && r.escopo === 'casa' && !r.apagado_em), 'a marca recomecoEm subiu, da casa');
+  ok(db.money_docs.some((r) => /limparEm/.test(r.id) && r.colecao === 'config' && r.escopo === 'casa' && !r.apagado_em), 'a marca limparEm subiu, da casa');
   ok(db.money_docs.some((r) => /dividas|dv1/.test(r.colecao + r.id) && !r.apagado_em), 'o que fica (o consórcio) continua na nuvem');
   ok(chamadas.length === 1, 'money_entrada_limpar chamado uma vez (' + chamadas.length + ')');
   ok(db.money_entrada.filter((e) => e.consumido_em).length === 0, 'a caixa velha ficou vazia');
@@ -212,7 +236,7 @@ async function parteNuvem(b) {
   ok(vivos('precos') === 0, 'o preço velho da Beta não voltou para a nuvem');
   ok(await B.evaluate(() => (Store.estado.precos || []).length === 0 && MoneyNuvem._teste.Sinc.fila.size === 0).catch(() => false), 'no aparelho dela, o preço sumiu e a fila está vazia');
 
-  console.log('CA-5 (fora do recomeço): apagar muita coisa continua perguntando');
+  console.log('CA-5 (fora da limpeza): apagar muita coisa continua perguntando');
   await A.evaluate(() => { for (let i = 0; i < 30; i++) Store.estado.gastos.push({ id: 'h' + i, data: '2026-11-01', valor: 1, grupo: 'LAZER', sub: 'Bar', desc: 'x', fluxo: 'saida' }); });
   await subir(A); A.dialogos.length = 0;
   await A.evaluate(async () => { Store.estado.gastos = []; Store.salvar(); await MoneyNuvem._teste.Sinc.registrar(); }).catch(() => null);

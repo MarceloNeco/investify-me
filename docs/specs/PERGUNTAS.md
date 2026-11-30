@@ -52,7 +52,5 @@ Respondidas (29/Nov/2026):
 - P-5 🟢 (dono, 30/Nov/2026: CLT e pró-labore agora; servidor depois) (RN-5): holerite de pró-labore e de servidor público já nesta versão? Proposta: CLT e pró-labore agora; servidor depois, com amostra.
 - **salario P-S1 🟢** (chat principal, 30/Nov/2026): o leiaute do PDF da Carteira de Trabalho Digital, conferido no PDF real (exemplo inventado na ficha, histórico 3.153).
 - **salario P-S2 🟢** (chat principal, 30/Nov/2026): RN-13 nesta versão só na tela Renda; Fluxo e Painel na próxima.
-- **recomecar P-R1** (RN-3): o navegador não conta se a pessoa salvou o backup. Proposta: depois do download, ela marca "Baixei o backup e sei onde ele está" para seguir.
-- **recomecar P-R2** (RN-5, RN-6): coleções fora das listas do pedido. Proposta: SAI `boletos`; FICA `arquivos`, `eventos`, `rachai_viagens`, `previsto_cfg`, `ponte_omnilife`, `pj_cpf`, `beneficios`, `lugares`, `trajetos`.
-- **recomecar P-R3** (RN-5): `posicoes`/`movimentos` saem inteiros, ou fica a posição digitada à mão (sem origem do robô)?
-- **recomecar P-R4** (RN-5a): em `recorrentes` sai só a conta fixa detectada (`auto: true`); salário, benefícios, outras rendas e contas fixas criadas à mão ficam?
+- **limpar-e-recarregar P-R1 a P-R4** 🟢 (aplicação da R-1 do dono, 30/Nov/2026: o que veio do robô sai, o feito à mão fica; na dúvida, fica): backup com "Baixei"; `boletos` sai; investimentos e contas fixas saem pela origem (`doBanco`/`doExtrato`, `auto`, `dirpf`).
+- **limpar-e-recarregar P-R5** 🟡 (aberta): lançamentos sem marca de origem (o formulário normal não marca) ficam (proposta) ou saem todos menos `manual` e `rachai`?
