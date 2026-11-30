@@ -21,4 +21,10 @@ Três temas (dark = Escuro, perola = Pérola, light = Claro); computador (1366) 
 | `05-faturamento-empresas` | só a Família Smith (a Exemplo não tem empresa): lucros que chegaram, faturamento da empresa, o que ficou em dólar |
 | `06-novo-valor` | a janela "Novo valor a partir de…" |
 | `07-importar-historico` | a prévia editável (Carteira de Trabalho + holerite fictícios): a linha do mesmo mês desmarcada, o retroativo, os benefícios para confirmar |
+| `07b-importar-historico-tabela` | a tabela da prévia de perto: valor em R$, nome inteiro, caixa de 20 px com área de toque de 44 px; no celular (390) cada linha vira um cartão |
 | `08-inbox-trabalho` | o 📥 "Trabalho e renda" (Exemplo: o salário mudou, a entrada fora do normal; Smith: pró-labore ou lucros) |
+
+## Revisão do PR #111 (30/Nov/2026)
+As fotos de `depois/` foram refeitas depois das correções da revisão: o topo conta pró-labore e lucros; o John mostra a data; os
+cartões do Trabalho mostram "2 em vigor · R$ 8.088,39"; o índice só tem número onde bate com o bloco; a Mary recebe salário todo mês;
+a prévia em R$, sem corte, e em cartões no celular; o botão do 📥 com o texto inteiro. O eixo do gráfico (centavos) já era assim na 3.152.1: pendência.
