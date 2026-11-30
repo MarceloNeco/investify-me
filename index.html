@@ -11125,9 +11125,9 @@ function viewBRenda(){
   const doze = Gasto.filtrar({de: jan.de, ate: jan.ate, fluxo:'entrada'}).filter(g => !ehPJ(g));
   const toda = bLista({fluxo:'entrada'}).filter(g => !ehPJ(g));
   const real = Gasto.custoRealMensal();
-  const pjMes = {};
+  const pjMes = {}, pjDatas = [];   /* PR #111 (defeito 1): o pró-labore e os lucros também contam no "N lançamentos desde" */
   if(window.PJ && window.Vinculos && !(window.Escopo && Escopo.soCasa && Escopo.soCasa())) (ST.empresas || []).forEach(e => {
-    const ms = {}; PJ.lancamentos(e).forEach(g => { if(g.data) ms[String(g.data).slice(0, 7)] = 1; });
+    const ms = {}; PJ.lancamentos(e).forEach(g => { if(!g.data) return; ms[String(g.data).slice(0, 7)] = 1; if(/^(prolabore|lucros)$/.test(PJ.categoria(g))) pjDatas.push(String(g.data).slice(0, 10)); });
     Object.keys(ms).forEach(m => { const x = Vinculos.rendaPJ(e, m); if(!x.prolabore && !x.lucros) return;
       pjMes[m] = pjMes[m] || {prolabore: 0, lucros: 0}; pjMes[m].prolabore += x.prolabore; pjMes[m].lucros += x.lucros; });
   });
@@ -11137,18 +11137,18 @@ function viewBRenda(){
   const soma12 = doze.reduce((t,g) => t + g.valor, 0) + pj12.prolabore + pj12.lucros;
   const nVinc = window.Vinculos ? (Vinculos.migrar(), Vinculos.ativos().length) : 0;
   const nEmp = window.PJ ? (ST.empresas || []).length : 0;
-  const outras = Rendas.todos().filter(r => !r.vinculoId);
+  const datas = toda.map(g => g.data).filter(Boolean).concat(pjDatas).sort();
 
   let h = '<div class="card-head"><h1>Renda</h1>' +
-    '<span class="small muted">' + toda.length + tr(' lançamentos desde ', ' entries since ', ' movimientos desde ') +
-    (toda.length ? fmtData(toda.map(g => g.data).filter(Boolean).sort()[0]) : '—') + '</span>' +
+    '<span class="small muted">' + (toda.length + pjDatas.length) + tr(' lançamentos desde ', ' entries since ', ' movimientos desde ') +
+    (datas.length ? fmtData(datas[0]) : '—') + '</span>' +
     '<div class="head-acoes"><button class="btn primary sm" data-acao="renda-nova" data-ajuda="renda-nova">+ ' + tr('Nova renda', 'New income', 'Nuevo ingreso') + '</button></div></div>' +
     barraFiltros({busca:false});
   const ir = (alvo, txt, n) => '<button type="button" class="chip click renda-ir" data-acao="renda-ir" data-alvo="' + alvo + '">' + txt + (n != null ? ' (' + n + ')' : '') + '</button>';
   h += '<nav class="renda-indice" aria-label="' + tr('Partes da página', 'Page sections', 'Partes de la página') + '">' +
     ir('renda-geral', '📊 ' + tr('Visão geral', 'Overview', 'Resumen')) + ir('renda-trabalho', '💼 ' + tr('Trabalho', 'Work', 'Trabajo'), nVinc) +
     (nEmp ? ir('renda-empresas', '🏢 ' + tr('Faturamento Empresas', 'Company revenue', 'Facturación de empresas'), nEmp) : '') +
-    ir('renda-beneficios', '🎫 ' + tr('Benefícios', 'Benefits', 'Beneficios'), (ST.beneficios || []).length) + ir('renda-outras', '🏘️ ' + tr('Outras rendas', 'Other income', 'Otros ingresos'), outras.length) + '</nav>';
+    ir('renda-beneficios', '🎫 ' + tr('Benefícios', 'Benefits', 'Beneficios')) + ir('renda-outras', '🏘️ ' + tr('Outras rendas', 'Other income', 'Otros ingresos')) + '</nav>';   /* PR #111 (defeito 4): sem número onde ele não bate com o bloco (Outras rendas mostra também as avulsas) */
 
   const blocos = () => (window.Vinculos ? Vinculos.bloco() + Vinculos.blocoEmpresas() : blocoSalarios({limite: 6})) +
     '<div id="renda-beneficios">' + blocoBeneficios() + '</div><div id="renda-outras">' + blocoOutrasRendas() + '</div>';

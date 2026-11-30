@@ -130,10 +130,11 @@ async function exemplo(b, BASE, tmp) {
     const v = document.getElementById('view-b-renda'), ids = [...v.querySelectorAll('#renda-geral, #renda-trabalho, #renda-beneficios, #renda-outras')].map((x) => x.id);
     return { ids, indice: v.querySelectorAll('.renda-indice [data-acao="renda-ir"]').length, abas: v.querySelectorAll('.abas, [role="tablist"]').length, abertos: v.querySelectorAll('.vc-item.aberto').length,
       fechados: v.querySelectorAll('.vc-item').length, salNovo: v.querySelectorAll('[data-acao="sal-cad-novo"]').length, nova: v.querySelector('h1').parentElement.querySelectorAll('[data-acao="renda-nova"]').length,
-      cab: v.querySelector('.card-head h1').parentElement.textContent };
+      cab: v.querySelector('.card-head h1').parentElement.textContent, indTxt: [...v.querySelectorAll('.renda-indice [data-acao="renda-ir"]')].map((x) => x.textContent.trim()) };
   });
   ok(t13.ids.join() === 'renda-geral,renda-trabalho,renda-beneficios,renda-outras', 'Visão geral primeiro, depois Trabalho, Benefícios e Outras rendas: ' + t13.ids.join());
   ok(t13.indice >= 4 && t13.abas === 0, 'índice de atalhos no topo e nenhuma aba (a página continua uma só)');
+  ok(!/\(\d+\)/.test(t13.indTxt.filter((x) => /Benefícios|Outras rendas/.test(x)).join()), '(PR #111, defeito 4) Benefícios e Outras rendas sem número no índice (o bloco mostra também as avulsas): ' + JSON.stringify(t13.indTxt));
   ok(t13.fechados === 2 && t13.abertos === 0, 'cada vínculo começa fechado');
   ok(t13.salNovo === 0 && t13.nova === 1 && !/\+ Salário/.test(t13.cab), 'um botão só no topo, "+ Nova renda"; sai o "+ Salário"');
   const nr = await p.evaluate(() => { abrirNovaRenda(); const g = [...document.querySelectorAll('#assetModalBody .nr-grupo')].map((x) => x.textContent.replace(/\s+/g, ' ').trim());
@@ -150,6 +151,8 @@ async function exemplo(b, BASE, tmp) {
   let tx = await inbox(p);
   ok(/Empresa Exemplo: o salário que caiu mudou nos últimos 2 meses/.test(tx) && /de R\$\s7\.900,00 para R\$\s7\.650,00 líquido/.test(tx), '📥: "o salário que caiu mudou nos últimos 2 meses · de R$ 7.900,00 para R$ 7.650,00"');
   ok(/entrada fora do normal, R\$\s18\.400,00/.test(tx), '📥: a entrada bem acima do salário pergunta "O que é?" [Bônus/PLR] [Férias] [Outro]');
+  const bt = await p.evaluate(() => { const b = document.querySelector('#genBody [data-acao="vc-p-sim"]'); return { t: b.textContent, cort: b.scrollWidth > b.clientWidth + 1 }; });
+  ok(!/…|\.\.\.$/.test(bt.t) && !bt.cort, '(PR #111, defeito 7) o botão do 📥 mostra o texto inteiro: "' + bt.t + '"');
   await p.click('#genBody [data-acao="vc-p-sim"]');
   const sim = await p.evaluate(() => ({ v: document.getElementById('nvValor').value, de: document.getElementById('nvDe').value, base: document.getElementById('nvBase').value }));
   ok(sim.v === '7650' && sim.de === M2 + '-01' && sim.base === 'liquido', '"Sim, novo valor a partir de…" abre a janela já preenchida (líquido, a data): ' + JSON.stringify(sim));
@@ -188,6 +191,13 @@ async function exemplo(b, BASE, tmp) {
     'a prévia mostra os 2 vínculos (admissão, saída — não a data do aviso prévio —, CNPJ, o nome e o cargo quebrados em 2 linhas): ' + JSON.stringify([pv.v, pv.cargo]));
   ok(pv.l.join() === ['Exemplo:10500@' + ANO + '-01-05', 'Exemplo:9950@' + A1 + '-05-20(desmarcada)', 'Exemplo:10000@' + A1 + '-03-01(retro)', 'Exemplo:9500@' + A2 + '-03-01', 'Antiga:8200@2020-01-05', 'Antiga:8000@2018-01-02'].join(),
     'as alterações nas datas certas (sem "com efeito", a do registro; com ele, a de efeito, mesmo depois da quebra de página); das 2 registradas no mesmo mês vale a de cima e a outra vem desmarcada; férias não mudam o salário: ' + JSON.stringify(pv.l));
+  const lay = await p.evaluate(() => { const t = document.querySelector('#genBody .vc-previa'); return {
+    vals: [...t.querySelectorAll('.vc-ed[data-k="bruto"]')].map((x) => x.value).slice(0, 2),
+    cortado: [...t.querySelectorAll('.vc-ed[data-k="nome"]')].filter((x) => x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 1).length,
+    caixa: [...t.querySelectorAll('.vc-ok')].map((x) => x.offsetWidth), toque: [...t.querySelectorAll('.vc-toque')].map((x) => x.offsetHeight),
+    alinh: [...t.querySelectorAll('thead th')].slice(0, 4).map((th, i) => { const td = t.querySelector('tbody tr td:nth-child(' + (i + 1) + ')'); const a = th.getBoundingClientRect(), b = td.getBoundingClientRect(); return Math.abs((i === 2 ? a.right - b.right : a.left - b.left)) < 24; }) }; });
+  ok(lay.vals.join() === 'R$\u00a010.500,00,R$\u00a09.950,00' || /^R\$\s10\.500,00$/.test(lay.vals[0]), '(PR #111, defeito 6) o valor aparece em R$ também dentro do campo: ' + JSON.stringify(lay.vals));
+  ok(lay.cortado === 0 && lay.caixa.every((w) => w <= 22) && lay.toque.every((h) => h >= 44) && lay.alinh.every(Boolean), '(PR #111, defeito 6) nomes inteiros (sem corte), caixa de marcar de ~20 px com área de toque de 44 px, cabeçalhos alinhados com as colunas: ' + JSON.stringify(lay));
   const iAnt = await p.evaluate(() => Vinculos._imp().p.linhas.findIndex((l) => /Antiga/.test(l.v.empregador) && l.bruto === 8200));
   await p.selectOption('#vcQuem', 'Carlos');
   await p.fill('#genBody .vc-ed[data-i="' + iAnt + '"][data-k="nome"]', 'Empresa Antiga Fictícia · CLT');
@@ -281,7 +291,30 @@ async function smith(b, BASE) {
   ok(c9.quem === 'John' && c9.tipo === 'pj' && c9.tl.join() === '3115:prolabore', 'a linha do tempo do John: "Pró-labore R$ 3.115,00" (os lucros não viram salário): ' + JSON.stringify(c9.tl));
   ok(c9.r.prolabore === 3115 && c9.r.lucros === 5000 && c9.r.prolabore + c9.r.lucros === 8115, 'a renda dele no mês = pró-labore + lucros (R$ 8.115,00)');
   ok(/Pró-labore\s*R\$\s37\.380,00/.test(c9.geral) && /Lucros da empresa\s*R\$\s15\.000,00/.test(c9.geral) && !/Faturamento PJ/.test(c9.geral), '"De onde vem": pró-labore e lucros em barras separadas; o faturamento da PJ fica fora');
-  ok(/Entrou por mês\s*R\$\s4\.365,00/.test(c9.geral), '"Entrou por mês" é só o que chegou para ele: (12 × 3.115 + 15.000) ÷ 12 = R$ 4.365,00');
+
+  console.log('revisão do PR #111: os defeitos 1 a 5 (casos na persona Smith)');
+  const rv = await p.evaluate(() => {
+    const v = document.getElementById('view-b-renda'), cab = v.querySelector('h1').parentElement.textContent.replace(/\s+/g, ' ');
+    const john = [...v.querySelectorAll('#renda-trabalho .vc-item')].map((x) => x.textContent.replace(/\s+/g, ' ')).find((t) => /John/.test(t)) || '';
+    const kp = [...v.querySelectorAll('#renda-trabalho .kpis .kpi')].map((x) => x.textContent.replace(/\s+/g, ' '));
+    const ind = [...v.querySelectorAll('.renda-indice [data-acao="renda-ir"]')].map((x) => x.textContent.trim());
+    const nLista = v.querySelectorAll('#renda-trabalho > .vc-lista > .vc-item').length;
+    const geral = document.getElementById('renda-geral').textContent.replace(/\s+/g, ' ');
+    const num = (t) => Number(String(t).replace(/[^\d,]/g, '').replace(',', '.'));
+    const pjN = ST.empresas.reduce((t, e) => t + PJ.lancamentos(e).filter((g) => /prolabore|lucros/.test(PJ.categoria(g))).length, 0);
+    const pf = bLista({ fluxo: 'entrada' }).filter((g) => !Vinculos.sem(g)).length;
+    return { cab, n: Number((/Renda\s*(\d+) lançamentos/.exec(cab) || [])[1]), esperado: pf + pjN, john, kp, ind, nLista, entrou: num((/Entrou por mês\s*(R\$\s[\d.,]+)/.exec(geral) || [])[1]), cai: num((/Cai na conta por mês\s*(R\$\s[\d.,]+)/.exec(kp[0] || '') || [])[1]), salBarra: /Salário/.test((geral.split('De onde vem')[1] || '')) };
+  });
+  ok(rv.n === rv.esperado && /lançamentos desde \d{2}\/\w{3}\/\d{4}/.test(rv.cab), '(1) o topo conta as entradas da pessoa: as do banco + o pró-labore e os lucros da PJ (' + rv.esperado + '), nunca "0 lançamentos desde —": ' + rv.cab.slice(0, 60));
+  ok(/\d{2}\/\w{3}\/\d{4} → sem fim|desde: sem data/.test(rv.john) && !/…|\.\.\./.test(rv.john.split('bruto')[0]), '(2) o John mostra desde quando (do vínculo ou do primeiro pró-labore), nunca "…": ' + rv.john.slice(0, 90));
+  ok(/2 em vigor/.test(rv.kp[0] || '') && /R\$\s8\.088,39/.test(rv.kp[0] || ''), '(3) os cartões do Trabalho contam todo vínculo em vigor, o PJ também: "2 em vigor · R$ 8.088,39" (Mary R$ 4.973,39 + John R$ 3.115,00): ' + rv.kp[0]);
+  ok(rv.ind.every((t) => !/\(\d+\)/.test(t) || /Trabalho|Work|Trabajo|Faturamento|Company|Facturación/.test(t)) && rv.ind.some((t) => new RegExp('Trabalho \\(' + rv.nLista + '\\)').test(t)), '(4) no índice, número só onde ele bate com o bloco (Trabalho = os vínculos da lista): ' + JSON.stringify(rv.ind));
+  ok(rv.salBarra && rv.entrou >= rv.cai, '(5) a Mary recebe: a Visão geral tem a barra "Salário" e o Entrou por mês (R$ ' + rv.entrou + ') não fica abaixo do que o Trabalho diz que cai (R$ ' + rv.cai + ')');
+  const coe = await p.evaluate((m) => {
+    const e = ST.empresas[0], r = PJ.resumo(e, m), sal = Gasto.todos().filter((g) => String(g.data).slice(0, 7) === m && g.fluxo === 'entrada' && !(window.Vinculos && Vinculos.sem(g)));
+    return { sal: sal.reduce((t, g) => t + g.valor, 0), pl: r.prolabore, lu: r.lucros, outros: sal.filter((g) => !/sal[aá]rio/i.test(g.sub)).reduce((t, g) => t + g.valor, 0) };
+  }, M1);
+  ok(Math.abs(coe.sal - coe.outros - 4973.39) < 0.01 && coe.pl === 3115 && coe.lu === 5000, '(5) coerência do mês ' + M1 + ': entrou = salário da Mary (R$ 4.973,39) + pró-labore (R$ 3.115) + lucros (R$ 5.000) ± avulsas (R$ ' + coe.outros + ')');
   ok(/Lucros que chegaram para você \(\w{3}\)\s*R\$\s5\.000,00/.test(c9.emp) && /Faturamento da empresa \(\w{3}\)\s*R\$\s20\.000,00/.test(c9.emp) && /US\$ 10\.500,00/.test(c9.emp) && c9.res.lucros === 5000 && c9.res.faturamento === 20000,
     '"Faturamento Empresas" com os números do PJ.resumo; o que ficou em dólar aparece como caixa: ' + c9.emp.slice(0, 260));
   ok(c9.fr === fr0, 'o FiscalONE (Fator R) mostra os mesmos números de antes');

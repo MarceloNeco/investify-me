@@ -74,6 +74,8 @@
   function titulo(t) { return String(t || '').toLowerCase().replace(/(^|\s)\S/g, function (m) { return m.toUpperCase(); }).replace(/\b(Ltda|Sa|S\.a\.|Me|Epp)\b/g, function (m) { return m.toUpperCase(); }).replace(/\s+/g, ' ').trim(); }
   function lista() { return (ST[COL] = Array.isArray(ST[COL]) ? ST[COL] : []); }
   function novoId() { return 'vc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  /* "R$ 10.500,00", "10500", "10.500" ou "10500,5" → número (o campo da prévia mostra em R$) */
+  function valorBR(t) { var x = String(t || '').replace(/[^\d,.-]/g, ''); if (x.indexOf(',') >= 0) x = x.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(x)) x = x.replace(/\./g, ''); return Number(x) || 0; }
   function mesData(iso) { return typeof I18n !== 'undefined' && I18n.mesAno ? I18n.mesAno(String(iso).slice(0, 7)) : String(iso).slice(0, 7); }
   function data(iso) { return iso ? (typeof fmtData === 'function' ? fmtData(iso) : iso) : ''; }
   function mesCurto(mes) { return typeof I18n !== 'undefined' && I18n.mesCurto ? I18n.mesCurto(+String(mes).slice(5, 7)) : String(mes).slice(5, 7); }
@@ -486,9 +488,11 @@
     var r = API.atual(v), e = API.empresaDoVinculo(v), tl = API.linha(v), ab = !!abertos[v.id];
     var agora = tl[0] || {}, bruto = r && r.sal ? API.salEm(r, hoje()).bruto : agora.bruto, liq = r ? (r.sal ? API.salEm(r, hoje()).liquido : Recorrente.valorEm(r, hoje())) : agora.liquido;
     var reaj = Math.max(0, tl.filter(function (x) { return x.fonte !== 'declaracao'; }).length - 1);
+    /* PR #111 (defeito 2): sem admissão no vínculo, desde o primeiro valor da linha do tempo (o primeiro pró-labore); sem nada, "desde: sem data" */
+    var ini = v.admissao || (tl.length ? tl[tl.length - 1].de : '');
     var h = '<div class="vc-item' + (ab ? ' aberto' : '') + '"><button type="button" class="vc-cab" data-acao="vc-abrir" data-id="' + esc(v.id) + '" aria-expanded="' + ab + '">' +
       '<span class="vc-nome"><b>' + (ab ? '▾ ' : '▸ ') + esc(API.nome(v)) + '</b><span class="t-sub">' + esc([e ? tr('PJ (pró-labore)', 'Company (partner draw)', 'Empresa (retiro de socio)') : API.tipoNome(v.tipo),
-        (v.admissao ? data(v.admissao) : '…') + ' → ' + (v.saida ? data(v.saida) : tr('sem fim', 'open', 'sin fin')), reaj ? reaj + (reaj > 1 ? tr(' reajustes', ' raises', ' reajustes') : tr(' reajuste', ' raise', ' reajuste')) : ''].filter(Boolean).join(' · ')) + '</span></span>' +
+        (ini ? data(ini) : tr('desde: sem data', 'since: no date', 'desde: sin fecha')) + ' → ' + (v.saida ? data(v.saida) : tr('sem fim', 'open', 'sin fin')), reaj ? reaj + (reaj > 1 ? tr(' reajustes', ' raises', ' reajustes') : tr(' reajuste', ' raise', ' reajuste')) : ''].filter(Boolean).join(' · ')) + '</span></span>' +
       chipCaiu(v) +
       '<span class="vc-val">' + (bruto ? '<span class="t-sub">' + esc(tr('bruto ', 'gross ', 'bruto ') + fmt(bruto)) + '</span>' : '') + '<b class="up">' + fmt(liq || 0) + '</b></span></button>';
     if (ab) {
@@ -510,6 +514,12 @@
     if (casa()) return '';
     API.migrar();
     var h = hoje(), at = lista().filter(function (v) { return !v.saida || v.saida >= h; }), enc = lista().filter(function (v) { return v.saida && v.saida < h; }), mes = Salarios.doMes(h);
+    /* PR #111 (defeito 3): os cartões contam todo vínculo em vigor; o PJ entra pelo pró-labore (o da linha do tempo; bruto e IR do Cofre) */
+    at.forEach(function (v) {
+      var e = API.empresaDoVinculo(v); if (!e) return;
+      var tl = API.linha(v), pl = e.prolabore || {}; if (!tl.length && !(pl.liquido > 0)) return;
+      mes.n++; mes.liquido += tl.length ? tl[0].liquido : Number(pl.liquido) || 0; mes.bruto += Number(pl.bruto) || 0; mes.irrf += Number(pl.irrf) || 0;
+    });
     var out = '<section class="card" id="renda-trabalho"><div class="card-head"><h3 data-ajuda="renda-salario">' + esc(tr('Trabalho', 'Work', 'Trabajo')) + '</h3>' +   /* o lugar "Cadastrar salário" do AssistONE (assistone-mapa.json) */
       '<button type="button" class="btn sm" data-acao="vc-importar">' + esc(tr('Importar histórico', 'Import history', 'Importar historial')) + '</button></div>';
     if (!lista().length) return out + '<p class="small muted" style="margin:0">' + esc(tr('Nenhum trabalho cadastrado. Use "+ Nova renda" (Salário CLT, Pró-labore ou PJ) ou importe o histórico pelo PDF da Carteira de Trabalho, os holerites e o FGTS.',
@@ -600,12 +610,12 @@
       campo(tr('De quem é este histórico', 'Whose history is this', 'De quién es este historial'), '<select id="vcQuem">' + pessoasOpc(p.quem) + '</select>') +
       '<div class="tbl-wrap"><table class="tbl vc-previa"><thead><tr><th>' + esc(tr('Vínculo', 'Job', 'Empleo')) + '</th><th>' + esc(tr('A partir de', 'From', 'A partir de')) + '</th><th class="num">' + esc(tr('Salário bruto', 'Gross salary', 'Salario bruto')) + '</th><th>' + esc(tr('Fonte', 'Source', 'Fuente')) + '</th><th>' + esc(tr('Conferência', 'Check', 'Verificación')) + '</th><th>' + esc(tr('Entra?', 'Include?', '¿Entra?')) + '</th></tr></thead><tbody>' +
       p.linhas.map(function (l, i) {
-        return '<tr class="' + (l.marcado ? '' : 'linha-off') + '"><td><input class="vc-ed" data-i="' + i + '" data-k="nome" value="' + esc(l.v.empregador + ' · ' + API.tipoNome(l.v.tipo || 'clt').split(' (')[0]) + '" aria-label="' + esc(tr('Vínculo', 'Job', 'Empleo')) + '"></td>' +
+        return '<tr class="' + (l.marcado ? '' : 'linha-off') + '"><td class="vc-c-nome"><textarea class="vc-ed" rows="2" data-i="' + i + '" data-k="nome" aria-label="' + esc(tr('Vínculo', 'Job', 'Empleo')) + '">' + esc(l.v.empregador + ' · ' + API.tipoNome(l.v.tipo || 'clt').split(' (')[0]) + '</textarea></td>' +
           '<td><input type="date" class="vc-ed" data-i="' + i + '" data-k="de" value="' + esc(l.de) + '" aria-label="' + esc(tr('A partir de', 'From', 'A partir de')) + '">' + (l.retroativo ? ' <span class="tiny muted">' + esc(tr('(retroativo)', '(backdated)', '(retroactivo)')) + '</span>' : l.admissao ? ' <span class="tiny muted">' + esc(tr('(admissão)', '(hiring)', '(contratación)')) + '</span>' : '') + '</td>' +
-          '<td class="num"><input type="number" step="0.01" class="vc-ed num" data-i="' + i + '" data-k="bruto" value="' + l.bruto + '" aria-label="' + esc(tr('Salário bruto', 'Gross salary', 'Salario bruto')) + '"></td>' +
+          '<td class="num"><input type="text" inputmode="decimal" class="vc-ed num" data-i="' + i + '" data-k="bruto" value="' + esc(fmt(l.bruto)) + '" aria-label="' + esc(tr('Salário bruto', 'Gross salary', 'Salario bruto')) + '"></td>' +
           '<td class="small">' + esc([API.fonteNome(l.fonte)].concat(l.fonte2 ? [API.fonteNome(l.fonte2)] : []).join(' + ')) + '</td>' +
           '<td class="small ' + (l.ok ? 'up' : 'muted') + '">' + esc(l.conf || '—') + '</td>' +
-          '<td><input type="checkbox" class="vc-ok" data-i="' + i + '"' + (l.marcado ? ' checked' : '') + ' aria-label="' + esc(tr('Entra', 'Include', 'Entra')) + '"></td></tr>';
+          '<td class="vc-c-ok"><label class="vc-toque"><input type="checkbox" class="vc-ok" data-i="' + i + '"' + (l.marcado ? ' checked' : '') + ' aria-label="' + esc(tr('Entra', 'Include', 'Entra')) + '"></label></td></tr>';
       }).join('') + '</tbody></table></div>';
     /* RN-21: o que os holerites trouxeram */
     p.holerites.forEach(function (h) {
@@ -673,7 +683,7 @@
       if (q.tipo === 'mudou') { var s = q.s, a = ' data-id="' + esc(s.v.id) + '" data-de="' + esc(s.de) + '" data-novo="' + s.novo + '"';
         return '<li class="inb-item vc-pq"><div><b>💼 ' + esc(s.v.empregador + ': ' + tr('o salário que caiu mudou nos últimos 2 meses', 'the salary that landed changed in the last 2 months', 'el salario que llegó cambió en los últimos 2 meses')) + '</b>' +
           '<span class="t-sub">' + esc(tr('de ', 'from ', 'de ') + fmt(s.antes) + tr(' para ', ' to ', ' a ') + fmt(s.novo) + tr(' líquido. O salário mudou?', ' net. Did the salary change?', ' neto. ¿Cambió el salario?')) + '</span></div>' +
-          '<span class="inb-acoes"><button type="button" class="btn sm primary" data-acao="vc-p-sim"' + a + '>' + esc(tr('Sim, novo valor a partir de…', 'Yes, new amount from…', 'Sí, nuevo valor a partir de…')) + '</button>' +
+          '<span class="inb-acoes"><button type="button" class="btn sm primary" data-acao="vc-p-sim"' + a + '>' + esc(tr('Sim, informar o valor novo e a data', 'Yes, enter the new amount and date', 'Sí, indicar el valor nuevo y la fecha')) + '</button>' +
           '<button type="button" class="btn sm" data-acao="vc-p-nao"' + a + '>' + esc(tr('Não, foi extra', 'No, it was extra', 'No, fue extra')) + '</button></span></li>'; }
       if (q.tipo === 'pj') { var t = q.t, b = ' data-id="' + esc(t.id) + '"';
         return '<li class="inb-item vc-pq"><div><b>🏢 ' + esc(tr('Transferência da ', 'Transfer from ', 'Transferencia de ') + titulo(q.e.razao || '') + ': ' + fmt(Math.abs(t.valor)) + tr(' em ', ' on ', ' el ') + data(t.data)) + '</b>' +
@@ -724,7 +734,7 @@
         document.querySelectorAll('#genBody .vc-ed').forEach(function (el) {
           var l = imp.p.linhas[Number(el.dataset.i)]; if (!l) return;
           if (el.dataset.k === 'de' && el.value) l.de = el.value;
-          if (el.dataset.k === 'bruto') l.bruto = Number(el.value) || l.bruto;
+          if (el.dataset.k === 'bruto') { var vb = valorBR(el.value); if (vb > 0) l.bruto = vb; }
           if (el.dataset.k === 'nome' && el.value !== el.defaultValue) { var nome = el.value.split('·')[0].trim(); if (nome) l.v.empregador = nome; }   /* só o que a pessoa mudou (as outras linhas do mesmo vínculo trazem o nome antigo) */
         });
         document.querySelectorAll('#genBody .vc-ok').forEach(function (el) { var l = imp.p.linhas[Number(el.dataset.i)]; if (l) l.marcado = el.checked; });

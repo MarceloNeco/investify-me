@@ -24,7 +24,7 @@
    Família Smith — chefe John Doe Smith; Mary (responsável); Tom (dependente)
      · (salário, 3.153) John é PJ: a Smith Consulting Fictícia fatura em "US$" (as notas sobre tudo), paga pró-labore FIXO de
        R$ 3.115,00 todo mês e lucros variáveis nos 3 últimos meses; parte fica na conta em dólar; uma transferência nova, de
-       valor que não é o pró-labore, espera a resposta do 📥; Mary é CLT                                              (salario: CA-9, CA-10)
+       valor que não é o pró-labore, espera a resposta do 📥; Mary é CLT e o salário dela cai todo mês             (salario: CA-9, CA-10; PR #111: 1 a 5)
      · bancos diferentes: Banco Alfa do John ···3333 e Banco Beta da Mary ···4444
      · conta fixa SEM histórico que leva a conta a negativo (academia)                                    (saldo: resgate sem base)
      · contas fixas COM histórico na conta do John que a levam a negativo (luz, internet)                 (saldo: resgate com base)
@@ -86,6 +86,8 @@ function salarioSmith(h) {
     gastos.push({ id: 'jFat' + k, data: m + '-05', valor: 20000, grupo: 'RENDA', sub: 'Faturamento PJ (Cliente Fictício)', desc: 'WIRE CLIENTE FICTICIO (US$ 4,000.00)', fluxo: 'entrada', origem: 'robo', conta: 'Alfa Internacional', irTexto: 'PJ' });
     transferencias.push({ id: 'tf_jPl' + k, data: m + '-06', valor: 3115, banco: 'Alfa PJ', desc: 'Débito PIX - JOHN DOE SMITH', forma: 'Debito', origem: 'robo', idRobo: 'jPl' + k, sub: 'Pró-labore PJ → PF', irTexto: 'PJ' });
     transferencias.push({ id: 'tf_jDf' + k, data: m + '-20', valor: 385, banco: 'Alfa PJ', desc: 'RECEITA FED-DARF', forma: 'Debito', origem: 'robo', idRobo: 'jDf' + k, sub: 'IRPF / DARF', irTexto: 'PJ' });
+    /* revisão do PR #111 (defeito 5): a Mary é CLT e o salário dela cai todo mês */
+    gastos.push({ id: 'mSal' + k, data: m + '-05', valor: 4973.39, grupo: 'RENDA', sub: 'Salário', desc: 'SALARIO EMPRESA BETA FICTICIA', fluxo: 'entrada', origem: 'robo', conta: 'Banco Beta', contaRobo: 'beta-4444', quem: 'Mary' });
     if (k <= 3) transferencias.push({ id: 'tf_jLu' + k, data: m + '-12', valor: lucros[k - 1], banco: 'Alfa PJ', desc: 'Débito PIX - JOHN DOE SMITH [lucros]', forma: 'Debito', origem: 'robo', idRobo: 'jLu' + k, sub: 'Distribuição de lucros PJ → PF', irTexto: 'PJ' });
   }
   /* CA-10: uma transferência da PJ para o John de valor novo, que não é a recorrente */
