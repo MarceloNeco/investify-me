@@ -3064,6 +3064,8 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .cu-barra.cu-acima .cu-barra-v{background:var(--warn)}
 .cu-barra-r{font-size:.62rem; color:var(--txt3); white-space:nowrap; overflow:hidden; max-width:100%}
 .cu-nota{margin:10px 0 0; color:var(--warn)}
+/* filtros de Vencimentos (revisão do PR #113): o corpo do menu fechado não ocupa lugar (o mesmo componente de Lançamentos) */
+.cu-vfiltros .bf-menu:not([open]) > .bf-menu-corpo{display:none}
 .cu-cfg-tab{width:100%; border-collapse:collapse; font-size:.9em}
 .cu-cfg-tab th, .cu-cfg-tab td{padding:6px 8px; border-top:1px solid var(--line); text-align:center; vertical-align:middle}
 .cu-cfg-tab th{text-transform:none; letter-spacing:0}
