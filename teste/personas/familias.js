@@ -19,7 +19,12 @@
        a declaração traz a mesma cota imobiliária (grupo 1234, cota 56) com o saldo de 31/12                (dívidas: o extrato não virava dívida)
      · (3.152.1) o grupo das parcelas: financiamento do carro ligado ao bem "Carro Fictício" e um empréstimo ("outra") sem
        pagamento visto; o teste os cadastra (dividasGrupo) junto dos 2 consórcios           (Fluxo → Por categoria: "Parcelas de dívidas" em "Sem grupo")
+     · (salário, 3.153) Carlos é CLT na Empresa Exemplo (desde Mar/AAAA-2); Ana tem pró-labore da Consultoria Fictícia; o crédito
+       do salário caiu R$ 7.900,00 por meses e R$ 7.650,00 nos 2 últimos; o 13º em dezembro; uma entrada fora do normal (bônus)   (salario: CA-1, CA-4, RN-22)
    Família Smith — chefe John Doe Smith; Mary (responsável); Tom (dependente)
+     · (salário, 3.153) John é PJ: a Smith Consulting Fictícia fatura em "US$" (as notas sobre tudo), paga pró-labore FIXO de
+       R$ 3.115,00 todo mês e lucros variáveis nos 3 últimos meses; parte fica na conta em dólar; uma transferência nova, de
+       valor que não é o pró-labore, espera a resposta do 📥; Mary é CLT e o salário dela cai todo mês             (salario: CA-9, CA-10; PR #111: 1 a 5)
      · bancos diferentes: Banco Alfa do John ···3333 e Banco Beta da Mary ···4444
      · conta fixa SEM histórico que leva a conta a negativo (academia)                                    (saldo: resgate sem base)
      · contas fixas COM histórico na conta do John que a levam a negativo (luz, internet)                 (saldo: resgate com base)
@@ -52,6 +57,51 @@ function pagamentos(h, id, valor, dia, conta, contaRobo, desc, meses) {
   return out;
 }
 const fixa = (o) => Object.assign({ regra: 'dia', fluxo: 'saida', estadoPadrao: 'pendente', grupo: 'HABITACAO', sub: 'Outros', desde: '2020-01-01', criadoEm: '2025-01-01' }, o);
+
+/* ---------- salário (3.153; ficha docs/specs/salario.md): o que o teste e as fotos cadastram por cima da família ----------
+   Fica fora do "local" para não mudar os totais dos outros testes. Tudo inventado. */
+function salarioExemplo(h) {
+  const ano = Number(h.slice(0, 4)), gastos = [];
+  for (let k = 1; k <= 12; k++) {
+    const d = diaDoMes(h, 5, -k), liq = k <= 2 ? 7650 : 7900;
+    gastos.push({ id: 'salC' + k, data: d, valor: liq, grupo: 'RENDA', sub: 'Salário', desc: 'SALARIO EMPRESA EXEMPLO', fluxo: 'entrada', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222', quem: 'Carlos' });
+    gastos.push({ id: 'salA' + k, data: diaDoMes(h, 6, -k), valor: 3115, grupo: 'RENDA', sub: 'Pró-labore', desc: 'PRO LABORE CONSULTORIA FICTICIA', fluxo: 'entrada', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-1111', quem: 'Ana' });
+  }
+  /* o 13º (dezembro passado) e uma entrada bem acima do salário (o bônus) */
+  gastos.push({ id: 'sal13', data: (ano - 1) + '-12-18', valor: 5200, grupo: 'RENDA', sub: 'Salário', desc: '13 SALARIO EMPRESA EXEMPLO', fluxo: 'entrada', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222', quem: 'Carlos' });
+  gastos.push({ id: 'salBonus', data: diaDoMes(h, 28, -5), valor: 18400, grupo: 'RENDA', sub: 'Salário', desc: 'SALARIO EMPRESA EXEMPLO', fluxo: 'entrada', origem: 'robo', conta: 'Itaú', contaRobo: 'itau-2222', quem: 'Carlos' });
+  return {
+    cadastros: [
+      { quem: 'Carlos', fonte: 'Empresa Exemplo', tipo: 'clt', base: 'bruto', valor: 10500, calcular: true, dependentes: 2, desde: (ano - 2) + '-03-01', dia: 5, regra: 'diaUtil' },
+      { quem: 'Ana', fonte: 'Consultoria Fictícia', tipo: 'prolabore', base: 'bruto', valor: 3500, calcular: true, desde: (ano - 1) + '-01-01', dia: 6, regra: 'dia' }],
+    beneficio: { tipo: 'va', quem: 'Carlos', valor: 900, modo: 'renda' },
+    aluguel: { grupo: 'RENDA', sub: 'Aluguel recebido', nome: 'Aluguel recebido · Apto Fictício', valor: 1500, regra: 'dia', dia: 10, desde: (ano - 1) + '-01-01', ativo: true, renda: { tipo: 'aluguel', fonte: 'Apto Fictício' } },
+    gastos, transferencias: [], empresas: []
+  };
+}
+function salarioSmith(h) {
+  const gastos = [], transferencias = [], lucros = [5000, 6000, 4000];
+  for (let k = 1; k <= 12; k++) {
+    const m = diaDoMes(h, 1, -k).slice(0, 7);
+    gastos.push({ id: 'jFat' + k, data: m + '-05', valor: 20000, grupo: 'RENDA', sub: 'Faturamento PJ (Cliente Fictício)', desc: 'WIRE CLIENTE FICTICIO (US$ 4,000.00)', fluxo: 'entrada', origem: 'robo', conta: 'Alfa Internacional', irTexto: 'PJ' });
+    transferencias.push({ id: 'tf_jPl' + k, data: m + '-06', valor: 3115, banco: 'Alfa PJ', desc: 'Débito PIX - JOHN DOE SMITH', forma: 'Debito', origem: 'robo', idRobo: 'jPl' + k, sub: 'Pró-labore PJ → PF', irTexto: 'PJ' });
+    transferencias.push({ id: 'tf_jDf' + k, data: m + '-20', valor: 385, banco: 'Alfa PJ', desc: 'RECEITA FED-DARF', forma: 'Debito', origem: 'robo', idRobo: 'jDf' + k, sub: 'IRPF / DARF', irTexto: 'PJ' });
+    /* revisão do PR #111 (defeito 5): a Mary é CLT e o salário dela cai todo mês */
+    gastos.push({ id: 'mSal' + k, data: m + '-05', valor: 4973.39, grupo: 'RENDA', sub: 'Salário', desc: 'SALARIO EMPRESA BETA FICTICIA', fluxo: 'entrada', origem: 'robo', conta: 'Banco Beta', contaRobo: 'beta-4444', quem: 'Mary' });
+    if (k <= 3) transferencias.push({ id: 'tf_jLu' + k, data: m + '-12', valor: lucros[k - 1], banco: 'Alfa PJ', desc: 'Débito PIX - JOHN DOE SMITH [lucros]', forma: 'Debito', origem: 'robo', idRobo: 'jLu' + k, sub: 'Distribuição de lucros PJ → PF', irTexto: 'PJ' });
+  }
+  /* CA-10: uma transferência da PJ para o John de valor novo, que não é a recorrente */
+  transferencias.push({ id: 'tf_jNova', data: diaDoMes(h, 2, 0) <= h ? diaDoMes(h, 2, 0) : diaDoMes(h, 2, -1), valor: 2700, banco: 'Alfa PJ', desc: 'Débito PIX - JOHN DOE SMITH', forma: 'Debito', origem: 'robo', idRobo: 'jNova', sub: '', irTexto: 'PJ' });
+  return {
+    cadastros: [{ quem: 'Mary', fonte: 'Empresa Beta Fictícia', tipo: 'clt', base: 'bruto', valor: 6000, calcular: true, desde: '2022-02-01', dia: 5, regra: 'diaUtil' }],
+    gastos, transferencias,
+    empresas: [{ id: 'emSmith', cnpj: '12345678000195', razao: 'SMITH CONSULTING FICTICIA LTDA', regime: 'simples', socio: 'JOHN DOE SMITH', socios: [{ nome: 'John', pct: 100 }],
+      contasRobo: ['Alfa PJ', 'Alfa Internacional'], contas: [], pix: [], docs: [], contador: { nome: '', contato: '' }, prolabore: { bruto: 3500, irrf: 0, liquido: 3115 }, quem: 'John' }],
+    saldos: [{ id: 'sb_alfa-intl', tipo: 'conta', banco: 'Banco Alfa', conta: 'Alfa Internacional', saldo: 10500, moeda: 'USD', data: h, hist: [] },
+      { id: 'sb_alfa-pj', tipo: 'conta', banco: 'Banco Alfa', conta: 'Alfa PJ', saldo: 4200, data: h, hist: [] }],
+    pjPessoa: 'John', proLabore: 3115, lucros
+  };
+}
 
 function exemplo(h) {
   const ano = Number(h.slice(0, 4)), exe = ano, passado = ano - 1;
@@ -165,4 +215,4 @@ function smith(h) {
   };
 }
 
-module.exports = { exemplo, smith, mais, proximo };
+module.exports = { exemplo, smith, mais, proximo, salarioExemplo, salarioSmith };

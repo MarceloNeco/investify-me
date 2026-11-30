@@ -46,3 +46,12 @@
 | `modulos/dividas.js` → `projecao()`, `reajuste()`, `parcelasVistas()`, `ehParcelaDeAlguma()`; `index.html` → `Orcamento.projetar()`, `viewBFuturo()` | carteira RN-7, RN-7a, RN-7e | `teste/teste-3152-carteira.js` parte C (CA-6, CA-7, CA-9) |
 | `modulos/dividas.js` → `doMes()`; `modulos/previsao.js` → `certasDoMes()`, `historico()` | carteira RN-7b | `teste/teste-3152-carteira.js` parte C ("RN-7b …") |
 | `modulos/dividas.js` → `parcelaQuaseFixa()`, `perguntasParcela()`, ponto `inbox.grupos`, ações `dv-p-*` | carteira RN-7c, RN-7d | `teste/teste-3152-carteira.js` parte D (CA-10, CA-11) |
+| `modulos/vinculos.js` → `migrar()`, `salEm()`; `index.html` → `Salarios.doMes()` | salario RN-1, RN-10; retrocompatibilidade | `teste/teste-salario-vinculos.js` ("retrocompatibilidade", CA-8) |
+| `modulos/vinculos.js` → `novoValor()`, `abrirNovoValor()`, `linha()` | salario RN-2, RN-3 | `teste/teste-salario-vinculos.js` (CA-1) |
+| `modulos/vinculos.js` → `lerCarteira()`, `previa()`, `gravar()`, `abrirImportarHistorico()`; `importacoes.js` | salario RN-8, RN-9, RN-17 | `teste/teste-salario-vinculos.js` (CA-11, CA-6) |
+| `modulos/vinculos.js` → `lerHolerite()`, `conferirHolerite()` | salario RN-5, RN-21 | `teste/teste-salario-vinculos.js` (CA-12, CA-3) |
+| `modulos/vinculos.js` → `daFgts()` | salario RN-4 (P-1) | `teste/teste-salario-vinculos.js` (CA-2) |
+| `modulos/vinculos.js` → `sugestao()`, `foraDoNormal()`, `pjSemCategoria()`, 📥 `trabalho` | salario RN-6, RN-14, RN-16, RN-22 | `teste/teste-salario-vinculos.js` (CA-4, CA-10) |
+| `modulos/vinculos.js` → `daDeclaracao()`; `index.html` → `salvarDeclaracaoTela()` | salario RN-7 (P-4) | `teste/teste-salario-vinculos.js` (CA-5) |
+| `modulos/vinculos.js` → `rendaPJ()`, `sem()`, `blocoEmpresas()`; `index.html` → `viewBRenda()` | salario RN-11 a RN-13, RN-15, RN-19 | `teste/teste-salario-vinculos.js` (CA-9) |
+| `index.html` → `viewBRenda()`, `abrirNovaRenda()`, `chipsNovaRenda()`; `vinculos.js` → `bloco()` | salario RN-18, RN-20 | `teste/teste-salario-vinculos.js` (CA-13, CA-7) |

@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/importacoes.js — DESFAZER UMA IMPORTAÇÃO por 7 dias (Carteira → Importações) (3.147)        1.0.0 · 28/Nov/2026
+   modulos/importacoes.js — DESFAZER UMA IMPORTAÇÃO por 7 dias (Carteira → Importações) (3.147)        1.0.1 · 30/Nov/2026 (3.153: vínculos e benefícios entram no lote)
    ---------------------------------------------------------------------
    O QUE FAZ (aprovado pelo chat principal, 28/Nov/2026: "com 54 itens de uma vez, é a rede de segurança certa")
      · A importação da declaração do IR (salvarDeclaracaoTela, index.html; à mão ou pelo robô) vira um LOTE: antes de aplicar,
@@ -21,7 +21,7 @@
   'use strict';
   var COL = 'importacoes', DIAS = 7;
   /* as coleções que a importação da declaração mexe; em gastos e declarações só se olha o que é novo */
-  var CHEIAS = ['posicoes', 'patrimonio_iliquido', 'recorrentes', 'pessoas'], SO_NOVOS = ['gastos', 'tax.declaracoes'];
+  var CHEIAS = ['posicoes', 'patrimonio_iliquido', 'recorrentes', 'pessoas', 'vinculos', 'beneficios']   /* 1.0.1 (3.153): o histórico de salários também */, SO_NOVOS = ['gastos', 'tax.declaracoes'];
   function pt() { return typeof I18n === 'undefined' || I18n.atual === 'pt'; }
   function tr(a, b, c) { return pt() ? a : (c != null && I18n.atual === 'es' ? c : b); }
   function lista0() { if (typeof ST === 'undefined' || !ST) return []; return (ST[COL] = Array.isArray(ST[COL]) ? ST[COL] : []); }
@@ -100,7 +100,7 @@
   }
 
   MoneyModulos.registrar({
-    id: 'importacoes', versao: '1.0.0', colecoes: [COL],
+    id: 'importacoes', versao: '1.0.1', colecoes: [COL],
     pontos: { 'investify.carteira.topo': cartao },   /* no topo: aparece também com a carteira vazia (a importação pode ter mexido só no patrimônio sem liquidez) */
     acoes: {
       'imp-desfazer': function (el) {

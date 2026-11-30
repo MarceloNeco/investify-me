@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.152.1 · 30/Nov/2026
+   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.153 · 30/Nov/2026
    ---------------------------------------------------------------------
    Mesmo esquema do textos/frases-en.js: a chave é a frase em português, o valor é a frase em espanhol. O que não estiver
    aqui aparece em INGLÊS (FRASES_EN). O espanhol ainda é ESCONDIDO: só o interruptor de teste ?lang=es liga, e ele
@@ -332,6 +332,16 @@ const FRASES_ES = {
   'minutos':'minutos',
   'hora':'hora',
   'horas':'horas',
+  /* 3.153 Novidades (rascunho, revisar) */
+  'Renda: o histórico do trabalho, "novo valor a partir de…" e a importação':'Ingresos: el historial laboral, "nuevo valor a partir de…" y la importación',
+  '💼 A Renda começa pela Visão geral e tem um índice no topo para pular para cada parte (a página continua uma só). "Salários" virou "Trabalho": CLT, pró-labore e PJ juntos; cada emprego começa fechado e abre com ▸ a linha do tempo do salário, com a origem de cada valor e o que caiu no banco no mês ("caiu R$ X ✓" ou "esperado R$ Y").':'💼 Los ingresos empiezan por el Resumen y tienen un índice arriba para saltar a cada parte (sigue siendo una sola página). "Salarios" pasó a ser "Trabajo": nómina, retiro de socio y autónomo juntos; cada empleo empieza cerrado y abre con ▸ la línea de tiempo del salario, con el origen de cada valor y lo que llegó al banco en el mes.',
+  '📈 "Novo valor a partir de…": o aumento, o dissídio ou a promoção entram com a data. O salário continua um só; cada mês usa o valor da época na renda prevista, na Projeção e no IR do FiscalONE.':'📈 "Nuevo valor a partir de…": el aumento, el convenio o el ascenso entran con su fecha. El salario sigue siendo uno; cada mes usa el valor de su época en el ingreso previsto, la Proyección y el IR de FiscalONE.',
+  '📎 "Importar histórico": o PDF da Carteira de Trabalho (todos os empregos e reajustes), os extratos do FGTS (conferem; sem a Carteira, estimam o bruto) e os holerites em PDF, TXT ou foto (benefícios para confirmar, descontos e o adiantamento quinzenal). Tudo aparece numa prévia que dá para corrigir antes de gravar, e dá para desfazer por 7 dias. Lido no aparelho, sem IA; nenhum CPF é guardado.':'📎 "Importar historial": el PDF de la Cartera de Trabajo, los extractos del FGTS y las nóminas en PDF, TXT o foto (beneficios por confirmar, descuentos y el anticipo quincenal). Todo aparece en una vista previa que se puede corregir antes de guardar, y se puede deshacer durante 7 días. Se lee en el dispositivo, sin IA; no se guarda ningún CPF.',
+  '🏢 "Faturamento Empresas": para quem tem empresa, os lucros que chegaram para você, o faturamento da empresa e o que ficou nela ou em dólar. Na renda, entram só o pró-labore (o salário da PJ) e os lucros; o faturamento é da empresa.':'🏢 "Facturación de empresas": para quien tiene empresa, los beneficios que te llegaron, la facturación de la empresa y lo que quedó en ella o en dólares. En los ingresos entran solo el retiro de socio y los beneficios; la facturación es de la empresa.',
+  '➕ Um botão só, "+ Nova renda", com os tipos em grupos (Trabalho, Empresa sua, Patrimônio · Governo · Pontuais). No 📥, "Trabalho e renda": o salário que caiu mudou, a transferência da empresa é pró-labore ou lucros, e a entrada bem acima do salário (bônus, férias).':'➕ Un solo botón, "+ Nuevo ingreso", con los tipos en grupos. En 📥, "Trabajo e ingresos": el salario que llegó cambió, la transferencia de la empresa es retiro o beneficios, y el ingreso muy por encima del salario (bonus, vacaciones).',
+  'Have the Work Card PDF? ':'¿Tienes el PDF de la Cartera de Trabajo? ',
+  'Import and fill everything, with the salary history ›':'Importar y rellenar todo, con el historial de salarios ›',
+  'New income':'Nuevo ingreso',
   /* 3.152.1 Novidades (rascunho, revisar) */
   'Fluxo: as parcelas de dívidas no grupo certo':'Flujo: las cuotas de deudas en el grupo correcto',
   '🏷️ No Fluxo → "Por categoria", as parcelas de consórcio e financiamento não aparecem mais em "❔ Sem grupo": a de imóvel vai para Habitação, a de carro para Veículo, e outra dívida fica no grupo dos pagamentos dela (sem nenhum, em Bancários).':'🏷️ En Flujo → "Por categoría", las cuotas de consorcio y financiación ya no aparecen en "❔ Sin grupo": la de inmueble va a Vivienda, la de coche a Vehículo, y otra deuda se queda en el grupo de sus pagos (sin ninguno, en Bancarios).',

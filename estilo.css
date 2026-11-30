@@ -1,4 +1,4 @@
-/* estilo.css — o visual do MoneyTRIO (InvestifyONE, BudgetONE, TaxONE)   3.152 · 29/Nov/2026
+/* estilo.css — o visual do MoneyTRIO (InvestifyONE, BudgetONE, TaxONE)   3.153 · 30/Nov/2026
    Saiu do <style> do index.html na 3.48 (arrumação interna; nada mudou na tela).
    Mudou aqui? Troque o ?v= no index.html e no sw.js (teste/teste-modulos.js confere). */
 /* ============ InvestifyONE — estilo ============ */
@@ -2948,3 +2948,67 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .proj-tbl .proj-dividas th{text-transform:none; letter-spacing:normal; font-size:1.02em; color:var(--txt)}
 .proj-tbl .proj-dividas th .t-sub{white-space:normal; max-width:36ch; font-weight:normal; font-size:.78rem; color:var(--txt2); margin-top:4px}
 @media (max-width:560px){ .proj-tbl .proj-dividas th .t-sub{max-width:22ch} }
+
+/* ===== 3.153 (ficha salario RN-18): Renda — índice, Trabalho (vínculos), Faturamento Empresas, Nova renda em grupos ===== */
+.renda-indice{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 14px}
+.renda-indice .chip{min-height:36px; padding:6px 12px}
+.renda-h2{font-size:18px; margin:4px 0 10px}
+.renda-geral{margin-bottom:14px}
+.vc-lista{display:flex; flex-direction:column; gap:10px; margin-top:12px}
+.vc-item{border:1px solid var(--line); border-radius:var(--r-sm, 10px); background:var(--card2); overflow:hidden; min-width:0}
+.vc-cab{all:unset; box-sizing:border-box; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; width:100%; padding:12px 14px; cursor:pointer; color:var(--txt); min-height:44px}
+.vc-cab:focus-visible{outline:2px solid var(--accent2); outline-offset:-2px}
+.vc-nome{flex:1 1 260px; min-width:0; display:flex; flex-direction:column; gap:2px}
+.vc-nome b{overflow-wrap:anywhere}
+.vc-val{display:flex; flex-direction:column; align-items:flex-end; text-align:right; margin-left:auto}
+.vc-caiu{font-size:12px; border:1px solid var(--line2); border-radius:999px; padding:3px 10px; white-space:normal}
+.vc-caiu.ok{color:var(--up); border-color:color-mix(in srgb, var(--up) 40%, transparent)}
+.vc-caiu.dif{color:var(--warn); border-color:color-mix(in srgb, var(--warn) 40%, transparent)}
+.vc-corpo{border-top:1px solid var(--line); padding:12px 14px; display:flex; flex-direction:column; gap:10px}
+.vc-tl{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; font-size:14px}
+.vc-tl li{display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline}
+.vc-tl li b{min-width:110px}
+.vc-fonte{color:var(--txt2); font-size:13px}
+.vc-acoes{display:flex; flex-wrap:wrap; gap:8px}
+.vc-enc{margin-top:12px}
+.vc-enc summary{cursor:pointer; color:var(--txt2); min-height:36px; display:flex; align-items:center}
+.vc-emp{border:1px solid var(--line); border-radius:var(--r-sm, 10px); padding:12px 14px; margin-top:10px}
+.vc-emp-cab{margin-bottom:8px; overflow-wrap:anywhere}
+.vc-passos{display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:12px}
+.vc-passo{border:1px solid var(--line); border-radius:var(--r-sm, 10px); padding:10px 12px; display:flex; flex-direction:column; gap:6px; align-items:flex-start}
+.vc-passo.feito{border-color:color-mix(in srgb, var(--up) 45%, transparent)}
+.vc-previa input, .vc-previa textarea{font:inherit; min-width:0; width:100%; box-sizing:border-box}
+.vc-previa textarea{resize:vertical; white-space:normal; overflow-wrap:anywhere; line-height:1.3; min-height:2.8em}
+.vc-previa th{text-align:left; vertical-align:bottom}
+.vc-previa th.num{text-align:right}
+.vc-previa td.vc-c-nome{min-width:240px; width:34%}
+.vc-previa td.vc-c-ok{width:1%}
+.vc-toque{display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; min-height:44px; box-sizing:border-box; padding:0; margin:0; cursor:pointer}
+.vc-previa input[type="checkbox"], .vc-hol input[type="checkbox"]{width:20px; height:20px; min-width:20px; flex:0 0 20px; margin:0}
+.vc-pq .inb-acoes .btn{white-space:normal; text-align:left; height:auto}
+.vc-previa td{vertical-align:middle}
+.vc-previa td:first-child{min-width:200px}
+.vc-hol{border:1px solid var(--line); border-radius:var(--r-sm, 10px); padding:12px 14px; margin-top:12px}
+.vc-hol .g3{display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-top:8px}
+.nr-grupos{border:1px solid var(--line); border-radius:var(--r-sm, 10px); padding:10px 12px; margin:0 0 14px; display:flex; flex-direction:column; gap:10px}
+.nr-grupos legend{padding:0 6px; color:var(--txt2)}
+.nr-grupo .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+.nr-grupo .chip{min-height:40px; padding:8px 12px}
+.vc-previa td:nth-child(2){min-width:200px}
+.vc-previa td:nth-child(3){min-width:120px}
+/* revisão do PR #111 (1366): o bruto cabe inteiro (até R$ 100.000,00) e Fonte/Conferência quebram a linha, para a tabela caber na janela */
+.vc-previa input[data-k="bruto"]{min-width:9.5em}
+.tbl.vc-previa td.small{white-space:normal; min-width:0; max-width:16em; text-align:left}
+.vc-previa input.num{text-align:right}
+/* PR #111 (defeito 6): no celular, cada linha da prévia vira um cartão (nada sai da tela nem fica cortado) */
+@media (max-width:640px){
+  .vc-previa thead{display:none}
+  .vc-previa, .vc-previa tbody{display:block}
+  .vc-previa tr{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:8px 12px; padding:12px 0; border-bottom:1px solid var(--line)}
+  .vc-previa td{display:block; padding:0; border:0; min-width:0; width:auto; text-align:left; white-space:normal; overflow-wrap:anywhere}
+  .vc-previa td.num{text-align:left; white-space:normal}
+  .vc-previa td.vc-c-nome{grid-column:1 / -1; min-width:0; width:auto}
+  .vc-previa td[data-rot]::before{content:attr(data-rot); display:block; font-size:.72rem; color:var(--txt3); margin-bottom:4px}
+  .vc-previa td:nth-child(2), .vc-previa td:nth-child(3){min-width:0}
+  .tbl.vc-previa td.num, .tbl.vc-previa td.vc-c-ok{width:auto}
+}
