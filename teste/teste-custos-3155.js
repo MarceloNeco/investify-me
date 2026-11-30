@@ -230,6 +230,14 @@ async function revisao(b) {
   console.log('9) configurações em tabela compacta');
   const cfgT = await p.evaluate(() => { const c = document.querySelector('.cu-config'); const t = c && c.querySelector('table'); return t ? { cab: [...t.querySelectorAll('thead th')].map((x) => x.innerText.trim()), linhas: t.querySelectorAll('tbody tr').length, explica: (c.innerText.match(/média dos últimos 6 meses/g) || []).length } : null; });
   ok(cfgT && cfgT.cab.join('|') === 'Categoria|Todo mês|Varia um pouco|Avisar acima de' && cfgT.linhas >= 5 && cfgT.explica === 1, 'uma linha por categoria e a explicação uma vez só ' + JSON.stringify(cfgT));
+  /* chat principal (30/Nov): caixa do tamanho normal do app (≤ 24 px visível), toque de 44 px na célula; nos 3 temas e em 1366 e 390 */
+  for (const tema of ['dark', 'perola', 'light']) for (const W of [1366, 390]) {
+    await p.setViewportSize({ width: W, height: 900 });
+    const cx = await p.evaluate((t) => { ST.tema = t; if (typeof aplicarTema === 'function') aplicarTema(); else document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light'); render();
+      return [...document.querySelectorAll('.cu-config table input[type=checkbox]')].map((i) => { const r = i.getBoundingClientRect(), l = i.closest('label'), lr = l ? l.getBoundingClientRect() : r; return { w: Math.round(r.width), h: Math.round(r.height), tw: Math.round(lr.width), th: Math.round(lr.height), bg: getComputedStyle(i).colorScheme }; }); }, tema);
+    ok(cx.length >= 10 && cx.every((c) => c.w <= 24 && c.h <= 24 && c.tw >= 44 && c.th >= 44), tema + ' · ' + W + ': caixas de no máximo 24 px, toque de 44 px ' + JSON.stringify(cx[0]) + ' (' + cx.length + ')');
+    if (tema === 'dark') ok(cx.every((c) => /dark/.test(c.bg)), 'no tema escuro a caixa segue o tema (não é quadrado branco): color-scheme ' + (cx[0] && cx[0].bg));
+  }
   await p.ctx.close();
   console.log('10, 11) Nova viagem: data inteira, de hoje, e hora 24 h');
   for (const W of [1366, 390]) {

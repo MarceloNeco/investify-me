@@ -3075,5 +3075,9 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .cu-cfg-tab th[scope="row"]{white-space:normal; background:transparent; color:inherit; font-size:inherit}
 .cu-cfg-tab input.cu-lim{width:7em; text-align:right}
 .cu-cfg-tab thead th{white-space:normal; line-height:1.2}
+/* caixa do tamanho normal do app (20 px) e no tema (escuro no escuro); o toque de 44 px é o rótulo em volta */
+.cu-cfg-tab .cu-ck{display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; cursor:pointer; margin:0}
+.cu-cfg-tab .cu-ck input[type=checkbox]{width:20px; height:20px; min-width:20px; min-height:0; margin:0; padding:0; accent-color:var(--accent); color-scheme:dark}
+html[data-theme="light"] .cu-cfg-tab .cu-ck input[type=checkbox]{color-scheme:light}
 @media (max-width:520px){ .cu-cfg-tab th, .cu-cfg-tab td{padding:6px 3px} .cu-cfg-tab input.cu-lim{width:5em} .cu-cfg-tab thead th{font-size:.7rem} }
 .cu-tela-antiga{margin-top:14px}

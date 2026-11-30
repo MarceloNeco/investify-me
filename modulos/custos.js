@@ -319,8 +319,8 @@
       Object.keys(subs).filter(Boolean).sort().map(function (s) {
         var k = G + '|' + s, c = cc[k] || {}, o = orc.filter(function (x) { return x.id === k; })[0], rot = esc(s);
         return '<tr class="cu-cfg-linha"><th scope="row">' + rot + '</th>' +
-          '<td><input type="checkbox" data-cucfg="todoMes" data-cat="' + esc(k) + '"' + (c.todoMes ? ' checked' : '') + ' aria-label="' + rot + ' · ' + esc(tr('Todo mês', 'Every month', 'Cada mes')) + '"></td>' +
-          '<td><input type="checkbox" data-cucfg="varia" data-cat="' + esc(k) + '"' + (c.varia ? ' checked' : '') + ' aria-label="' + rot + ' · ' + esc(tr('Varia um pouco', 'Varies a little', 'Varía un poco')) + '"></td>' +
+          '<td><label class="cu-ck"><input type="checkbox" data-cucfg="todoMes" data-cat="' + esc(k) + '"' + (c.todoMes ? ' checked' : '') + ' aria-label="' + rot + ' · ' + esc(tr('Todo mês', 'Every month', 'Cada mes')) + '"></label></td>' +
+          '<td><label class="cu-ck"><input type="checkbox" data-cucfg="varia" data-cat="' + esc(k) + '"' + (c.varia ? ' checked' : '') + ' aria-label="' + rot + ' · ' + esc(tr('Varia um pouco', 'Varies a little', 'Varía un poco')) + '"></label></td>' +
           '<td><input type="text" class="cu-lim" inputmode="decimal" data-culim="' + esc(k) + '" value="' + esc(o ? String(o.limite).replace('.', ',') : '') + '" placeholder="R$" aria-label="' + rot + ' · ' + esc(tr('Avisar acima de', 'Warn above', 'Avisar por encima de')) + '"></td></tr>';
       }).join('') + '</tbody></table></div></div>';
   }
