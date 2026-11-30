@@ -275,6 +275,11 @@ async function exemplo(b, BASE, tmp) {
   const pc = await p.evaluate(() => { const t = document.querySelector('#genBody .vc-previa'), m = document.querySelector('#genModal .modal').getBoundingClientRect();
     return { larg: t.scrollWidth <= t.parentElement.clientWidth + 1, fora: [...t.querySelectorAll('td')].filter((x) => x.getBoundingClientRect().right > m.right + 1).length }; });
   ok(pc.larg && pc.fora === 0, '(PR #111, defeito 6) no celular a prévia vira cartões: nenhuma coluna fica para fora ou cortada: ' + JSON.stringify(pc));
+  /* foto do celular: "Salário bruto" e "Entra?" saíam uma letra por linha e o campo do bruto espremido (td.num e td.vc-c-ok com width 1%) */
+  const pe = await p.evaluate(() => { const t = document.querySelector('#genBody .vc-previa');
+    return { estreitas: [...t.querySelectorAll('tbody tr:first-child td')].filter((x) => x.offsetWidth < 120).map((x) => x.getAttribute('data-rot') + ':' + x.offsetWidth),
+      bruto: t.querySelector('.vc-ed[data-k="bruto"]').offsetWidth }; });
+  ok(!pe.estreitas.length && pe.bruto >= 100, '(PR #111, foto do celular) cada campo do cartão tem largura para o rótulo numa linha e o bruto cabe: ' + JSON.stringify(pe));
   await p.evaluate(() => fechar('genModal'));
   ok(p.erros.length === 0, 'sem erro de página' + (p.erros.length ? ': ' + p.erros.join(' | ') : ''));
   await ctx.close();

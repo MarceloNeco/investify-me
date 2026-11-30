@@ -3007,4 +3007,5 @@ td.num.neutro, .num.neutro{color:var(--txt)}
   .vc-previa td.vc-c-nome{grid-column:1 / -1; min-width:0; width:auto}
   .vc-previa td[data-rot]::before{content:attr(data-rot); display:block; font-size:.72rem; color:var(--txt3); margin-bottom:4px}
   .vc-previa td:nth-child(2), .vc-previa td:nth-child(3){min-width:0}
+  .tbl.vc-previa td.num, .tbl.vc-previa td.vc-c-ok{width:auto}
 }
