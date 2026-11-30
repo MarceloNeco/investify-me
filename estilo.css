@@ -3021,4 +3021,4 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .rc-lista li{margin:2px 0}
 .rc-check{display:flex; align-items:center; gap:8px; min-height:44px; margin:6px 0}
 .rc-check input{width:20px; height:20px}
-.rc-tela #rcPalavra{max-width:280px; text-transform:uppercase}
+.rc-tela #rcPalavra{display:block; max-width:280px; margin-top:4px; text-transform:uppercase}

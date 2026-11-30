@@ -125,7 +125,7 @@
   }
   function mostrar(html) {
     $('#genTitle').textContent = tr('Recomeçar os dados financeiros', 'Restart the financial data', 'Reiniciar los datos financieros');
-    $('#genBody').innerHTML = '<div class="rc-tela">' + html + '</div>'; abrir('genModal');
+    $('#genBody').innerHTML = '<div class="rc-tela">' + html + '</div>'; abrir('genModal'); $('#genModal').classList.add('larga');   /* as duas listas lado a lado no computador */
     var pal = document.getElementById('rcPalavra'); if (pal) pal.addEventListener('input', liberar);
     var ck = document.getElementById('rcBaixei'); if (ck) ck.addEventListener('change', liberar);
   }
