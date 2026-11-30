@@ -17851,7 +17851,7 @@ function viewBCustos(){
     h += '<div class="kpis kpis-3">' +
       kpiB(pt ? 'Entra todo mês' : 'In every month', fmt(dec.entra), null, pt ? 'a renda que se repete' : 'recurring income', 'up') +
       kpiB(pt ? 'Sai todo mês' : 'Out every month', fmt(dec.sai), null, null, 'down') +
-      kpiB(t('fin.sobrou'), fmt(dec.sobra), null,
+      kpiB(t('fin.sobrou'), window.ValorExibido ? ValorExibido.moeda(dec.sobra) : fmt(dec.sobra), null,   /* revisão do PR #113: "−R$" */
            pt ? 'antes do gasto variável' : 'before variable spending',
            dec.sobra >= 0 ? 'up' : 'down') +
       '</div>';
@@ -30946,7 +30946,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/planejados.js?v=1.1.0"></script>
 <script src="modulos/saldo-previsto.js?v=1.6.0"></script>
 <script src="modulos/juntar-fixas.js?v=1.0.0"></script>
-<script src="modulos/valor-exibido.js?v=1.0.0"></script>
+<script src="modulos/valor-exibido.js?v=1.1.0"></script>
 <script src="modulos/debito-auto.js?v=1.0.2"></script>
 <script src="modulos/cofre-empresa.js?v=1.3.0"></script>
 <script src="modulos/a-receber.js?v=1.2.1"></script>
@@ -30982,7 +30982,7 @@ document.addEventListener('DOMContentLoaded', function () { if (window.MoneyNuve
 <script src="modulos/folha-editar.js?v=1.0.1"></script>
 <script src="modulos/viagem.js?v=1.1.0"></script>
 <script src="modulos/compra-parcelada.js?v=1.1.0"></script>
-<script src="modulos/veiculos.js?v=1.0.4"></script>
+<script src="modulos/veiculos.js?v=1.0.5"></script>
 <script src="modulos/google-drive.js?v=1.0.0"></script>
 <script src="modulos/carro-drive.js?v=1.0.2"></script>
 <script src="modulos/debito-nao-caiu.js?v=1.2.0"></script>

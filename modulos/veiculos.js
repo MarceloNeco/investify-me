@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/veiculos.js — MEUS VEÍCULOS e "QUANTO O CARRO CUSTA" (3.99)        1.0.4 · 28/Nov/2026
+   modulos/veiculos.js — MEUS VEÍCULOS e "QUANTO O CARRO CUSTA" (3.99)        1.0.5 · 30/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 23/Nov/2026: "quanto o carro me custa e para onde vai o dinheiro"; sem IA)
      · Meus veículos: cada carro com um APELIDO ("Renegade 2019"), nunca a placa. Cada lançamento do grupo Veículo ganha o carro
@@ -134,6 +134,7 @@
   }
 
   var API = {
+    cadastro: function () { return cadastro(); },   /* 1.0.5 (3.155) */
     _hoje: null, SUBS: SUBS, lista: lista, ativos: ativos, veiculoDe: veiculoDe, definir: definir, bloco: bloco, semCarro: semCarro,
     paraReclassificar: paraReclassificar, relatorio: relatorio, eventoServico: eventoServico, ligarTudo: ligarTudo, garantirCategorias: garantirCategorias,
     salvar: function (apelido, id) {
@@ -157,14 +158,20 @@
   function docOk(id) { return !window.ArquivosFamilia || !ArquivosFamilia.disponivel || ArquivosFamilia.disponivel(id); }
   function botao(acao, rot, extra, cls) { return '<button type="button" class="btn sm' + (cls ? ' ' + cls : '') + '" data-acao="' + acao + '"' + (extra || '') + '>' + esc(rot) + '</button>'; }
   function rotBloco(b) { return { ter: tr('Ter o carro', 'Owning the car', 'Tener el coche'), usar: tr('Usar', 'Using it', 'Usarlo'), manut: tr('Manutenção', 'Maintenance', 'Mantenimiento'), outros: tr('Outros', 'Other', 'Otros') }[b]; }
-  function tela() {
-    var at = ativos(), mes = sel.mes || hoje().slice(0, 7), vid = sel.vid && (sel.vid === 'todos' || at.some(function (v) { return v.id === sel.vid; })) ? sel.vid : (at[0] ? at[0].id : 'todos');
-    var h = '<div class="card-head"><h1>🚗 ' + esc(tr('Quanto o carro custa', 'What the car costs', 'Cuánto cuesta el coche')) + '</h1></div>';
-    h += '<div class="card vc-meus"><div class="card-head"><h3>' + esc(tr('Meus veículos', 'My vehicles', 'Mis vehículos')) + '</h3></div>' +
+  /* 1.0.5 (3.155, revisão do PR #113): o cadastro "Meus veículos" sozinho, para o Acompanhamento do Veículo em Custos (o resumo
+     Ter/Usar/Manutenção saiu de lá: o total e a média do Veículo são os de Custos, uma conta só) */
+  function cadastro() {
+    var at = ativos();
+    return '<div class="card vc-meus"><div class="card-head"><h3>' + esc(tr('Meus veículos', 'My vehicles', 'Mis vehículos')) + '</h3></div>' +
       '<p class="small muted">' + esc(tr('Um apelido para cada carro (ex.: "Renegade 2019"), nunca a placa.', 'A nickname for each car (e.g. "Renegade 2019"), never the plate.', 'Un apodo para cada coche (ej.: "Renegade 2019"), nunca la matrícula.')) + '</p>' +
       (window.CarroDrive ? CarroDrive.topo() : '') +
       at.map(function (v) { return '<div class="row" style="gap:6px;margin:2px 0"><b>🚗 ' + esc(v.apelido) + '</b>' + botao('vc-arquivar', tr('Não tenho mais', 'Sold it', 'Ya no lo tengo'), ' data-id="' + esc(v.id) + '"') + (window.CarroDrive ? CarroDrive.botaoPasta(v) : '') + '</div>'; }).join('') +
       '<div class="row" style="gap:6px;margin-top:6px"><input id="vcApelido" maxlength="40" placeholder="' + esc(tr('Apelido do carro', 'Car nickname', 'Apodo del coche')) + '">' + botao('vc-novo', '+ ' + tr('Adicionar', 'Add', 'Añadir'), '', 'primary') + '</div></div>';
+  }
+  function tela() {
+    var at = ativos(), mes = sel.mes || hoje().slice(0, 7), vid = sel.vid && (sel.vid === 'todos' || at.some(function (v) { return v.id === sel.vid; })) ? sel.vid : (at[0] ? at[0].id : 'todos');
+    var h = '<div class="card-head"><h1>🚗 ' + esc(tr('Quanto o carro custa', 'What the car costs', 'Cuánto cuesta el coche')) + '</h1></div>';
+    h += cadastro();
     if (!at.length) return h;
     var r = relatorio(vid, mes);
     h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">' +
@@ -193,7 +200,7 @@
   });
 
   MoneyModulos.registrar({
-    id: 'veiculos', versao: '1.0.4', colecoes: [COL],
+    id: 'veiculos', versao: '1.0.5', colecoes: [COL],
     /* 1.0.4 (3.142): as categorias do Veículo entram também ao abrir o app (antes só pelo laço de 500 ms abaixo, que às vezes chegava
        depois do primeiro desenho: o seletor de categorias do Painel saía com ou sem elas, conforme o tempo) */
     iniciar: function () { try { if (typeof ST !== 'undefined' && ST && ST.config && garantirCategorias() && typeof Store !== 'undefined') Store.salvar(); } catch (e) { /* o laço abaixo tenta de novo */ } },

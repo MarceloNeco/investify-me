@@ -43,6 +43,7 @@
 | `modulos/saldo-previsto.js` → `compacto()` | custos-e-categorias RN-34 | `teste/teste-custos-3155.js` (CA-24), `teste/teste-saldo-previsto.js` |
 | `modulos/custos.js` → `impostos()`, `imovelDoIptu()`, `repasse()`, ponto `inbox.grupos`; `htmlViagens()`, `htmlMaterial()` | custos-e-categorias RN-36, P-C6 | `teste/teste-custos-3155.js` (CA-25) |
 | `modulos/custos.js` → `acompGrupo()`, `configGrupo()`, `acompViagem()`, `acompMaterial()` | custos-e-categorias RN-28, RN-37, P-C9 | `teste/teste-custos-3155.js` (CA-26, CA-28) |
+| Revisão do PR #113: `modulos/valor-exibido.js` 1.1.0, `contas-mes.js` (filtros e semana aberta), `custos.js` (impostos, material, Veículo uma conta, tabela, Nova viagem), `veiculos.js` 1.0.5 `cadastro()`, `previsao.js` `eventoNoMes` | custos-e-categorias RN-33, RN-36, RN-37, RN-38, RN-40, RN-41 | `teste/teste-custos-3155.js` (`revisao()`, defeitos 1 a 12), `teste/teste-carro.js`, `teste/teste-contas-mes.js`, `teste/teste-planejados.js`, `teste/teste-previsao.js` |
 | `modulos/custos.js` → `detalhe()` | custos-e-categorias RN-38, RN-39, P-C7 | `teste/teste-custos-3155.js` (CA-27) |
 | `modulos/viagem.js` 1.1.0 → `noPeriodo()`, `entraSozinho()`, `itens()`, `tirarDaViagem()`, `migrar()`; `modulos/custos.js` → `formViagem()` | custos-e-categorias RN-41, RN-42, P-C4, P-C5 | `teste/teste-custos-3155.js` (CA-28, RN-42), `teste/teste-viagem.js` |
 | `modulos/planejados.js` 1.1.0, `modulos/previsao.js` 1.4.0 (sem a calculadora e sem a provisão) | custos-e-categorias RN-40 | `teste/teste-custos-3155.js` (CA-29), `teste/teste-planejados.js` |

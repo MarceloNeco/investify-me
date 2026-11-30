@@ -64,10 +64,10 @@ const LOCAL = { v: 1, config: { fitaLigada: false, contasAuto: false /* 3.142: t
     await p.click('#view-b-custos [data-acao="cm-modo"][data-v="45"]'); await p.waitForTimeout(150);
     const q = await p.evaluate(() => { const c = document.querySelector('#view-b-custos .cm-card'); const ls = [...c.querySelectorAll('.cm-linha')]; return { aviso: (c.querySelector('.cm-antigas') || {}).textContent || '', primeiro: ls[0].textContent, modo: ST.config.contasModo, antigas: ContasMes.atrasadasAntigas().map((x) => x.data) }; });
     ok(q.modo === '45' && q.antigas.join() === '2026-10-05,2026-11-05' && /2 contas atrasadas · R\$\s3\.000,00/.test(q.aviso) && /05\/Out\/2026/.test(q.primeiro), 'as atrasadas que ficaram para trás (a Escola de outubro e a de 05/11) no topo: "2 contas atrasadas · R$ 3.000,00"');
-    console.log('3) por semana (3.155, ficha custos RN-33: o "Por grupo" saiu; Vencimentos agrupado por semana, a de hoje aberta)');
+    console.log('3) por semana (3.155, ficha custos RN-33: o "Por grupo" saiu; Vencimentos agrupado por semana; aberta a primeira com pendente, senão a de hoje — revisão do PR #113)');
     await p.click('#view-b-custos [data-acao="cm-modo"][data-v="mes"]'); await p.waitForTimeout(150);
-    const g = await p.evaluate(() => { const l = [...document.querySelectorAll('#view-b-custos .cu-venc details.cu-semana')]; return { n: l.length, abertas: l.filter((d) => d.open).length, atual: l.filter((d) => d.open && d.dataset.atual === '1').length, linhas: document.querySelectorAll('#view-b-custos .cu-venc .cm-linha').length }; });
-    ok(g.n >= 2 && g.abertas === 1 && g.atual === 1 && g.linhas === 6, 'por semana: só a semana de hoje aberta, as 6 contas nos grupos ' + JSON.stringify(g));
+    const g = await p.evaluate(() => { const l = [...document.querySelectorAll('#view-b-custos .cu-venc details.cu-semana')]; const pend = (d) => [...d.querySelectorAll('.cm-linha')].some((x) => !x.classList.contains('cm-paga') && !x.classList.contains('cm-pagaatraso')); const i = l.findIndex(pend), esperada = i >= 0 ? l[i] : l.find((d) => d.dataset.atual === '1'); return { n: l.length, abertas: l.filter((d) => d.open).length, certa: !!esperada && esperada.open, linhas: document.querySelectorAll('#view-b-custos .cu-venc .cm-linha').length }; });
+    ok(g.n >= 2 && g.abertas === 1 && g.certa && g.linhas === 6, 'por semana: uma só aberta (a primeira com pendente, senão a de hoje), as 6 contas nos grupos ' + JSON.stringify(g));
     await p.reload(); await p.waitForFunction(() => typeof ContasMes !== 'undefined' && Store.estado);
     ok(await p.evaluate(() => ContasMes.modo() === 'mes'), 'o período fica guardado depois de recarregar');
 

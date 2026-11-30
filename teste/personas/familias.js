@@ -24,6 +24,8 @@
      · (Custos, 3.155) custosExemplo/comCustos: 12 meses de Veículo e Habitação, a revisão de 40 mil km num mês só, o IPTU de 2 imóveis
        (um alugado, com o demonstrativo do aluguel), o IPVA em 3 parcelas, uma viagem com hora, a "Nova viagem" do teste e um lanche
        "a confirmar" para CADA filha                                                          (Custos: "Dependentes só mostrava 1 a confirmar")
+     · (Custos, revisão do PR #113) a renda (salário e pró-labore), o IPVA em duas contas (cota e parcela detectada) e o material escolar de
+       janeiro (o previsto do ano que vem)                                         (IPVA duas vezes; Material sem previsto; Sobrou negativo)
    Família Smith — chefe John Doe Smith; Mary (responsável); Tom (dependente)
      · (salário, 3.153) John é PJ: a Smith Consulting Fictícia fatura em "US$" (as notas sobre tudo), paga pró-labore FIXO de
        R$ 3.115,00 todo mês e lucros variáveis nos 3 últimos meses; parte fica na conta em dólar; uma transferência nova, de
@@ -133,6 +135,9 @@ function custosExemplo(h) {
     gastos.push(G({ id: 'cuIptuPagoM' + k, data: diaDoMes(h, 10, -k), valor: 380, grupo: 'HABITACAO', sub: 'IPTU', desc: 'IPTU APARTAMENTO FICTICIO', recorrenteId: 'cuIptuMora' }));
     gastos.push(G({ id: 'cuIptuPagoA' + k, data: diaDoMes(h, 10, -k), valor: 210, grupo: 'HABITACAO', sub: 'IPTU', desc: 'IPTU APTO FICTICIO', recorrenteId: 'cuIptuAlug' }));
   }
+  /* revisão do PR #113 (defeito 6): o material escolar do começo do ano, para o previsto do ano que vem */
+  gastos.push(G({ id: 'cuMatBia', data: ano + '-01-20', valor: 450, grupo: 'DEPENDENTES', sub: 'Material escolar', desc: 'PAPELARIA FICTICIA', paraQuemId: 'pB', paraQuem: 'Bia' }));
+  gastos.push(G({ id: 'cuMatClara', data: ano + '-01-21', valor: 380, grupo: 'DEPENDENTES', sub: 'Material escolar', desc: 'PAPELARIA FICTICIA', paraQuemId: 'pL', paraQuem: 'Clara' }));
   /* o mês fora da média: a revisão de 40 mil km (CA-26) */
   gastos.push(G({ id: 'cuRevisao', data: diaDoMes(h, 22, -5), valor: 640, grupo: 'VEICULO', sub: 'Mecânica e revisão', desc: 'OFICINA FICTICIA REVISAO 40 MIL KM' }));
   /* a viagem com hora (Serra Fictícia): o combustível dela fica fora do "combustível fora das viagens" (CA-27) */
@@ -154,6 +159,11 @@ function custosExemplo(h) {
       fixa({ id: 'cuIptuMora', nome: 'IPTU Apartamento Fictício Rua Exemplo', valor: 380, dia: 10, grupo: 'HABITACAO', sub: 'IPTU', desde: ano + '-02-01', ate: ano + '-11-30' }),
       fixa({ id: 'cuIptuAlug', nome: 'IPTU Apto Fictício', valor: 210, dia: 10, grupo: 'HABITACAO', sub: 'IPTU', desde: ano + '-02-01', ate: ano + '-11-30' }),
       fixa({ id: 'cuIpva', nome: 'IPVA Carro Fictício', valor: 900, dia: 15, regra: 'anual', mes: 1, grupo: 'VEICULO', sub: 'IPVA e licenciamento' }),
+      /* revisão do PR #113 (defeito 5): a parcela do mesmo IPVA virou outra conta (detectada) — o mesmo imposto do mesmo carro, uma linha só */
+      fixa({ id: 'cuIpvaParc', nome: 'IPVA CARRO FICTICIO PARCELA', valor: 300, dia: 15, grupo: 'VEICULO', sub: 'IPVA e licenciamento', auto: true }),
+      /* revisão do PR #113 (defeito 4): a família tem renda (salário do Carlos e pró-labore da Ana, como na Família Exemplo) */
+      fixa({ id: 'cuSalC', nome: 'Salário Empresa Exemplo', valor: 9500, dia: 5, grupo: 'RENDA', sub: 'Salário', fluxo: 'entrada', quem: 'Carlos' }),
+      fixa({ id: 'cuSalA', nome: 'Pró-labore Consultoria Fictícia', valor: 3115, dia: 6, grupo: 'RENDA', sub: 'Pró-labore', fluxo: 'entrada', quem: 'Ana' }),
       fixa({ id: 'cuCondo', nome: 'Condomínio Fictício', valor: 1000, dia: 8, grupo: 'HABITACAO', sub: 'Condomínio' }),
       fixa({ id: 'cuLancheBia', nome: 'Lanche da escola (Bia)', valor: 400, dia: 6, grupo: 'DEPENDENTES', sub: 'Lanche', quem: 'Bia', aConfirmar: true, origem: 'contrato' }),
       fixa({ id: 'cuLancheClara', nome: 'Lanche da escola (Clara)', valor: 380, dia: 6, grupo: 'DEPENDENTES', sub: 'Lanche', quem: 'Clara', aConfirmar: true, origem: 'contrato' })],

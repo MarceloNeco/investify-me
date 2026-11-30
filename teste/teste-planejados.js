@@ -3,8 +3,8 @@
    RN-29, RN-36, RN-40, RN-42: modulos/planejados.js 1.1.0, previsao.js 1.4.0). Dados FICTÍCIOS.
    Confere: a ordem do menu (Custos; sem Viagens, Carro e Material escolar; Futuro → Projeção); o link antigo b-desloc leva a
    Custos → Gastos planejados; a calculadora de km SAIU da tela e os dados dela (lugares, trajetos, viagens longas, veículo) ficam
-   iguais; as viagens longas não entram mais como provisão no combustível; o evento "de carro" já guardado continua somando a
-   gasolina do mês dele; Viagens e eventos e Parcelados moram em Gastos planejados e não na Projeção.
+   iguais; as viagens longas não entram mais como provisão no combustível; o evento "de carro" já guardado não soma nada (revisão
+   do PR #113, defeito 12); Viagens e eventos e Parcelados moram em Gastos planejados e não na Projeção.
    Uso: node teste/teste-planejados.js
    ===================================================================== */
 'use strict';
@@ -50,12 +50,12 @@ const LOCAL = { v: 1, config: { fitaLigada: false, veiculo: { consumo: 10, preco
       ok(v.view === 'b-custos' && v.aba === 'planejados', 'b-desloc → Custos → Gastos planejados');
       ok(!/Carro e deslocamentos|Rotina de todo dia|Viagens longas|Começar/.test(v.t) && !(await p.$('[data-acao="pl-comecar"]')), 'sem a calculadora de km (nem "Começar")');
       ok(await p.evaluate(() => JSON.stringify([ST.lugares, ST.trajetos, ST.viagens_longas, ST.config.veiculo])) === antes, 'os dados da calculadora continuam iguais');
-      console.log('3) o combustível previsto sem a provisão das viagens longas; o evento "de carro" de antes continua');
+      console.log('3) o combustível previsto sem a provisão das viagens longas; o evento "de carro" de antes não soma');
       const pv = await p.evaluate(() => Previsao.previstoMes('VEICULO', 'Combustível', '2026-12').evento);
       ok(pv === 0, 'a viagem longa 2×/ano não entra mais como provisão (' + pv + ')');
       await p.evaluate(() => { Previsao.salvarEvento({ destino: 'Cidade Exemplo', de: '2026-12-20', ate: '2026-12-27', carro: true }); });
       const dez = await p.evaluate(() => Previsao.previstoMes('VEICULO', 'Combustível', '2026-12').evento);
-      ok(dez === 360, 'o evento "de carro" guardado soma a gasolina de dezembro pelo km que já se sabia (360) (' + dez + ')');
+      ok(dez === 0, 'o evento "de carro" guardado não soma gasolina em dezembro (o previsto é a média do histórico) (' + dez + ')');
       console.log('4) as outras partes');
       await p.evaluate(() => render());
       ok(await p.evaluate(() => /Viagens e eventos/.test(document.querySelector('#view-b-custos .cu-viagens').textContent) && /Cidade Exemplo/.test(document.querySelector('#view-b-custos .cu-viagens').textContent)), '"Viagens e eventos" mora em Gastos planejados, com o evento');

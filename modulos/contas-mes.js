@@ -109,12 +109,14 @@
     _hoje: null, STATUS: STATUS,
     modo: function () { return cfg().contasModo === '45' ? '45' : 'mes'; },
     /* 1.5.0 (3.155, RN-33): os filtros de Vencimentos (o período fica guardado; o resto vale enquanto o app está aberto) */
-    filtro: { pend: false, conta: '', cat: '', ver: 'contas' },
+    /* revisão do PR #113: Categoria ('GRUPO|categoria') e Conta são listas marcadas, como os filtros de Lançamentos (vazia = todas) */
+    filtro: { pend: false, conta: [], cat: [], ver: 'contas' },
     filtrar: function (o) {
       o = o || {};
       if (o.modo) cfg().contasModo = o.modo === '45' ? '45' : 'mes';
-      ['pend', 'conta', 'cat', 'ver'].forEach(function (k) { if (o[k] !== undefined) API.filtro[k] = k === 'pend' ? !!o[k] : String(o[k] || ''); });
-      if (['contas', 'pontuais', 'agenda'].indexOf(API.filtro.ver) < 0) API.filtro.ver = 'contas';
+      if (o.pend !== undefined) API.filtro.pend = !!o.pend;
+      if (o.ver !== undefined) API.filtro.ver = ['contas', 'pontuais', 'agenda'].indexOf(o.ver) >= 0 ? o.ver : 'contas';
+      ['conta', 'cat'].forEach(function (k) { if (o[k] !== undefined) API.filtro[k] = (Array.isArray(o[k]) ? o[k] : (o[k] ? [o[k]] : [])).map(String); });
     },
     contaDe: function (r) { var c = window.SaldoPrevisto && SaldoPrevisto.contaDe ? SaldoPrevisto.contaDe(r) : null; return c ? c.id : ''; },
     itens: function (modo) {
@@ -262,21 +264,30 @@
     var modo = API.modo(), f = API.filtro, h0 = hoje(), mesH = h0.slice(0, 7);
     var l = API.itens(modo), antigas = modo === '45' ? API.atrasadasAntigas() : [];
     if (!l.length && !antigas.length && !Recorrente.ativos().filter(saida).length) return '';
-    var passa = function (x) { return (!f.pend || pendente(x)) && (!f.cat || x.grupo === f.cat) && (!f.conta || API.contaDe(x.r) === f.conta); };
-    var grupos = {}; l.concat(antigas).forEach(function (x) { grupos[x.grupo] = 1; });
+    var chave = function (x) { return x.grupo + '|' + (x.r.sub || ''); };
+    var passa = function (x) { return (!f.pend || pendente(x)) && (!f.cat.length || f.cat.indexOf(chave(x)) >= 0) && (!f.conta.length || f.conta.indexOf(API.contaDe(x.r)) >= 0); };
+    var arv = {}; l.concat(antigas).forEach(function (x) { (arv[x.grupo] = arv[x.grupo] || {})[x.r.sub || ''] = 1; });
     var contas = window.SaldoPrevisto && SaldoPrevisto.contas ? SaldoPrevisto.contas() : [];
     l = l.filter(passa); antigas = antigas.filter(passa);
     var r = API.resumo(antigas.concat(l));
     var bt = function (acao, v, rot, on) { return '<button type="button" class="btn sm' + (on ? ' primary' : '') + '" data-acao="' + acao + '" data-v="' + v + '" aria-pressed="' + on + '">' + esc(rot) + '</button>'; };
-    var sel = function (id, rot, ops, v) { return '<label class="cu-vsel"><span class="tiny muted">' + esc(rot) + '</span><select id="' + id + '" data-cmfiltro="' + (id === 'cuVCat' ? 'cat' : 'conta') + '"><option value="">' + esc(tr('todas', 'all', 'todas')) + '</option>' +
-      ops.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
+    /* revisão do PR #113: o mesmo filtro de Lançamentos (menu que abre, lista vertical com "Marcar todos" e "Limpar", Categoria em árvore) */
+    var todosBt = function (k) { return '<div class="bf-todos"><button type="button" class="linkinho" data-cuvtodos="' + k + '" data-v="1">' + esc(tr('Marcar todos', 'Select all', 'Marcar todos')) + '</button> · <button type="button" class="linkinho" data-cuvtodos="' + k + '" data-v="0">' + esc(tr('Limpar', 'Clear', 'Limpiar')) + '</button></div>'; };
+    var menu = function (id, rot, n, corpo) { return '<details class="bf-menu" data-bmenu="' + id + '"' + (menuAberto === id ? ' open' : '') + '><summary>' + esc(rot) + (n ? ' <b class="bf-n">' + n + '</b>' : '') + ' ▾</summary><div class="bf-menu-corpo">' + corpo + '</div></details>'; };
+    var nomes = Object.keys(GRUPOS);
+    var menuCat = menu('cuvcat', tr('Categoria', 'Category', 'Categoría'), f.cat.length, todosBt('cat') + '<div class="bf-lista" role="tree">' + Object.keys(arv).sort(function (a, b) { return nomes.indexOf(a) - nomes.indexOf(b); }).map(function (g) {
+      var G = GRUPOS[g] || { nome: g }, subs = Object.keys(arv[g]).sort(), m = subs.filter(function (sb) { return f.cat.indexOf(g + '|' + sb) >= 0; }).length;
+      return '<div class="bf-arv-g"><div class="bf-item bf-arv-linha"><label><input type="checkbox" data-cuvg="' + esc(g) + '"' + (m && m === subs.length ? ' checked' : m ? ' data-parcial="1"' : '') + '> <span>' + (G.ico || '') + ' ' + esc(G.nome) + '</span></label></div>' +
+        '<div class="bf-arv-subs">' + subs.map(function (sb) { return '<label class="bf-item"><input type="checkbox" data-cuvs="' + esc(g) + '" value="' + esc(sb) + '"' + (f.cat.indexOf(g + '|' + sb) >= 0 ? ' checked' : '') + '> <span>' + esc(sb || tr('sem categoria', 'no category', 'sin categoría')) + '</span></label>'; }).join('') + '</div></div>';
+    }).join('') + '</div>');
+    var menuConta = contas.length > 1 ? menu('cuvconta', tr('Conta', 'Account', 'Cuenta'), f.conta.length, todosBt('conta') + '<div class="bf-lista" role="group">' + contas.map(function (c) {
+      return '<label class="bf-item"><input type="checkbox" data-cuvck="conta" value="' + esc(c.id) + '"' + (f.conta.indexOf(c.id) >= 0 ? ' checked' : '') + '> <span>' + esc(SaldoPrevisto.nome(c)) + '</span></label>'; }).join('') + '</div>') : '';
     var h = '<div class="card cm-card cu-venc"><div class="card-head"><h3>📅 ' + esc(tr('Vencimentos', 'Due dates', 'Vencimientos')) + '</h3>' +
       '<button class="linkinho" data-acao="conciliar">' + esc(tr('conferir com os lançamentos', 'match against entries', 'comparar con los movimientos')) + '</button></div>' +
       '<div class="row cm-sel" style="gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:flex-end">' +
       '<div class="seg" role="group">' + bt('cm-modo', 'mes', tr('Este mês', 'This month', 'Este mes'), modo === 'mes') + bt('cm-modo', '45', tr('Próximos 45 dias', 'Next 45 days', 'Próximos 45 días'), modo === '45') + '</div>' +
       bt('cm-pend', f.pend ? '0' : '1', tr('Só pendentes', 'Only pending', 'Solo pendientes'), f.pend) +
-      sel('cuVCat', tr('Categoria', 'Category', 'Categoría'), Object.keys(grupos).map(function (g) { return [g, ((GRUPOS[g] || {}).ico || '') + ' ' + ((GRUPOS[g] || {}).nome || g)]; }), f.cat) +
-      (contas.length > 1 ? sel('cuVConta', tr('Conta', 'Account', 'Cuenta'), contas.map(function (c) { return [c.id, SaldoPrevisto.nome(c)]; }), f.conta) : '') +
+      '<div class="bf-compacto cu-vfiltros">' + menuCat + menuConta + '</div>' +
       '<div class="seg" role="group">' + bt('cm-ver', 'contas', tr('Contas fixas', 'Fixed bills', 'Cuentas fijas'), f.ver === 'contas') + bt('cm-ver', 'pontuais', tr('Pontuais', 'One-off', 'Puntuales'), f.ver === 'pontuais') + bt('cm-ver', 'agenda', tr('Agenda', 'Calendar', 'Agenda'), f.ver === 'agenda') + '</div></div>';
     /* "Pontuais" e "Agenda" (as abas de antes) continuam aqui dentro */
     if (f.ver === 'pontuais') return h + (typeof blocoPontuais === 'function' ? blocoPontuais() : '') + '</div>';
@@ -297,13 +308,30 @@
       if (x.data.slice(0, 7) === mesH) (semanas[segunda(x.data)] = semanas[segunda(x.data)] || []).push(x);
       else (meses[x.data.slice(0, 7)] = meses[x.data.slice(0, 7)] || []).push(x);
     });
-    Object.keys(semanas).sort().forEach(function (k) { h += grupoVenc('cu-semana', rotSemana(k), semanas[k], k === segH, k === segH ? ' data-atual="1"' : ''); });
+    /* revisão do PR #113: abre a PRIMEIRA semana com conta pendente ou atrasada; sem nenhuma, a de hoje */
+    var ks = Object.keys(semanas).sort(), abre = ks.filter(function (k) { return semanas[k].some(pendente); })[0] || segH;
+    ks.forEach(function (k) { h += grupoVenc('cu-semana', rotSemana(k), semanas[k], k === abre, k === segH ? ' data-atual="1"' : ''); });
     Object.keys(meses).sort().forEach(function (m) { h += grupoVenc('cu-mes', nomeMes(m), meses[m], false); });
     return h + '</div>';
   }
+  /* os filtros de Vencimentos: o menu aberto continua aberto depois de redesenhar; um menu por vez (o mesmo ouvinte de Lançamentos fecha os outros) */
+  var menuAberto = '';
+  document.addEventListener('toggle', function (e) { var d = e.target; if (!d || !d.dataset || !/^cuv/.test(d.dataset.bmenu || '')) return; if (d.open) menuAberto = d.dataset.bmenu; else if (menuAberto === d.dataset.bmenu) menuAberto = ''; }, true);
+  function depoisFiltro() { if (typeof render === 'function') render(); var d = document.querySelector('details[data-bmenu="' + menuAberto + '"]'); if (d) d.querySelectorAll('input[data-parcial]').forEach(function (c) { c.indeterminate = true; }); }
   document.addEventListener('change', function (e) {
-    var t = e.target; if (!t || !t.dataset || !t.dataset.cmfiltro) return;
-    var o = {}; o[t.dataset.cmfiltro] = t.value; API.filtrar(o); if (typeof render === 'function') render();
+    var t = e.target; if (!t || !t.dataset) return;
+    var f = API.filtro;
+    if (t.dataset.cuvck === 'conta') { var i = f.conta.indexOf(t.value); if (t.checked && i < 0) f.conta.push(t.value); if (!t.checked && i >= 0) f.conta.splice(i, 1); depoisFiltro(); return; }
+    if (t.dataset.cuvg) { var g = t.dataset.cuvg, subs = [].slice.call(document.querySelectorAll('[data-cuvs="' + g + '"]')).map(function (x) { return g + '|' + x.value; });
+      f.cat = f.cat.filter(function (k) { return subs.indexOf(k) < 0; }); if (t.checked) f.cat = f.cat.concat(subs); depoisFiltro(); return; }
+    if (t.dataset.cuvs) { var k = t.dataset.cuvs + '|' + t.value, j = f.cat.indexOf(k); if (t.checked && j < 0) f.cat.push(k); if (!t.checked && j >= 0) f.cat.splice(j, 1); depoisFiltro(); }
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-cuvtodos]') : null; if (!b) return;
+    e.preventDefault(); var on = b.dataset.v === '1', k = b.dataset.cuvtodos, corpo = b.closest('.bf-menu-corpo');
+    if (k === 'conta') API.filtro.conta = on ? [].slice.call(corpo.querySelectorAll('[data-cuvck="conta"]')).map(function (x) { return x.value; }) : [];
+    else API.filtro.cat = on ? [].slice.call(corpo.querySelectorAll('[data-cuvs]')).map(function (x) { return x.dataset.cuvs + '|' + x.value; }) : [];
+    depoisFiltro();
   });
   function dm(iso) { return String(iso || '').slice(8, 10) + '/' + String(iso || '').slice(5, 7); }
   function itensSugestoes(s, li) {

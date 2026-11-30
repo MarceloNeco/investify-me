@@ -396,13 +396,14 @@
   }
   /* 1.6.0 (3.155, RN-34): Custos → Gestão: uma linha por conta; o gráfico, o aviso e o "já resgatei" abrem ao tocar */
   var abertasC = {};
+  function M(v) { return window.ValorExibido && ValorExibido.moeda ? ValorExibido.moeda(v) : fmt(v); }   /* revisão do PR #113: "−R$" */
   function compacto() {
     migrar(); var cs = API.contas(); if (!cs.length) return '';
     return '<div class="card sp-card sp-compacto"><div class="card-head"><h3>📉 ' + esc(tr('Saldo previsto das contas', 'Forecast account balances', 'Saldo previsto de las cuentas')) + '</h3><span class="small muted">' + esc(tr('próximos 45 dias', 'next 45 days', 'próximos 45 días')) + '</span></div>' +
       cs.map(function (c) {
         var l = API.linha(c), a = API.alerta(c), fimS = l[l.length - 1].saldo, mn = l.reduce(function (m, p) { return p.saldo < m.saldo ? p : m; }, l[0]);
         return '<details class="sp-linha sp-conta" data-conta="' + esc(c.id) + '"' + (abertasC[c.id] ? ' open' : '') + '><summary><b>' + esc(nomeConta(c)) + '</b> <span class="small">' +
-          esc(tr('hoje ', 'today ', 'hoy ') + fmt(c.saldo) + ' · ' + tr('em 45 dias ', 'in 45 days ', 'en 45 días ') + fmt(fimS) + ' · ' + tr('menor ', 'lowest ', 'mínimo ') + fmt(mn.saldo) + tr(' em ', ' on ', ' el ') + dm(mn.data)) + '</span>' +
+          esc(tr('hoje ', 'today ', 'hoy ') + M(c.saldo) + ' · ' + tr('em 45 dias ', 'in 45 days ', 'en 45 días ') + M(fimS) + ' · ' + tr('menor ', 'lowest ', 'mínimo ') + M(mn.saldo) + tr(' em ', ' on ', ' el ') + dm(mn.data)) + '</span>' +
           (a ? ' <span class="small down">⚠ ' + esc(tr('fica negativa', 'goes negative', 'queda en negativo')) + '</span>' : '') + '</summary>' + selo(c) + grafico(l) +
           (a ? '<div class="aviso-box sp-alerta"><div class="sp-frase">⚠ ' + frase(c, a) + '</div>' + porque(c, a) + '</div>' : '') +
           '<p class="tiny muted" style="margin:4px 0 0"><button class="linkinho" data-acao="sp-ajustar" data-id="' + esc(c.id) + '">' + esc(tr('Já resgatei / já agendei', 'Already redeemed / scheduled', 'Ya rescaté / ya programé')) + '</button></p>' +

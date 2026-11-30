@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/valor-exibido.js — o sinal e a cor do VALOR pelo sentido do dinheiro, e a movimentação ENTRE CONTAS (3.151.1)        1.0.0 · 29/Nov/2026
+   modulos/valor-exibido.js — o sinal e a cor do VALOR pelo sentido do dinheiro, e a movimentação ENTRE CONTAS (3.151.1)        1.1.0 · 30/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (dono, 29/Nov/2026; ficha docs/specs/lancamentos.md RN-22 e RN-23)
      · valorExibido(g) → {texto, classe, selo}: UMA função para todas as listas (Lançamentos, 📥, Fluxo, o dia do calendário…):
@@ -19,6 +19,8 @@
        g.lado 'sai'|'entra' move o saldo da conta. A pessoa pode corrigir no lançamento ("Não é entre contas" / "É entre contas"):
        g.entreContasManual. Migração única ao abrir (config.entreContas31511), guardando fluxoAntes31511 para desfazer.
    API (window.ValorExibido): de(g) · entreContas(g) → bool · migrar() · desfazer()
+     1.1.0 (3.155, revisão do PR #113): moeda(v) → "−R$ 9.845,00" (o sinal ANTES do R$, espaço que não quebra; nunca "R$ -");
+     custo(v) → {texto, classe} para um total de custo: negativo (estorno maior que o gasto) é dinheiro que voltou, "+R$" em verde.
    PONTOS QUE USA
      lancamento.form (o botão de corrigir) · ações ve-*
    ===================================================================== */
@@ -46,6 +48,9 @@
     cacheN = out; cacheK = k; return out;
   }
   var API = {
+    /* 1.1.0 (3.155): um valor qualquer com o sinal antes do R$ */
+    moeda: function (v) { v = Number(v) || 0; return v < 0 ? '−' + fmt(-v) : fmt(v); },
+    custo: function (v) { v = Number(v) || 0; return v < 0 ? { texto: '+' + fmt(-v), classe: 'up' } : { texto: fmt(v), classe: '' }; },
     /* é movimentação entre contas da família? (o que a pessoa disse vale primeiro) */
     entreContas: function (g) {
       if (!g || g.fluxo === 'aplicacao' || GRUPO_INVEST(g)) return false;
@@ -91,7 +96,7 @@
   function aplicar(g) { if (g.fluxoAntes31511 == null) g.fluxoAntes31511 = g.fluxo; g.lado = API.lado(g); g.entreContas = true; g.fluxo = 'transferencia'; }
 
   MoneyModulos.registrar({
-    id: 'valor-exibido', versao: '1.0.0',
+    id: 'valor-exibido', versao: '1.1.0',
     iniciar: function () { setTimeout(function () { try { if (API.migrar() && typeof Store !== 'undefined') { Store.salvar(); if (typeof render === 'function') render(); } } catch (e) { console.warn('valor-exibido', e); } }, 0); },
     pontos: {
       'lancamento.form': function (ctx) {

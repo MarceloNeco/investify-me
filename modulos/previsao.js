@@ -31,7 +31,7 @@
      c3) 1.4.0 (3.155, ficha custos-e-categorias RN-40, RN-41): saiu a calculadora de km. As viagens longas de Gastos planejados não
         entram mais como provisão (o combustível previsto é a média do histórico, como qualquer custo que varia); o cartão "Viagens e
         eventos" com destino, "de carro" e "km de ida" saiu (a Nova viagem mora em Custos → Gastos planejados, modulos/custos.js). Os
-        eventos guardados continuam (e a gasolina extra dos que já eram "de carro" com km); nada é apagado.
+        eventos guardados continuam, mas nenhum soma gasolina extra ao previsto (nem os antigos "de carro" com km); nada é apagado.
      e) O limite digitado à mão (orçamento 3.67) continua como META; o previsto é a estimativa. O cartão mostra os dois.
      Visão da casa: só o que ela já vê (os lançamentos e compromissos dela); sem renda e sem "sobra"; não pergunta de viagem.
    API (window.Previsao)
@@ -150,11 +150,7 @@
     var V = typeof Desloc !== 'undefined' ? Desloc.veiculo() : { consumo: 11, precoLitro: 6.2 };
     return n2(km * 2 / (V.consumo || 11) * V.precoLitro);
   }
-  function eventoNoMes(grupo, sub, mes) {
-    var cc = catComb(); if (cc.grupo !== grupo || cc.sub !== sub) return 0;
-    var ev = eventos().reduce(function (t, e) { return t + (!e.detectado && mesDe(e.de) === mes ? gasolinaDe(e) : 0); }, 0);
-    return ev;   /* 1.4.0 (3.155, RN-40): sem a provisão das viagens longas */
-  }
+  function eventoNoMes() { return 0; }   /* 1.4.0 (3.155, RN-40): viagem "de carro" não soma nada; o combustível previsto é só a média do histórico */
 
   /* ---- o previsto de uma categoria ---- */
   function previstoMes(grupo, sub, mes, certas) {

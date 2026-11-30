@@ -3064,8 +3064,11 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .cu-barra.cu-acima .cu-barra-v{background:var(--warn)}
 .cu-barra-r{font-size:.62rem; color:var(--txt3); white-space:nowrap; overflow:hidden; max-width:100%}
 .cu-nota{margin:10px 0 0; color:var(--warn)}
-.cu-cfg-linha{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; padding:8px 0; border-top:1px solid var(--line)}
-.cu-cfg-linha > b{flex-basis:100%}
-.cu-lim{display:flex; align-items:center; gap:6px}
-.cu-lim input{width:8em}
+.cu-cfg-tab{width:100%; border-collapse:collapse; font-size:.9em}
+.cu-cfg-tab th, .cu-cfg-tab td{padding:6px 8px; border-top:1px solid var(--line); text-align:center; vertical-align:middle}
+.cu-cfg-tab th{text-transform:none; letter-spacing:0}
+.cu-cfg-tab thead th{border-top:0; font-weight:600; font-size:.85em; color:var(--txt3)}
+.cu-cfg-tab th[scope="row"], .cu-cfg-tab thead th:first-child{text-align:left; font-weight:600}
+.cu-cfg-tab th[scope="row"]{white-space:normal; background:transparent; color:inherit; font-size:inherit}
+.cu-cfg-tab input.cu-lim{width:7em; text-align:right}
 .cu-tela-antiga{margin-top:14px}
