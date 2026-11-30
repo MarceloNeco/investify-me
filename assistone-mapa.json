@@ -150,9 +150,9 @@
     "es": "Añadir el sueldo"
    },
    "dica": {
-    "pt": "Toque aqui para cadastrar o salário (o app calcula o líquido).",
-    "en": "Tap here to add your salary (the app works out the net pay).",
-    "es": "Toca aquí para añadir el sueldo (la app calcula el neto)."
+    "pt": "Aqui ficam os seus empregos e o histórico do salário. Para cadastrar: \"+ Nova renda\" → Salário (o app calcula o líquido).",
+    "en": "Your jobs and salary history live here. To add one: \"+ New income\" → Salary (the app works out the net pay).",
+    "es": "Aquí están tus empleos y el historial del sueldo. Para añadir uno: \"+ Nuevo ingreso\" → Salario (la app calcula el neto)."
    },
    "palavras": {
     "pt": [

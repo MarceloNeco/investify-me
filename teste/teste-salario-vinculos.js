@@ -59,15 +59,27 @@ function holeriteB(mes, emp) {
     'Banco 000 Agencia 0000 Conta 00000-0'];
   return um.concat(um);   /* 2 cópias iguais na mesma página */
 }
-/* o PDF da Carteira de Trabalho digital (leiaute presumido; nomes e valores inventados) */
-const CTPS = ['CARTEIRA DE TRABALHO DIGITAL', 'Contratos de trabalho', 'Nome: FUNCIONARIO FICTICIO CPF: ' + CPF_FIC,
-  'Empregador: EMPRESA EXEMPLO LTDA CNPJ: 00.000.000/0001-00', 'Cargo: ANALISTA FICTICIO CBO 0000-00', 'Data de admissão: 01/03/' + (ANO - 2),
-  'Salário contratual: R$ 9.500,00',
-  'Salário definido para R$ 9.950,00 em 10/03/' + (ANO - 1) + ', com efeito a partir de 01/03/' + (ANO - 1),
-  'Salário definido para R$ 10.000,00 em 20/04/' + (ANO - 1) + ', com efeito a partir de 01/03/' + (ANO - 1) + ' (retroativo)',
-  'Salário definido para R$ 10.500,00 em 05/01/' + ANO + ', com efeito a partir de 01/01/' + ANO,
-  'Empregador: EMPRESA ANTIGA LTDA CNPJ: 11.111.111/0001-11', 'Cargo: ASSISTENTE FICTICIO', 'Data de admissão: 02/01/2018', 'Data de desligamento: 28/02/' + (ANO - 2),
-  'Salário contratual: R$ 8.000,00', 'Salário definido para R$ 8.200,00 em 05/01/2020, com efeito a partir de 01/01/2020'].join('\n');
+/* o PDF da Carteira de Trabalho Digital no leiaute real (conferido pelo chat principal, P-S1), tudo INVENTADO: dados pessoais (ignorados),
+   2 contratos, a quebra de página no meio das anotações, nomes e frases quebrados em 2 linhas, a linha do aviso prévio */
+const A1 = ANO - 1, A2 = ANO - 2;
+const CTPS = ['Carteira de Trabalho Digital', 'Data de emissão: 29/11/' + ANO, 'Dados Pessoais', 'Nome civil', 'FUNCIONARIO FICTICIO', 'CPF', CPF_FIC, 'Nome da mãe', 'MAE FICTICIA',
+  'Contratos de Trabalho',
+  '01/03/' + A2 + ' -', 'Empregador', 'EMPRESA EXEMPLO', 'LTDA.', 'CNPJ RAIZ: 00.000.000', 'Estabelecimento', 'EMPRESA EXEMPLO LTDA.', 'CNPJ: 00.000.000/0001-00', ' RUA FICTICIA 100 ANDAR 1 00000000', 'BAIRRO EXEMPLO SAO PAULO SP',
+  'Cargo', 'ANALISTA DE DESENVOLVIMENTO DE', 'SISTEMA FICTICIO', 'CBO Cargo', '0000-00', 'Tipo de contrato', 'Prazo indeterminado', 'Salário contratual', 'R$ 10.500,00 por mês', 'Relação de trabalho', 'Empregado',
+  'Tipo de admissão', 'Admissão', 'Fonte da informação', 'ESOCIAL', 'ANOTAÇÕES',
+  '05/01/' + ANO + ' - Salário definido para R$ 10.500,00 Por mês',
+  '10/07/' + A1 + ' - Férias 10/07/' + A1 + ' a 29/07/' + A1 + ' Período aquisitivo: 01/03/' + A2 + ' a', '28/02/' + A1,
+  '20/05/' + A1 + ' - Salário definido para R$ 10.000,00 Por mês , com efeito a partir de',
+  'Página 1', 'Documento assinado digitalmente pela Dataprev em 29/11/' + ANO + '.', 'Este documento somente é válido acompanhado de um documento de identificação oficial.',
+  'Carteira de Trabalho Digital', 'Data de emissão: 29/11/' + ANO,
+  '01/03/' + A1,
+  '20/05/' + A1 + ' - Salário definido para R$ 9.950,00 Por mês',
+  '01/03/' + A2 + ' a 31/12/' + A1 + ' - Cargo exercido de ANALISTA DE DESENVOLVIMENTO DE SISTEMA FICTICIO',
+  '01/03/' + A2 + ' - Salário definido para R$ 9.500,00 Por mês', '01/03/' + A2 + ' - Admissão',
+  '02/01/2018 - 28/02/' + A2, 'Data da projeção do aviso prévio indenizado', '30/03/' + A2, 'Empregador', 'EMPRESA ANTIGA LTDA.', 'CNPJ RAIZ: 11.111.111', 'Estabelecimento', 'EMPRESA ANTIGA LTDA.',
+  'CNPJ: 11.111.111/0001-11', 'Cargo', 'ASSISTENTE FICTICIO', 'CBO Cargo', '0000-01', 'Salário contratual', 'R$ 8.200,00 por mês', 'ANOTAÇÕES',
+  '28/02/' + A2 + ' - Rescisão Contratual', '05/01/2020 - Salário definido para R$ 8.200,00 Por mês', '02/01/2018 - Salário definido para R$ 8.000,00 Por mês', '02/01/2018 - Admissão',
+  'Página 2', 'Documento assinado digitalmente pela Dataprev em 29/11/' + ANO + '.'].join('\n');
 /* dois extratos do FGTS fictícios (CA-2) */
 const dep = (d, mes, v, tot) => d + ' 115-DEPOSITO ' + mes + ' R$ ' + v + ' R$ ' + tot;
 const FGTS_ALFA = ['EXTRATO DO FGTS', 'Empregador: EMPRESA ALFA FICTICIA LTDA CNPJ: 33.333.333/0001-33', 'Data de admissao: 01/02/2019', 'Data de afastamento: 30/11/2022',
@@ -171,10 +183,11 @@ async function exemplo(b, BASE, tmp) {
   console.log('CA-11: o PDF da Carteira de Trabalho, com a prévia editável');
   await renda(p);
   await p.evaluate((t) => abrirImportarHistorico({ carteira: t }), CTPS);
-  const pv = await p.evaluate(() => { const i = Vinculos._imp().p; return { v: i.vincs.map((v) => v.empregador + '|' + v.admissao + '|' + (v.saida || '')), l: i.linhas.map((l) => l.v.empregador.split(' ')[1] + ':' + l.bruto + '@' + l.de + (l.marcado ? '' : '(desmarcada)') + (l.retroativo ? '(retro)' : '')) }; });
-  ok(pv.v.length === 2 && /^Empresa Exemplo LTDA\|\d{4}-03-01\|$/.test(pv.v[0]) && /^Empresa Antiga LTDA\|2018-01-02\|\d{4}-02-28$/.test(pv.v[1]), 'a prévia mostra os 2 vínculos (admissão e saída): ' + JSON.stringify(pv.v));
-  ok(pv.l.filter((x) => /desmarcada/.test(x)).join() === 'Exemplo:9950@' + (ANO - 1) + '-03-01(desmarcada)' && pv.l.some((x) => x === 'Exemplo:10000@' + (ANO - 1) + '-03-01(retro)') && pv.l.length === 6,
-    'as 4 alterações e as 2 admissões; das duas no mesmo mês vale a última e a outra vem desmarcada; a retroativa marcada: ' + JSON.stringify(pv.l));
+  const pv = await p.evaluate(() => { const i = Vinculos._imp().p; return { cargo: i.vincs[0] && i.vincs[0].cargo, v: i.vincs.map((v) => v.empregador + '|' + v.admissao + '|' + (v.saida || '') + '|' + v.cnpj), l: i.linhas.map((l) => l.v.empregador.split(' ')[1] + ':' + l.bruto + '@' + l.de + (l.marcado ? '' : '(desmarcada)') + (l.retroativo ? '(retro)' : '')) }; });
+  ok(pv.v.join() === ['Empresa Exemplo LTDA|' + A2 + '-03-01||00000000000100', 'Empresa Antiga LTDA|2018-01-02|' + A2 + '-02-28|11111111000111'].join() && pv.cargo === 'Analista De Desenvolvimento De Sistema Ficticio',
+    'a prévia mostra os 2 vínculos (admissão, saída — não a data do aviso prévio —, CNPJ, o nome e o cargo quebrados em 2 linhas): ' + JSON.stringify([pv.v, pv.cargo]));
+  ok(pv.l.join() === ['Exemplo:10500@' + ANO + '-01-05', 'Exemplo:9950@' + A1 + '-05-20(desmarcada)', 'Exemplo:10000@' + A1 + '-03-01(retro)', 'Exemplo:9500@' + A2 + '-03-01', 'Antiga:8200@2020-01-05', 'Antiga:8000@2018-01-02'].join(),
+    'as alterações nas datas certas (sem "com efeito", a do registro; com ele, a de efeito, mesmo depois da quebra de página); das 2 registradas no mesmo mês vale a de cima e a outra vem desmarcada; férias não mudam o salário: ' + JSON.stringify(pv.l));
   const iAnt = await p.evaluate(() => Vinculos._imp().p.linhas.findIndex((l) => /Antiga/.test(l.v.empregador) && l.bruto === 8200));
   await p.selectOption('#vcQuem', 'Carlos');
   await p.fill('#genBody .vc-ed[data-i="' + iAnt + '"][data-k="nome"]', 'Empresa Antiga Fictícia · CLT');
@@ -186,7 +199,7 @@ async function exemplo(b, BASE, tmp) {
       sal: Salarios.todos().filter((r) => r.quem === 'Carlos').length };
   });
   ok(g11.n === 2 && g11.ant === 'Empresa Antiga Fictícia' && /^\d{4}-02-28$/.test(g11.antSaida) && g11.tl.indexOf('8200@2020-02-01') >= 0 && g11.tl.indexOf('8000@2018-01-02') >= 0, 'o nome e a data corrigidos na prévia foram gravados; a linha do tempo do emprego antigo aparece: ' + JSON.stringify([g11.n, g11.dbg, g11.tl]));
-  ok(g11.ex.join() === ['10500@' + ANO + '-01-01', '10000@' + (ANO - 1) + '-03-01(retro)', '9500@' + (ANO - 2) + '-03-01'].join(), 'na Empresa Exemplo: R$ 10.500 (jan) · R$ 10.000 (retroativo) · R$ 9.500 (admissão): ' + JSON.stringify(g11.ex));
+  ok(g11.ex.join() === ['10500@' + ANO + '-01-05', '10000@' + A1 + '-03-01(retro)', '9500@' + A2 + '-03-01'].join(), 'na Empresa Exemplo: R$ 10.500 (jan) · R$ 10.000 (retroativo) · R$ 9.500 (admissão): ' + JSON.stringify(g11.ex));
 
   console.log('CA-12: 2 holerites de leiautes diferentes (um em PDF com lixo antes do %PDF e 2 cópias na página)');
   await p.evaluate((m) => { [['hAd', m + '-15', 4000], ['hLq', m + '-30', 5187.37]].forEach((x) => Gasto.add({ id: x[0], data: x[1].replace(/-30$/, '-28'), valor: x[2], grupo: 'RENDA', sub: 'Salário', desc: 'SALARIO EMPRESA EXEMPLO', fluxo: 'entrada', origem: 'robo', quem: 'Carlos' })); Gasto._idx = null; }, M1);

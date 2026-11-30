@@ -262,25 +262,44 @@
     sem: function (g) { return !!(window.PJ && PJ.empresaDe(g)); },
 
     /* ---------- leitores (no aparelho, sem IA) ---------- */
-    /* RN-17: o PDF da Carteira de Trabalho digital (Contratos → Exportar PDF). O CPF é descartado. */
+    /* RN-17: o PDF da Carteira de Trabalho Digital (Contratos → exportar PDF), pelo leiaute conferido no PDF real (chat principal,
+       30/Nov/2026, P-S1): cada contrato começa pela linha "DD/MM/AAAA - DD/MM/AAAA" (admissão e saída; a do aviso prévio é outra data,
+       solta, e não é a saída), depois os rótulos "Empregador", "CNPJ RAIZ", "Estabelecimento", "CNPJ:", "Cargo", "CBO Cargo",
+       "Salário contratual" (o último valor: só confere) e as ANOTAÇÕES (do mais novo para o mais antigo). "Salário definido para R$ X Por
+       mês" vale na data da esquerda; com ", com efeito a partir de <data>" (às vezes na linha de baixo), vale nessa data (retroativo).
+       Dois "Salário definido" registrados no mesmo mês: vale o de cima (o mais novo); o outro vem desmarcado. O texto quebra no meio
+       de nomes e frases (junta as linhas) e de página (pula rodapé e cabeçalho). Dados pessoais (nome, CPF, mãe…): ignorados. */
     lerCarteira: function (texto) {
-      var t = String(texto || '').replace(/ /g, ' '), blocos = t.split(/\n(?=\s*(?:empregador|raz[aã]o social)\s*:)/i).filter(function (b) { return /(empregador|raz[aã]o social)\s*:/i.test(b); });
-      if (!blocos.length) return null;
-      var out = blocos.map(function (b) {
-        var m, c = { empregador: '', cnpj: '', admissao: '', saida: '', cargo: '', salarios: [] };
-        if ((m = /(?:empregador|raz[aã]o social)\s*:\s*([^\n]+)/i.exec(b))) c.empregador = titulo(m[1].replace(/\b(?:cnpj|cei|cpf)\b.*$/i, '').replace(/[\d.\/-]{11,}.*$/, '').trim());
-        if ((m = /cnpj\s*:?\s*([\d.\/-]{14,18})/i.exec(b))) c.cnpj = dig(m[1]);
-        if ((m = /(?:data de )?admiss[aã]o\s*:?\s*(\d{2}\/\d{2}\/\d{4})/i.exec(b))) c.admissao = br2iso(m[1]);
-        if ((m = /(?:data de )?(?:desligamento|sa[ií]da|demiss[aã]o|t[eé]rmino)\s*:?\s*(\d{2}\/\d{2}\/\d{4})/i.exec(b))) c.saida = br2iso(m[1]);
-        if ((m = /(?:cargo|ocupa[cç][aã]o)\s*:?\s*([^\n]+)/i.exec(b))) c.cargo = titulo(m[1].replace(/\bcbo\b.*$/i, '').trim());
-        if ((m = /(?:sal[aá]rio|remunera[cç][aã]o)\s+(?:inicial|contratual|de admiss[aã]o)\s*:?\s*r\$\s*([\d.]+,\d{2})/i.exec(b)) && c.admissao) c.salarios.push({ de: c.admissao, valor: num(m[1]), admissao: true });
-        b.split(/\n/).forEach(function (l) {
-          var x = /sal[aá]rio\s+(?:definido|alterado|reajustado)\s+para\s+r\$\s*([\d.]+,\d{2}).*?(?:efeito|vig[eê]ncia)\s+(?:a partir\s+)?(?:de|em)\s+(\d{2}\/\d{2}\/\d{4})/i.exec(l);
-          if (x) c.salarios.push({ de: br2iso(x[2]), valor: num(x[1]), retroativo: /retroativ/i.test(l) });
+      var cru = String(texto || '').replace(/\u00a0/g, ' ').replace(/\r/g, '').split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+      if (!cru.some(function (l) { return /^carteira de trabalho digital$/i.test(l); }) && !cru.some(function (l) { return /^empregador$/i.test(l); })) return null;
+      var L = cru.filter(function (l) { return !/^p[aá]gina \d+/i.test(l) && !/^documento assinado digitalmente/i.test(l) && !/^este documento somente [eé] v[aá]lido/i.test(l) && !/^carteira de trabalho digital$/i.test(l) && !/^data de emiss[aã]o:/i.test(l); });
+      var RX_PER = /^(\d{2}\/\d{2}\/\d{4}) ?- ?(\d{2}\/\d{2}\/\d{4})?(?: ?(?:atual|em aberto|sem data))?$/i;
+      var ROT = /^(empregador|cnpj raiz:?.*|estabelecimento|cnpj:.*|cargo|cbo cargo|tipo de contrato|sal[aá]rio contratual|rela[cç][aã]o de trabalho|tipo de admiss[aã]o|fonte da informa[cç][aã]o|anota[cç][oõ]es|data da proje[cç][aã]o do aviso pr[eé]vio indenizado)$/i;
+      var inicios = []; L.forEach(function (l, i) { if (RX_PER.test(l) && L.slice(i + 1, i + 5).some(function (x) { return /^empregador$/i.test(x); })) inicios.push(i); });
+      if (!inicios.length) return null;
+      var depois = function (bl, rot) { var i = bl.findIndex(function (x) { return rot.test(x); }); if (i < 0) return ''; var out = []; for (var k = i + 1; k < bl.length && !ROT.test(bl[k]) && !/^cnpj/i.test(bl[k]); k++) out.push(bl[k]); return out.join(' '); };
+      var contratos = inicios.map(function (ini, n) {
+        var bl = L.slice(ini, inicios[n + 1] != null ? inicios[n + 1] : L.length), per = RX_PER.exec(bl[0]);
+        var c = { empregador: titulo(depois(bl, /^empregador$/i).replace(/\.$/, '')), cnpj: '', admissao: br2iso(per[1]), saida: per[2] ? br2iso(per[2]) : '', cargo: '', salarios: [], contratual: null };
+        var cn = bl.filter(function (x) { return /^cnpj:/i.test(x); })[0]; if (cn) c.cnpj = dig(cn);
+        c.cargo = titulo(depois(bl, /^cargo$/i));
+        var sc = depois(bl, /^sal[aá]rio contratual$/i); if (sc) c.contratual = num(sc);
+        /* as anotações: cada uma começa por uma data; as linhas seguintes sem data continuam a mesma */
+        var ia = bl.findIndex(function (x) { return /^anota[cç][oõ]es$/i.test(x); }), an = [];
+        if (ia >= 0) bl.slice(ia + 1).forEach(function (x) { if (/^\d{2}\/\d{2}\/\d{4}( a \d{2}\/\d{2}\/\d{4})? ?- /.test(x) || !an.length) an.push(x); else an[an.length - 1] += ' ' + x; });
+        var vistos = {};
+        an.forEach(function (x) {
+          var m = /^(\d{2}\/\d{2}\/\d{4})(?: a \d{2}\/\d{2}\/\d{4})? ?- ?(.*)$/.exec(x); if (!m) return;
+          var resto = m[2], reg = br2iso(m[1]), s1 = /sal[aá]rio definido para r\$\s*([\d.]+,\d{2})/i.exec(resto);
+          if (/^cargo exercido de /i.test(resto) && !c.cargo) c.cargo = titulo(resto.replace(/^cargo exercido de /i, ''));
+          if (!s1) return;
+          var ef = /com efeito a partir de\s*(\d{2}\/\d{2}\/\d{4})/i.exec(resto), de = ef ? br2iso(ef[1]) : reg, chave = reg.slice(0, 7);
+          c.salarios.push({ de: de, valor: num(s1[1]), registro: reg, retroativo: !!ef && de < reg, valido: !vistos[chave], admissao: de === c.admissao });
+          vistos[chave] = 1;
         });
         return c;
       }).filter(function (c) { return c.empregador; });
-      return out.length ? { contratos: out } : null;
+      return contratos.length ? { contratos: contratos } : null;
     },
     /* RN-5 / RN-21: o holerite. Os 2 leiautes conhecidos: "Demonstrativo de pagamento" (Cód. · Descrição · Qtde. · Vencimentos ·
        Descontos; TOTAIS; LÍQUIDO:; bloco Bases) e "Folha mensal" (Código · Descrição · Referência · Vencimentos · Descontos; Total de
@@ -361,10 +380,7 @@
       var acha = function (nome, cnpj) { return vincs.filter(function (v) { return (cnpj && v.cnpj && v.cnpj === cnpj) || parecido(v.empregador, nome); })[0]; };
       ((o.carteira && o.carteira.contratos) || []).forEach(function (c) {
         var v = { empregador: c.empregador, cnpj: c.cnpj, admissao: c.admissao, saida: c.saida, cargo: c.cargo, tipo: 'clt' }; vincs.push(v);
-        var porMes = {};
-        c.salarios.forEach(function (s, i) { var k = s.de.slice(0, 7); (porMes[k] = porMes[k] || []).push(i); });
-        c.salarios.forEach(function (s, i) { var k = s.de.slice(0, 7), ult = porMes[k][porMes[k].length - 1] === i;
-          linhas.push({ v: v, de: s.de, bruto: s.valor, fonte: 'carteira', retroativo: !!s.retroativo, admissao: s.de === c.admissao, marcado: ult, trocado: !ult }); });
+        c.salarios.forEach(function (s) { linhas.push({ v: v, de: s.de, bruto: s.valor, fonte: 'carteira', retroativo: !!s.retroativo, admissao: !!s.admissao, marcado: s.valido !== false, trocado: s.valido === false }); });
       });
       fg.forEach(function (f) {
         var v = acha(f.empregador, f.cnpj);
@@ -494,7 +510,7 @@
     if (casa()) return '';
     API.migrar();
     var h = hoje(), at = lista().filter(function (v) { return !v.saida || v.saida >= h; }), enc = lista().filter(function (v) { return v.saida && v.saida < h; }), mes = Salarios.doMes(h);
-    var out = '<section class="card" id="renda-trabalho"><div class="card-head"><h3>' + esc(tr('Trabalho', 'Work', 'Trabajo')) + '</h3>' +
+    var out = '<section class="card" id="renda-trabalho"><div class="card-head"><h3 data-ajuda="renda-salario">' + esc(tr('Trabalho', 'Work', 'Trabajo')) + '</h3>' +   /* o lugar "Cadastrar salário" do AssistONE (assistone-mapa.json) */
       '<button type="button" class="btn sm" data-acao="vc-importar">' + esc(tr('Importar histórico', 'Import history', 'Importar historial')) + '</button></div>';
     if (!lista().length) return out + '<p class="small muted" style="margin:0">' + esc(tr('Nenhum trabalho cadastrado. Use "+ Nova renda" (Salário CLT, Pró-labore ou PJ) ou importe o histórico pelo PDF da Carteira de Trabalho, os holerites e o FGTS.',
       'No work yet. Use "+ New income" (Salary, Partner draw or Contractor) or import the history from the Work Card PDF, payslips and FGTS.', 'Ningún trabajo todavía. Usa "+ Nuevo ingreso" o importa el historial.')) + '</p></section>';

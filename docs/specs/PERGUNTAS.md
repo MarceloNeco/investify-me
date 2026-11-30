@@ -50,3 +50,5 @@ Respondidas (29/Nov/2026):
 - P-3 🟢 (dono, 30/Nov/2026: todas as pessoas da casa) (RN-1): o histórico vale para todas as pessoas da casa (proposta: sim, cada uma no cofre reservado) ou só para os responsáveis?
 - P-4 🟢 (dono, 30/Nov/2026: só confirma) (RN-7): a declaração só confirma vínculos (proposta) ou também cria o salário mensal quando não há nenhum?
 - P-5 🟢 (dono, 30/Nov/2026: CLT e pró-labore agora; servidor depois) (RN-5): holerite de pró-labore e de servidor público já nesta versão? Proposta: CLT e pró-labore agora; servidor depois, com amostra.
+- **salario P-S1 🟢** (chat principal, 30/Nov/2026): o leiaute do PDF da Carteira de Trabalho Digital, conferido no PDF real (exemplo inventado na ficha, histórico 3.153).
+- **salario P-S2 🟢** (chat principal, 30/Nov/2026): RN-13 nesta versão só na tela Renda; Fluxo e Painel na próxima.
