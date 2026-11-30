@@ -198,6 +198,14 @@ async function exemplo(b, BASE, tmp) {
     alinh: [...t.querySelectorAll('thead th')].slice(0, 4).map((th, i) => { const td = t.querySelector('tbody tr td:nth-child(' + (i + 1) + ')'); const a = th.getBoundingClientRect(), b = td.getBoundingClientRect(); return Math.abs((i === 2 ? a.right - b.right : a.left - b.left)) < 24; }) }; });
   ok(lay.vals.join() === 'R$\u00a010.500,00,R$\u00a09.950,00' || /^R\$\s10\.500,00$/.test(lay.vals[0]), '(PR #111, defeito 6) o valor aparece em R$ também dentro do campo: ' + JSON.stringify(lay.vals));
   ok(lay.cortado === 0 && lay.caixa.every((w) => w <= 22) && lay.toque.every((h) => h >= 44) && lay.alinh.every(Boolean), '(PR #111, defeito 6) nomes inteiros (sem corte), caixa de marcar de ~20 px com área de toque de 44 px, cabeçalhos alinhados com as colunas: ' + JSON.stringify(lay));
+  /* revisão do PR #111 (foto 07b em 1366): o bruto cortava os centavos ("R$ 10.500,0") e a coluna "Entra?" saía da janela */
+  const caber = await p.evaluate(() => { const t = document.querySelector('#genBody .vc-previa'), m = document.querySelector('#genModal .modal');
+    const b0 = t.querySelector('.vc-ed[data-k="bruto"]'); const antes = b0.value; b0.value = 'R$ 100.000,00';
+    const r = { largura: innerWidth, cortados: [...t.querySelectorAll('input.vc-ed')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.getAttribute('data-k') + ':' + x.value),
+      tabela: t.offsetWidth, cabe: t.parentElement.clientWidth, rolagem: t.parentElement.scrollWidth > t.parentElement.clientWidth + 1,
+      fora: [...t.querySelectorAll('th, td')].filter((x) => x.getBoundingClientRect().right > Math.min(m.getBoundingClientRect().right, t.parentElement.getBoundingClientRect().right) + 1).length };
+    b0.value = antes; return r; });
+  ok(caber.largura === 1366 && !caber.cortados.length && !caber.rolagem && caber.tabela <= caber.cabe + 1 && caber.fora === 0, '(PR #111, foto 07b em 1366) a prévia cabe na janela sem rolagem lateral e nenhum campo corta o texto (nem "R$ 100.000,00"): ' + JSON.stringify(caber));
   const iAnt = await p.evaluate(() => Vinculos._imp().p.linhas.findIndex((l) => /Antiga/.test(l.v.empregador) && l.bruto === 8200));
   await p.selectOption('#vcQuem', 'Carlos');
   await p.fill('#genBody .vc-ed[data-i="' + iAnt + '"][data-k="nome"]', 'Empresa Antiga Fictícia · CLT');
