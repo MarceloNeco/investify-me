@@ -1,5 +1,5 @@
 /* =====================================================================
-   nuvem.js — MoneyTRIO na nuvem (usada pelo index.html desde a 3.30)       1.20.0 · 30/Nov/2026
+   nuvem.js — MoneyTRIO na nuvem (usada pelo index.html desde a 3.30)       1.21.0 · 30/Nov/2026
    ---------------------------------------------------------------------
    O que faz, na ordem (igual ao OmniLifeONE — ARQUITETURA.md dele, "Conta", "Cofre", "CloudDriver"):
    1. Conta SolverONE (a mesma de todos os apps): e-mail e senha ou Google, por REST, sem biblioteca.
@@ -96,6 +96,8 @@
   32. 1.20.0 (3.154, ficha limpar-e-recarregar) — Nuvem.limparRecarregar(): sobe as exclusões do "Limpar e recarregar os dados financeiros" sem a trava de 20
       (Sinc.limpando, só aqui) e esvazia a caixa velha (money_entrada_limpar); Sinc.limpezaAntes()/limpezaVelha(): a fila de
       antes de uma limpeza (config|limparEm) não sobe: o aparelho apaga a cópia local e baixa tudo de novo.
+  33. 1.21.0 (3.155, ficha sincronizar) — Nuvem.sincronizar(): "Sincronizar com o banco agora" pede uma rodada do robô da família
+      (RPC money_sincronizar_agora, só quem vê tudo); Nuvem.podeSincronizar() diz se o botão aparece.
   28. 1.18.0 (3.140) — Nuvem.cotacoes: as cotações dos papéis dos EUA pela função "cotacoes" do servidor (functions/v1/cotacoes, com o
       token da pessoa e a chave pública); só os tickers saem do app (modulos/cotacoes-eua.js). Conta.funcao chama uma função do servidor.
   27. 1.17.0 (3.133) — Nuvem.emails: os e-mails que podem mandar para o MoneyTRIO (Comms Router do solverone-app: comm_inbox_*),
@@ -3354,6 +3356,10 @@
        pergunta da trava de 20 (só aqui: backup e palavra já foram pedidos) e esvazia a caixa velha do robô (os pacotes já
        aproveitados saem; assim o robô consegue depositar tudo de novo). Sem nuvem: {nuvem: false}. */
     /* 1.20.0 (3.154): a última entrega da caixa do robô nesta sessão (a tela final do "Limpar e recarregar") */
+    /* 1.21.0 (3.155, ficha sincronizar RN-2): o botão "Sincronizar com o banco agora" só aparece com a nuvem aberta e para quem vê tudo */
+    podeSincronizar: function () { return !!(this.iniciado && Sinc.gid && Cadeado.aberto() && Cadeado.vejoTudo()); },
+    /* devolve {ok:true, hoje} ou {ok:false, motivo:'cedo'|'limite-dia'|'sem-robo', proxima}; quem não vê tudo recebe o erro 42501 */
+    sincronizar: function () { return Conta.rpc('money_sincronizar_agora', { p_grupo: Sinc.gid }); },
     caixaUltima: function () { return Caixa.ultimos ? { quando: Caixa.ultimos.quando, novos: Caixa.ultimos.novos } : null; },
     limparRecarregar: async function (andar) {
       andar = andar || function () {};
