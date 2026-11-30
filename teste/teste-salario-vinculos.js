@@ -290,7 +290,9 @@ async function smith(b, BASE) {
   }, M1);
   ok(c9.quem === 'John' && c9.tipo === 'pj' && c9.tl.join() === '3115:prolabore', 'a linha do tempo do John: "Pró-labore R$ 3.115,00" (os lucros não viram salário): ' + JSON.stringify(c9.tl));
   ok(c9.r.prolabore === 3115 && c9.r.lucros === 5000 && c9.r.prolabore + c9.r.lucros === 8115, 'a renda dele no mês = pró-labore + lucros (R$ 8.115,00)');
-  ok(/Pró-labore\s*R\$\s37\.380,00/.test(c9.geral) && /Lucros da empresa\s*R\$\s15\.000,00/.test(c9.geral) && !/Faturamento PJ/.test(c9.geral), '"De onde vem": pró-labore e lucros em barras separadas; o faturamento da PJ fica fora');
+  const din = (rot) => { const m = new RegExp(rot + '\\s*R\\$\\s([\\d.]+,\\d{2})').exec(c9.geral); return m ? Number(m[1].replace(/\./g, '').replace(',', '.')) : 0; };
+  ok(din('Pró-labore') > 0 && din('Lucros da empresa') === 15000 && !/Faturamento PJ/.test(c9.geral), '"De onde vem": pró-labore e lucros em barras separadas; o faturamento da PJ fica fora');
+  ok(Math.abs(din('Salário') / 4973.39 - din('Pró-labore') / 3115) < 0.001, '(PR #111, defeito 5) o mesmo período para tudo: os meses do salário da Mary (' + (din('Salário') / 4973.39) + ') = os meses do pró-labore do John (' + (din('Pró-labore') / 3115) + ')');
 
   console.log('revisão do PR #111: os defeitos 1 a 5 (casos na persona Smith)');
   const rv = await p.evaluate(() => {
@@ -301,7 +303,7 @@ async function smith(b, BASE) {
     const nLista = v.querySelectorAll('#renda-trabalho > .vc-lista > .vc-item').length;
     const geral = document.getElementById('renda-geral').textContent.replace(/\s+/g, ' ');
     const num = (t) => Number(String(t).replace(/[^\d,]/g, '').replace(',', '.'));
-    const pjN = ST.empresas.reduce((t, e) => t + PJ.lancamentos(e).filter((g) => /prolabore|lucros/.test(PJ.categoria(g))).length, 0);
+    const pjN = ST.empresas.reduce((t, e) => t + PJ.lancamentos(e).filter((g) => /prolabore|lucros/.test(PJ.categoria(g)) && (!bFiltro.de || g.data >= bFiltro.de) && (!bFiltro.ate || g.data <= bFiltro.ate)).length, 0);
     const pf = bLista({ fluxo: 'entrada' }).filter((g) => !Vinculos.sem(g)).length;
     return { cab, n: Number((/Renda\s*(\d+) lançamentos/.exec(cab) || [])[1]), esperado: pf + pjN, john, kp, ind, nLista, entrou: num((/Entrou por mês\s*(R\$\s[\d.,]+)/.exec(geral) || [])[1]), cai: num((/Cai na conta por mês\s*(R\$\s[\d.,]+)/.exec(kp[0] || '') || [])[1]), salBarra: /Salário/.test((geral.split('De onde vem')[1] || '')) };
   });

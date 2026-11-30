@@ -11125,15 +11125,19 @@ function viewBRenda(){
   const doze = Gasto.filtrar({de: jan.de, ate: jan.ate, fluxo:'entrada'}).filter(g => !ehPJ(g));
   const toda = bLista({fluxo:'entrada'}).filter(g => !ehPJ(g));
   const real = Gasto.custoRealMensal();
-  const pjMes = {}, pjDatas = [];   /* PR #111 (defeito 1): o pró-labore e os lucros também contam no "N lançamentos desde" */
+  /* RN-13: o pró-labore e os lucros de cada transferência da PJ, pela DATA (como os lançamentos), no mesmo período do filtro da tela
+     (PR #111, defeitos 1 e 5: contam no "N lançamentos desde" e no Entrou, sem o mês a mais que a conta por mês trazia) */
+  const pjItens = [];
   if(window.PJ && window.Vinculos && !(window.Escopo && Escopo.soCasa && Escopo.soCasa())) (ST.empresas || []).forEach(e => {
-    const ms = {}; PJ.lancamentos(e).forEach(g => { if(!g.data) return; ms[String(g.data).slice(0, 7)] = 1; if(/^(prolabore|lucros)$/.test(PJ.categoria(g))) pjDatas.push(String(g.data).slice(0, 10)); });
-    Object.keys(ms).forEach(m => { const x = Vinculos.rendaPJ(e, m); if(!x.prolabore && !x.lucros) return;
-      pjMes[m] = pjMes[m] || {prolabore: 0, lucros: 0}; pjMes[m].prolabore += x.prolabore; pjMes[m].lucros += x.lucros; });
+    PJ.lancamentos(e).forEach(g => { const k = PJ.categoria(g), d = String(g.data || '').slice(0, 10), v = Math.abs(Number(g.valor) || 0);
+      if(d && (k === 'prolabore' || k === 'lucros')) pjItens.push({data: d, prolabore: k === 'prolabore' ? v : 0, lucros: k === 'lucros' ? v : 0}); });
   });
-  const pjNa = (de, ate) => Object.keys(pjMes).filter(m => (!de || m >= de.slice(0, 7)) && (!ate || m <= ate.slice(0, 7)))
-    .reduce((t, m) => ({prolabore: t.prolabore + pjMes[m].prolabore, lucros: t.lucros + pjMes[m].lucros}), {prolabore: 0, lucros: 0});
-  const pj12 = pjNa(jan.de, jan.ate), pjTudo = pjNa('', '');
+  const pjNa = (de, ate) => pjItens.filter(x => (!de || x.data >= de) && (!ate || x.data <= ate))
+    .reduce((t, x) => ({prolabore: t.prolabore + x.prolabore, lucros: t.lucros + x.lucros}), {prolabore: 0, lucros: 0});
+  const pjTela = pjItens.filter(x => (!bFiltro.de || x.data >= bFiltro.de) && (!bFiltro.ate || x.data <= bFiltro.ate));
+  const pjDatas = pjTela.map(x => x.data), pjMes = {};
+  pjTela.forEach(x => { const m = x.data.slice(0, 7); pjMes[m] = pjMes[m] || {prolabore: 0, lucros: 0}; pjMes[m].prolabore += x.prolabore; pjMes[m].lucros += x.lucros; });
+  const pj12 = pjNa(jan.de, jan.ate), pjTudo = pjNa(bFiltro.de, bFiltro.ate);
   const soma12 = doze.reduce((t,g) => t + g.valor, 0) + pj12.prolabore + pj12.lucros;
   const nVinc = window.Vinculos ? (Vinculos.migrar(), Vinculos.ativos().length) : 0;
   const nEmp = window.PJ ? (ST.empresas || []).length : 0;
