@@ -55,4 +55,4 @@ Respondidas (29/Nov/2026):
 - **recomecar P-R1** (RN-3): o navegador não conta se a pessoa salvou o backup. Proposta: depois do download, ela marca "Baixei o backup e sei onde ele está" para seguir.
 - **recomecar P-R2** (RN-5, RN-6): coleções fora das listas do pedido. Proposta: SAI `boletos`; FICA `arquivos`, `eventos`, `rachai_viagens`, `previsto_cfg`, `ponte_omnilife`, `pj_cpf`, `beneficios`, `lugares`, `trajetos`.
 - **recomecar P-R3** (RN-5): `posicoes`/`movimentos` saem inteiros, ou fica a posição digitada à mão (sem origem do robô)?
-- **recomecar P-R4** (RN-5a): o salário (em `recorrentes`, com `sal`) fica e as outras contas fixas saem?
+- **recomecar P-R4** (RN-5a): em `recorrentes` sai só a conta fixa detectada (`auto: true`); salário, benefícios, outras rendas e contas fixas criadas à mão ficam?
