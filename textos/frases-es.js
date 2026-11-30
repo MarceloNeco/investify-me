@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.152 · 29/Nov/2026
+   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.152.1 · 30/Nov/2026
    ---------------------------------------------------------------------
    Mesmo esquema do textos/frases-en.js: a chave é a frase em português, o valor é a frase em espanhol. O que não estiver
    aqui aparece em INGLÊS (FRASES_EN). O espanhol ainda é ESCONDIDO: só o interruptor de teste ?lang=es liga, e ele
@@ -332,6 +332,9 @@ const FRASES_ES = {
   'minutos':'minutos',
   'hora':'hora',
   'horas':'horas',
+  /* 3.152.1 Novidades (rascunho, revisar) */
+  'Fluxo: as parcelas de dívidas no grupo certo':'Flujo: las cuotas de deudas en el grupo correcto',
+  '🏷️ No Fluxo → "Por categoria", as parcelas de consórcio e financiamento não aparecem mais em "❔ Sem grupo": a de imóvel vai para Habitação, a de carro para Veículo, e outra dívida fica no grupo dos pagamentos dela (sem nenhum, em Bancários).':'🏷️ En Flujo → "Por categoría", las cuotas de consorcio y financiación ya no aparecen en "❔ Sin grupo": la de inmueble va a Vivienda, la de coche a Vehículo, y otra deuda se queda en el grupo de sus pagos (sin ninguno, en Bancarios).',
   /* 3.152 Novidades (rascunho, revisar) */
   'Carteira em três partes, bruto × líquido e as parcelas das dívidas na projeção':'Cartera en tres partes, bruto × neto y las cuotas de las deudas en la proyección',
   '💼🏠💳 A Carteira agora tem três partes no topo: Investimentos, Bens e Dívidas, cada uma com o total. Ela abre em Investimentos e lembra a última que você escolheu. Logo abaixo, a linha "Patrimônio bruto (investimentos + bens)" e as dívidas à parte, sem descontar nada sozinho.':'💼🏠💳 La Cartera ahora tiene tres partes arriba: Inversiones, Bienes y Deudas, cada una con su total. Abre en Inversiones y recuerda la última que elegiste. Justo debajo, la línea "Patrimonio bruto (inversiones + bienes)" y las deudas aparte, sin descontar nada por su cuenta.',

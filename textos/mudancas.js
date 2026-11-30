@@ -1,11 +1,14 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.152 · 29/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.152.1 · 30/Nov/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.152.1', d:'2026-11-30', t:'Fluxo: as parcelas de dívidas no grupo certo', itens:[
+    '🏷️ No Fluxo → "Por categoria", as parcelas de consórcio e financiamento não aparecem mais em "❔ Sem grupo": a de imóvel vai para Habitação, a de carro para Veículo, e outra dívida fica no grupo dos pagamentos dela (sem nenhum, em Bancários).'
+  ]},
   {v:'3.152', d:'2026-11-29', t:'Carteira em três partes, bruto × líquido e as parcelas das dívidas na projeção', itens:[
     '💼🏠💳 A Carteira agora tem três partes no topo: Investimentos, Bens e Dívidas, cada uma com o total. Ela abre em Investimentos e lembra a última que você escolheu. Logo abaixo, a linha "Patrimônio bruto (investimentos + bens)" e as dívidas à parte, sem descontar nada sozinho.',
     '📈 No gráfico do patrimônio (no Fluxo e na "Evolução do patrimônio" do InvestifyONE), o botão "Bruto · Líquido": o bruto é o que você tem; o líquido tira a dívida de cada mês. Só aparece quando há dívida cadastrada. A linha mês a mês agora é a mesma do "Patrimônio de hoje".',

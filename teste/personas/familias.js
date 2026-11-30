@@ -17,6 +17,8 @@
      · uma segunda escola de verdade (Colégio Beta, da Clara, à mão, R$ 1.980 dia 11)                     (revisão: sumia como "repetida")
      · dois extratos de consórcio da Porto: imóvel CONTEMPLADO 001234/056 e auto NÃO contemplado 7788/9;
        a declaração traz a mesma cota imobiliária (grupo 1234, cota 56) com o saldo de 31/12                (dívidas: o extrato não virava dívida)
+     · (3.152.1) o grupo das parcelas: financiamento do carro ligado ao bem "Carro Fictício" e um empréstimo ("outra") sem
+       pagamento visto; o teste os cadastra (dividasGrupo) junto dos 2 consórcios           (Fluxo → Por categoria: "Parcelas de dívidas" em "Sem grupo")
    Família Smith — chefe John Doe Smith; Mary (responsável); Tom (dependente)
      · bancos diferentes: Banco Alfa do John ···3333 e Banco Beta da Mary ···4444
      · conta fixa SEM histórico que leva a conta a negativo (academia)                                    (saldo: resgate sem base)
@@ -99,6 +101,13 @@ function exemplo(h) {
     consorcios: [consorcio(h, { grupo: '001234', cota: '056', bem: 'Imóvel', tipo: 'imovel', credito: 300000, prazo: 200, pagas: 45, parcela: 1500, falta: 232500, contemplada: true }),
       consorcio(h, { grupo: '7788', cota: '9', bem: 'Automóvel', tipo: 'auto', credito: 80000, prazo: 80, pagas: 20, parcela: 1100, falta: 66000, contemplada: false })],
     dividaTotal: 232500 + 66000,
+    /* 3.152.1: cada parcela no grupo da própria dívida (o teste cadastra; fora do local para não mudar os totais dos outros testes) */
+    dividasGrupo: {
+      bens: [{ id: 'bemCarroFic', nome: 'Carro Fictício', tipo: 'carro', valor: 48000, data: h }],
+      dividas: [{ nome: 'Financiamento Carro Fictício', tipo: 'financiamento', instituicao: 'Banco Fictício', bemRef: 'bemCarroFic', saldo: 21600, pctPago: 40, parcela: 900, diaVenc: 15 },
+        { nome: 'Empréstimo Fictício', tipo: 'outro', instituicao: 'Banco Fictício', saldo: 4800, pctPago: 20, parcela: 400, diaVenc: 20 }],
+      esperado: { '001234/056': 'HABITACAO', '7788/9': 'VEICULO', 'Financiamento Carro Fictício': 'VEICULO', 'Empréstimo Fictício': 'BANCARIOS' }
+    },
     dec: dec(exe, [
       { cod: '11', desc: 'APARTAMENTO EXEMPLO RUA FICTICIA 100', v1: 20000000, v2: 21000000, grupo: '01' },
       { cod: '12', desc: 'TERRENO EXEMPLO EM NOME DE BIA', v1: 5000000, v2: 5000000, grupo: '01' }], [['CLINICA EXEMPLO', 450000]]),

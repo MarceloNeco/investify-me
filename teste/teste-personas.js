@@ -119,6 +119,19 @@ async function rodar(b, BASE, fam) {
   ok(cs.n === fam.consorcios.length && cs.n2 === cs.n, 'uma dívida por cota do extrato, sem repetir ao sincronizar de novo: ' + JSON.stringify(cs.ex));
   ok(Math.abs(cs.total - fam.dividaTotal) < 0.01 && cs.ex.every((x) => x.fonte === 'extrato'), 'contemplado e não contemplado somam na dívida (' + cs.total + ' = ' + fam.dividaTotal + '), fonte "extrato"');
   ok(cs.card.some((t) => /não contemplada/.test(t)) && (fam.nome !== 'Família Exemplo' || cs.card.some((t) => /· contemplada/.test(t))), 'a etiqueta "contemplada"/"não contemplada" aparece só como informação no Painel');
+  if (fam.dividasGrupo) {
+    /* 3.152.1 (chat principal, nas fotos de custos): "Parcelas de dívidas" aparecia em "❔ Sem grupo" no Fluxo → Por categoria
+       (o Dividas.doMes caía em 'OUTROS'). Cada parcela vai para o grupo da própria dívida; nunca 'OUTROS'. */
+    const gp = await p.evaluate((x) => {
+      ST.patrimonio_iliquido = (ST.patrimonio_iliquido || []).concat(x.bens); x.dividas.forEach((d) => Dividas.salvar(d));
+      const m = hojeISO().slice(0, 7), out = {};
+      Dividas.doMes(m).forEach((it) => { const d = Dividas.lista().find((y) => y.id === it.divida); out[d.tipo === 'consorcio' ? d.grupo + '/' + d.cota : d.nome] = it.grupo; });
+      return out; }, fam.dividasGrupo);
+    ok(JSON.stringify(gp) === JSON.stringify(Object.assign({}, ...Object.keys(gp).map((k) => ({ [k]: fam.dividasGrupo.esperado[k] })))) && Object.keys(fam.dividasGrupo.esperado).every((k) => gp[k]),
+      'cada parcela no grupo da dívida: imóvel → Habitação, carro → Veículo, outra sem pagamento → Bancários; nenhuma em "Sem grupo": ' + JSON.stringify(gp));
+    const fx = await p.evaluate(() => { abrirApp('budget'); irPara('b-fluxo'); render(); const c = document.getElementById('fluxoCat'); return c ? c.textContent.replace(/\s+/g, ' ') : ''; });
+    ok(!/Sem grupo[^❔]*Parcelas de dívidas/.test(fx), 'Fluxo → Por categoria: "Parcelas de dívidas" fora de "❔ Sem grupo"');
+  }
   if (fam.nome === 'Família Exemplo') {
     const dd = await p.evaluate((fm) => { const d = IrpfDec.paraApp(IrpfDec.ler(fm.dec)); d.itensBens.push({ grupo: '01', codigo: '99', desc: 'CONSORCIO PORTO GRUPO 1234 COTA 56', antes: 0, depois: 60000, saldoDevedor: 250000, grupoConsorcio: '1234', cota: '56' });
       const l = DeclEscolhas.dividas(d), x = l.find((y) => y.grupo === '1234'); return x ? { selo: x.selo, ja: !!x.ja } : null; }, fam);
