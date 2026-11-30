@@ -27,4 +27,4 @@ Três temas (dark = Escuro, perola = Pérola, light = Claro); computador (1366) 
 ## Revisão do PR #111 (30/Nov/2026)
 As fotos de `depois/` foram refeitas depois das correções da revisão: o topo conta pró-labore e lucros; o John mostra a data; os
 cartões do Trabalho mostram "2 em vigor · R$ 8.088,39"; o índice só tem número onde bate com o bloco; a Mary recebe salário todo mês;
-a prévia em R$, sem corte, e em cartões no celular; o botão do 📥 com o texto inteiro. O eixo do gráfico (centavos) já era assim na 3.152.1: pendência.
+a prévia em R$, sem corte, em cartões no celular e, no computador (1366), cabendo na janela com o bruto inteiro e a coluna "Entra?" visível; o botão do 📥 com o texto inteiro. O eixo do gráfico (centavos) já era assim na 3.152.1: pendência.
