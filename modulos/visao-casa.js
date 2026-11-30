@@ -45,7 +45,7 @@
   var PJ_SIGLA = /\b(PJ|DAS|TFE|CNPJ|ISS|DARF PJ)\b/;
   var PJ_TEXTO = /\b(contador(a)?|contabilidade|cont[aá]bil|contabilizei|simples nacional|pr[oó][ -]?labore|alvar[aá]|junta comercial|certificado digital)\b/i;
   var CASA_COLS = { pessoas: 1, profissionais: 1, saude_planos: 1, agendamentos: 1, precos: 1, bancos: 1, resumo: 1, orcamentos: 1 };   /* 3.67: o orçamento por categoria vale para a família */
-  var CASA_CONFIG = { visaoCasa: 1, categorias: 1, moedaBase: 1, senhasArquivosN: 1 };   /* 3.147: só a quantidade de dados para abrir arquivos com senha */
+  var CASA_CONFIG = { visaoCasa: 1, categorias: 1, moedaBase: 1, senhasArquivosN: 1, recomecoEm: 1 };   /* 3.147: só a quantidade de dados para abrir arquivos com senha; 3.154: a hora do "Recomeçar" chega também a quem vê só a casa */
 
   var C = { dela: {}, cartoes: {}, rec: {}, origCasa: {} };
   function tem(o, k) { return !!(k && o[k]); }
