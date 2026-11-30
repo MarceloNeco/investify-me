@@ -2998,7 +2998,7 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .vc-previa td:nth-child(3){min-width:120px}
 /* revisão do PR #111 (1366): o bruto cabe inteiro (até R$ 100.000,00) e Fonte/Conferência quebram a linha, para a tabela caber na janela */
 .vc-previa input[data-k="bruto"]{min-width:9.5em}
-.tbl.vc-previa td.small{white-space:normal; min-width:0; max-width:16em}
+.tbl.vc-previa td.small{white-space:normal; min-width:0; max-width:16em; text-align:left}
 .vc-previa input.num{text-align:right}
 /* PR #111 (defeito 6): no celular, cada linha da prévia vira um cartão (nada sai da tela nem fica cortado) */
 @media (max-width:640px){
