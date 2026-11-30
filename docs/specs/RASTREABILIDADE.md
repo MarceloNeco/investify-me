@@ -55,3 +55,6 @@
 | `modulos/vinculos.js` → `daDeclaracao()`; `index.html` → `salvarDeclaracaoTela()` | salario RN-7 (P-4) | `teste/teste-salario-vinculos.js` (CA-5) |
 | `modulos/vinculos.js` → `rendaPJ()`, `sem()`, `blocoEmpresas()`; `index.html` → `viewBRenda()` | salario RN-11 a RN-13, RN-15, RN-19 | `teste/teste-salario-vinculos.js` (CA-9) |
 | `index.html` → `viewBRenda()`, `abrirNovaRenda()`, `chipsNovaRenda()`; `vinculos.js` → `bloco()` | salario RN-18, RN-20 | `teste/teste-salario-vinculos.js` (CA-13, CA-7) |
+| `modulos/recomecar.js` → listas FICA/SAI, `executar()` (a fazer) | recomecar RN-1 a RN-6, RN-5a | `teste/teste-recomecar.js` (CA-1, CA-2, CA-7, CA-9) — a fazer |
+| `index.html` → `Store.exportar()` | recomecar RN-3, RN-13 | `teste/teste-recomecar.js` (CA-3, CA-11) — a fazer |
+| `nuvem.js` → `Sinc._registrar()` (trava de 20), `recomecoEm`, `money_entrada_limpar` | recomecar RN-7, RN-8, RN-10, RN-12 | `teste/teste-recomecar.js` (CA-5, CA-6, CA-10, CA-12) — a fazer |
