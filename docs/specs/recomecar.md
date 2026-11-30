@@ -1,6 +1,6 @@
 # Ficha: Recomeçar os dados financeiros (apagar o que veio dos bancos e recarregar ~12 meses pelo robô)
 
-App: MoneyTRIO · Unidade: `recomecar` · Versão: 3.154 · Estado: **proposta, esperando o "pode" da ficha** (o "pode" do recurso veio do dono, 30/Nov/2026: R-1, R-2, R-3)
+App: MoneyTRIO · Unidade: `recomecar` · Versão: 3.154 · Estado: **feita (3.154), com as propostas de P-R1 a P-R4; esperando o "pode" da ficha** (o "pode" do recurso veio do dono, 30/Nov/2026: R-1, R-2, R-3)
 Arquivos (a mexer): um módulo novo `modulos/recomecar.js` (tela, regras FICA/SAI, montagem do estado novo), `nuvem.js` (passar pela trava de 20 só neste fluxo; `recomecoEm` descarta a fila velha de outro aparelho; chamar `money_entrada_limpar`), `index.html` (o botão em Configurações → BudgetONE; `Store.exportar` devolve se deu certo)
 Origem: pedido do dono pelo chat principal (30/Nov/2026): a base ficou suja (duplicatas, confirmações erradas); ele quer começar de novo os dados que vêm dos bancos, sem perder o que cadastrou à mão
 Testes: `teste/teste-recomecar.js` (persona Família Exemplo "suja" de propósito; dados fictícios)
@@ -67,3 +67,4 @@ Limpar de uma vez o que veio dos bancos e das confirmações (lançamentos, cont
 | Data | Versão | O que mudou | Quem |
 |---|---|---|---|
 | 30/Nov/2026 | 3.154 | Ficha criada a partir do pedido (R-1, R-2, R-3) e do código (seção 0); P-R1 a P-R4 abertas | chat principal → sessão de apoio |
+| 30/Nov/2026 | 3.154 | Feita com as propostas. Achado no teste (CA-6): a busca vem depois do envio, então a fila velha subia antes de a marca chegar; `Sinc.recomecoAntes()` confere a marca antes de enviar. `teste/teste-recomecar.js`: 41 ok | sessão de apoio |

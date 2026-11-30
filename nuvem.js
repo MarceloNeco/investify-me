@@ -1,5 +1,5 @@
 /* =====================================================================
-   nuvem.js — MoneyTRIO na nuvem (usada pelo index.html desde a 3.30)       1.19.2 · 29/Nov/2026
+   nuvem.js — MoneyTRIO na nuvem (usada pelo index.html desde a 3.30)       1.20.0 · 30/Nov/2026
    ---------------------------------------------------------------------
    O que faz, na ordem (igual ao OmniLifeONE — ARQUITETURA.md dele, "Conta", "Cofre", "CloudDriver"):
    1. Conta SolverONE (a mesma de todos os apps): e-mail e senha ou Google, por REST, sem biblioteca.
@@ -93,6 +93,9 @@
       ser repetido (ou apagado pelo banco) não é recriado quando o robô manda de novo.
   31. 1.19.2 (3.151.1, dono) — abrir os dados mostra uma barra com a porcentagem (Portao.progresso: "Abrindo os seus dados… 91%"),
       sem "3000 / 3307"; a preparação da visão da família (migrar) também dá a porcentagem e a fração para a pílula do Fundo.
+  32. 1.20.0 (3.154, ficha recomecar) — Nuvem.recomecar(): sobe as exclusões do "Recomeçar os dados financeiros" sem a trava de 20
+      (Sinc.recomecando, só aqui) e esvazia a caixa velha (money_entrada_limpar); Sinc.recomecoAntes()/recomecoVelho(): a fila de
+      antes de um recomeço (config|recomecoEm) não sobe: o aparelho apaga a cópia local e baixa tudo de novo.
   28. 1.18.0 (3.140) — Nuvem.cotacoes: as cotações dos papéis dos EUA pela função "cotacoes" do servidor (functions/v1/cotacoes, com o
       token da pessoa e a chave pública); só os tickers saem do app (modulos/cotacoes-eua.js). Conta.funcao chama uma função do servidor.
   27. 1.17.0 (3.133) — Nuvem.emails: os e-mails que podem mandar para o MoneyTRIO (Comms Router do solverone-app: comm_inbox_*),

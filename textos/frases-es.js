@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.153 · 30/Nov/2026
+   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.154 · 30/Nov/2026
    ---------------------------------------------------------------------
    Mesmo esquema do textos/frases-en.js: a chave é a frase em português, o valor é a frase em espanhol. O que não estiver
    aqui aparece em INGLÊS (FRASES_EN). O espanhol ainda é ESCONDIDO: só o interruptor de teste ?lang=es liga, e ele
@@ -332,6 +332,15 @@ const FRASES_ES = {
   'minutos':'minutos',
   'hora':'hora',
   'horas':'horas',
+  /* 3.154 Novidades (rascunho, revisar) */
+  'Configurações: "Recomeçar os dados financeiros"':'Ajustes: "Reiniciar los datos financieros"',
+  '🧹 Em Configurações → BudgetONE, "Recomeçar os dados financeiros" (só para quem vê tudo): limpa o que veio dos bancos e das confirmações (lançamentos, transferências, contas fixas que o app detectou, pagamentos marcados, extratos, saldos, faturas, a carteira de investimentos, comprovantes e a declaração importada) e o robô traz de novo os últimos ~12 meses, limpos.':'🧹 En Ajustes → BudgetONE, "Reiniciar los datos financieros" (solo para quien ve todo): borra lo que vino de los bancos y de las confirmaciones (movimientos, transferencias, cuentas fijas que la app detectó, pagos marcados, extractos, saldos, facturas, la cartera de inversiones, comprobantes y la declaración importada) y el robot trae de nuevo los últimos ~12 meses, limpios.',
+  '✅ O que você cadastrou à mão continua: pessoas, bancos e cartões, salário e vínculos, benefícios, outras rendas e contas fixas que você criou, consórcios, viagens, orçamentos, empresas, veículos, seguros, regras de categoria, arquivos e configurações.':'✅ Lo que registraste a mano se queda: personas, bancos y tarjetas, salario y empleos, beneficios, otros ingresos y cuentas fijas que creaste, consorcios, viajes, presupuestos, empresas, vehículos, seguros, reglas de categoría, archivos y ajustes.',
+  '🔒 Antes de apagar, o app pede o backup (sem ele nada é apagado) e a palavra RECOMEÇAR. Para desfazer: Configurações → Restaurar de arquivo. Um celular que estava sem internet com mudanças antigas não traz a sujeira de volta: ele baixa tudo de novo da nuvem.':'🔒 Antes de borrar, la app pide la copia de seguridad (sin ella no se borra nada) y la palabra REINICIAR. Para deshacer: Ajustes → Restaurar desde archivo. Un móvil que estaba sin internet con cambios antiguos no trae el desorden de vuelta: vuelve a descargar todo de la nube.',
+  'The family\'s financial data was restarted on another device. This device will download everything again (what was waiting to upload from here was older and was discarded).':'Los datos financieros de la familia se reiniciaron en otro dispositivo. Este dispositivo volverá a descargar todo (lo que esperaba para subir desde aquí era anterior y se descartó).',
+  'Only who sees everything can restart.':'Solo quien ve todo puede reiniciar.',
+  'Erasing in the cloud…':'Borrando en la nube…',
+  'Emptying the robot inbox…':'Vaciando el buzón del robot…',
   /* 3.153 Novidades (rascunho, revisar) */
   'Renda: o histórico do trabalho, "novo valor a partir de…" e a importação':'Ingresos: el historial laboral, "nuevo valor a partir de…" y la importación',
   '💼 A Renda começa pela Visão geral e tem um índice no topo para pular para cada parte (a página continua uma só). "Salários" virou "Trabalho": CLT, pró-labore e PJ juntos; cada emprego começa fechado e abre com ▸ a linha do tempo do salário, com a origem de cada valor e o que caiu no banco no mês ("caiu R$ X ✓" ou "esperado R$ Y").':'💼 Los ingresos empiezan por el Resumen y tienen un índice arriba para saltar a cada parte (sigue siendo una sola página). "Salarios" pasó a ser "Trabajo": nómina, retiro de socio y autónomo juntos; cada empleo empieza cerrado y abre con ▸ la línea de tiempo del salario, con el origen de cada valor y lo que llegó al banco en el mes.',

@@ -16,7 +16,7 @@ inteiro: entram aqui só as unidades mexidas desde a diretriz (28/Nov/2026).
 | Custos e categorias (`viewBCustos()`, `modulos/consorcio.js`, `modulos/dividas.js`, `modulos/categorias.js`) | [custos-e-categorias.md](custos-e-categorias.md) | extraída (proposta 3.150 esperando o "pode") | 3.148 | 29/Nov/2026 |
 | Carteira em três partes, bruto × líquido, parcelas na projeção (`viewCarteira()`, `viewBFluxo()`, `viewBFuturo()`, `modulos/patrimonio-mes.js`, `modulos/dividas.js`) | [carteira.md](carteira.md) | feita (3.152) | 3.152 | 29/Nov/2026 |
 | Salário com histórico: vínculos, "novo valor a partir de…", importação por FGTS, holerites, banco e declaração (`Salarios`, `modulos/fgts.js`, `lerHolerite()`, `declaracao-escolhas.js`) | [salario.md](salario.md) | feita (3.153) | 3.153 | 29/Nov/2026 |
-| Recomeçar os dados financeiros: apagar o que veio dos bancos e recarregar ~12 meses (`modulos/recomecar.js`, `nuvem.js` `Sinc`, `Store.exportar`) | [recomecar.md](recomecar.md) | proposta (esperando o "pode" da ficha) | 3.154 | 30/Nov/2026 |
+| Recomeçar os dados financeiros: apagar o que veio dos bancos e recarregar ~12 meses (`modulos/recomecar.js`, `nuvem.js` `Sinc`, `Store.exportar`) | [recomecar.md](recomecar.md) | feita (3.154), esperando o "pode" da ficha | 3.154 | 30/Nov/2026 |
 | AssistONE (`assistone/`, `modulos/assist-hermes.js`, objeto `AssistOne`) | — | unidade de outra conversa (ASSISTONE): sem ficha aqui | — | — |
 
 **Personas (regra do dono, 29/Nov/2026): todo defeito novo que o dono achar vira um caso numa persona antes da correção.**
