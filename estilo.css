@@ -3066,6 +3066,7 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .cu-nota{margin:10px 0 0; color:var(--warn)}
 /* filtros de Vencimentos (revisão do PR #113): o corpo do menu fechado não ocupa lugar (o mesmo componente de Lançamentos) */
 .cu-vfiltros .bf-menu:not([open]) > .bf-menu-corpo{display:none}
+.cu-venc details.bf-menu > summary::before, .cu-venc details.bf-menu[open] > summary::before{content:none}   /* o ▸ das semanas não vale no botão do filtro */
 .cu-cfg-tab{width:100%; border-collapse:collapse; font-size:.9em}
 .cu-cfg-tab th, .cu-cfg-tab td{padding:6px 8px; border-top:1px solid var(--line); text-align:center; vertical-align:middle}
 .cu-cfg-tab th{text-transform:none; letter-spacing:0}
@@ -3073,4 +3074,6 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .cu-cfg-tab th[scope="row"], .cu-cfg-tab thead th:first-child{text-align:left; font-weight:600}
 .cu-cfg-tab th[scope="row"]{white-space:normal; background:transparent; color:inherit; font-size:inherit}
 .cu-cfg-tab input.cu-lim{width:7em; text-align:right}
+.cu-cfg-tab thead th{white-space:normal; line-height:1.2}
+@media (max-width:520px){ .cu-cfg-tab th, .cu-cfg-tab td{padding:6px 3px} .cu-cfg-tab input.cu-lim{width:5em} .cu-cfg-tab thead th{font-size:.7rem} }
 .cu-tela-antiga{margin-top:14px}

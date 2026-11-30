@@ -401,7 +401,7 @@
       f(tr('Nome da viagem', 'Trip name', 'Nombre del viaje'), '<input id="cuVgNome" maxlength="80" placeholder="' + esc(tr('Ex.: Praia em janeiro', 'E.g.: Beach in January', 'Ej.: Playa en enero')) + '">') +
       f(tr('Orçamento (opcional)', 'Budget (optional)', 'Presupuesto (opcional)'), '<input id="cuVgOrc" inputmode="decimal" placeholder="R$">') +
       f(tr('Sai em (dia)', 'Leaves on (day)', 'Sale el (día)'), '<input id="cuVgSai" type="date" value="' + hoje() + '">') + f(tr('às (hora)', 'at (time)', 'a las (hora)'), hora24('cuVgSaiH', '08:00')) +
-      f(tr('Volta em (dia)', 'Back on (day)', 'Vuelve el (día)'), '<input id="cuVgVolta" type="date">') + f(tr('às (hora)', 'at (time)', 'a las (hora)'), hora24('cuVgVoltaH', '20:00')) + '</div>' +
+      f(tr('Volta em (dia)', 'Back on (day)', 'Vuelve el (día)'), '<input id="cuVgVolta" type="date" value="' + hoje() + '">') + f(tr('às (hora)', 'at (time)', 'a las (hora)'), hora24('cuVgVoltaH', '20:00')) + '</div>' +
       '<p class="small muted">' + esc(tr('Tudo o que for gasto entre a saída e a volta conta como gasto desta viagem: hotel, comida, passeios e combustível. Dá para tirar um lançamento da viagem depois.',
         'Everything spent between leaving and coming back counts as this trip\'s spending: hotel, food, tours and fuel. You can remove an entry from the trip later.',
         'Todo lo gastado entre la salida y la vuelta cuenta como gasto de este viaje: hotel, comida, paseos y combustible. Puedes quitar un movimiento del viaje después.')) + '</p>' +
