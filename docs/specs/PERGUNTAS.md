@@ -44,6 +44,7 @@ Respondidas (29/Nov/2026):
 - P-3: na Projeção, a parcela sem IPCA, com o aviso "valor de hoje, sem a correção anual do consórcio"? (proposta: sim) — **🟢 respondida (dono, 29/Nov/2026): COM correção anual (RN-7e).**
 
 ## Salário com histórico (ficha salario.md, proposta)
+- Regra da PJ 🟢 (dono, 30/Nov/2026; RN-11 a RN-16): no vínculo PJ, só o pró-labore é salário; o resto das transferências da PJ é distribuição de lucros (isenta); o faturamento em US$ é da PJ, e a renda da PF é só o que chega a ela.
 - P-1 🔴 (RN-4): o bruto estimado pelo FGTS (depósito ÷ 8%) aparece na linha do tempo, marcado "estimado pelo FGTS", quando não há holerite nem banco daquele mês? Proposta: sim, só meses passados e só CLT.
 - P-2 🔴 (RN-6): crédito no banco que muda 2 meses seguidos → o 📥 pergunta "novo valor a partir de…?" (proposta) ou muda sozinho? 13º, férias, PLR e adiantamento nunca mudam o salário (pela descrição e pelo mês)?
 - P-3 🔴 (RN-1): o histórico vale para todas as pessoas da casa (proposta: sim, cada uma no cofre reservado) ou só para os responsáveis?

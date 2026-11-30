@@ -1,7 +1,7 @@
 # Ficha: Salário com histórico — vínculos, "novo valor a partir de…" e importação (FGTS, holerites, créditos no banco, declaração)
 
-App: MoneyTRIO · Unidade: `salario` · Versão: proposta (depois da 3.152) · Estado: **proposta, esperando o "pode" do dono** (perguntas 🔴 na seção 6)
-Arquivos (a mexer): `index.html` (`Salarios`, `Salario`, `abrirRenda()`/o cadastro de salário, `lerHolerite()`, `Recorrente.valorEm/historicoValor`, `viewBRenda()`), `modulos/fgts.js` (`lerExtrato`: empregador, admissão, afastamento), `modulos/declaracao-escolhas.js` (fontes pagadoras → Rendas), um módulo novo `modulos/vinculos.js`
+App: MoneyTRIO · Unidade: `salario` · Versão: proposta (depois da 3.152) · Estado: **proposta, esperando o "pode o salário" do dono** (perguntas 🔴 na seção 6; a regra da PJ, RN-11 a RN-16, já é 🟢 do dono em 30/Nov/2026)
+Arquivos (a mexer): `index.html` (`Salarios`, `Salario`, `abrirRenda()`/o cadastro de salário, `lerHolerite()`, `Recorrente.valorEm/historicoValor`, `viewBRenda()`), `modulos/fgts.js` (`lerExtrato`: empregador, admissão, afastamento), `modulos/declaracao-escolhas.js` (fontes pagadoras → Rendas), `modulos/pj.js` (`PJ.categoria`, `resumo`, `fatorR`; só para ler, sem duplicar), um módulo novo `modulos/vinculos.js`
 Origem: pedido do dono pelo chat principal (29/Nov/2026): o salário com histórico de vínculos, "novo valor a partir de…" e a importação pelo extrato do FGTS, pelos holerites, pelos créditos no banco e pela declaração
 Testes (a escrever): `teste/teste-salario-vinculos.js` (dados fictícios; personas Família Exemplo e Família Smith)
 
@@ -13,6 +13,10 @@ Testes (a escrever): `teste/teste-salario-vinculos.js` (dados fictícios; person
 - **Declaração**: as fontes pagadoras (nome e rendimentos do ano) aparecem na conferência e podem ir para Rendas (vêm desmarcadas, declaracao RN-21).
 - **Créditos no banco**: o robô traz os créditos de salário; a categoria "Salário" é reconhecida pela descrição.
 - **FiscalONE**: `Salarios.ano()` soma o ano (13º e férias de CLT).
+- **PJ** (`modulos/pj.js`, `pj-gestao.js`): a empresa e as contas dela (`ST.empresas`, `contasRobo`); `PJ.categoria(g)` já separa
+  "Pró-labore PJ" e "Distribuição de lucros" (e "PJ → PF em US$"); `PJ.resumo(e, mes)` dá faturamento (as entradas em US$,
+  convertidas), conversão, impostos, pró-labore e lucros; `PJ.fatorR` usa a folha (pró-labore líquido + DARF do pró-labore) ÷ o
+  faturamento dos 12 meses.
 
 ## 1. Para que serve
 Ter, para cada pessoa da casa, a história do trabalho dela: em que empresa, de quando a quando, quanto ganhava em cada época, e o salário de hoje, sem a pessoa digitar tudo à mão. O app junta o que já tem (FGTS, holerites, créditos no banco, declaração), mostra o que achou e a pessoa confirma.
@@ -30,6 +34,12 @@ Ter, para cada pessoa da casa, a história do trabalho dela: em que empresa, de 
 | RN-8 | **Conferir antes de gravar**: tudo o que veio das importações aparece numa prévia ("Achamos 3 empregos e 14 valores…"), com o que é novo, o que atualiza e o que bate; só grava depois do "Confirmar". Ordem de força de cada mês: holerite > banco (líquido) > FGTS (bruto estimado) > declaração (média). | 🟡 proposta | `vinculos.js` |
 | RN-9 | **Desfazer**: a importação entra no "Desfazer importação (7 dias)" que já existe (`importacoes.js`). | 🟢 padrão do app | `importacoes.js` |
 | RN-10 | **Visão da casa**: o salário de cada um é do cofre reservado, como hoje; a casa vê só o que já vê (o crédito no banco dela). | 🟢 padrão do app | `Escopo` |
+| RN-11 | **Vínculo PJ** (ex.: contractor no exterior pela própria empresa): o que vira **SALÁRIO** na linha do tempo é **só o PRÓ-LABORE**: a transferência mínima e fixa da PJ para a pessoa, com a etiqueta "Pró-labore" (e o INSS da PJ, quando houver). | 🟢 (dono, 30/Nov/2026) | `vinculos.js`, `PJ.categoria` |
+| RN-12 | **O restante** das transferências da PJ para a pessoa é **DISTRIBUIÇÃO DE LUCROS**, com a etiqueta "Distribuição de lucros" (renda isenta na pessoa física). **Não é salário nem aumento**: nunca vira "novo valor a partir de…" (RN-2, RN-6). | 🟢 (dono, 30/Nov/2026) | `vinculos.js`, `PJ.categoria` |
+| RN-13 | **O faturamento da PJ** (as notas sobre TODO o dinheiro recebido, em US$) é **receita da PJ, não renda da pessoa**. O dono não converte tudo para R$: parte fica em conta em dólar. A **renda da pessoa física é só o que chega a ela** (pró-labore + lucros); o que fica em US$ na PJ ou na conta em dólar é **patrimônio/caixa**, não renda mensal. | 🟢 (dono, 30/Nov/2026) | `vinculos.js`, Renda, Fluxo |
+| RN-14 | **Como achar o pró-labore**: (a) o valor fixo cadastrado no vínculo PJ ("Pró-labore mensal: R$ X"); senão (b) a transferência **recorrente de mesmo valor** da PJ para a pessoa (a menor, que se repete todo mês); (c) **na dúvida**, o 📥 pergunta "Esta transferência da PJ é pró-labore ou distribuição de lucros?" [Pró-labore] [Distribuição de lucros]. A resposta fica no lançamento (a mesma categoria que o `PJ.categoria` já lê). | 🟢 (dono, 30/Nov/2026) | `vinculos.js`, 📥 |
+| RN-15 | **FiscalONE (PJ / Fator R) continua** com as notas (faturamento) e o pró-labore, pelo `modulos/pj.js`: o vínculo **lê** `PJ.resumo` e a categoria do lançamento; **não recalcula nem duplica** faturamento, impostos, Fator R ou o calendário fiscal. | 🟢 (dono, 30/Nov/2026) | `pj.js`, `pj-gestao.js` (só leitura) |
+| RN-16 | **Créditos no banco (RN-6) com PJ**: uma transferência da conta da PJ para a pessoa só entra como salário se for o pró-labore (RN-14); a distribuição de lucros entra como renda isenta, à parte, e não conta para "o salário mudou". | 🟢 (dono, 30/Nov/2026) | `vinculos.js` |
 
 ## 3. Critérios de aceite (proposta; teste a escrever, nomes e valores inventados)
 | # | Dado | Quando | Então |
@@ -42,6 +52,8 @@ Ter, para cada pessoa da casa, a história do trabalho dela: em que empresa, de 
 | CA-6 | a importação feita | desfaço em até 7 dias | volta como antes |
 | CA-7 | idem, em EN e ES | idem | os textos traduzidos (ES "rascunho, revisar") |
 | CA-8 | visão da casa | abro a Renda | sem os salários reservados, como hoje |
+| CA-9 | persona **John (Família Smith) é PJ**: faturamento em US$ (notas sobre tudo), pró-labore fixo de R$ P todo mês, lucros variáveis (R$ L1, L2, L3) e parte fica em US$ | abro a Renda e o FiscalONE | a linha do tempo do John mostra **"Pró-labore R$ P"** como salário; os lucros aparecem como "Distribuição de lucros (isenta)", sem mudar o salário; a renda dele do mês = P + L do mês; o que ficou em US$ não entra na renda (entra no patrimônio); o FiscalONE (Fator R, DAS) mostra os mesmos números de hoje |
+| CA-10 | uma transferência da PJ de valor novo, que não é a recorrente | abro o 📥 | "Esta transferência da PJ é pró-labore ou distribuição de lucros?"; a resposta fica no lançamento e o painel da PJ passa a contar no lugar certo |
 
 ## 4. Telas
 BudgetONE → Renda → cartão do salário: a linha do tempo (RN-3), "Novo valor a partir de…" (RN-2), "📎 Carregar holerites, FGTS…" (o botão único "Carregar arquivos e fotos" já leva para cá pelo tipo do arquivo). 📥: "Parece que o salário mudou: novo valor a partir de Mmm/AAAA?" (RN-6). EN "Employment history", "New amount from…"; ES "Historial laboral", "Nuevo valor a partir de…" (rascunho, revisar).
@@ -59,4 +71,5 @@ Nada novo sai do aparelho: os PDFs (holerite, FGTS) são lidos no aparelho, sem 
 ## 7. Histórico
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
+| 30/Nov/2026 | proposta | Regra do dono para a PJ (🟢): RN-11 a RN-16 (só o pró-labore é salário; o resto é distribuição de lucros, isenta; o faturamento em US$ é da PJ; a renda da PF é só o que chega a ela; como achar o pró-labore e a pergunta do 📥; FiscalONE sem duplicar); CA-9 (John, Família Smith, PJ) e CA-10. O código espera o "pode o salário". | dono, pelo chat principal |
 | 29/Nov/2026 | proposta | Ficha nasce: vínculos, "novo valor a partir de…", importação por FGTS, holerites, créditos no banco e declaração; perguntas P-1 a P-5 | dono, pelo chat principal |
