@@ -1,6 +1,10 @@
 /* =====================================================================
-   modulos/contas-mes.js — a tela "Contas fixas": o mês com o status de cada conta (3.75)        1.4.1 · 28/Nov/2026
+   modulos/contas-mes.js — a tela "Contas fixas": o mês com o status de cada conta (3.75)        1.5.0 · 30/Nov/2026
    ---------------------------------------------------------------------
+     · 1.5.0 (3.155, ficha custos-e-categorias RN-33): o cartão virou "Vencimentos" (Custos → Gestão de gastos): junta "Este mês" e
+       "Próximos 45 dias"; filtros Só pendentes, Categoria e Conta (a conta de onde sai, SaldoPrevisto.contaDe); resumo "Este mês: R$ X ·
+       pagas R$ Y · faltam R$ Z"; agrupado por SEMANA (segunda a domingo) e recolhido, com a semana de hoje aberta; nos 45 dias, os meses
+       seguintes um grupo por mês. "Pontuais" e "Agenda" (as abas de antes) viraram filtro aqui dentro. Saiu o "Por dia | Por grupo".
      · 1.4.1 (3.144): 3.144: o pagamento da fatura no débito não vira conta fixa automática
      · 1.4.0 (3.144): o detector agrupa primeiro pelo dia (±5): uma conta por mês com valores até ±40 % da mediana é a mesma conta — fixa com reajuste (vale o valor novo que se repete) ou variável (condomínio, luz: varia, ultimo, "≈ R$ X (varia) · último R$ Y"); conta de outra pessoa (terceiro, ou para quem não é da Família) não entra; a conta detectada do mesmo recebedor não esconde a sugestão (contas-auto atualiza).
    O QUE FAZ (pedido do dono, 13/Nov/2026)
@@ -33,10 +37,11 @@
      · Retrocompatível: nada muda nos dados guardados; as abas de antes continuam embaixo. Visão da casa: só o que ela vê.
    API (window.ContasMes)
      itens(modo) → [{r, data, valor, status, pagoEm, grupo}] · atrasadasAntigas() · resumo(itens) · sugestoes() · STATUS
+     1.5.0: filtro {pend, conta, cat, ver} · filtrar(o) (o.modo 'mes'|'45') · contaDe(r) → id da conta de onde sai
    DADOS
      ST.config.contasModo ('mes' | '45') · ST.config.contasArruma ('dia' | 'grupo') · ST.config.cfRecusadas {chave: 1} · ST.config.cfFrequentes {origem: 1} (1.1.0) · recorrente: janela [de, até], diaUtilSeguinte (DAS) / diaUtilAnterior (DARF), condicional, empresaId
    PONTOS QUE USA
-     custos.contas (index.html, topo da tela) · budget.atencao · inbox.itens · ações cm-*, cfs-*
+     custos.contas (Custos → Gestão: Vencimentos) · budget.atencao · inbox.itens · ações cm-*, cfs-*
    ===================================================================== */
 (function () {
   'use strict';
@@ -103,7 +108,15 @@
   var API = {
     _hoje: null, STATUS: STATUS,
     modo: function () { return cfg().contasModo === '45' ? '45' : 'mes'; },
-    arruma: function () { return cfg().contasArruma === 'grupo' ? 'grupo' : 'dia'; },
+    /* 1.5.0 (3.155, RN-33): os filtros de Vencimentos (o período fica guardado; o resto vale enquanto o app está aberto) */
+    filtro: { pend: false, conta: '', cat: '', ver: 'contas' },
+    filtrar: function (o) {
+      o = o || {};
+      if (o.modo) cfg().contasModo = o.modo === '45' ? '45' : 'mes';
+      ['pend', 'conta', 'cat', 'ver'].forEach(function (k) { if (o[k] !== undefined) API.filtro[k] = k === 'pend' ? !!o[k] : String(o[k] || ''); });
+      if (['contas', 'pontuais', 'agenda'].indexOf(API.filtro.ver) < 0) API.filtro.ver = 'contas';
+    },
+    contaDe: function (r) { var c = window.SaldoPrevisto && SaldoPrevisto.contaDe ? SaldoPrevisto.contaDe(r) : null; return c ? c.id : ''; },
     itens: function (modo) {
       var h = hoje(), m = h.slice(0, 7);
       return (modo === '45' ? ocorr(h, mais(h, 45)) : ocorr(m + '-01', ultimoDia(m))).map(item);
@@ -232,38 +245,66 @@
       '<div class="cm-txt"><span class="t-main">' + esc(x.r.nome) + '</span>' + (x.r.auto ? ' <span class="ca-selo tiny muted">✨ ' + esc(tr('detectada automaticamente', 'detected automatically', 'detectada automáticamente')) + '</span>' : '') + '<div class="t-sub">' + esc(sub) + '</div></div>' +
       '<div class="cm-dir"><span class="num">' + fmt(x.valor) + '</span>' + selo(x.status) + '</div></div>';
   }
-  function porGrupo(l) {
-    var gs = {}, ordem = [];
-    l.forEach(function (x) { if (!gs[x.grupo]) { gs[x.grupo] = []; ordem.push(x.grupo); } gs[x.grupo].push(x); });
-    var nomes = Object.keys(GRUPOS);
-    ordem.sort(function (a, b) { return nomes.indexOf(a) - nomes.indexOf(b); });
-    return ordem.map(function (g) {
-      var it = gs[g].sort(function (a, b) { return a.data < b.data ? -1 : 1; }), r = API.resumo(it), G = GRUPOS[g] || {};
-      return '<details class="cm-grupo"><summary><span>' + (G.ico || '') + ' <b>' + esc(G.nome || g) + '</b></span><span class="small">' + fmt(r.total) + ' · ' +
-        esc(tr('pagas ', 'paid ') + r.nPagas + tr(' de ', ' of ') + r.n) + '</span></summary>' + it.map(linha).join('') + '</details>';
-    }).join('');
+  /* ---------- 1.5.0 (3.155, RN-33): Vencimentos ---------- */
+  function segunda(iso) { var x = new Date(iso + 'T12:00:00'), d = (x.getDay() + 6) % 7; return mais(iso, -d); }
+  function diaMes(iso) { return String(iso).slice(8, 10) + '/' + I18n.data(iso, { semAno: true }).replace(/^\d+\W*/, ''); }
+  function rotSemana(seg) { var dom = mais(seg, 6); return tr('Semana ', 'Week ', 'Semana ') + (seg.slice(5, 7) === dom.slice(5, 7) ? seg.slice(8, 10) : diaMes(seg)) + tr(' a ', ' to ', ' al ') + diaMes(dom); }
+  function nomeMes(m) { var t = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 15).toLocaleDateString(I18n.locale(), { month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function pendente(x) { return x.status !== 'paga' && x.status !== 'pagaatraso'; }
+  function grupoVenc(cls, rot, l, aberto, extra) {
+    var r = API.resumo(l), np = l.filter(pendente).length, nomes = l.slice(0, 3).map(function (x) { return x.r.nome; }).join(' · ') + (l.length > 3 ? ' …' : '');
+    return '<details class="' + cls + '"' + (aberto ? ' open' : '') + (extra || '') + '><summary><span><b>' + esc(rot) + '</b>' +
+      (l.length ? ' · ' + esc(np ? np + (np === 1 ? tr(' pendente', ' pending', ' pendiente') : tr(' pendentes', ' pending', ' pendientes')) : tr('tudo pago', 'all paid', 'todo pagado')) : '') +
+      (l.length ? '<span class="t-sub">' + esc(nomes) + '</span>' : '') + '</span><span class="num">' + (l.length ? fmt(r.total) : '') + '</span></summary>' +
+      (l.length ? l.map(linha).join('') : '<p class="small muted" style="margin:6px 0">' + esc(tr('Nada vence nesta semana.', 'Nothing is due this week.', 'Nada vence esta semana.')) + '</p>') + '</details>';
   }
   function cartao() {
-    var modo = API.modo(), arr = API.arruma(), l = API.itens(modo), antigas = modo === '45' ? API.atrasadasAntigas() : [];
-    var todos = antigas.concat(l), r = API.resumo(todos);
-    if (!todos.length && !Recorrente.ativos().filter(saida).length) return '';
-    var bt = function (k, v, rot, on) { return '<button type="button" class="btn sm' + (on ? ' primary' : '') + '" data-acao="cm-' + k + '" data-v="' + v + '" aria-pressed="' + on + '">' + esc(rot) + '</button>'; };
+    var modo = API.modo(), f = API.filtro, h0 = hoje(), mesH = h0.slice(0, 7);
+    var l = API.itens(modo), antigas = modo === '45' ? API.atrasadasAntigas() : [];
+    if (!l.length && !antigas.length && !Recorrente.ativos().filter(saida).length) return '';
+    var passa = function (x) { return (!f.pend || pendente(x)) && (!f.cat || x.grupo === f.cat) && (!f.conta || API.contaDe(x.r) === f.conta); };
+    var grupos = {}; l.concat(antigas).forEach(function (x) { grupos[x.grupo] = 1; });
+    var contas = window.SaldoPrevisto && SaldoPrevisto.contas ? SaldoPrevisto.contas() : [];
+    l = l.filter(passa); antigas = antigas.filter(passa);
+    var r = API.resumo(antigas.concat(l));
+    var bt = function (acao, v, rot, on) { return '<button type="button" class="btn sm' + (on ? ' primary' : '') + '" data-acao="' + acao + '" data-v="' + v + '" aria-pressed="' + on + '">' + esc(rot) + '</button>'; };
+    var sel = function (id, rot, ops, v) { return '<label class="cu-vsel"><span class="tiny muted">' + esc(rot) + '</span><select id="' + id + '" data-cmfiltro="' + (id === 'cuVCat' ? 'cat' : 'conta') + '"><option value="">' + esc(tr('todas', 'all', 'todas')) + '</option>' +
+      ops.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
+    var h = '<div class="card cm-card cu-venc"><div class="card-head"><h3>📅 ' + esc(tr('Vencimentos', 'Due dates', 'Vencimientos')) + '</h3>' +
+      '<button class="linkinho" data-acao="conciliar">' + esc(tr('conferir com os lançamentos', 'match against entries', 'comparar con los movimientos')) + '</button></div>' +
+      '<div class="row cm-sel" style="gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:flex-end">' +
+      '<div class="seg" role="group">' + bt('cm-modo', 'mes', tr('Este mês', 'This month', 'Este mes'), modo === 'mes') + bt('cm-modo', '45', tr('Próximos 45 dias', 'Next 45 days', 'Próximos 45 días'), modo === '45') + '</div>' +
+      bt('cm-pend', f.pend ? '0' : '1', tr('Só pendentes', 'Only pending', 'Solo pendientes'), f.pend) +
+      sel('cuVCat', tr('Categoria', 'Category', 'Categoría'), Object.keys(grupos).map(function (g) { return [g, ((GRUPOS[g] || {}).ico || '') + ' ' + ((GRUPOS[g] || {}).nome || g)]; }), f.cat) +
+      (contas.length > 1 ? sel('cuVConta', tr('Conta', 'Account', 'Cuenta'), contas.map(function (c) { return [c.id, SaldoPrevisto.nome(c)]; }), f.conta) : '') +
+      '<div class="seg" role="group">' + bt('cm-ver', 'contas', tr('Contas fixas', 'Fixed bills', 'Cuentas fijas'), f.ver === 'contas') + bt('cm-ver', 'pontuais', tr('Pontuais', 'One-off', 'Puntuales'), f.ver === 'pontuais') + bt('cm-ver', 'agenda', tr('Agenda', 'Calendar', 'Agenda'), f.ver === 'agenda') + '</div></div>';
+    /* "Pontuais" e "Agenda" (as abas de antes) continuam aqui dentro */
+    if (f.ver === 'pontuais') return h + (typeof blocoPontuais === 'function' ? blocoPontuais() : '') + '</div>';
+    if (f.ver === 'agenda') return h + (typeof blocoCalendario === 'function' ? blocoCalendario() : '') + '</div>';
     var pc = r.total > 0 ? Math.min(100, r.pagas / r.total * 100) : 0;
-    var h = '<div class="card cm-card"><div class="row cm-sel" style="gap:10px;flex-wrap:wrap;margin-bottom:10px">' +
-      '<div class="seg" role="group">' + bt('modo', 'mes', tr('Este mês', 'This month'), modo === 'mes') + bt('modo', '45', tr('Próximos 45 dias', 'Next 45 days'), modo === '45') + '</div>' +
-      '<div class="seg" role="group">' + bt('arruma', 'dia', tr('Por dia', 'By day'), arr === 'dia') + bt('arruma', 'grupo', tr('Por grupo', 'By group'), arr === 'grupo') + '</div></div>' +
-      '<p class="cm-resumo"><b>' + esc((modo === 'mes' ? tr('Este mês: ', 'This month: ') : tr('Próximos 45 dias: ', 'Next 45 days: ')) + fmt(r.total) + tr(' em contas fixas', ' in fixed bills')) + '</b>' +
-      '<span class="small"> · ' + esc(tr('pagas ', 'paid ') + fmt(r.pagas) + ' · ' + tr('faltam ', 'left ') + fmt(r.faltam) + (r.atrasadas ? ' · ' + tr('atrasadas ', 'overdue ') + fmt(r.atrasadas) : '')) + '</span></p>' +
-      '<div class="cm-barra" role="img" aria-label="' + esc(Math.round(pc) + tr('% pago', '% paid')) + '"><span style="width:' + pc.toFixed(1) + '%"></span></div>';
+    h += '<p class="cm-resumo cu-vresumo"><b>' + esc((modo === 'mes' ? tr('Este mês: ', 'This month: ', 'Este mes: ') : tr('Próximos 45 dias: ', 'Next 45 days: ', 'Próximos 45 días: ')) + fmt(r.total)) + '</b>' +
+      '<span class="small"> · ' + esc(tr('pagas ', 'paid ', 'pagadas ') + fmt(r.pagas) + ' · ' + tr('faltam ', 'left ', 'faltan ') + fmt(r.faltam) + (r.atrasadas ? ' · ' + tr('atrasadas ', 'overdue ', 'atrasadas ') + fmt(r.atrasadas) : '')) + '</span></p>' +
+      '<div class="cm-barra" role="img" aria-label="' + esc(Math.round(pc) + tr('% pago', '% paid', '% pagado')) + '"><span style="width:' + pc.toFixed(1) + '%"></span></div>';
     if (antigas.length) {
       var ra = API.resumo(antigas);
-      h += '<div class="aviso-box cm-antigas"><b>⚠ ' + esc(antigas.length + (antigas.length === 1 ? tr(' conta atrasada · ', ' overdue bill · ') : tr(' contas atrasadas · ', ' overdue bills · ')) + fmt(ra.total)) + '</b></div>' +
+      h += '<div class="aviso-box cm-antigas"><b>⚠ ' + esc(antigas.length + (antigas.length === 1 ? tr(' conta atrasada · ', ' overdue bill · ', ' cuenta atrasada · ') : tr(' contas atrasadas · ', ' overdue bills · ', ' cuentas atrasadas · ')) + fmt(ra.total)) + '</b></div>' +
         antigas.map(linha).join('');
     }
-    h += arr === 'grupo' ? porGrupo(l) : l.map(linha).join('');
-    if (!l.length) h += '<p class="small muted">' + esc(tr('Nenhuma conta fixa no período.', 'No fixed bills in the period.')) + '</p>';
+    /* as semanas do mês de hoje (a de hoje sempre aparece, aberta) e, depois, um grupo por mês */
+    var semanas = {}, meses = {}, segH = segunda(h0);
+    semanas[segH] = [];
+    l.sort(function (a, b) { return a.data < b.data ? -1 : 1; }).forEach(function (x) {
+      if (x.data.slice(0, 7) === mesH) (semanas[segunda(x.data)] = semanas[segunda(x.data)] || []).push(x);
+      else (meses[x.data.slice(0, 7)] = meses[x.data.slice(0, 7)] || []).push(x);
+    });
+    Object.keys(semanas).sort().forEach(function (k) { h += grupoVenc('cu-semana', rotSemana(k), semanas[k], k === segH, k === segH ? ' data-atual="1"' : ''); });
+    Object.keys(meses).sort().forEach(function (m) { h += grupoVenc('cu-mes', nomeMes(m), meses[m], false); });
     return h + '</div>';
   }
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.dataset || !t.dataset.cmfiltro) return;
+    var o = {}; o[t.dataset.cmfiltro] = t.value; API.filtrar(o); if (typeof render === 'function') render();
+  });
   function dm(iso) { return String(iso || '').slice(8, 10) + '/' + String(iso || '').slice(5, 7); }
   function itensSugestoes(s, li) {
     return s.map(function (x) {
@@ -374,7 +415,7 @@
   }
 
   MoneyModulos.registrar({
-    id: 'contas-mes', versao: '1.4.1',
+    id: 'contas-mes', versao: '1.5.0',
     pontos: {
       'custos.contas': cartao,
       'budget.atencao': cartaoSugestoes,
@@ -385,7 +426,8 @@
     },
     acoes: {
       'cm-modo': function (el) { cfg().contasModo = el.dataset.v === '45' ? '45' : 'mes'; Store.salvar(); render(); },
-      'cm-arruma': function (el) { cfg().contasArruma = el.dataset.v === 'grupo' ? 'grupo' : 'dia'; Store.salvar(); render(); },
+      'cm-pend': function (el) { API.filtrar({ pend: el.dataset.v === '1' }); render(); },
+      'cm-ver': function (el) { API.filtrar({ ver: el.dataset.v }); render(); },
       'cm-abrir': function (el) { if (typeof abrirRecorrente === 'function') abrirRecorrente(el.dataset.id); },
       /* 1.1.0 (3.86): "Revisar" abre a janela curta; "Salvar" grava e oferece "Desfazer" por 10 s */
       'cfs-revisar': function (el) {

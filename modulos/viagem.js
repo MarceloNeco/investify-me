@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/viagem.js — VIAGEM POR JANELA DE TEMPO (3.98)        1.0.4 · 26/Nov/2026
+   modulos/viagem.js — VIAGEM POR JANELA DE TEMPO (3.98)        1.1.0 · 30/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (pedido do dono, 22/Nov/2026; sem IA, sem integração)
      · Cadastro "✈️ Viagem" (BudgetONE → ✈️ Viagens): nome, destino(s), início e fim, margem antes/depois (1 dia, editável),
@@ -33,6 +33,14 @@
      · 📥 ("viagem"): muitos gastos seguidos numa cidade que não é a de casa → "Parece que você está viajando (Gramado,
        18–22/11). Criar a viagem?"; o combustível fora do normal ("Foi viagem?", previsao.js) também oferece criar.
      · Visão da casa: a viagem é da casa quando quem foi é da casa (marcável: escopo).
+   1.1.0 (3.155, ficha custos-e-categorias RN-41, RN-42, P-C4, P-C5; dono): o PERÍODO manda. A viagem tem "sai em" e "volta em" com dia e
+     hora; TUDO o que foi gasto entre a saída e a volta conta como gasto da viagem (hotel, comida, passeios, combustível), sem
+     confirmar um a um (itens(v)); ficam fora as contas fixas, as assinaturas, as parcelas de compras de antes, as transferências e o
+     entre contas, os investimentos, o pagamento da fatura e o que é da PJ (P-C4). Dá para tirar um lançamento depois
+     (tirarDaViagem) e pôr um de fora. Os sinais (cidade do destino, aeroporto, reserva antes) e a margem antes/depois saem do
+     cálculo (P-C5): viram só dica para o lançamento FORA do período ("Parece desta viagem: pôr?", sugestoes). As viagens de antes
+     viram viagens com hora (início 00h00, fim 23h59) e, sem nome, o destino vira o nome (RN-42); a margem guardada fica, sem uso.
+     A tela da viagem abre dentro de Custos (modulos/custos.js, o acompanhamento); o id b-viagens leva para lá.
    1.0.2 (3.105): a caixa "✂️ Parte" aberta e o valor digitado sobrevivem quando a tela se redesenha sozinha (a conciliação
      automática, as cotações); antes ela fechava no meio da digitação (o mesmo do material-escolar 1.0.1).
    API (window.Viagem)
@@ -44,7 +52,7 @@
      ST.config.viagemRegras = {origem: 'sim'|'nao'} · ST.config.viagemLimite (1500) · ST.config.viagemSugNao = {chave: 1}
      lançamento: g.viagem = id da viagem (+ g.evento)
    PONTOS QUE USA
-     tela b-viagens · inbox.grupos ('viagem') · lancamento.form · planejados.viagens · ações vg-*
+     tela b-viagens (1.1.0: abre dentro de Custos) · inbox.grupos ('viagem') · lancamento.form · ações vg-*
    ===================================================================== */
 (function () {
   'use strict';
@@ -56,7 +64,15 @@
   function mais(d, n) { var x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
   function dias(a, b) { return Math.round((Date.parse(a + 'T12:00:00Z') - Date.parse(b + 'T12:00:00Z')) / 86400000); }
   function cfg() { return (ST.config = ST.config || {}); }
-  function lista() { if (!ST) return []; return (ST[COL] = Array.isArray(ST[COL]) ? ST[COL] : []); }
+  /* 1.1.0 (3.155, RN-42): as viagens de antes viram viagens com hora; sem nome, o destino vira o nome */
+  function migrar(v) {
+    if (!v || v.v3155) return v;
+    if (!/^\d{2}:\d{2}$/.test(String(v.horaInicio || ''))) v.horaInicio = '00:00';
+    if (!/^\d{2}:\d{2}$/.test(String(v.horaFim || ''))) v.horaFim = '23:59';
+    if (!String(v.nome || '').trim()) v.nome = (v.destinos || []).join(', ') || tr('Viagem', 'Trip', 'Viaje');
+    v.v3155 = 1; return v;
+  }
+  function lista() { if (!ST) return []; ST[COL] = Array.isArray(ST[COL]) ? ST[COL] : []; ST[COL].forEach(migrar); return ST[COL]; }
   function casa() { return !!(window.Escopo && Escopo.soCasa && Escopo.soCasa()); }
   function visivel(v) { return !casa() || Escopo.de(COL, v) === 'casa'; }
   function C(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
@@ -136,6 +152,24 @@
     if (g.data === (v.fim || v.inicio) && v.horaFim && g.hora > v.horaFim) return true;
     return false;
   }
+  /* 1.1.0 (3.155, RN-41): dentro do período = entre a saída e a volta, com a hora nos dias de ida e de volta (sem hora: o dia inteiro) */
+  function noPeriodo(v, g) {
+    var d = g && g.data, ini = v.inicio, fim = v.fim || v.inicio; if (!d || !ini || d < ini || d > fim) return false;
+    if (g.hora && d === ini && v.horaInicio && g.hora < v.horaInicio) return false;
+    if (g.hora && d === fim && v.horaFim && g.hora > v.horaFim) return false;
+    return true;
+  }
+  /* P-C4: no período entra tudo, menos as contas fixas, assinaturas, parcelas de antes, transferências/entre contas, investimentos,
+     a fatura e a PJ. O "grande sem relação" e a regra por loja não valem aqui: o período manda e a pessoa tira o que não for. */
+  function foraDoPeriodo(v, g) {
+    if (window.ValorExibido && ValorExibido.entreContas && ValorExibido.entreContas(g)) return 'transf';
+    var r = fora(v, g, 'durante'); return r === 'grande' || r === 'regra' ? '' : r;
+  }
+  function entraSozinho(v, g) {
+    if (!g || g.viagem || !noPeriodo(v, g) || decisao(v, g.id) === 'nao' || !daConta(v, g) || !(Math.abs(Number(g.valor) || 0) > 0)) return false;
+    if (credito(g)) return !!g.estorno && g.grupo !== 'RENDA' && !ehPJ(g);   /* o estorno no período abate */
+    return g.fluxo !== 'entrada' && !foraDoPeriodo(v, g);
+  }
   function fase(v, d) { var j = janela(v); return d < j.de ? 'antes' : d > j.ate ? 'depois' : 'durante'; }
   function decisao(v, id) { return (v.decisoes || {})[id] || ''; }
   function outra(v, g) { return g.viagem && g.viagem !== v.id; }
@@ -147,6 +181,7 @@
     Gasto.todos().forEach(function (g) { if (g.viagem === v.id) origensViagem[origem(g)] = 1; });
     var ver = function (g, ehPend) {
       if (!g || !g.data || g.data < de0 || g.data > ate0 || g.viagem === v.id || outra(v, g) || decisao(v, g.id) || vistos[g.id]) return;
+      if (!ehPend && noPeriodo(v, g)) return;   /* 1.1.0 (P-C5): no período já conta sozinho; a dica é só para o que ficou fora */
       if (!daConta(v, g) || Math.abs(Number(g.valor) || 0) === 0 || foraDaHora(v, g)) return;
       var f = fase(v, g.data), motivo = '';
       if (credito(g)) {   /* estorno ligado a um gasto da viagem (ou a uma reserva/passagem) */
@@ -201,7 +236,13 @@
       if (p && p.estado === 'cobrado' && p.gastoId && gasto(p.gastoId) && !gasto(p.gastoId).viagem) { v.decisoes[p.gastoId] = 'sim'; etiquetar(v, p.gastoId); }
     });
   }
-  function itens(v) { return Gasto.todos().filter(function (g) { return g.viagem === v.id; }); }
+  /* 1.1.0 (3.155): os marcados (g.viagem) + tudo do período (entraSozinho), sem os que a pessoa tirou */
+  function itens(v) { return Gasto.todos().filter(function (g) { return g.viagem === v.id || entraSozinho(v, g); }); }
+  function tirarDaViagem(v, id) {
+    v.decisoes = v.decisoes || {}; v.decisoes[id] = 'nao';
+    var g = gasto(id); if (g && g.viagem === v.id) Gasto.atualizar(id, { viagem: undefined, evento: g.evento === v.eventoId ? undefined : g.evento });
+    return true;
+  }
   function pendentesSim(v) { return pend().filter(function (p) { return p.estado === 'pendente' && decisao(v, p.id) === 'sim'; }); }
 
   /* ---------- resumo ---------- */
@@ -269,7 +310,7 @@
   }
   function sufixo(a, b) { var i = 0; while (i < a.length && i < b.length && a[a.length - 1 - i] === b[b.length - 1 - i]) i++; return a.slice(a.length - i); }
   function detectar() {
-    var h = hoje(), de = mais(h, -30), base = mais(h, -180), gs = Gasto.todos().filter(function (g) { return g.data && !credito(g) && !g.viagem && !ehPJ(g); });
+    var h = hoje(), de = mais(h, -30), base = mais(h, -180), vs = lista(), gs = Gasto.todos().filter(function (g) { return g.data && !credito(g) && !g.viagem && !ehPJ(g) && !vs.some(function (v) { return noPeriodo(v, g); }); });
     var rec = gs.filter(function (g) { return g.data >= de && g.data <= h; }).map(function (g) { return { g: g, c: cidadeDe(g) }; }).filter(function (x) { return x.c; });
     var casaC = {}; gs.filter(function (g) { return g.data >= base && g.data < de; }).forEach(function (g) { var c = cidadeDe(g); if (c) casaC[c] = (casaC[c] || 0) + 1; });
     /* a cidade de casa: 3 ou mais gastos dos meses antes com o mesmo fim (6 letras ou mais em comum: "…BAIRROSAOPAULO" e "…VILASAOPAULO") */
@@ -304,13 +345,13 @@
       nome: String(d.nome || '').trim().slice(0, 80) || (d.destinos || [])[0] || tr('Viagem', 'Trip', 'Viaje'),
       destinos: (d.destinos || []).map(function (x) { return String(x).trim().slice(0, 60); }).filter(Boolean),
       inicio: d.inicio, fim: d.fim && d.fim >= d.inicio ? d.fim : d.inicio,
-      antes: d.antes != null && d.antes !== '' ? Math.max(0, Math.min(10, Number(d.antes) || 0)) : 1,
-      depois: d.depois != null && d.depois !== '' ? Math.max(0, Math.min(10, Number(d.depois) || 0)) : 1,
+      antes: d.antes != null && d.antes !== '' ? Math.max(0, Math.min(10, Number(d.antes) || 0)) : (v && v.antes != null ? v.antes : 1),   /* 1.1.0: o que já estava guardado fica */
+      depois: d.depois != null && d.depois !== '' ? Math.max(0, Math.min(10, Number(d.depois) || 0)) : (v && v.depois != null ? v.depois : 1),
       pessoas: d.pessoas || [], cartoes: d.cartoes || [], contas: d.contas || [],
       orcamento: Number(d.orcamento) > 0 ? n2(d.orcamento) : 0, link: /^https?:\/\//i.test(String(d.link || '').trim()) ? String(d.link).trim().slice(0, 300) : '',
       rachaiId: d.rachaiId || '', hotel: String(d.hotel || '').trim().slice(0, 60),
-      meio: MEIOS.indexOf(d.meio) >= 0 ? d.meio : '', km: Number(d.km) > 0 ? Math.round(Number(d.km)) : 0,
-      horaInicio: /^\d{2}:\d{2}$/.test(String(d.horaInicio || '')) ? d.horaInicio : '', horaFim: /^\d{2}:\d{2}$/.test(String(d.horaFim || '')) ? d.horaFim : ''
+      meio: MEIOS.indexOf(d.meio) >= 0 ? d.meio : '', km: d.km != null ? (Number(d.km) > 0 ? Math.round(Number(d.km)) : 0) : (v && v.km || 0),
+      horaInicio: /^\d{2}:\d{2}$/.test(String(d.horaInicio || '')) ? d.horaInicio : '00:00', horaFim: /^\d{2}:\d{2}$/.test(String(d.horaFim || '')) ? d.horaFim : '23:59', v3155: 1   /* 1.1.0: sem hora, o dia inteiro */
     };
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dados.inicio || ''))) return null;
     if (d.escopo === 'casa' || d.escopo === 'reservado') dados.escopo = d.escopo;
@@ -337,6 +378,9 @@
   var API = {
     _hoje: null, lista: lista, salvar: salvar, tirar: tirar, janela: janela, sugestoes: sugestoes, itens: itens, resumo: resumo,
     detectar: detectar, cidadeDe: cidadeDe, fora: fora, perguntasHora: perguntasHora, orcamentoPlanejado: orcamentoPlanejado,
+    noPeriodo: noPeriodo, tirarDaViagem: tirarDaViagem, migrar: migrar,
+    /* 1.1.0 (3.155): a tela de uma viagem, para o acompanhamento de Custos */
+    html: function (id) { var v = lerVia(id); return v && visivel(v) ? telaViagem(v) : ''; },
     confirmar: function (v, id, sim) { var r = confirmar(v, id, sim); levarPendentes(v); return r; },
     confirmarTodos: function (v) { var n = 0; sugestoes(v).forEach(function (s) { if (confirmar(v, s.g.id, true)) n++; }); levarPendentes(v); return n; },
     parte: function (v, id, valor) {
@@ -349,12 +393,13 @@
     },
     ligarTudo: function () { lista().forEach(levarPendentes); },
     noMes: function (m) { return lista().some(function (v) { return visivel(v) && v.inicio && v.inicio.slice(0, 7) <= m && (v.fim || v.inicio).slice(0, 7) >= m; }); },
-    abrir: function (id) { aberta = id; if (typeof irPara === 'function') irPara('b-viagens'); }
+    abrir: function (id) { aberta = id; if (window.Custos && id) { Custos.abrirAcomp('v:' + id); if (typeof irPara === 'function') irPara('b-custos'); return; } if (typeof irPara === 'function') irPara('b-viagens'); }
   };
 
   /* ---------- telas ---------- */
   var aberta = null, combPendente = '', partes = {};   /* partes: {gid: valor digitado} a caixa da parte aberta, entre um desenho e outro */
   function lerVia(id) { return lista().find(function (x) { return x.id === id; }) || null; }
+  function hh(h) { return h ? String(h).replace(':', 'h') : ''; }
   function fmtDias(v) { return I18n.data(v.inicio, { semAno: true }) + ' – ' + I18n.data(v.fim || v.inicio); }
   function botao(acao, rot, extra, cls) { return '<button type="button" class="btn sm' + (cls ? ' ' + cls : '') + '" data-acao="' + acao + '"' + (extra || '') + '>' + esc(rot) + '</button>'; }
   function rotFase(f) { return { antes: tr('antes', 'before', 'antes'), durante: tr('durante', 'during', 'durante'), depois: tr('depois', 'after', 'después') }[f]; }
@@ -378,12 +423,23 @@
     var sg = sugestoes(v), r = resumo(v), j = janela(v);
     var dPorDia = {}; Object.keys(r.porDia).sort().forEach(function (k) { dPorDia[I18n.data(k, { semAno: true })] = r.porDia[k]; });
     var h = '<div class="card-head"><h1>✈️ ' + esc(v.nome) + '</h1></div>' +
-      '<p class="small muted">' + esc((v.destinos || []).join(', ') + ' · ' + fmtDias(v) + ' · ' + tr('janela ', 'window ', 'ventana ') + I18n.data(j.de, { semAno: true }) + ' – ' + I18n.data(j.ate, { semAno: true })) +
+      '<p class="small muted vg-periodo">' + esc(((v.destinos || []).length ? v.destinos.join(', ') + ' · ' : '') + tr('sai ', 'leaves ', 'sale ') + I18n.data(v.inicio, { semAno: true }) + ' ' + hh(v.horaInicio) + ' → ' + tr('volta ', 'back ', 'vuelve ') + I18n.data(v.fim || v.inicio, { semAno: true }) + ' ' + hh(v.horaFim)) +
       (v.link ? ' · <a href="' + esc(v.link) + '" target="_blank" rel="noopener noreferrer">' + esc(tr('roteiro', 'itinerary', 'itinerario')) + ' ↗</a>' : '') + '</p>' +
-      '<div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 8px">' + botao('vg-voltar', '← ' + tr('Viagens', 'Trips', 'Viajes')) + botao('vg-editar', '✏️ ' + tr('Editar', 'Edit', 'Editar'), ' data-v="' + esc(v.id) + '"') +
+      '<div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 8px">' + botao('vg-editar', '✏️ ' + tr('Editar', 'Edit', 'Editar'), ' data-v="' + esc(v.id) + '"') +
       (v.rachaiId ? botao('ra-irviagem', '🧳 ' + tr('Rateio no RachAI', 'Split in RachAI', 'Reparto en RachAI'), ' data-id="' + esc(v.rachaiId) + '"') : '') + '</div>';
-    h += '<div class="card vg-confirma"><div class="card-head"><h3>' + esc(tr('Gastos da viagem: confirme', 'Trip spending: confirm', 'Gastos del viaje: confirma')) + ' (' + sg.length + ')</h3></div>' +
-      (sg.length ? '<p class="small muted" style="margin:0 0 6px">' + esc(tr('Sugestões pelo período, pela cidade e pelo tipo de gasto. A categoria não muda: a viagem é uma etiqueta. Sua resposta vale para a mesma loja da próxima vez.', 'Suggested by dates, city and kind of spending. The category does not change: the trip is a tag. Your answer applies to the same store next time.', 'Sugerencias por las fechas, la ciudad y el tipo de gasto. La categoría no cambia: el viaje es una etiqueta. Tu respuesta vale para la misma tienda la próxima vez.')) + '</p>' +
+    /* 1.1.0 (3.155, RN-41): o que conta (tudo do período + o que a pessoa pôs), cada um com "Tirar da viagem" */
+    var its = itens(v).slice().sort(function (a, b) { return (a.data + (a.hora || '')) < (b.data + (b.hora || '')) ? -1 : 1; });
+    h += '<div class="card vg-itens"><div class="card-head"><h3>' + esc(tr('Gastos da viagem', 'Trip spending', 'Gastos del viaje')) + ' (' + its.length + ')</h3></div>' +
+      '<p class="small muted" style="margin:0 0 6px">' + esc(tr('Tudo o que foi gasto entre a saída e a volta conta aqui (hotel, comida, passeios e combustível). Contas fixas, transferências, investimentos e a fatura do cartão ficam fora.',
+        'Everything spent between leaving and coming back counts here (hotel, food, tours and fuel). Fixed bills, transfers, investments and the card bill stay out.',
+        'Todo lo gastado entre la salida y la vuelta cuenta aquí (hotel, comida, paseos y combustible). Las cuentas fijas, las transferencias, las inversiones y la factura de la tarjeta quedan fuera.')) + '</p>' +
+      (its.length ? '<ul class="inb-lista">' + its.map(function (g) {
+        return '<li class="inb-item vg-item-g" data-g="' + esc(g.id) + '"><div><b>' + esc((g.descRobo || g.desc || '') + ' · ' + (credito(g) ? '↩ ' : '') + fmt(Math.abs(Number(g.valor) || 0))) + '</b>' +
+          '<span class="t-sub">' + esc(I18n.data(g.data, { semAno: true }) + (g.hora ? ' ' + hh(g.hora) : '') + ' · ' + (((GRUPOS[g.grupo] || {}).nome || '') + (g.sub ? ' · ' + g.sub : ''))) + '</span></div>' +
+          '<span class="inb-acoes">' + botao('vg-tirar-item', tr('Tirar da viagem', 'Remove from trip', 'Quitar del viaje'), ' data-v="' + esc(v.id) + '" data-id="' + esc(g.id) + '"') + '</span></li>';
+      }).join('') + '</ul>' : '<p class="small muted">' + esc(tr('Nada no período ainda.', 'Nothing in the period yet.', 'Nada en el período todavía.')) + '</p>') + '</div>';
+    h += '<div class="card vg-confirma"><div class="card-head"><h3>' + esc(tr('Parece desta viagem: pôr?', 'Looks like this trip: add it?', 'Parece de este viaje: ¿añadirlo?')) + ' (' + sg.length + ')</h3></div>' +
+      (sg.length ? '<p class="small muted" style="margin:0 0 6px">' + esc(tr('Fora do período, mas parece da viagem (reserva, passagem, estorno). A categoria não muda: a viagem é uma etiqueta. Sua resposta vale para a mesma loja da próxima vez.', 'Suggested by dates, city and kind of spending. The category does not change: the trip is a tag. Your answer applies to the same store next time.', 'Sugerencias por las fechas, la ciudad y el tipo de gasto. La categoría no cambia: el viaje es una etiqueta. Tu respuesta vale para la misma tienda la próxima vez.')) + '</p>' +
         '<ul class="inb-lista">' + sg.map(function (s) { return linhaSug(v, s); }).join('') + '</ul><p>' + botao('vg-todos', '✅ ' + tr('Confirmar todos os sugeridos', 'Confirm all suggested', 'Confirmar todos los sugeridos'), ' data-v="' + esc(v.id) + '"', 'primary') + '</p>'
         : '<p class="small muted">' + esc(tr('Nada para confirmar agora.', 'Nothing to confirm now.', 'Nada que confirmar ahora.')) + '</p>') + '</div>';
     h += '<div class="card vg-resumo"><div class="card-head"><h3>' + esc(tr('Resumo da viagem', 'Trip summary', 'Resumen del viaje')) + '</h3></div>' +
@@ -425,11 +481,8 @@
       f(tr('Destino(s), separados por vírgula', 'Destination(s), comma separated', 'Destino(s), separados por coma'), '<input id="vgDest" maxlength="160" value="' + esc((v.destinos || []).join(', ')) + '">') +
       f(tr('Início', 'Start', 'Inicio'), '<input id="vgIni" type="date" value="' + esc(v.inicio || '') + '">') + f(tr('Fim', 'End', 'Fin'), '<input id="vgFim" type="date" value="' + esc(v.fim || '') + '">') +
       f(tr('Como foi', 'How you went', 'Cómo fue'), '<select id="vgMeio">' + [['', tr('—', '—', '—')], ['aviao', '✈️ ' + tr('Avião', 'Plane', 'Avión')], ['carro', '🚗 ' + tr('Carro próprio', 'Own car', 'Coche propio')], ['onibus', '🚌 ' + tr('Ônibus (rodoviária)', 'Bus (bus station)', 'Autobús (estación)')], ['outro', '🚆 ' + tr('Outro', 'Other', 'Otro')], ['misto', tr('Misto', 'Mixed', 'Mixto')]].map(function (o) { return '<option value="' + o[0] + '"' + ((v.meio || '') === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>') +
-      f(tr('Km rodados (carro, opcional)', 'Km driven (car, optional)', 'Km recorridos (coche, opcional)'), '<input id="vgKm" type="number" min="0" value="' + (v.km || '') + '">') +
-      f(tr('Saí de casa às (opcional)', 'Left home at (optional)', 'Salí de casa a las (opcional)'), '<input id="vgHIni" type="time" value="' + esc(v.horaInicio || '') + '">') +
-      f(tr('Cheguei em casa às (opcional)', 'Got home at (optional)', 'Llegué a casa a las (opcional)'), '<input id="vgHFim" type="time" value="' + esc(v.horaFim || '') + '">') +
-      f(tr('Dias antes (aeroporto, estrada)', 'Days before (airport, road)', 'Días antes (aeropuerto, carretera)'), '<input id="vgAntes" type="number" min="0" max="10" value="' + (v.antes != null ? v.antes : 1) + '">') +
-      f(tr('Dias depois', 'Days after', 'Días después'), '<input id="vgDepois" type="number" min="0" max="10" value="' + (v.depois != null ? v.depois : 1) + '">') +
+      f(tr('Hora da saída', 'Leaving time', 'Hora de salida'), '<input id="vgHIni" type="time" value="' + esc(v.horaInicio || '') + '">') +
+      f(tr('Hora da volta', 'Return time', 'Hora de vuelta'), '<input id="vgHFim" type="time" value="' + esc(v.horaFim || '') + '">') +
       f(tr('Orçamento (R$)', 'Budget (R$)', 'Presupuesto (R$)'), '<input id="vgOrc" inputmode="decimal" value="' + (orc ? String(orc).replace('.', ',') : '') + '">') +
       f(tr('Hotel ou hospedagem (ajuda a achar a reserva)', 'Hotel or lodging (helps find the booking)', 'Hotel o alojamiento (ayuda a encontrar la reserva)'), '<input id="vgHotel" maxlength="60" value="' + esc(v.hotel || '') + '">') +
       f(tr('Link do roteiro (GuiaXpert)', 'Itinerary link (GuiaXpert)', 'Enlace del itinerario (GuiaXpert)'), '<input id="vgLink" type="url" maxlength="300" value="' + esc(v.link || '') + '" placeholder="https://">') +
@@ -448,7 +501,7 @@
   function depois() { Store.salvar(); if (typeof render === 'function') render(); if (typeof renderInboxN === 'function') renderInboxN(); }
 
   MoneyModulos.registrar({
-    id: 'viagem', versao: '1.0.4', colecoes: [COL],
+    id: 'viagem', versao: '1.1.0', colecoes: [COL],
     pontos: {
       'inbox.grupos': function () {
         if (casa()) return [];
@@ -487,9 +540,6 @@
         var g = ctx && ctx.g, v = g && g.viagem && lerVia(g.viagem); if (!v) return '';
         return '<div class="bloco-regra vg-etq"><span class="bf-tit">✈️ ' + esc(tr('Da viagem: ', 'Trip: ', 'Del viaje: ') + v.nome) + '</span>' +
           '<button type="button" class="btn sm" data-acao="vg-nao" data-v="' + esc(v.id) + '" data-id="' + esc(g.id) + '">' + esc(tr('Não é da viagem', 'Not from the trip', 'No es del viaje')) + '</button></div>';
-      },
-      'planejados.viagens': function () {
-        return '<div class="row" style="margin:6px 0"><button class="btn sm" data-irpara="b-viagens">✈️ ' + esc(tr('Minhas viagens (gastos por período)', 'My trips (spending by dates)', 'Mis viajes (gastos por período)')) + '</button></div>';
       }
     },
     telas: { 'b-viagens': { app: 'budget', render: tela,
@@ -510,7 +560,7 @@
       'vg-salvar': function () {
         var box = document.querySelector('.vg-form'), id = box && box.dataset.v;
         var d = { nome: val('vgNome'), destinos: val('vgDest').split(',').map(function (x) { return x.trim(); }).filter(Boolean), inicio: val('vgIni'), fim: val('vgFim'),
-          antes: val('vgAntes'), depois: val('vgDepois'), horaInicio: val('vgHIni'), horaFim: val('vgHFim'), meio: val('vgMeio'), km: val('vgKm'), orcamento: num(val('vgOrc')), hotel: val('vgHotel'), link: val('vgLink'), rachaiId: val('vgRachai'),
+          horaInicio: val('vgHIni'), horaFim: val('vgHFim'), meio: val('vgMeio'), orcamento: num(val('vgOrc')), hotel: val('vgHotel'), link: val('vgLink'), rachaiId: val('vgRachai'),
           pessoas: marcados('vgPess'), cartoes: marcados('vgCart'), contas: marcados('vgContas') };
         var antes = id && lerVia(id), casaMarc = (document.getElementById('vgCasa') || {}).checked;
         if (!antes || (antes.escopo === 'casa') !== casaMarc) d.escopo = casaMarc ? 'casa' : (antes || d.pessoas.length ? 'reservado' : undefined);
@@ -518,14 +568,15 @@
         if (!antes && combPendente && window.Previsao) { var rp = Previsao.responder(combPendente, true, d.destinos[0] || ''); if (rp && rp.evento) d.eventoId = rp.evento.id; }
         combPendente = '';
         var v = salvar(d, id); if (!v) return toast(tr('Diga ao menos a data de início.', 'Give at least the start date.', 'Indica al menos la fecha de inicio.'), 'warn');
-        fechar('genModal'); aberta = v.id; if (typeof irPara === 'function') irPara('b-viagens'); depois();
+        fechar('genModal'); API.abrir(v.id); depois();
       },
-      'vg-tirar': function (el) { tirar(el.dataset.v); aberta = null; fechar('genModal'); depois(); },
-      'vg-abrir': function (el) { aberta = el.dataset.v; if (typeof irPara === 'function') irPara('b-viagens'); if (typeof render === 'function') render(); },
+      'vg-tirar': function (el) { tirar(el.dataset.v); aberta = null; fechar('genModal'); if (window.Custos && Custos.acomp() === 'v:' + el.dataset.v) Custos.voltar(); depois(); },
+      'vg-abrir': function (el) { API.abrir(el.dataset.v); if (typeof render === 'function') render(); },
+      'vg-tirar-item': function (el) { var v = lerVia(el.dataset.v); if (v && tirarDaViagem(v, el.dataset.id)) depois(); },
       /* a resposta grava a hora de saída / de chegada */
       'vg-primeiro': function (el) { var v = lerVia(el.dataset.v); if (!v) return; v.horaInicio = el.dataset.h; depois(); },
       'vg-ultimo': function (el) { var v = lerVia(el.dataset.v); if (!v) return; v.horaFim = el.dataset.h; depois(); },
-      'vg-voltar': function () { aberta = null; if (typeof render === 'function') render(); },
+      'vg-voltar': function () { aberta = null; if (window.Custos) Custos.voltar(); if (typeof render === 'function') render(); },
       'vg-sim': function (el) { var v = lerVia(el.dataset.v); if (v && API.confirmar(v, el.dataset.id, true)) depois(); },
       'vg-nao': function (el) { var v = lerVia(el.dataset.v); if (v && API.confirmar(v, el.dataset.id, false)) depois(); },
       'vg-todos': function (el) { var v = lerVia(el.dataset.v); if (!v) return; var n = API.confirmarTodos(v); depois(); toast('✈️ ' + n + tr(' gastos na viagem.', ' spendings in the trip.', ' gastos en el viaje.')); },

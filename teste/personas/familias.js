@@ -124,6 +124,12 @@ function custosExemplo(h) {
     gastos.push(G({ id: 'cuLancheB' + k, data: diaDoMes(h, 6, -k), valor: 400, grupo: 'DEPENDENTES', sub: 'Lanche', desc: 'CANTINA FICTICIA', paraQuemId: 'pB', paraQuem: 'Bia' }));
     gastos.push(G({ id: 'cuLancheC' + k, data: diaDoMes(h, 6, -k), valor: 380, grupo: 'DEPENDENTES', sub: 'Lanche', desc: 'CANTINA FICTICIA', paraQuemId: 'pL', paraQuem: 'Clara' }));
   }
+  /* o IPVA em 3 parcelas (CA-27) e o IPTU dos 2 imóveis, pagos nos últimos meses (CA-27: Habitação) */
+  for (let k = 8; k <= 10; k++) gastos.push(G({ id: 'cuIpvaPago' + k, data: diaDoMes(h, 15, -k), valor: 300, grupo: 'VEICULO', sub: 'IPVA e licenciamento', desc: 'IPVA CARRO FICTICIO PARCELA' }));
+  for (let k = 1; k <= 6; k++) {
+    gastos.push(G({ id: 'cuIptuPagoM' + k, data: diaDoMes(h, 10, -k), valor: 380, grupo: 'HABITACAO', sub: 'IPTU', desc: 'IPTU APARTAMENTO FICTICIO', recorrenteId: 'cuIptuMora' }));
+    gastos.push(G({ id: 'cuIptuPagoA' + k, data: diaDoMes(h, 10, -k), valor: 210, grupo: 'HABITACAO', sub: 'IPTU', desc: 'IPTU APTO FICTICIO', recorrenteId: 'cuIptuAlug' }));
+  }
   /* o mês fora da média: a revisão de 40 mil km (CA-26) */
   gastos.push(G({ id: 'cuRevisao', data: diaDoMes(h, 22, -5), valor: 640, grupo: 'VEICULO', sub: 'Mecânica e revisão', desc: 'OFICINA FICTICIA REVISAO 40 MIL KM' }));
   /* a viagem com hora (Serra Fictícia): o combustível dela fica fora do "combustível fora das viagens" (CA-27) */
@@ -144,7 +150,7 @@ function custosExemplo(h) {
     recorrentes: [
       fixa({ id: 'cuIptuMora', nome: 'IPTU Apartamento Fictício Rua Exemplo', valor: 380, dia: 10, grupo: 'HABITACAO', sub: 'IPTU', desde: ano + '-02-01', ate: ano + '-11-30' }),
       fixa({ id: 'cuIptuAlug', nome: 'IPTU Apto Fictício', valor: 210, dia: 10, grupo: 'HABITACAO', sub: 'IPTU', desde: ano + '-02-01', ate: ano + '-11-30' }),
-      fixa({ id: 'cuIpva', nome: 'IPVA Carro Fictício', valor: 2160, dia: 15, regra: 'anual', mes: 1, grupo: 'VEICULO', sub: 'IPVA e licenciamento' }),
+      fixa({ id: 'cuIpva', nome: 'IPVA Carro Fictício', valor: 900, dia: 15, regra: 'anual', mes: 1, grupo: 'VEICULO', sub: 'IPVA e licenciamento' }),
       fixa({ id: 'cuCondo', nome: 'Condomínio Fictício', valor: 1000, dia: 8, grupo: 'HABITACAO', sub: 'Condomínio' }),
       fixa({ id: 'cuLancheBia', nome: 'Lanche da escola (Bia)', valor: 400, dia: 6, grupo: 'DEPENDENTES', sub: 'Lanche', quem: 'Bia', aConfirmar: true, origem: 'contrato' }),
       fixa({ id: 'cuLancheClara', nome: 'Lanche da escola (Clara)', valor: 380, dia: 6, grupo: 'DEPENDENTES', sub: 'Lanche', quem: 'Clara', aConfirmar: true, origem: 'contrato' })],

@@ -1,4 +1,4 @@
-/* estilo.css — o visual do MoneyTRIO (InvestifyONE, BudgetONE, TaxONE)   3.154 · 30/Nov/2026
+/* estilo.css — o visual do MoneyTRIO (InvestifyONE, BudgetONE, TaxONE)   3.155 · 30/Nov/2026
    Saiu do <style> do index.html na 3.48 (arrumação interna; nada mudou na tela).
    Mudou aqui? Troque o ?v= no index.html e no sw.js (teste/teste-modulos.js confere). */
 /* ============ InvestifyONE — estilo ============ */
@@ -3024,3 +3024,48 @@ td.num.neutro, .num.neutro{color:var(--txt)}
 .lr-entrega{font-weight:600}
 .lr-semmarca{margin:0 0 14px}
 .lr-tela #lrPalavra{display:block; max-width:280px; margin-top:4px; text-transform:uppercase}
+
+/* ============ 3.155: Custos em 3 abas (modulos/custos.js, contas-mes.js Vencimentos, saldo-previsto.js uma linha por conta) ============ */
+.cu-abas .cu-curto{display:none}
+@media (max-width:560px){ .cu-abas .cu-longo{display:none} .cu-abas .cu-curto{display:inline} }
+.cu-cat{border-top:1px solid var(--line)}
+.cu-cat:first-of-type{border-top:0}
+.cu-cat-bt{display:flex; align-items:center; gap:10px; width:100%; background:none; border:0; color:inherit; text-align:left; padding:10px 2px; cursor:pointer; font:inherit}
+.cu-cat-txt{flex:1; min-width:0}
+.cu-cat-txt .t-sub, .cu-cat-num .t-sub{display:block}
+.cu-cat-num{text-align:right; white-space:nowrap}
+.cu-seta{color:var(--txt3); font-size:1.2rem}
+.cu-aconf{color:var(--warn)}
+.cu-venc summary, .cu-passadas summary, .sp-linha summary{display:flex; justify-content:space-between; gap:10px; align-items:flex-start; cursor:pointer; padding:8px 0; list-style:none}
+.cu-venc summary::-webkit-details-marker, .cu-passadas summary::-webkit-details-marker, .sp-linha summary::-webkit-details-marker{display:none}
+.cu-venc summary::before, .cu-passadas summary::before, .sp-linha summary::before{content:'▸'; color:var(--txt3); margin-right:2px}
+.cu-venc details[open] > summary::before, .cu-passadas[open] > summary::before, .sp-linha[open] > summary::before{content:'▾'}
+.cu-venc summary > span:first-child, .cu-passadas summary > span:first-child{flex:1; min-width:0}
+.cu-venc summary .t-sub, .cu-passadas summary .t-sub{display:block}
+.cu-semana, .cu-mes{border-top:1px solid var(--line)}
+.cu-vsel{display:flex; flex-direction:column; gap:2px}
+.cu-vsel select{max-width:100%}
+.sp-linha{border-top:1px solid var(--line)}
+.sp-linha summary{flex-wrap:wrap; justify-content:flex-start}
+.cu-imposto, .cu-viagem, .cu-det-lista li, .cu-lanc li{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:8px 0; border-top:1px solid var(--line)}
+.cu-imposto:first-of-type, .cu-det-lista li:first-child, .cu-lanc li:first-child{border-top:0}
+.cu-imposto > span, .cu-viagem > span:first-child, .cu-det-lista li > span:first-child, .cu-lanc li > span:first-child{flex:1; min-width:0}
+.cu-imposto .t-sub, .cu-viagem .t-sub, .cu-det-lista .t-sub, .cu-lanc .t-sub{display:block}
+.cu-viagem{width:100%; background:none; border-left:0; border-right:0; border-bottom:0; color:inherit; text-align:left; font:inherit; cursor:pointer}
+.cu-evento{cursor:default}
+.cu-viagem .num{text-align:right; white-space:nowrap}
+.cu-det-lista, .cu-lanc{list-style:none; margin:0; padding:0}
+.cu-acomp-topo{display:flex; align-items:center; gap:10px; margin:0 0 12px}
+.cu-acomp-topo h2{margin:0}
+.cu-barras{display:flex; align-items:flex-end; gap:4px; height:140px; padding:4px 0}
+.cu-barra{flex:1; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; background:none; border:0; padding:0; cursor:pointer; color:inherit}
+.cu-barra-v{display:block; width:100%; max-width:34px; background:var(--accent); border-radius:4px 4px 0 0; opacity:.55}
+.cu-barra.on .cu-barra-v{opacity:1}
+.cu-barra.cu-acima .cu-barra-v{background:var(--warn)}
+.cu-barra-r{font-size:.62rem; color:var(--txt3); white-space:nowrap; overflow:hidden; max-width:100%}
+.cu-nota{margin:10px 0 0; color:var(--warn)}
+.cu-cfg-linha{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; padding:8px 0; border-top:1px solid var(--line)}
+.cu-cfg-linha > b{flex-basis:100%}
+.cu-lim{display:flex; align-items:center; gap:6px}
+.cu-lim input{width:8em}
+.cu-tela-antiga{margin-top:14px}

@@ -38,7 +38,7 @@ async function principal(b) {
   const antes = await p.evaluate(() => JSON.stringify([ST.lugares, ST.trajetos, ST.viagens_longas, ST.config.veiculo]));
 
   console.log('CA-20: menu "Custos" sem Viagens, Carro e Material escolar; os ids antigos levam ao lugar certo');
-  const menu = await p.evaluate(() => [...document.querySelectorAll('#navLista .nav-item')].map((b) => b.dataset.view + '=' + b.innerText.trim()));
+  const menu = await p.evaluate(() => [...document.querySelectorAll('#navLista .nav-item')].map((b) => b.dataset.view + '=' + b.innerText.replace(/\s+/g, ' ').trim()));
   ok(menu.some((x) => x === 'b-custos=📌 Custos'), 'o menu mostra "Custos" (' + menu.filter((x) => /custos/.test(x)).join(',') + ')');
   ok(!menu.some((x) => /^b-(viagens|carro|material|desloc)=/.test(x)), 'sem Viagens, Carro e Material escolar no menu');
   const ida = await p.evaluate(() => { const r = {}; [['b-viagens', ''], ['b-carro', ''], ['b-material', ''], ['b-desloc', '']].forEach((x) => { irPara(x[0]); r[x[0]] = viewAtual + '|' + Custos.aba() + '|' + (Custos.acomp() || ''); }); return r; });
@@ -54,7 +54,7 @@ async function principal(b) {
   const g = await p.evaluate(() => { Custos.irAba(''); localStorage.removeItem('moneytrio.custos.aba'); irPara('b-custos'); render();
     const abas = [...document.querySelectorAll('.cu-abas [data-acao="cu-aba"]')].map((b) => b.innerText.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''));
     const kp = [...document.querySelectorAll('#view-b-custos .kpis .kpi')].map((k) => k.innerText.replace(/\s+/g, ' ').trim());
-    return { abas, kp, sai: fmt(Recorrente.porMes().sai) }; });
+    return { abas, kp, sai: fmt(Recorrente.porMes().sai).replace(/\s+/g, ' ') }; });
   ok(g.abas.join('|') === 'Gestão de gastos*|Gastos planejados|Detalhamento', 'as 3 abas, Gestão aberta (' + g.abas.join('|') + ')');
   ok(g.kp.some((k) => k.indexOf('Sai todo mês') >= 0 && k.indexOf(g.sai) >= 0), '"Sai todo mês" com o mesmo valor (' + g.sai + ')');
   ok(g.kp.some((k) => /Quanto sobra|Sobrou/.test(k)), 'o segundo cartão (quanto sobra) continua');
@@ -84,11 +84,11 @@ async function principal(b) {
   ok(v5, '"Pontuais" e "Agenda" continuam como filtro dentro de Vencimentos');
 
   console.log('CA-24: saldo previsto, uma linha por conta, gráfico só ao tocar');
-  const s1 = await p.evaluate(() => { const l = [...document.querySelectorAll('details.sp-linha')]; return { n: l.length, abertos: l.filter((x) => x.open).length, svgVisivel: [...document.querySelectorAll('#view-b-custos .sp-graf')].filter((s) => s.getBoundingClientRect().height > 0).length, txt: l.map((x) => x.querySelector('summary').innerText.replace(/\s+/g, ' ')) }; });
+  const s1 = await p.evaluate(() => { const l = [...document.querySelectorAll('details.sp-linha')]; return { n: l.length, abertos: l.filter((x) => x.open).length, svgVisivel: [...document.querySelectorAll('#view-b-custos .sp-graf')].filter((s) => s.checkVisibility()).length, txt: l.map((x) => x.querySelector('summary').innerText.replace(/\s+/g, ' ')) }; });
   ok(s1.n === 2 && s1.abertos === 0 && s1.svgVisivel === 0, 'duas contas, nenhum gráfico aberto (' + JSON.stringify(s1.txt) + ')');
   ok(s1.txt.every((t) => /hoje R\$/.test(t) && /em 45 dias R\$/.test(t) && /menor R\$/.test(t)), 'cada linha: "hoje R$ X · em 45 dias R$ Y · menor R$ Z"');
   await p.click('details.sp-linha >> nth=1 >> summary');
-  const s2 = await p.evaluate(() => [...document.querySelectorAll('details.sp-linha')].map((x) => x.open + ':' + [...x.querySelectorAll('.sp-graf')].filter((s) => s.getBoundingClientRect().height > 0).length));
+  const s2 = await p.evaluate(() => [...document.querySelectorAll('details.sp-linha')].map((x) => x.open + ':' + [...x.querySelectorAll('.sp-graf')].filter((s) => s.checkVisibility()).length));
   ok(s2[0] === 'false:0' && s2[1] === 'true:1', 'tocar abre o gráfico só daquela conta (' + s2.join(' ') + ')');
   const s3 = await p.evaluate(() => !!document.querySelector('#view-b-custos .tg-card, #view-b-custos [data-acao^="tg-"]') || /Transferências agendadas/.test(document.querySelector('#view-b-custos').innerText));
   ok(s3, 'as transferências agendadas continuam (RN-35)');
@@ -106,7 +106,7 @@ async function principal(b) {
   ok(/Parcelados no cartão/.test(pl.t), 'Parcelados no cartão continua');
   ok(/Material escolar/.test(pl.t), 'Material escolar aparece em Gastos planejados');
   ok(/Viagens passadas \(\d+\)/.test(pl.t), '"Viagens passadas (N)" recolhido');
-  ok(/Cidade Antiga Ficticia/.test(await p.evaluate(() => (document.querySelector('details.cu-passadas') || {}).innerText || '')), 'RN-42: a viagem antiga sem nome aparece com o destino no nome');
+  ok(/Cidade Antiga Ficticia/.test(await p.evaluate(() => (document.querySelector('details.cu-passadas') || {}).textContent || '')), 'RN-42: a viagem antiga sem nome aparece com o destino no nome');
   ok(/Evento Fictício/.test(pl.t), 'RN-42: o evento antigo continua em Viagens e eventos');
   const velha = await p.evaluate(() => { const v = Viagem.lista().find((x) => x.id === 'cuVelha'); return v.horaInicio + '|' + v.horaFim + '|' + v.nome; });
   ok(velha === '00:00|23:59|Cidade Antiga Ficticia', 'RN-42: a viagem de antes vira viagem com hora 00h00 → 23h59 e nome (' + velha + ')');
@@ -116,7 +116,7 @@ async function principal(b) {
   await p.click('.cu-cat[data-grupo="VEICULO"] [data-acao="cu-acomp"]');
   const ac = await p.evaluate(() => { const a = document.querySelector('.cu-acomp'); return a ? { barras: a.querySelectorAll('.cu-barra').length, nota: (a.querySelector('.cu-nota') || {}).innerText || '', cfg: (a.querySelector('.cu-config') || {}).innerText || '', lanc: a.querySelectorAll('.cu-lanc li').length, titulo: (a.querySelector('h1, h2') || {}).innerText || '' } : null; });
   ok(ac && ac.barras === 12, '12 barras (' + (ac && ac.barras) + ')');
-  ok(ac && /acima da média/.test(ac.nota) && /OFICINA FICTICIA REVISAO 40 MIL KM/.test(ac.nota) && /R\$ 640,00/.test(ac.nota), 'a nota do mês acima da média com o maior lançamento (' + (ac && ac.nota) + ')');
+  ok(ac && /acima da média/.test(ac.nota) && /OFICINA FICTICIA REVISAO 40 MIL KM/.test(ac.nota) && /R\$\s640,00/.test(ac.nota), 'a nota do mês acima da média com o maior lançamento (' + (ac && ac.nota) + ')');
   ok(ac && /Acontece todo mês/.test(ac.cfg) && /Varia um pouco/.test(ac.cfg) && /Avisar se passar de/.test(ac.cfg), 'as configurações do custo');
   ok(ac && ac.lanc > 0, 'os lançamentos do mês escolhido (' + (ac && ac.lanc) + ')');
   const mes5 = await p.evaluate(() => { const bs = [...document.querySelectorAll('.cu-acomp .cu-barra')]; const alvo = bs.find((b) => b.dataset.mes && b.classList.contains('cu-acima')); if (!alvo) return ''; alvo.click(); return [...document.querySelectorAll('.cu-acomp .cu-lanc li')].map((l) => l.innerText).join(' | '); });

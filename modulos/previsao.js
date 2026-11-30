@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/previsao.js — previsto × realizado por categoria (3.69)        1.3.0 · 29/Nov/2026
+   modulos/previsao.js — previsto × realizado por categoria (3.69)        1.4.0 · 30/Nov/2026
    ---------------------------------------------------------------------
    O QUE FAZ (regra aprovada pelo dono, 13/Nov/2026)
      Para cada grupo › categoria de saída, o PREVISTO do mês M é a soma de três partes:
@@ -28,6 +28,10 @@
         O cartão "Viagens e eventos" saiu do Futuro (agora Projeção) para Contas fixas → Gastos planejados.
      a3) 1.3.0 (3.152, ficha carteira RN-7b): a parcela de cada dívida (modulos/dividas.js, Dividas.doMes) é conta certa até o mês em
         que acaba; a que já chegou pelo valor real; fora da média dos variáveis. Com conta fixa para a dívida, vale a conta fixa (uma vez só).
+     c3) 1.4.0 (3.155, ficha custos-e-categorias RN-40, RN-41): saiu a calculadora de km. As viagens longas de Gastos planejados não
+        entram mais como provisão (o combustível previsto é a média do histórico, como qualquer custo que varia); o cartão "Viagens e
+        eventos" com destino, "de carro" e "km de ida" saiu (a Nova viagem mora em Custos → Gastos planejados, modulos/custos.js). Os
+        eventos guardados continuam (e a gasolina extra dos que já eram "de carro" com km); nada é apagado.
      e) O limite digitado à mão (orçamento 3.67) continua como META; o previsto é a estimativa. O cartão mostra os dois.
      Visão da casa: só o que ela já vê (os lançamentos e compromissos dela); sem renda e sem "sobra"; não pergunta de viagem.
    API (window.Previsao)
@@ -43,7 +47,7 @@
      ST.config.viagensNao = {chave: 1}   (as suspeitas que a pessoa disse que não eram viagem)
      lançamento: evento = id do evento (g.evento)
    PONTOS QUE USA
-     futuro.topo (cartão "Viagens e eventos") · budget.atencao (pergunta) · itens inbox.itens (📥) · ações pv-*
+     budget.atencao (pergunta) · itens inbox.itens (📥) · ações pv-sim, pv-nao
    ===================================================================== */
 (function () {
   'use strict';
@@ -149,8 +153,7 @@
   function eventoNoMes(grupo, sub, mes) {
     var cc = catComb(); if (cc.grupo !== grupo || cc.sub !== sub) return 0;
     var ev = eventos().reduce(function (t, e) { return t + (!e.detectado && mesDe(e.de) === mes ? gasolinaDe(e) : 0); }, 0);
-    /* 1.2.0 (3.76): a provisão das viagens longas sem data (custo do ano ÷ 12; as que já têm data entram no mês delas, acima) */
-    return ev + (window.Planejados ? Planejados.provisaoMes(mes) : 0);
+    return ev;   /* 1.4.0 (3.155, RN-40): sem a provisão das viagens longas */
   }
 
   /* ---- o previsto de uma categoria ---- */
@@ -274,25 +277,6 @@
   };
 
   /* ---- telas: o mínimo para ver os números (o desenho final vem do Claude Design) ---- */
-  function cartaoEventos() {
-    var l = eventos().filter(function (e) { return !e.detectado || e.destino; }).sort(function (a, b) { return String(b.de).localeCompare(String(a.de)); });
-    var h = '<div class="card pv-eventos"><div class="card-head"><h3>' + esc(tr('Viagens e eventos', 'Trips and events')) + '</h3></div>' +
-      '<p class="small muted">' + esc(tr('Vai viajar de carro? Registre aqui: a gasolina extra entra no previsto do mês (distância × consumo × preço do litro, de Deslocamentos).',
-        'Driving somewhere? Register it here: the extra fuel goes into that month\'s forecast (distance × consumption × fuel price, from Commuting).')) + '</p>';
-    h += l.map(function (e) {
-      var gas = gasolinaDe(e);
-      return '<div class="mini-linha"><span>🧳 <b>' + esc(e.destino || tr('Viagem', 'Trip')) + '</b> <span class="t-sub">' + esc(I18n.data(e.de) + (e.ate && e.ate !== e.de ? ' – ' + I18n.data(e.ate) : '') +
-        (e.detectado ? tr(' · descoberta pelo combustível', ' · found from fuel') : '') + (e.km ? ' · ' + e.km + ' km' : '')) + '</span></span>' +
-        '<span class="mono">' + (e.detectado ? esc(fmt(e.combustivel || 0)) : gas ? esc('+' + fmt(gas)) : '<span class="t-sub">' + esc(e.carro ? tr('sem distância', 'no distance') : tr('sem carro', 'no car')) + '</span>') +
-        ' <button type="button" class="linkinho" data-acao="pv-tirar" data-id="' + esc(e.id) + '" aria-label="' + esc(tr('Tirar ', 'Remove ') + (e.destino || '')) + '">✕</button></span></div>';
-    }).join('');
-    h += '<form class="orc-novo pv-novo" data-pv-form><input id="pvDestino" maxlength="60" placeholder="' + esc(tr('Destino', 'Destination')) + '" aria-label="' + esc(tr('Destino', 'Destination')) + '">' +
-      '<input id="pvDe" type="date" aria-label="' + esc(tr('Ida', 'Leaving')) + '"><input id="pvAte" type="date" aria-label="' + esc(tr('Volta', 'Back')) + '">' +
-      '<input id="pvKm" type="number" min="1" step="1" inputmode="numeric" placeholder="' + esc(tr('km de ida (se souber)', 'one-way km (if known)')) + '" aria-label="' + esc(tr('km de ida', 'one-way km')) + '">' +
-      '<label class="linha-check"><input type="checkbox" id="pvCarro" checked> ' + esc(tr('de carro', 'by car')) + '</label>' +
-      '<button type="button" class="btn sm primary" data-acao="pv-salvar">' + esc(tr('Registrar', 'Register')) + '</button></form></div>';
-    return h;
-  }
   function itensViagem(s, li) {
     return s.map(function (x) {
       return '<div class="pv-pergunta" data-chave="' + esc(x.chave) + '"><p class="small" style="margin:0 0 6px">🧳 ' + esc(tr('Parece que teve viagem entre ', 'Looks like there was a trip between ') + I18n.data(x.de) + tr(' e ', ' and ') + I18n.data(x.ate) +
@@ -308,9 +292,9 @@
   }
 
   MoneyModulos.registrar({
-    id: 'previsao', versao: '1.3.0', colecoes: [COL],
+    id: 'previsao', versao: '1.4.0', colecoes: [COL],
     pontos: {
-      'planejados.viagens': cartaoEventos, 'budget.atencao': cartaoAtencao,
+      'budget.atencao': cartaoAtencao,
       'inbox.grupos': function () { var s = suspeitas(); return s.length ? [{ id: 'viagem', n: s.length, html: itensViagem(s, true) }] : []; },   /* 1.2.0 (3.76) */   /* 1.2.0 (3.76): as viagens saíram do Futuro para Contas fixas → Gastos planejados */
       'inbox.itens': function () {
         return suspeitas().map(function (x) {
@@ -320,15 +304,6 @@
       }
     },
     acoes: {
-      'pv-salvar': function () {
-        var v = function (id) { return (document.getElementById(id) || {}).value || ''; };
-        var e = salvarEvento({ destino: v('pvDestino'), de: v('pvDe'), ate: v('pvAte'), km: v('pvKm'), carro: !!(document.getElementById('pvCarro') || {}).checked });
-        if (!e) return toast(tr('Diga o destino e a data da ida.', 'Enter the destination and the leaving date.'), 'warn');
-        Store.salvar(); render();
-        var g = gasolinaDe(e);
-        toast(g ? tr('Viagem registrada: +', 'Trip registered: +') + fmt(g) + tr(' de combustível no previsto.', ' of fuel in the forecast.') : tr('Viagem registrada.', 'Trip registered.'));
-      },
-      'pv-tirar': function (el) { tirarEvento(el.dataset.id); Store.salvar(); render(); },
       'pv-sim': function (el) {
         var box = el.closest('.pv-pergunta'), d = box ? (box.querySelector('.pv-dest') || {}).value : '';
         var r = responder(el.dataset.chave, true, d); if (!r) return;
