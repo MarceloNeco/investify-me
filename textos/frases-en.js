@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.152 · 29/Nov/2026
+   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.152.1 · 30/Nov/2026
    ---------------------------------------------------------------------
    Saiu do index.html na 3.48 (arrumação interna). Cada versão nova acrescenta aqui, no topo, o título e os itens
    das MUDANCAS em inglês e as frases novas da tela. Carregado ANTES do código do app (é uma const global).
@@ -56,6 +56,9 @@ const FRASES_EN = {
   'minutos':'minutes',
   'hora':'hour',
   'horas':'hours',
+  /* 3.152.1 Novidades (rascunho, revisar) */
+  'Fluxo: as parcelas de dívidas no grupo certo':'Flow: debt instalments in the right group',
+  '🏷️ No Fluxo → "Por categoria", as parcelas de consórcio e financiamento não aparecem mais em "❔ Sem grupo": a de imóvel vai para Habitação, a de carro para Veículo, e outra dívida fica no grupo dos pagamentos dela (sem nenhum, em Bancários).':'🏷️ In Flow → "By category", consortium and financing instalments no longer show under "❔ No group": a property one goes to Housing, a car one to Vehicle, and any other debt stays in the group of its payments (with none, in Banking).',
   /* 3.152 Novidades (rascunho, revisar) */
   'Carteira em três partes, bruto × líquido e as parcelas das dívidas na projeção':'Portfolio in three parts, gross × net and debt instalments in the projection',
   '💼🏠💳 A Carteira agora tem três partes no topo: Investimentos, Bens e Dívidas, cada uma com o total. Ela abre em Investimentos e lembra a última que você escolheu. Logo abaixo, a linha "Patrimônio bruto (investimentos + bens)" e as dívidas à parte, sem descontar nada sozinho.':'💼🏠💳 The Portfolio now has three parts at the top: Investments, Assets and Debts, each with its total. It opens on Investments and remembers the last one you chose. Right below, the line "Gross net worth (investments + assets)" and the debts on the side, nothing subtracted on its own.',

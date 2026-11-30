@@ -1,5 +1,6 @@
 /* =====================================================================
-   modulos/dividas.js — dívidas, consórcios e a fatura do cartão Porto (3.73)        1.3.0 · 29/Nov/2026 (3.152: o cartão também na parte Dívidas da Carteira; o texto "à parte, não descontadas")
+   modulos/dividas.js — dívidas, consórcios e a fatura do cartão Porto (3.73)        1.3.1 · 30/Nov/2026 (3.152.1: a parcela no grupo da dívida — Habitação, Veículo ou Bancários —, nunca em "Sem grupo")
+   1.3.0 · 29/Nov/2026 (3.152: o cartão também na parte Dívidas da Carteira; o texto "à parte, não descontadas")
    1.2.0 (3.151.1, dono: "por que não aparece a dívida do consórcio imobiliário?"): cada cota do EXTRATO do consórcio que o robô
    lê (modulos/consorcio.js) cria ou atualiza UMA dívida pela chave grupo+cota (doExtrato); o extrato mais recente manda sobre o
    31/12 da declaração e o CSV; a declaração e o CSV usam a mesma chave (porCota) e não duplicam. Contemplada ou não, é dívida
@@ -64,6 +65,19 @@
   function grupoCota(d) { return [d.grupo, d.cota].filter(Boolean).join('/'); }
   /* 1.2.0: a chave da cota sem zeros à esquerda nem espaços ("001234"/"056" = "1234"/"56") */
   function chave(g, c) { var z = function (t) { return N(t).replace(/\s+/g, '').replace(/^0+(?=\d)/, ''); }; return g ? z(g) + '/' + z(c) : ''; }
+  /* 1.3.1 (3.152.1, chat principal: "Parcelas de dívidas" caía em "❔ Sem grupo" no Fluxo → Por categoria): o grupo da parcela pelo
+     tipo da dívida — consórcio ou financiamento de imóvel → Habitação, de veículo → Veículo (o bem ligado, o tipo da cota no extrato
+     ou o nome); "outra" (ou sem como saber) no grupo dos pagamentos dela; sem nenhum, Bancários. Nunca 'OUTROS' (o "Sem grupo"). */
+  function grupoDaDivida(d, ult) {
+    var b = bemDe(d.bemRef), c = d.tipo === 'consorcio' && window.Consorcio && Consorcio.cotas ? Consorcio.cotas().filter(function (x) { return chave(x.grupo, x.cota) === chave(d.grupo, d.cota); })[0] : null;
+    var t = b ? b.tipo : (c ? c.tipo : ''), txt = N([d.nome, c ? c.bem : ''].join(' '));
+    if (d.tipo !== 'outro') {
+      if (t === 'imovel' || (!t && /imovel|casa|apartamento|apto|terreno|habitac/.test(txt))) return 'HABITACAO';
+      if (t === 'carro' || t === 'auto' || (!t && /\bauto|veiculo|carro|moto/.test(txt))) return 'VEICULO';
+    }
+    var g = ult && ult.grupo;
+    return g && g !== 'OUTROS' && typeof GRUPOS !== 'undefined' && GRUPOS[g] && GRUPOS[g].fluxo === 'saida' ? g : 'BANCARIOS';
+  }
   function dataIsoBr(t) { var m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(t || '')); return m ? m[3] + '-' + m[2] + '-' + m[1] : (/^\d{4}-\d{2}-\d{2}/.test(String(t || '')) ? String(t).slice(0, 10) : ''); }
 
   /* 1.3.0 (3.152): as dívidas com saldo (guardadas por um instante: o previsto pergunta isto para cada lançamento) */
@@ -169,7 +183,8 @@
         var gs = (ST.gastos || []).filter(function (g) { return ehParcela(d, g); }).sort(function (a, b) { return String(a.data).localeCompare(String(b.data)); });
         var ult = gs[gs.length - 1] || null, noMes = gs.filter(function (g) { return String(g.data).slice(0, 7) === mes; })[0];
         var dia = Number(d.diaVenc) || (ult ? Number(String(ult.data).slice(8, 10)) : 10), fimMes = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0).getDate();
-        out.push({ grupo: ult ? ult.grupo : 'OUTROS', sub: ult ? ult.sub : tr('Parcelas de dívidas', 'Debt instalments', 'Cuotas de deudas'), nome: '💳 ' + d.nome,
+        var gr = grupoDaDivida(d, ult);
+        out.push({ grupo: gr, sub: ult && ult.grupo === gr && ult.sub ? ult.sub : tr('Parcelas de dívidas', 'Debt instalments', 'Cuotas de deudas'), nome: '💳 ' + d.nome,
           data: noMes ? noMes.data : mes + '-' + ('0' + Math.min(dia, fimMes)).slice(-2), valor: n2(parc), real: noMes ? n2(noMes.valor) : null, divida: d.id });
       });
       return out;
@@ -555,7 +570,7 @@
   }
   MoneyModulos.registrar({
     id: 'dividas',
-    versao: '1.3.0',
+    versao: '1.3.1',
     colecoes: [COL, FCOL],
     iniciar: function () { setTimeout(sincronizar, 0); },
     pontos: {
