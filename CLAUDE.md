@@ -136,4 +136,9 @@ Vai nascer também uma teia de integrações entre os apps, o RootifyONE, o Arch
   eles; a **diretriz master** continua com a conversa de diretrizes (conta antiga).
 - **Toda IA da plataforma mede tokens e custo no porteiro `solverone-ia`** (decisão D-A17, 26/Nov/2026); nenhum app fala
   direto com provedor de IA.
+- **Conhecimento do app no `assistone.json` da raiz (contrato 1, `assist-one/docs/specs/pacote-assistone-v1.md`); Base de
+  conhecimento no EaglePlanONE** (dono, 01/Dez/2026). O AssistONE não guarda conhecimento de app; nenhum app faz AssistONE
+  próprio; Definição de pronto, ponto 2: a entrega só está pronta se o `assistone.json` passa no validador do AssistONE.
+  "Dar uma opinião" e "Abrir um chamado" ficam fora do balão até existirem de verdade. Detalhe na diretriz geral do
+  `rootify-one`, seção "AssistONE", bloco "O pacote do AssistONE".
 - **Neste repositório (MoneyTRIO)** são da ASSISTONE: o objeto `AssistOne` do `index.html`, `modulos/assist-hermes.js`, a pasta `assistone/` e o `assistone.js`. Antes de mexer no balão, no tour ou no "Perguntar", pedir na Ponte.
