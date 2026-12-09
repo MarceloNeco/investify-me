@@ -277,6 +277,15 @@ Lista crua, para o dono marcar. Não é backlog aprovado.
 - B4 Faturas do cartão.
 - B5 Orçamento do mês (dia de início = dia do salário, copiar mês anterior).
 - B6 Fluxo e projeção (de onde vem, para onde vai).
+- **B8 Evolução e composição do dinheiro (pedido do dono, 09/Dez/2026, inspirado no painel do Sure):**
+  - **diagrama de faixas (Sankey) "de onde vem, para onde vai":** à esquerda as entradas por origem (salário, PJ,
+    rendimentos, outras), no meio o total, à direita os grupos e as categorias de gasto e, embaixo, **a sobra** (ou o que
+    faltou). Período escolhido (mês, 3 meses, ano), tocar numa faixa abre os lançamentos dela;
+  - **patrimônio numa linha só**, com o número grande e a variação contra o período anterior (verde/vermelho);
+  - **gasto acumulado do mês × mês anterior** na mesma linha;
+  - **rosca das saídas com a tabela "categoria · valor · peso"** embaixo;
+  - tudo em R$, PT/EN/ES, com desenho próprio e **funcionando no celular**. Referência guardada em
+    `referencias-sure/` (só para estudo, não copiar).
 - B7 Modo privacidade, estados vazios com os 3 caminhos, faixa de revisão das sugestões.
 
 **C. Depois do MVP**

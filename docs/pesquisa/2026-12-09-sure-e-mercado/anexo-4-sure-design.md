@@ -1,7 +1,8 @@
 # Anexo 4: como é o design do Sure
 
-09/Dez/2026. As imagens são do próprio repositório do Sure (licença AGPL-3). Por isso ficam **só como link**, sem cópia
-aqui. Servem de referência para o desenho do MoneyTRIO no Claude Design; nada é copiado.
+09/Dez/2026. As imagens são do próprio repositório do Sure (licença AGPL-3). Os links abaixo levam às originais. Uma
+**cópia de segurança fiel** está em [referencias-sure/](referencias-sure/LEIA-ME.md), com a origem e a licença (pedido do
+dono, 09/Dez/2026). Servem só de referência para o desenho do MoneyTRIO; nada vai para o app.
 
 ## Imagens oficiais
 
