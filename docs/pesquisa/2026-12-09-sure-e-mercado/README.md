@@ -12,6 +12,7 @@ Os três anexos têm o detalhe, com o caminho de cada arquivo do Sure citado:
 | [anexo-1-sure-produto.md](anexo-1-sure-produto.md) | Anamnese de produto: todas as funções, telas, modelo de dados, categorias padrão, padrões de tela, lacunas para o Brasil (~920 linhas) |
 | [anexo-2-sure-arquitetura.md](anexo-2-sure-arquitetura.md) | Anamnese técnica: sincronização, provedores de banco, leitura de PDF, IA, regras, testes e CI, armadilhas que eles já pagaram (~1.150 linhas) |
 | [anexo-3-mercado.md](anexo-3-mercado.md) | Mercado: 25 apps do Brasil e de fora, preços, por que Guiabolso, Olivia, Mint e Maybe morreram, fontes com link (~480 linhas) |
+| [anexo-4-sure-design.md](anexo-4-sure-design.md) | Design: como são as telas do Sure (com links para as imagens oficiais), estilo, o que serve e o que não serve para o MoneyTRIO |
 
 ---
 
