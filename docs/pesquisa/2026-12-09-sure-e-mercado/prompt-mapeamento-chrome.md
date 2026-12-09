@@ -1,6 +1,10 @@
 # Prompt para o Claude no Chrome: mapear a navegação do BudgetONE
 
-09/Dez/2026 · versão 1. Para o dono usar no Claude no Chrome, com o MoneyTRIO aberto e já logado.
+09/Dez/2026 · versão 2. Para o dono usar no Claude no Chrome, com o MoneyTRIO aberto e já logado.
+
+Versão 2: o BLOCO BASE e as rodadas 2 a 6 foram corrigidos com o inventário do código (3.155): nomes exatos na tela,
+o que grava sem botão Salvar, os botões perigosos de cada tela e o bloqueio automático. A rodada 1 ficou como na versão 1
+(já rodada).
 
 **Como usar:**
 
@@ -32,6 +36,14 @@ ESTA É A CONTA REAL DA FAMÍLIA. VOCÊ SÓ OLHA. REGRAS QUE NÃO PODEM SER QUEB
 2. Nunca clique em Salvar, Confirmar, Aplicar, Enviar, Excluir, Apagar, Remover, Juntar, Pagar, Marcar como pago, Importar,
    Desfazer, nem em nada que grave. Nunca digite em campo nenhum, a não ser na caixa de busca para ver as sugestões (e
    apague depois). Nunca marque nem desmarque caixas ou chaves (interruptores).
+   ATENÇÃO: em Configurações, listas de escolha, caixinhas e chips GRAVAM NA HORA, sem botão Salvar. Só olhe. Chips de
+   período e abas são seguros (pode trocar e voltar ao que estava), MENOS os chips de idioma (PT/EN) e as opções de Tema:
+   nunca toque neles.
+   ATENÇÃO: no 📥 e nas listas, botões como "✓ Confirmar", "Corrigir", "✓ Conferido", "✓ Já paguei", "Não vou pagar",
+   "ok, entendi", "Anotei" gravam com um toque, sem perguntar. Não toque.
+   ATENÇÃO: "Cancelar" nem sempre fecha. Em "Mandar e-mails para o MoneyTRIO" ele cancela o e-mail autorizado. Se
+   aparecer uma janela cinza do próprio navegador com "OK" e "Cancelar", não responda: pare e me avise.
+   "Agora não (começar vazio)" também NÃO é um fechar seguro.
 3. Botões PROIBIDOS (nem passe perto; só anote que existem e onde):
    - "Limpar e recarregar" · "Sair" / "Sair da conta" · "remover" (aparelho) · "Remover acesso" (robô) · "Tirar da lista"
    - "Trocar o PIN" · "Criar o PIN da conta" · "Bloquear agora" · a chave "Desbloquear com a digital neste aparelho" ·
@@ -40,8 +52,21 @@ ESTA É A CONTA REAL DA FAMÍLIA. VOCÊ SÓ OLHA. REGRAS QUE NÃO PODEM SER QUEB
      enviar arquivo, colar print
    - "Sincronizar com o banco agora" (limite de 10 por dia) · "Buscar agora" · "Atualizar cotações" · "Perguntar à IA" ·
      qualquer botão de Google Drive, Planilha espelho, WhatsApp, Compartilhar, e-mail ou "Ver pedidos de acesso"
+   - "Apagar tudo" · "Restaurar de arquivo" · "Restaurar da nuvem" · "Desconectar" · "Baixar backup" · "Gerar index.html
+     com a minha senha" · "Importar compromissos" · "Importar de uma planilha" · "Importar histórico"
+   - "Liberar" · "Preparar a visão da família" · "Qual destas fichas é você?" · "Não são" · "Autorizar o robô nesta
+     família" · "Os números são iguais: aprovar" · "Não fui eu: recusar" · "Tentar de novo os não aceitos" · "Levar para
+     a nuvem" · "Usar só neste aparelho" · "Sair e apagar a cópia deste aparelho" · "Entrar com a digital num aparelho novo"
+   - "Encerrar vínculo" · "Novo valor a partir de…" · "Pró-labore" / "Distribuição de lucros" · "Lançar a parte da
+     família" · "Cardápio por foto" · "Conferir a conta do bar" · "Instalar o app" · "Enviar um aviso de teste" ·
+     "Permitir avisos neste navegador"
+   - Na janela ✨ IA e no AssistONE: pode abrir, tirar print e fechar; nada lá dentro (nem "Perguntar ao assistente",
+     "Desligar o AssistONE" ou "Recomeçar o passo a passo e as dicas").
 4. Se aparecer a tela "MoneyTRIO bloqueado", pedido de PIN, de digital ou qualquer janela do Windows ou do Chrome pedindo
    senha: PARE e me avise. Nunca digite PIN nem senha.
+   O app bloqueia sozinho após 15 min sem uso ou 10 min com a aba em segundo plano: não deixe a aba parada nem troque de
+   aba por muito tempo. Se aparecer "Por segurança, o MoneyTRIO vai bloquear em N s", clique em "Continuar usando" (este
+   é seguro e deve ser clicado).
 5. Se algo mudar sem você querer (um aviso de "salvo", um valor diferente), pare e me conte exatamente o que clicou.
 
 PRIVACIDADE DO RELATÓRIO (ele vai ser colado em outro lugar):
@@ -116,100 +141,177 @@ RODADA 1: Tela inicial (hub) e cabeçalho. Checklist:
 ## RODADA 2: Painel e Lançamentos
 
 ```
-RODADA 2: BudgetONE → Painel e Lançamentos. Checklist:
-1. Painel: todos os blocos de cima para baixo (números, gráficos, "Mês a mês", avisos), o que cada um mostra, se dá para
-   clicar e aonde leva.
-2. Painel: qual é o número principal da tela? Responde "quanto ainda dá para gastar" ou outra pergunta?
-3. Lançamentos: a lista, as colunas, os filtros (todos), a busca, a ordenação, o resumo no topo, a paginação.
-4. Lançamentos: abrir um lançamento (detalhe): o que mostra, os botões (só olhar), "Como pagou", origem (robô, arquivo,
-   você), anexos, "dividir".
-5. O botão de lançamento novo: onde fica, quantos existem no app (procure "+", "Novo", "Lançar"), o formulário (abrir e
-   cancelar).
-6. Seleção de vários lançamentos e ações em lote (só ver o menu, não aplicar).
-7. "Carregar documento" / importar: onde fica e o que oferece (NÃO envie nada).
-8. Desfazer importação / histórico de importações: onde fica (NÃO desfaça).
-9. Como o app mostra transferência entre contas, pagamento de fatura e estorno na lista.
-10. Tempo para abrir cada tela e se aparece "carregando" demorado.
+RODADA 2: BudgetONE → Painel e Lançamentos. Para entrar: no hub, cartão BudgetONE (abre no Painel). Para voltar ao hub:
+clique no nome "BudgetONE ▾" no topo → "⌂ Início". Checklist:
+1. Painel, filtros de período: chips "Mês atual", "Mês passado", "Ano atual", "Últimos 12 meses", "Últimos 24 meses",
+   "Tudo", a lista "Ano…" e "▾ Mais filtros" (Grupo, Categoria, Quem pagou/recebeu, Como pagou, Marcados, De/Até).
+   Anote qual período estava escolhido, teste dois e VOLTE ao original.
+2. Painel, os 4 números do topo ("Entrou por mês", "Saiu por mês", "Sobrou por mês", "Custo de viver"): clique em cada
+   um, anote aonde leva, volte pelo ☰ → Painel.
+3. Painel, blocos de baixo, na ordem em que aparecem. Esperados (só aparecem se houver dado): "Precisa da sua atenção",
+   "📐 Indicadores do mês", "🏦 Conferência com o banco", "Orçamento do mês" ou "Projeção do mês", "Contas fixas do mês"
+   (+ "Ver todas"), "Estornos e reembolsos a receber", cartões de crédito, dívidas, parcelados, saldo previsto, convite
+   do RachAI, "Para onde foi" (rosca + barras + "Peso na renda"), "Mês a mês", "Os meses caros do seu ano", "As dez
+   maiores contas". Diga quais apareceram, quais não, e em que ordem.
+4. "Para onde foi": toque num grupo (abre categorias e lançamentos), print, volte. "Mês a mês": toque num mês, print.
+5. Qual é o número principal do Painel? Ele responde "quanto ainda dá para gastar este mês" ou outra pergunta? Quanto
+   precisa rolar para ver tudo?
+6. Lançamentos, cabeçalho: "📎 Carregar arquivos e fotos" (abra a janela, print, feche SEM tocar em "Escolher arquivos",
+   "Tirar foto" ou "Colar"), o "?" ao lado (abra e feche) e "+ Novo" (abra o formulário "Novo lançamento", print, liste
+   os campos, feche com "Cancelar").
+7. Lançamentos, cartões do topo (se houver): "Comprovantes a conferir", "💵 Recebi em dinheiro", "Possíveis repetidos",
+   avisos de origem / nota fiscal / pré-autorização. Só ler.
+8. Lançamentos, números ("Lançamentos", "Entrou", "Saiu", "Foi investir"), filtros (período; no título das colunas: Data,
+   Categoria, Valor; menus "Quem pagou", "Como pagou", "Marcados"), a busca (digite "mercado", print, apague), a
+   paginação ("‹ anterior" · "página X de Y" · "próxima ›"). Existe seleção de vários lançamentos ou ação em lote?
+9. Toque em uma linha: abre "Editar lançamento". Print, liste os campos e botões (Valor, Data, Grupo, Categoria,
+   Descrição, Com que frequência, Como pagou, Quem pagou/recebeu, Observação, pontos/cashback, IRPF, favorito, revisar;
+   "Salvar", "Excluir"). Mostra de onde veio o lançamento (robô, arquivo, à mão)? Feche com "Cancelar". NUNCA "Salvar"
+   nem "Excluir".
+10. Como aparecem na lista: transferência entre contas (bloco "↔ Transferências entre contas"), pagamento de fatura,
+    estorno, compra parcelada. E o tempo para abrir cada tela (mais de 3 s?).
 ```
 
 ## RODADA 3: Custos e Renda
 
 ```
-RODADA 3: BudgetONE → Custos e Renda. Checklist:
-1. Custos: todas as abas (ex.: Vencimentos, Gastos planejados, Acompanhamento, Assinaturas, Cartões/Faturas), o que cada
-   uma mostra, filtros, botões.
-2. Contas fixas / gastos planejados: como se cadastra uma conta fixa (abrir o formulário e cancelar), onde se vê o que
-   está pago e o que falta.
-3. Assinaturas: lista, avisos de "cobrou depois do fim".
-4. Cartões e faturas: onde está a fatura do mês, a conferência da fatura com o PDF, as compras parceladas ("o que ainda
-   vem").
-5. Débito automático, "débito não caiu", agendamentos, boletos, seguros, veículos, saúde, consórcio, dívidas: onde fica
-   cada um (pode estar em Custos, em Configurações ou no 📥). Anote todos os lugares em que cada conceito aparece.
-6. Renda: abas e cartões (salários, vínculos, rendas, benefícios, "Nova renda", "+ Salário", "+ Vínculo"), o que cada
-   botão abre (abrir e cancelar).
-7. Holerite, Carteira de Trabalho, FGTS: onde se carrega cada um (NÃO carregue).
-8. Categorias: em que telas dá para ver a lista de categorias e grupos? Dá para criar, renomear, juntar ou apagar? Onde?
-   (NÃO altere).
-9. Meios de pagamento: onde aparecem e se a lista é a mesma em todos os lugares.
-10. Conceitos repetidos entre Custos, Renda e Configurações.
+RODADA 3: BudgetONE → Custos e Renda (☰ → 📌 Custos; ☰ → 💰 Renda). Checklist:
+1. Custos, botão "+ Adicionar": abra, print, liste as opções (esperadas: "📌 Nova conta fixa", "✨ Passo a passo",
+   "⬆ Importar de uma planilha", "Valor a receber", "Assinatura já paga", "De um contrato (PDF)", "Chegou um boleto
+   (PDF)", "Seguro (apólice)", "Seguro, preencher à mão", "Transferência agendada no banco"). Feche sem escolher nada.
+2. Custos tem 3 abas: "Gestão de gastos", "Gastos planejados", "Detalhamento" (no celular: Gestão, Planejados,
+   Detalhamento). Viagens, Carro e Material escolar saíram do ☰ e moram aqui dentro: confirme onde.
+3. Aba "Gestão de gastos": números do topo; "🗂 Por categoria" (período "Este mês · Mês passado · Últimos 12 meses";
+   toque num grupo abre o acompanhamento, volte com "‹ Voltar"); "📅 Vencimentos" ("Este mês" | "Próximos 45 dias", "Só
+   pendentes", menus Categoria e Conta). NÃO toque no botão colorido de estado de cada vencimento (ele marca como pago).
+4. Ainda em Gestão: "📉 Saldo previsto das contas" (tocar numa conta abre o gráfico; não use "ajustar"); cartões "A
+   receber", transferências agendadas, assinaturas, seguros, saúde; aviso "N vencimentos passaram sem você marcar nada".
+5. Ainda em Gestão, a tabela de compromissos: liste os ícones de cada linha (☆, 📋, ↗, ⧉, ⏭, "Editar",
+   "desligar"/"reativar") e diga se um leigo entende cada um. Só "Editar" pode ser aberto (print, "Cancelar"). Os outros
+   gravam sem perguntar. Também "⏭ Rolar para o próximo ano" e "Encontrei N que se repetem": só anotar.
+6. Aba "Gastos planejados": "🧾 Impostos do ano", "🧳 Viagens e eventos" ("+ Nova viagem": abrir, print, "Cancelar"),
+   "💳 Parcelados no cartão", "📚 Material escolar".
+7. Aba "Detalhamento": Veículo, Habitação, Dependentes. Toque num grupo: barras por mês e "⚙ Configurações deste custo"
+   (só olhar: as caixinhas gravam na hora).
+8. Onde mora cada conceito (anote TODOS os lugares): cartões e faturas, débito automático, "débito não caiu",
+   boletos, assinaturas, seguros, veículos, saúde, consórcio, dívidas, parcelados. Pode estar em Custos, no Painel, em
+   Configurações → "Bancos e cartões" ou no 📥.
+9. Renda: "+ Nova renda" (abrir, ver os tipos, "Cancelar"); chips "📊 Visão geral", "💼 Trabalho", "🏢 Faturamento
+   Empresas", "🎫 Benefícios", "🏘️ Outras rendas". Em Trabalho: abra um emprego com ▸ e só LISTE os botões ("Importar
+   histórico", "Novo valor a partir de…", "Encerrar vínculo", perguntas "Sim, informar o valor novo…" / "Não, foi
+   extra", "Pró-labore" / "Distribuição de lucros", "Ver no FiscalONE → PJ"). Não clique em nenhum. Onde se carrega
+   holerite, Carteira de Trabalho e FGTS?
+10. Categorias e meios de pagamento: em que telas se vê a lista de categorias e grupos; dá para criar, renomear, juntar
+    ou apagar, e onde (NÃO altere). A lista do "Como pagou" é a mesma em todo lugar? E conceitos repetidos entre Custos,
+    Renda e Configurações (ex.: Salário em Renda × "Salário" × "Salários" em Configurações).
 ```
 
 ## RODADA 4: Fluxo, Projeção, Preços e RachAI
 
 ```
-RODADA 4: BudgetONE → Fluxo, Projeção, Preços e RachAI. Checklist:
-1. Fluxo: visões (por mês, por categoria, por grupo), gráficos, filtros, o que dá para clicar.
-2. Fluxo: existe uma visão "de onde vem, para onde vai" o dinheiro (entradas por origem → gastos por grupo → sobra)?
-   Como ela é hoje?
-3. Projeção: o que projeta, até quando, de onde vêm os números ("previsto", saldo previsto, IPCA), filtros.
-4. Quantos "previstos" ou "previsões" diferentes existem no app (Projeção, Painel, Custos, Saldo previsto)? Onde?
-5. Preços: o que mostra (variação de preço, inflação da família, "salto de preço"), de onde vêm os dados.
-6. Orçamento por categoria: onde fica, como se define o valor previsto (abrir e cancelar), alertas.
-7. RachAI: o que é, telas, botões (abrir e cancelar). Viagens: onde aparecem.
-8. Gráficos: legenda, cores, se dá para entender sem explicação.
-9. "Mês a mês" e comparações com o mês anterior: onde aparecem.
+RODADA 4: BudgetONE → Fluxo, Projeção, Preços e RachAI (☰ → 📈 Fluxo, 🔮 Projeção, 🏷️ Preços, 🍽️ RachAI). Checklist:
+1. Fluxo: período; números ("Entrou no período", "Gastou no período", "Sobrou no período", "Foi para investimento",
+   "Patrimônio de hoje", "Variação do patrimônio no período"); cartão "O que você tem, e o que entra e sai" com o gráfico
+   ("Bruto · Líquido" se houver dívida); bloco "Por categoria" (tocar num grupo e "ver" é ok; NÃO marcar como fixa nem
+   definir limite).
+2. Existe uma visão "de onde vem, para onde vai" o dinheiro (entradas por origem → gastos por grupo → sobra)? Como o
+   Fluxo mostra isso hoje?
+3. Projeção: números ("Custa hoje", "Em 12 meses", "No padrão de vida atual", "Só com o essencial", "Patrimônio de
+   hoje"); "Quanto a mesma vida vai custar" ("por mês" | "por ano", grupos que abrem com ▸, linha "💳 Parcelas de
+   dívidas" com o "i", "mais colunas", "todos os anos"); "Quanto tempo a carteira aguenta". O link "Mudar a correção em
+   Carteira → Dívidas" leva para outro app: anote aonde e volte.
+4. Quantos "previstos" diferentes existem e onde: Painel ("Orçamento do mês" / "Projeção do mês", saldo previsto), Custos
+   ("📉 Saldo previsto das contas", Vencimentos), Projeção, "Mês a mês". Usam os mesmos números?
+5. Preços: "+ Anotar preço" (abrir, print, "Cancelar"), a caixa "Para que serve", a tabela (Item · último preço ·
+   variação · ao ano · registros), o histórico de um item (tocar na linha). Relação com "📈 Alerta de salto de preço"
+   em Configurações.
+6. Orçamento ou limite por categoria: onde se define (Fluxo "Por categoria", Custos "Avisar se passar de", Painel
+   "Orçamento do mês"?). Só olhar.
+7. RachAI: abas "🍽️ Mesas" e "🧳 Viagens". Se houver mesa ou viagem, abra uma e só olhe. NÃO crie mesa ou viagem, NÃO
+   use "📷", "📤 Compartilhar", "🏠 Lançar a parte da família" nem "… nos Gastos planejados". Viagens do RachAI × Viagens
+   em Custos → Gastos planejados: são a mesma coisa?
+8. Gráficos de todas estas telas: tem legenda? As cores fazem sentido (verde entra, vermelho sai)? Dá para entender sem
+   explicação?
+9. Comparação com o mês anterior: onde aparece no app?
 10. Conceitos repetidos entre Fluxo, Projeção, Painel e Custos.
 ```
 
 ## RODADA 5: Configurações
 
 ```
-RODADA 5: BudgetONE → Configurações (pelo ☰ e pelo menu do avatar: são a mesma tela?). Checklist:
-1. As abas do topo (esperado: Compartilhadas, InvestifyONE, BudgetONE, FiscalONE): o que muda em cada uma.
-2. Em CADA aba, liste TODOS os cartões de cima para baixo, com o título exato, o que tem dentro (abra os "Abrir" e as
-   setas) e se está fechado ou aberto por padrão. Esperados, entre outros: Preferências, Segurança e aparelhos, Pessoas
-   da família, Planilha espelho, Família no MoneyTRIO, Renomear categoria, Salário / Salários, Instalar o app (pode
-   aparecer 2 vezes), Google Drive (pode aparecer 2 vezes), Entrar e compartilhar (biometria), Idioma, Conta, Avisos,
-   chaves de API / cofre, versão, sigilo / termos, barra de baixo, fita, robô / Sincronizar com o banco.
-3. Para cada cartão: duplicado de outro? Está na aba certa? Deveria estar perto da função que ele ajusta?
-4. Os termos / "Onde ficam os dados": o que o texto diz e se bate com o rodapé do hub ("criptografados no seu aparelho
-   antes de ir para a nuvem").
-5. Idioma: onde se troca e quais aparecem (PT, EN, ES).
-6. Qualquer coisa sobre Supabase, banco de dados, nuvem, endereço ou chave: anote o caminho exato.
-7. Chaves de IA / cofre: onde ficam (NÃO abra o conteúdo, NÃO copie chave nenhuma).
-8. Quantos cartões no total, por aba, e quanto precisa rolar.
-9. Ordem lógica: proponha em 5 a 8 grupos como reorganizaria tudo (ex.: Conta e segurança, Família, Bancos e robô,
-   Categorias e regras, Aparência e idioma, Dados e backup, Sobre).
-10. Os 10 ajustes mais difíceis de achar.
+RODADA 5: Configurações. Entre pelo ☰ → ⚙️ Configurações e também pelo avatar (👤) → ⚙️ Configurações: é a mesma tela?
+Em qual aba abre cada vez? Todo cartão vem FECHADO: clique no título para abrir (seguro). Dentro dos cartões NÃO mexa em
+nada: listas, caixinhas e chips gravam na hora. Proibido nesta rodada: o "Abrir" de "Limpar e recarregar", o "Abrir" de
+"Dados para abrir arquivos com senha" (mostra documentos da família), "Apagar tudo", "Restaurar…", "Baixar backup",
+"Desconectar", "Conectar Google Drive", "Gerar index.html…", "Salvar chaves", o 👁 dos campos de chave, os chips de idioma,
+o Tema, a barra de baixo (↑ ↓ × + e arrastar), "Liberar", "Preparar a visão da família", "Qual destas fichas é você?",
+"Juntar", "Sincronizar com o banco agora", "cadastrar" (biometria), "Sair", "Enviar um aviso de teste". Checklist:
+1. As 4 abas do topo: "Compartilhadas", "InvestifyONE", "BudgetONE", "FiscalONE", com o subtítulo de cada uma. O texto
+   "valem nos dois apps" ainda aparece (são três apps)?
+2. Aba BudgetONE, cartões esperados nesta ordem: Renomear categoria · Família no MoneyTRIO · Dados do banco · Limpar e
+   recarregar os dados financeiros · Bancos e cartões · Feriados · Salário · A fita do BudgetONE · Como o BudgetONE conta
+   · A barra de baixo no celular — BudgetONE · Salários. Para cada: título exato, a linha de resumo com ele fechado, o
+   que tem dentro aberto.
+3. Aba Compartilhadas, esperados: Preferências · 🔐 Segurança e aparelhos · 👥 Pessoas da família · 📄 Planilha espelho ·
+   👪 Família no MoneyTRIO · 📈 Alerta de salto de preço · 📋 Contas de outras pessoas que chegam no meu e-mail · 🔑 Dados
+   para abrir arquivos com senha · 📲 Instalar o app · 📧 Mandar e-mails para o MoneyTRIO · Chaves gratuitas · Onde seus
+   dados ficam salvos · Levar a carteira para dentro do site (com senha) · Sincronizar com o Google Drive · Versão e o
+   que mudou · Uso, sigilo e responsabilidade · Idioma e formatos · Conta · 🔔 Avisos · 📲 Instalar na tela de início ·
+   Entrar e compartilhar. Mesmo formato do item 2. Nomes de pessoas e e-mails: mascarar.
+4. Abas InvestifyONE e FiscalONE: só a lista de títulos (esperados: Fita de cotações e notícias, Cota das fontes gratuitas
+   hoje, De onde vêm os dados, barra de baixo, Salários). "Família no MoneyTRIO" e "Salários" aparecem em várias abas?
+5. Duplicados: confirme cada um e onde: Instalar o app (2 cartões + item do ☰) · Google Drive (2 ou 3 lugares) · Salário ×
+   Salários (repetido nas abas) × Renda → Trabalho · digital/biometria (cartão Conta, Entrar e compartilhar, Segurança e
+   aparelhos) · PIN/bloquear (Segurança, Levar a carteira…, Conta "Trocar a senha") · Sair (avatar, Segurança, Conta) ·
+   backup e "onde ficam os dados" · Tema (Preferências × avatar) · Nível das explicações (Preferências × ☰) · AssistONE
+   (Preferências × avatar × balão) · Família (Pessoas da família × Família no MoneyTRIO × 📥) · Avisos (🔔 Avisos × fita ×
+   salto de preço × 📥) · Planilha espelho (avatar × cartão).
+6. Textos que podem estar desatualizados: copie a frase exata e diga se contradiz o rodapé do hub ("Dados criptografados
+   no seu aparelho antes de ir para a nuvem…"): "Onde seus dados ficam salvos" (fala de nuvem SolverONE?), "Uso, sigilo e
+   responsabilidade" ("Nada é enviado a servidor…"?), "Conta" ("sem servidor"?), "Entrar e compartilhar" ("O que ainda
+   precisa de servidor"?), o rodapé "Avisos legais e privacidade" de qualquer tela, e o passo a passo do Google Drive
+   (endereço antigo?).
+7. Idioma: em "Idioma e formatos", quais chips aparecem (PT, EN, ES?). NÃO clique neles.
+8. Supabase / banco de dados / endereço ou chave do servidor: confirme que não existe tela para isso. Chaves que existem:
+   "Chaves gratuitas" (cotações), "ID do cliente OAuth" (Google Drive) e a chave da janela ✨ IA. Não abra o conteúdo.
+9. Contagem: quantos cartões por aba e no total; quanto precisa rolar em cada aba.
+10. Proposta: reorganize tudo em 5 a 8 grupos (ex.: Conta e segurança, Família, Bancos e robô, Categorias e regras,
+    Aparência e idioma, Dados e backup, Sobre), diga o que TIRAR (legado de antes da nuvem) e liste os 10 ajustes mais
+    difíceis de achar.
 ```
 
 ## RODADA 6: Segurança e aparelhos, e a caixa 📥
 
 ```
-RODADA 6: Segurança e aparelhos, e a caixa de entrada 📥. Checklist:
-1. Segurança e aparelhos (pelo ☁ ou pelo avatar → "Dados salvos"): os cartões Seus dados, PIN e digital, Seus aparelhos,
-   Robô do banco, Sair, e cada "Avançado" (abra só os "Avançado" e "Ver detalhes"). NÃO clique em nenhum botão de dentro.
-2. Liste o que cada cartão explica e se um leigo entenderia (PIN da conta × PIN do aparelho, aprovação de aparelho novo,
-   "Primeira vez", robô autorizado).
-3. Quantos lugares diferentes do app falam de PIN, digital, biometria ou aparelho? Liste todos.
-4. 📥 Caixa de entrada: abra, liste TODOS os grupos e o contador de cada um, na ordem.
-5. Para cada grupo do 📥: o que pede para a pessoa fazer, se dá para entender, e se o mesmo assunto também aparece em outra
-   tela (duplicado de).
-6. O contador do 📥 (ex.: 99+): o que soma? Diz quanto é urgente?
-7. Filtros e abas do 📥.
-8. Abrir 3 itens de grupos diferentes (só ver, cancelar): o que cada um pede.
-9. Avisos espalhados fora do 📥 (fita do topo, avisos no canto, Painel): repetem o 📥?
-10. Proposta: como agruparia o 📥 em no máximo 5 grupos.
+RODADA 6: Segurança e aparelhos, e a caixa 📥 ("Pendências"). Checklist:
+1. Abra "🔐 Segurança e aparelhos" pelos 3 caminhos: o ☁ da barra do topo; avatar (👤) → "☁️ Dados salvos · hh:mm";
+   Configurações → Segurança e aparelhos → "Abrir". É a mesma tela? Feche sempre pelo "✕".
+2. Os 5 blocos, na ordem: ☁️ Seus dados (frase de estado, "Ver detalhes" pode abrir: mascarar o e-mail) · 🔢 PIN e
+   digital ("O que é isso?" pode abrir) · 📱 Seus aparelhos (lista "No MoneyTRIO" / "Em outros apps SolverONE") · 🤖 Robô
+   do banco · ⏏ Sair. Abra só "Avançado", "Ver detalhes" e "O que é isso?". NADA mais: "Trocar o PIN", "Bloquear agora",
+   a chave da digital, "remover…", "Tirar da lista", "Ver pedidos de acesso", "Entrar com a digital num aparelho novo…",
+   "Buscar agora", "Remover acesso", "Autorizar o robô…", "Sair da conta", "Sair e apagar a cópia…", "Usar só neste
+   aparelho", "Tentar de novo os não aceitos", "Levar para a nuvem…" são proibidos.
+3. Um leigo entenderia cada bloco? (PIN da conta, digital neste aparelho, aprovação de aparelho novo, "Primeira vez",
+   robô autorizado, o que é "não aceitos").
+4. Quantos lugares do app falam de PIN, digital, biometria, aparelho, bloquear ou sair? Confirme: Segurança e aparelhos;
+   Configurações → "Conta" (caixinha "Desbloquear com a digital deste aparelho", "Trocar a senha", "Sair"); "Entrar e
+   compartilhar" ("Biometria neste aparelho → cadastrar"); "Levar a carteira para dentro do site" ("Bloquear agora neste
+   aparelho"); "Família no MoneyTRIO" ("Criar o PIN"); avatar ("⏏ Sair"). Algum outro?
+5. 📥: abra. A janela se chama "Pendências"? Liste a busca "Buscar no 📥 (texto ou valor)", a ordem "↓ Mais novos" /
+   "↑ Mais antigos", os chips-índice e, na ordem, TODOS os grupos com o número de cada. Grupos possíveis (só aparecem
+   com item): Declaração do IR · Conta vai ficar negativa · Confirmar classificação · Contas atrasadas · Empresa (PJ) ·
+   Valores a receber · Parece conta fixa: cadastrar? · Comprovantes a conferir · Recibos esperando o cartão · Documentos
+   que o app pede · Foi viagem? · Família e segurança · Trabalho e renda · Dívidas e parcelas · Avisos do app.
+6. Para cada grupo: o que pede para a pessoa fazer, se dá para entender, os botões que tem (só listar: "✓ Confirmar",
+   "Corrigir", "✓ Conferido", "✓ Já paguei", "Não vou pagar", "ok, entendi", "Anotei" gravam com um toque) e se o mesmo
+   assunto aparece em outra tela (duplicado de: Painel "Precisa da sua atenção", Custos → Vencimentos, Lançamentos →
+   "Comprovantes a conferir", Renda…). Grupos com mais de 10 itens vêm fechados: abra e use "Mostrar mais" se precisar.
+7. O contador vermelho do 📥: bate com a soma dos grupos? Diz o que é urgente?
+8. Rodapé do 📥: "🔔 Avisos" (leva a Configurações → 🔔 Avisos: pode clicar e voltar) e "Fechar".
+9. Avisos fora do 📥: a fita que corre no topo, os avisos que surgem no canto, o Painel "Precisa da sua atenção", o aviso
+   "N vencimentos passaram sem você marcar nada" em Custos. Repetem o 📥?
+10. Proposta: como agruparia o 📥 em no máximo 5 grupos, e o que deveria sair dele (vira notificação, vira tela, some).
 ```
 
 ---
