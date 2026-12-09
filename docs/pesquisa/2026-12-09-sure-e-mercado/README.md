@@ -266,6 +266,8 @@ Lista crua, para o dono marcar. Não é backlog aprovado.
   pagamento.
 - A7 Cartão → faturas → compras e parcelas, conferência com o PDF.
 - A8 Migração dos dados atuais para a base nova (com desfazer).
+- A9 Primeiro acesso de uma família nova + conexão do banco guiada (desenhada a partir da jornada da família beta).
+- A10 Dados no banco cifrados pelo servidor e um jeito só de entrar em todo aparelho (P-3).
 
 **B. Primeiras telas (MVP)**
 - B1 Entrada com um número claro ("quanto ainda dá para gastar este mês") e poucos blocos.
@@ -285,6 +287,8 @@ Lista crua, para o dono marcar. Não é backlog aprovado.
 
 ## 8. Perguntas para o dono (respondidas antes de virar backlog)
 
+Respondidas em 09/Dez/2026: P-1, P-2, P-3 e P-4; em parte P-5 e P-6 (ver 8.1).
+
 - **P-1 Para quem é o MoneyTRIO novo?** Só a nossa família por enquanto, ou já pensando em outras famílias (produto)? Muda
   preço, suporte, Pluggy pago e o tamanho do MVP.
 - **P-2 Método de orçamento:** só acompanhar (o app mostra para onde foi), "um número" (quanto ainda dá para gastar) ou
@@ -301,6 +305,63 @@ Lista crua, para o dono marcar. Não é backlog aprovado.
 - **P-9 A planilha:** continua como espelho, vira só exportação, ou sai?
 - **P-10 O que sai:** RachAí, viagens, material escolar, aluguel, consumo, loja nova, salto de preço (os candidatos a
   descarte do raio-x, seção 7)?
+
+### 8.1 Respostas do dono (09/Dez/2026)
+
+**P-1 Para quem: uso da família, com beta em outra família e porta aberta para o mercado.**
+
+- O MoneyTRIO é, primeiro, de uso pessoal da família do dono.
+- **Beta:** uma segunda família (outro grupo de usuários, **sem nenhuma ligação** com a primeira) vai usar o app, com o
+  banco conectado pelo Pluggy.
+- **A instalação da conexão com o banco dessa família é a pesquisa:** registrar a jornada passo a passo (telas, tempo,
+  onde travou, o que precisou de ajuda) para ver quanto dá para automatizar. Não é trivial e pode ser a maior fricção
+  para outras famílias.
+- **Aspiração:** deixar o app disponível para quem quiser usar (de graça ou não, a decidir), sem competir com os grandes
+  e sem depender dele para ganhar dinheiro.
+- **O que muda no plano:**
+  - várias famílias desde o primeiro dia, isoladas entre si (o banco já separa por grupo);
+  - nova feature **A9: primeiro acesso de uma família nova + conexão do banco guiada**, desenhada a partir da jornada do
+    beta;
+  - risco a conferir: o "Meu Pluggy" grátis é por pessoa; para outras famílias, cada uma cria o seu. Se um dia for
+    produto aberto ao público, entra a comparação com o Pluggy pago e a Belvo (raio-x, seção 12).
+
+**P-2 Orçamento: cada centavo contabilizado; nem todo centavo categorizado.**
+
+- Todo real que entra ou sai tem de estar no app (o saldo das contas fecha com os lançamentos).
+- Pode existir um grupo **"Gastos gerais"** para o que não vale categorizar, **desde que** não seja recorrente e não
+  passe de uma fatia pequena do total. Se passar, o app avisa. O limite (por exemplo, 5 %) fica para a ficha.
+- O objetivo é saber **para onde vai o dinheiro ao longo do tempo**: dependentes, educação, lazer, restaurante, casa,
+  mercado. Inclui a **variação de preço** (o que subiu, o que não subiu), a estatística por linha de custo e o mesmo
+  para as receitas.
+- Isso serve ao **planejamento**: onde cortar, onde dá para gastar mais, quanto sobra.
+- **Três visões continuam** (responde a P-4): orçamento da casa (BudgetONE), investimentos (InvestifyONE) e fiscal para
+  quem é empresário (FiscalONE).
+- **Persona principal** (sem dados pessoais): casal com dois dependentes. Cada adulto tem a sua conta e há uma conta
+  conjunta. Os dois acessam o orçamento da casa. Um dos adultos tem empresa (PJ), presta serviço, já foi CLT, tem
+  iniciativas próprias e investe no Brasil e no exterior. Responde em parte a P-5 e a P-6: investimentos e fiscal
+  importam; "meu, seu, nosso" nas contas.
+
+**P-3 Onde ficam os dados e como se entra: no banco, protegidos pelo servidor; um jeito só de entrar.**
+
+- **Nada mora só no aparelho.** Formatar o celular ou trocar de computador não pode perder nada.
+- Os dados ficam **no banco de dados, cifrados pelo servidor**, com as chaves guardadas no cofre do próprio banco (Vault),
+  que ninguém vê. Quem pode ver o quê é decidido pelo login e pelo papel na família, conferido pelo banco a cada pedido.
+  É o modelo "seguro como app de banco" que o `motor-intake` adotou em 28/Nov/2026.
+- **Um jeito só de entrar, igual em todo aparelho**, no padrão de mercado: conta (e-mail ou Google) e digital/rosto por
+  passkey sincronizada pelo Google ou pela Apple. Nada de PIN diferente por aparelho, nem de aprovar um aparelho pelo
+  outro.
+- **O que muda no plano:**
+  - sai a cifra feita no aparelho com a chave da família;
+  - sai o PIN por aparelho;
+  - sai a aprovação de aparelho novo.
+  - As regras, a deduplicação e o funil único (seção 4) podem rodar no servidor, como no Sure, o que simplifica muito.
+  - Precisa de ficha própria com: migração dos dados de hoje, permissões no banco (RLS e funções com permissão
+    explícita), cópia de segurança e LGPD.
+  - **Muda uma regra da plataforma** ("documentos vão para a nuvem só cifrados no aparelho"). O registro vai para a
+    conversa de diretrizes, pela Ponte, depois de o dono ver os itens.
+
+**Ainda em aberto:** P-5 (o que entra no **MVP**, não no produto), P-6 (detalhe: orçamento pessoal ou só contas
+"meu, seu, nosso"), P-7, P-8, P-9 e P-10.
 
 ---
 
