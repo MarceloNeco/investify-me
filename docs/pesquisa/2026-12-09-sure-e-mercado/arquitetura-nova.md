@@ -1,6 +1,6 @@
 # Arquitetura nova do MoneyTRIO — Fase 1: onde fica cada função
 
-- **Data:** 10/Dez/2026. **Versão 5** (corrigida quatro vezes no mesmo dia, depois das respostas do dono). **Todas as perguntas da Fase 1 estão respondidas.**
+- **Data:** 10/Dez/2026. **Versão 6** (corrigida cinco vezes no mesmo dia, depois das respostas do dono). **Todas as perguntas da Fase 1 estão respondidas.**
 - **Base:** MoneyTRIO 3.155, código da `main` (o app atual está congelado; nada nele foi alterado).
 - **O que é:** a proposta de **onde fica cada função** no app novo.
 - **O que não é:** não tem desenho de tela, não tem protótipo e não tem código. Isso é a Fase 2.
@@ -40,6 +40,9 @@ com Patrimônio e área Imposto" e eu li ao pé da letra. O dono corrigiu:
 | 22 | **O MoneyTRIO não organiza o Google Drive de ninguém** ("para mim é too much"; o dono cuida do Drive dele por fora) | Saem a sincronização com o Google Drive, a fila de envio e a "pasta do carro no Drive" (10 linhas). Os arquivos enviados ficam guardados no próprio app |
 | 23 | **"Ligar meu banco" confunde** (parece ligar por telefone) | O nome passa a ser "Conectar meu banco" e "Bancos conectados (Open Finance)" |
 | 24 | **Contratos chegam pelo motor Intake da plataforma**, que recebe os e-mails e entrega ao app certo; a maior parte é do OmniLifeONE. "Posso ensinar o robô depois" | Contrato que vira renda deixa de ser lugar reservado no MoneyTRIO (seção 2.7) |
+| 25 | **O histórico do carro (ordens de serviço) é do OmniLifeONE**, não do MoneyTRIO. No MoneyTRIO fica o custo do carro | Confirma a saída da "pasta do carro no Drive" |
+| 26 | **O Intake continua ligado ao MoneyTRIO** ("isso não vai morrer, né?") | Confirmado no código: o cartão de e-mails e os dados para abrir arquivos com senha usam o motor Intake, e os dois ficam (seção 2.7) |
+| 27 | **O protótipo (Fase 2) não começa agora.** O dono avisa quando | A Fase 1 fica fechada e sincronizada na Ponte |
 
 Nenhuma sugestão de tirar ficou sem resposta.
 
@@ -563,7 +566,10 @@ e a pessoa confirma):
 
 **E-mails e contratos.** O que chega por e-mail passa pelo motor **Intake** da plataforma: ele recebe a mensagem
 e entrega ao app certo (às vezes o MoneyTRIO, às vezes o OmniLifeONE). No MoneyTRIO isso aparece em ⚙ → Bancos e
-contas → De onde mais os dados chegam → E-mails, e o que chega cai em Lançamentos → A conferir. Sobre contratos:
+contas → De onde mais os dados chegam → E-mails, e o que chega cai em Lançamentos → A conferir. **Essa ligação
+já existe hoje e continua** (no código: o cadastro dos e-mails e os dados para abrir arquivos com senha chamam o
+motor Intake). O Intake só entrega as informações em forma de texto para dentro do app; organizar os arquivos
+em pastas não é papel do MoneyTRIO. Sobre contratos:
 hoje o leitor lê holerite, Carteira de Trabalho, extrato do FGTS e extrato do vale para a renda (continua em
 Renda → Trabalho) e lê contrato em PDF para criar uma conta a pagar (E-ARQ-07, continua). Ler contrato para
 criar uma **renda** não existe hoje, e o dono disse em 10/Dez/2026 que contrato é mais assunto do OmniLifeONE e
@@ -745,7 +751,10 @@ cronômetro. Os de depois são a meta para o protótipo.
 - **ArchONE:** nada muda agora; são só 5 arquivos de documento numa branch. Quando o app novo for construído,
   uma ligação será removida: MoneyTRIO → Google Drive (decisão do dono em 10/Dez/2026).
 - **EaglePlanONE:** item do roadmap "MoneyTRIO novo — Fase 1 (onde fica cada função)" entregue para a sua
-  revisão. Todas as perguntas foram respondidas em 10/Dez/2026; o próximo passo é a Fase 2 (protótipo).
+  revisão. Todas as perguntas foram respondidas em 10/Dez/2026. A Fase 2 (protótipo) começa quando o dono avisar.
+- **OmniLifeONE:** o histórico do carro (ordens de serviço) é dele, por decisão do dono; o MoneyTRIO fica só com
+  o custo e deixa de guardar a foto do serviço no Google Drive.
+- **Ponte:** linha de sincronia gravada em "Pedidos e conflitos" em 10/Dez/2026.
 - **Definição de pronto (12 pontos):** vale o ponto 12 (registro), que é este documento. Os outros 11 não se
   aplicam hoje, porque nada do app mudou.
 

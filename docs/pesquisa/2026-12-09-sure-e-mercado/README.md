@@ -15,6 +15,7 @@ Os três anexos têm o detalhe, com o caminho de cada arquivo do Sure citado:
 | [anexo-4-sure-design.md](anexo-4-sure-design.md) | Design: como são as telas do Sure (com links para as imagens oficiais), estilo, o que serve e o que não serve para o MoneyTRIO |
 | [anamnese-navegacao.md](anamnese-navegacao.md) | Anamnese do MoneyTRIO 3.155, rodadas 1 a 4 (BudgetONE), mascarada |
 | [anamnese-consolidada.md](anamnese-consolidada.md) | Anamnese das 8 rodadas: Configurações, Segurança, 📥, InvestifyONE, FiscalONE, proposta do dono e 15 regras para o protótipo novo |
+| [arquitetura-nova.md](arquitetura-nova.md) | Fase 1 do MoneyTRIO novo (10/Dez/2026): onde fica cada uma das 1.294 funções, com as decisões do dono. Os 3 apps continuam; 25 itens de menu viram 12. Inventário linha a linha nos 4 arquivos `arquitetura-nova-inventario-*.md` |
 
 ---
 
