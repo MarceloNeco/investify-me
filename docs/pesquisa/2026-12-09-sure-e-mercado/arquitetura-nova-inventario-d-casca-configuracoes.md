@@ -1,19 +1,20 @@
 # Inventário linha a linha — Parte D — Casca (topo, menus, entrar) e Configurações
 
 Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, lido do código da `main` em 10/Dez/2026.
+Versão 2 (10/Dez/2026): os 3 apps continuam, como o dono decidiu.
 
 **Como ler**
 
 - Cada linha é uma função que existe hoje na tela: tela, item de menu, cartão, janela ou botão que faz algo.
 - **id**: código da função. A letra diz de onde ela é: `B` BudgetONE · `I` InvestifyONE · `F` FiscalONE · `P` 📥 Pendências · `E` entradas de dados · `V` telas de conferência · `G` casca (topo, menus, entrar) · `C` Configurações.
 - **onde está hoje**: o caminho de cliques no app atual.
-- **lugar novo**: onde a função fica na arquitetura nova. Pode dizer também:
+- **lugar novo**: onde a função fica na arquitetura nova. O caminho começa pelo app (BudgetONE, InvestifyONE ou FiscalONE), depois o item do menu, depois a aba. Pode dizer também:
   - "junta com X": hoje a mesma função aparece em mais de um lugar; passa a ter um só.
   - "sai do 📥": o dono já pediu na anamnese; a função continua, em outro lugar.
   - "SUGESTÃO: tirar": só uma sugestão, com o motivo. **Quem decide é o dono.**
   - "NÃO EXISTE HOJE": não achei no código.
 - **fonte no código**: arquivo e linha (sem nome de arquivo = `index.html`).
-- "⚙" quer dizer Configurações. "Gaveta" é a janela que abre de lado para ver ou editar um item.
+- "⚙" quer dizer Configurações. "Gaveta" é a janela que abre de lado para ver ou editar um item. "Aba" é um botão no alto da tela que troca o conteúdo sem sair dela.
 - Nenhum dado pessoal: os exemplos usam "Pessoa A", "Empresa 1", "Loja 1" e "R$ ●●●".
 
 **Total desta parte: 379 funções.**
@@ -23,42 +24,42 @@ Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, l
 
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
-| G-HUB-01 | Tela inicial "MoneyTRIO" (escolha do app) | tela | Abre ao entrar; volta por "⌂ Início" no seletor de apps | sai pela proposta do dono (um app só, em vez de três) → a tela de escolha vira o módulo Início; os três apps viram os 7 módulos | 9969-10021; chamada 30642; `#hubTela` 24 |
-| G-HUB-02 | Marca "MoneyTRIO" + frase "Três ferramentas, três visões, o mesmo dinheiro." | texto | Tela inicial, topo | sai pela proposta do dono (um app só, em vez de três) → a tela de escolha vira o módulo Início; os três apps viram os 7 módulos | 9991; texto 352 |
-| G-HUB-03 | Cartão 🧮 BudgetONE (ícone, nome, frase, lista de 3 itens, rodapé com nº de lançamentos e período) | botão | Tela inicial → toque abre o app | sai pela proposta do dono (um app só, em vez de três) → a tela de escolha vira o módulo Início; os três apps viram os 7 módulos | 9899-9909; 9969-10021; `abrirApp` 10023 |
-| G-HUB-04 | Cartão 📈 InvestifyONE (idem; rodapé com nº de ativos e instituições) | botão | Tela inicial → toque abre o app | sai pela proposta do dono (um app só, em vez de três) → a tela de escolha vira o módulo Início; os três apps viram os 7 módulos | 9899-9909; 9969-10021 |
-| G-HUB-05 | Cartão 🧾 FiscalONE (idem; rodapé com IR na fonte e declarações) | botão | Tela inicial → toque abre o app | sai pela proposta do dono (um app só, em vez de três) → a tela de escolha vira o módulo Início; os três apps viram os 7 módulos | 9899-9909; 9969-10021 |
+| G-HUB-01 | Tela inicial "MoneyTRIO" (escolha do app) | tela | Abre ao entrar; volta por "⌂ Início" no seletor de apps | fica (o dono decidiu em 10/Dez/2026: os 3 apps continuam) → tela inicial do MoneyTRIO, com os 3 apps; é para onde o 🏠 leva | 9969-10021; chamada 30642; `#hubTela` 24 |
+| G-HUB-02 | Marca "MoneyTRIO" + frase "Três ferramentas, três visões, o mesmo dinheiro." | texto | Tela inicial, topo | fica (o dono decidiu em 10/Dez/2026: os 3 apps continuam) → tela inicial do MoneyTRIO, com os 3 apps; é para onde o 🏠 leva | 9991; texto 352 |
+| G-HUB-03 | Cartão 🧮 BudgetONE (ícone, nome, frase, lista de 3 itens, rodapé com nº de lançamentos e período) | botão | Tela inicial → toque abre o app | fica (o dono decidiu em 10/Dez/2026: os 3 apps continuam) → tela inicial do MoneyTRIO, com os 3 apps; é para onde o 🏠 leva | 9899-9909; 9969-10021; `abrirApp` 10023 |
+| G-HUB-04 | Cartão 📈 InvestifyONE (idem; rodapé com nº de ativos e instituições) | botão | Tela inicial → toque abre o app | fica (o dono decidiu em 10/Dez/2026: os 3 apps continuam) → tela inicial do MoneyTRIO, com os 3 apps; é para onde o 🏠 leva | 9899-9909; 9969-10021 |
+| G-HUB-05 | Cartão 🧾 FiscalONE (idem; rodapé com IR na fonte e declarações) | botão | Tela inicial → toque abre o app | fica (o dono decidiu em 10/Dez/2026: os 3 apps continuam) → tela inicial do MoneyTRIO, com os 3 apps; é para onde o 🏠 leva | 9899-9909; 9969-10021 |
 | G-HUB-06 | Texto "onde os dados ficam" (nuvem cifrada × só neste aparelho) | texto | Tela inicial, rodapé | ⚙ → Dados e backup (texto "onde os dados ficam", um só) | 10009-10016 |
 | G-HUB-07 | Botão "MoneyTRIO <versão> · <data>" (abre "O que mudou") | botão | Tela inicial, rodapé | junta com C-TOD-15 → ⚙ → rodapé "Sobre o app" | 10018-10019; `verMudancas` 28162-28168 |
-| G-HUB-08 | Regra: com 1 app visível, pula a tela inicial e abre o app direto | regra | Automático ao entrar | sai pela proposta do dono (um app só, em vez de três) → regra deixa de ser necessária | `mostrarHub` 10035 |
-| G-HUB-09 | Regra: na visão "Só a casa" só o BudgetONE aparece | regra | Automático | regra continua: quem recebe "Só a casa" vê menos módulos (ver pergunta 5) | `appsVisiveis` 9912; `modulos/visao-casa.js` |
+| G-HUB-08 | Regra: com 1 app visível, pula a tela inicial e abre o app direto | regra | Automático ao entrar | fica (o dono decidiu em 10/Dez/2026: os 3 apps continuam) → regra continua | `mostrarHub` 10035 |
+| G-HUB-09 | Regra: na visão "Só a casa" só o BudgetONE aparece | regra | Automático | regra continua: quem recebe "Só a casa" vê só o BudgetONE (ver pergunta 3) | `appsVisiveis` 9912; `modulos/visao-casa.js` |
 | G-HUB-10 | Ícone ☁ de estado da nuvem, solto no canto (abre "Segurança e aparelhos") | botão | Tela inicial, canto (só com nuvem) | junta com G-AVA-03 → 👤 menu da pessoa → "Dados salvos" → ⚙ → Segurança e aparelhos | `nuvem.js:2250-2266` |
 | G-HUB-11 | Botão "☁️ Entrar na nuvem" (para quem usa só neste aparelho) | botão | Canto da tela, no modo "só neste aparelho" | junta com G-AVA-03 → 👤 menu da pessoa → "Dados salvos" → ⚙ → Segurança e aparelhos | `nuvem.js:3457-3466` |
 | G-HUB-12 | Personagem do AssistONE (só o lugar: canto da tela inicial) | botão | Tela inicial, canto (interruptor `assistone`) | AssistONE (só o lugar; quem decide é a conversa ASSISTONE) | `#assistOne` 258; alvo do passeio `modulos/tour.js:57` |
-| G-HUB-13 | Seletor de apps no nome do app (▲ nome ▾, "Trocar de app ou voltar ao início") | ícone do topo | Topo de qualquer app → toque no nome | sai pela proposta do dono (um app só, em vez de três) → o seletor de apps some; "Início" passa a ser o 🏠 do topo | `#btnMarca` 35-41; caixa 42; `alternarMenuApps` 10104; 29440-29446 |
-| G-HUB-13a | Item "⌂ Início — MoneyTRIO · os três apps juntos" | item de menu | Topo → nome do app → Início | sai pela proposta do dono (um app só, em vez de três) → o seletor de apps some; "Início" passa a ser o 🏠 do topo | `menuDeApps` 10082-10102; 29682 |
-| G-HUB-13b | Itens com os OUTROS apps (o app atual não aparece na lista) | item de menu | Topo → nome do app → outro app | sai pela proposta do dono (um app só, em vez de três) → o seletor de apps some; "Início" passa a ser o 🏠 do topo | 10082-10102 |
+| G-HUB-13 | Seletor de apps no nome do app (▲ nome ▾, "Trocar de app ou voltar ao início") | ícone do topo | Topo de qualquer app → toque no nome | fica (o dono decidiu em 10/Dez/2026: os 3 apps continuam) → o seletor de apps continua no nome do app; o 🏠 do topo também leva à tela inicial | `#btnMarca` 35-41; caixa 42; `alternarMenuApps` 10104; 29440-29446 |
+| G-HUB-13a | Item "⌂ Início — MoneyTRIO · os três apps juntos" | item de menu | Topo → nome do app → Início | fica (o dono decidiu em 10/Dez/2026: os 3 apps continuam) → o seletor de apps continua no nome do app; o 🏠 do topo também leva à tela inicial | `menuDeApps` 10082-10102; 29682 |
+| G-HUB-13b | Itens com os OUTROS apps (o app atual não aparece na lista) | item de menu | Topo → nome do app → outro app | fica (o dono decidiu em 10/Dez/2026: os 3 apps continuam) → o seletor de apps continua no nome do app; o 🏠 do topo também leva à tela inicial | 10082-10102 |
 
 ### 1.2 Cabeçalho / topo (G-TOP)
 
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
-| G-TOP-01 | ☰ Menu — no celular abre a gaveta lateral; no computador recolhe ou abre a barra lateral (lembra a escolha) | ícone do topo | Topo, à esquerda | Topo (igual em toda tela): ☰ (7 módulos + grupo "Ajuda e mais") | `#btnMenu` 32; 29352-29372 |
-| G-TOP-02 | ▲ nome do app ▾ (seletor de apps) | ícone do topo | Topo, ao lado do ☰ (ver G-HUB-13) | junta com G-HUB-13 → Topo (igual em toda tela): nome do app, sem seletor | 35-42 |
-| G-TOP-03 | Fita de cotações / avisos (ver seção 1.4) | faixa | Topo, no meio | ver G-FIT (a fita sai do topo geral) | `#fita` 45 |
-| G-TOP-04 | ✨ IA (abre a janela "✨ IA") | ícone do topo | Topo, à direita (interruptor `ia`) | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 8) | `#btnIA` 48; ação `ia-abrir` 30010 |
-| G-TOP-04a | Janela "✨ IA" (perguntar à IA sobre os próprios dados) | janela | Topo → ✨; ou avatar → "Perguntar à IA" | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 8) | `IA.render` 25055-25167 |
-| G-TOP-04b | Aviso "Desligado pela administração da SolverONE" | aviso | Janela IA (quando o interruptor está desligado) | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 8) | 25055-25167 |
-| G-TOP-04c | Aviso "A IA é para membros" + botão "Entrar" | botão | Janela IA (visitante) | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 8) | 25055-25167 |
-| G-TOP-04d | Lista "Escolha o provedor…" (Google Gemini, OpenAI, Anthropic Claude; cada um com "✓ chave salva" ou "sem chave") | campo | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 8) | 25055-25167; `PROVEDORES_IA` 24745, 24747, 24784, 24814 |
-| G-TOP-04e | Botão "colar a chave" / "trocar a chave" | botão | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 8) | ação `ia-chave` 30014 |
-| G-TOP-04f | Botão "esquecer" (apaga a chave guardada) | botão | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 8) | ação `ia-esquecer`, 25055-25167 |
-| G-TOP-04g | Linha "✓ Chave salva: …" e links "onde criar a chave" | texto | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 8) | 25055-25167 |
-| G-TOP-04h | Campo da pergunta + botão "Perguntar" | campo | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 8) | `#iaPergunta`, ação `ia-perguntar` 25055-25167 |
-| G-TOP-04i | 🎤 falar a pergunta | botão | Janela IA (interruptor `voz`) | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 8) | `#iaMic` 25109 |
-| G-TOP-04j | Caixa "Deixar a IA ver os nomes que eu escrevi nos lançamentos" | campo | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 8) | `#iaNomes` 25055-25167 |
-| G-TOP-04k | "Veja exatamente o que sai daqui junto com a pergunta" (abre e mostra) | campo | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 8) | 25055-25167 |
-| G-TOP-04l | Conversa da sessão (perguntas e respostas) + aviso final | texto | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 8) | 25055-25167 |
+| G-TOP-01 | ☰ Menu — no celular abre a gaveta lateral; no computador recolhe ou abre a barra lateral (lembra a escolha) | ícone do topo | Topo, à esquerda | Topo (igual em toda tela): ☰ (as telas do app em que a pessoa está + grupo "Ajuda e mais") | `#btnMenu` 32; 29352-29372 |
+| G-TOP-02 | ▲ nome do app ▾ (seletor de apps) | ícone do topo | Topo, ao lado do ☰ (ver G-HUB-13) | Topo (igual em toda tela): nome do app, com o seletor de apps | 35-42 |
+| G-TOP-03 | Fita de cotações / avisos (ver seção 1.4) | faixa | Topo, no meio | InvestifyONE: topo (a fita de cotações e manchetes continua; a do BudgetONE e a do FiscalONE estão nas sugestões de tirar, ver G-FIT-04 a 08) | `#fita` 45 |
+| G-TOP-04 | ✨ IA (abre a janela "✨ IA") | ícone do topo | Topo, à direita (interruptor `ia`) | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 6) | `#btnIA` 48; ação `ia-abrir` 30010 |
+| G-TOP-04a | Janela "✨ IA" (perguntar à IA sobre os próprios dados) | janela | Topo → ✨; ou avatar → "Perguntar à IA" | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 6) | `IA.render` 25055-25167 |
+| G-TOP-04b | Aviso "Desligado pela administração da SolverONE" | aviso | Janela IA (quando o interruptor está desligado) | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 6) | 25055-25167 |
+| G-TOP-04c | Aviso "A IA é para membros" + botão "Entrar" | botão | Janela IA (visitante) | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 6) | 25055-25167 |
+| G-TOP-04d | Lista "Escolha o provedor…" (Google Gemini, OpenAI, Anthropic Claude; cada um com "✓ chave salva" ou "sem chave") | campo | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 6) | 25055-25167; `PROVEDORES_IA` 24745, 24747, 24784, 24814 |
+| G-TOP-04e | Botão "colar a chave" / "trocar a chave" | botão | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 6) | ação `ia-chave` 30014 |
+| G-TOP-04f | Botão "esquecer" (apaga a chave guardada) | botão | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 6) | ação `ia-esquecer`, 25055-25167 |
+| G-TOP-04g | Linha "✓ Chave salva: …" e links "onde criar a chave" | texto | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 6) | 25055-25167 |
+| G-TOP-04h | Campo da pergunta + botão "Perguntar" | campo | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 6) | `#iaPergunta`, ação `ia-perguntar` 25055-25167 |
+| G-TOP-04i | 🎤 falar a pergunta | botão | Janela IA (interruptor `voz`) | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 6) | `#iaMic` 25109 |
+| G-TOP-04j | Caixa "Deixar a IA ver os nomes que eu escrevi nos lançamentos" | campo | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 6) | `#iaNomes` 25055-25167 |
+| G-TOP-04k | "Veja exatamente o que sai daqui junto com a pergunta" (abre e mostra) | campo | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 6) | 25055-25167 |
+| G-TOP-04l | Conversa da sessão (perguntas e respostas) + aviso final | texto | Janela IA | um lugar só para perguntar à IA: dentro do AssistONE, passando pelo porteiro da plataforma (depende da conversa ASSISTONE; ver pergunta 6) | 25055-25167 |
 | G-TOP-05 | 🔍 Busca — abre a central "Assist ONE" na aba "🔎 Buscar" | ícone do topo | Topo, à direita | Topo (igual em toda tela): 🔍 | `#btnBusca` 49; `ligarAssist` 28488-28495 |
 | G-TOP-06 | 📥 Pendências (só o botão) — abre a janela "Pendências" | ícone do topo | Topo, à direita | Topo (igual em toda tela): 📥 (o selo passa a contar só o Urgente) | `#btnInbox` 50-51; `abrirInbox` 28848 |
 | G-TOP-06a | Selo com o número de pendentes ("99+" quando passa) | ícone do topo | Sobre o 📥 | Topo (igual em toda tela): 📥 (o selo passa a contar só o Urgente) | `#inboxN` 51; `renderInboxN` 28793-28804 |
@@ -75,7 +76,7 @@ Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, l
 | G-AVA-02 | ⚙️ Configurações | item de menu | Topo → avatar | Topo (igual em toda tela): ⚙ (e continua no 👤) | 28603 |
 | G-AVA-03 | ☁ "Dados salvos · hh:mm" (subtítulo "Segurança e aparelhos") | item de menu | Topo → avatar (só com nuvem) | 👤 menu da pessoa → "Dados salvos" → ⚙ → Segurança e aparelhos | 28604-28605; ação 28664; `nuvem.js:2289` |
 | G-AVA-04 | 🎨 Tema: 🌙 Escuro · 🦪 Pérola · ☀️ Claro | item de menu | Topo → avatar | junta com C-TOD-01c → ⚙ → Aparência e idioma (o atalho de tema continua no 👤) | 28607-28609; `acaoPerfil` 28645-28694 |
-| G-AVA-05 | ⟳ "Atualizar cotações" + hora da última | item de menu | Topo → avatar | Investimentos → Mercado → "Atualizar cotações" (sai do 👤) | 28610-28612 |
+| G-AVA-05 | ⟳ "Atualizar cotações" + hora da última | item de menu | Topo → avatar | InvestifyONE → Mercado → "Atualizar cotações" (sai do 👤) | 28610-28612 |
 | G-AVA-06 | 📄 "Planilha espelho" (abre a planilha, ou "colar o link") | item de menu | Topo → avatar | junta com C-TOD-04 → ⚙ → Dados e backup → Planilha espelho | 28613; `modulos/espelho.js` |
 | G-AVA-07 | 💡 "Ajuda e tutorial" | item de menu | Topo → avatar | ☰ → Ajuda e mais → Ajuda e tutorial (AssistONE) | 28614 |
 | G-AVA-08 | ✨ "Perguntar à IA" | item de menu | Topo → avatar (só para quem tem o serviço `ia`) | junta com G-TOP-04 → AssistONE → Perguntar | 28615 |
@@ -88,34 +89,34 @@ Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, l
 
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
-| G-FIT-01 | Fita que corre no topo (um trilho só; o conteúdo muda conforme o app) | faixa | Topo de qualquer app | Investimentos → Mercado (a fita de cotações aparece só em Investimentos; liga e desliga em ⚙ → Bancos e contas → Cotações) | `renderFita` 28397-28472; `#fita` 45 |
-| G-FIT-02 | InvestifyONE: cotações (IBOV, IFIX, DÓLAR, EURO, BTC, ETH, SELIC, CDI, IPCA 12M, papéis livres da B3 e os ativos da carteira) | faixa | Topo, no InvestifyONE | Investimentos → Mercado (a fita de cotações aparece só em Investimentos; liga e desliga em ⚙ → Bancos e contas → Cotações) | `cotacoesDaFita` 28359-28395 |
-| G-FIT-03 | InvestifyONE: manchetes 📰 (cada uma é um link); modos "Cotações + manchetes", "Só cotações", "Só manchetes" | faixa | Topo, no InvestifyONE | Investimentos → Mercado (a fita de cotações aparece só em Investimentos; liga e desliga em ⚙ → Bancos e contas → Cotações) | 28397-28472 |
-| G-FIT-04 | BudgetONE: avisos (Contas a vencer; Dinheiro a entrar; Categoria que mudou; Como vai o mês; Custo de viver; Maior gasto do mês; O que vem por aí; Patrimônio) | faixa | Topo, no BudgetONE | SUGESTÃO: tirar — a fita do BudgetONE repete o Início e o 📥 Urgente (o dono já pediu aviso de vencimento num lugar só) | `AVISOS_FITA` 9343-9352; `FitaBudget` 9354-9499; ponto `fita.budget` 28419 |
-| G-FIT-05 | BudgetONE: 🏦 agendamentos vencendo (vem de módulo) | faixa | Topo, no BudgetONE | SUGESTÃO: tirar — a fita do BudgetONE repete o Início e o 📥 Urgente (o dono já pediu aviso de vencimento num lugar só) | `modulos/agendamentos.js:89` |
-| G-FIT-06 | BudgetONE: ⚠ assinatura cobrou de novo / 📺 assinatura vencendo (vem de módulo) | faixa | Topo, no BudgetONE | SUGESTÃO: tirar — a fita do BudgetONE repete o Início e o 📥 Urgente (o dono já pediu aviso de vencimento num lugar só) | `modulos/assinaturas.js:151` |
+| G-FIT-01 | Fita que corre no topo (um trilho só; o conteúdo muda conforme o app) | faixa | Topo de qualquer app | InvestifyONE: topo (a fita de cotações e manchetes continua no InvestifyONE; liga e desliga em ⚙ → Bancos e contas → Cotações) | `renderFita` 28397-28472; `#fita` 45 |
+| G-FIT-02 | InvestifyONE: cotações (IBOV, IFIX, DÓLAR, EURO, BTC, ETH, SELIC, CDI, IPCA 12M, papéis livres da B3 e os ativos da carteira) | faixa | Topo, no InvestifyONE | InvestifyONE: topo (a fita de cotações e manchetes continua no InvestifyONE; liga e desliga em ⚙ → Bancos e contas → Cotações) | `cotacoesDaFita` 28359-28395 |
+| G-FIT-03 | InvestifyONE: manchetes 📰 (cada uma é um link); modos "Cotações + manchetes", "Só cotações", "Só manchetes" | faixa | Topo, no InvestifyONE | InvestifyONE: topo (a fita de cotações e manchetes continua no InvestifyONE; liga e desliga em ⚙ → Bancos e contas → Cotações) | 28397-28472 |
+| G-FIT-04 | BudgetONE: avisos (Contas a vencer; Dinheiro a entrar; Categoria que mudou; Como vai o mês; Custo de viver; Maior gasto do mês; O que vem por aí; Patrimônio) | faixa | Topo, no BudgetONE | SUGESTÃO: tirar — a fita do BudgetONE repete o Painel e o 📥 Urgente (o dono já pediu aviso de vencimento num lugar só) | `AVISOS_FITA` 9343-9352; `FitaBudget` 9354-9499; ponto `fita.budget` 28419 |
+| G-FIT-05 | BudgetONE: 🏦 agendamentos vencendo (vem de módulo) | faixa | Topo, no BudgetONE | SUGESTÃO: tirar — a fita do BudgetONE repete o Painel e o 📥 Urgente (o dono já pediu aviso de vencimento num lugar só) | `modulos/agendamentos.js:89` |
+| G-FIT-06 | BudgetONE: ⚠ assinatura cobrou de novo / 📺 assinatura vencendo (vem de módulo) | faixa | Topo, no BudgetONE | SUGESTÃO: tirar — a fita do BudgetONE repete o Painel e o 📥 Urgente (o dono já pediu aviso de vencimento num lugar só) | `modulos/assinaturas.js:151` |
 | G-FIT-07 | FiscalONE: avisos do imposto de renda (prazos e pendências) | faixa | Topo, no FiscalONE (some se não houver aviso) | SUGESTÃO: tirar — a fita do FiscalONE repete o 📥; os avisos passam a morar em 📥 → Falta documento e 📥 → Urgente | `Tax.avisos` 22535; ponto `fita.tax` 28407 |
 | G-FIT-08 | FiscalONE: 🧾 notas fiscais de dedução faltando (vem de módulo) | faixa | Topo, no FiscalONE | SUGESTÃO: tirar — a fita do FiscalONE repete o 📥; os avisos passam a morar em 📥 → Falta documento e 📥 → Urgente | `modulos/nf-ir.js:370` |
-| G-FIT-09 | Pausar a fita ao passar o mouse ou segurar o dedo | gesto | Sobre a fita | Investimentos → Mercado (vale para a fita de cotações) | dica em 27280 |
+| G-FIT-09 | Pausar a fita ao passar o mouse ou segurar o dedo | gesto | Sobre a fita | InvestifyONE: topo (vale para a fita de cotações e manchetes) | dica em 27280 |
 | G-FIT-10 | Ligar/desligar e ajustar a fita | campo | Ver C-INV-01 (Investify) e C-BUD-07 (BudgetONE) | ⚙ → Bancos e contas → Cotações | 27269-27291; 27538-27548 |
 
 ### 1.5 Barra lateral (G-LAT)
 
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
-| G-LAT-01 | Barra lateral com as telas do app atual (gaveta no celular) | menu | ☰ no celular; fixa no computador | Topo (igual em toda tela): ☰ (7 módulos + grupo "Ajuda e mais") | `#sidenav` 71-85; `montarNav` 10045-10077 |
-| G-LAT-02 | Itens do BudgetONE: 📊 Painel · 🧾 Lançamentos · 📌 Custos · 💰 Renda · 📈 Fluxo · 🔮 Projeção · 🏷️ Preços · 🍽️ RachAI · ⚙️ Configurações | item de menu | Barra lateral, no BudgetONE | as 25 telas dos três menus viram os 7 módulos e as abas deles | `ABAS.budget` 9916-9933; nomes 320-339 |
-| G-LAT-02a | Fora do menu, só para atalho antigo já fixado: ✈️ Viagens · 🚗 Carro · 📚 Material escolar (abrem dentro de Custos) | item de menu | Barra de baixo de quem já tinha fixado | atalhos antigos passam a abrir Contas e orçamento → Planejados | 9927-9929 |
-| G-LAT-03 | Itens do InvestifyONE: 📊 Painel · 💼 Carteira · 🧾 Movimentações · 🌎 Mercado · 📰 Notícias · 🔮 Prognóstico · 🎓 Coach · 📖 Glossário · ⚙️ Configurações | item de menu | Barra lateral, no InvestifyONE | as 25 telas dos três menus viram os 7 módulos e as abas deles | `ABAS.investify` 9934-9944 |
-| G-LAT-04 | Itens do FiscalONE: 📊 Painel · 🧮 Imposto do ano · ⚖️ PJ × CLT · 📄 Declarações · 📁 Restituição e processos · 📎 Documentos do IR · 🩺 Deduções · 🏢 Cofre da empresa · 💼 PJ · ⚙️ Configurações | item de menu | Barra lateral, no FiscalONE | as 25 telas dos três menus viram os 7 módulos e as abas deles | `ABAS.tax` 9947-9958; nomes 342-349 |
+| G-LAT-01 | Barra lateral com as telas do app atual (gaveta no celular) | menu | ☰ no celular; fixa no computador | Topo (igual em toda tela): ☰ (as telas do app em que a pessoa está + grupo "Ajuda e mais") | `#sidenav` 71-85; `montarNav` 10045-10077 |
+| G-LAT-02 | Itens do BudgetONE: 📊 Painel · 🧾 Lançamentos · 📌 Custos · 💰 Renda · 📈 Fluxo · 🔮 Projeção · 🏷️ Preços · 🍽️ RachAI · ⚙️ Configurações | item de menu | Barra lateral, no BudgetONE | os 25 itens dos três menus viram 12: BudgetONE 5, InvestifyONE 3, FiscalONE 4 (o resto vira aba dentro deles) | `ABAS.budget` 9916-9933; nomes 320-339 |
+| G-LAT-02a | Fora do menu, só para atalho antigo já fixado: ✈️ Viagens · 🚗 Carro · 📚 Material escolar (abrem dentro de Custos) | item de menu | Barra de baixo de quem já tinha fixado | atalhos antigos passam a abrir BudgetONE → Custos → Planejados | 9927-9929 |
+| G-LAT-03 | Itens do InvestifyONE: 📊 Painel · 💼 Carteira · 🧾 Movimentações · 🌎 Mercado · 📰 Notícias · 🔮 Prognóstico · 🎓 Coach · 📖 Glossário · ⚙️ Configurações | item de menu | Barra lateral, no InvestifyONE | os 25 itens dos três menus viram 12: BudgetONE 5, InvestifyONE 3, FiscalONE 4 (o resto vira aba dentro deles) | `ABAS.investify` 9934-9944 |
+| G-LAT-04 | Itens do FiscalONE: 📊 Painel · 🧮 Imposto do ano · ⚖️ PJ × CLT · 📄 Declarações · 📁 Restituição e processos · 📎 Documentos do IR · 🩺 Deduções · 🏢 Cofre da empresa · 💼 PJ · ⚙️ Configurações | item de menu | Barra lateral, no FiscalONE | os 25 itens dos três menus viram 12: BudgetONE 5, InvestifyONE 3, FiscalONE 4 (o resto vira aba dentro deles) | `ABAS.tax` 9947-9958; nomes 342-349 |
 | G-LAT-05 | "📲 Instalar o app" (fica no menu enquanto o app não estiver instalado) | item de menu | Barra lateral, fim da lista | junta com C-TOD-08 → ⚙ → Instalar o app (um lugar só, mais o convite único) | 10054; `modulos/abrir-no-chrome.js:154-160` |
-| G-LAT-06 | Calendário pequeno do mês (só no BudgetONE) | calendário | Barra lateral, rodapé | Contas e orçamento → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | `#navCal` 75; `renderCalendarioMenu` 28508-28544; `Cal.html` 17313-17393 |
-| G-LAT-06a | ‹ mês anterior · › próximo mês | botão | Calendário pequeno | Contas e orçamento → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | 17313-17393; 29531-29540 |
-| G-LAT-06b | Título do mês ▾ ("escolher mês e ano") | botão | Calendário pequeno | Contas e orçamento → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | `data-calpular` 17313-17393 |
-| G-LAT-06c | Botão "hoje" | botão | Calendário pequeno | Contas e orçamento → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | `data-calhoje` 17313-17393 |
-| G-LAT-06d | Dia com ponto (tem compromisso) ou marca de feriado; toque abre a janela do dia | botão | Calendário pequeno | Contas e orçamento → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | `data-caldia` 17313-17393 |
-| G-LAT-06e | Seta para recolher/abrir o calendário (recolhido mostra só "📅 mês de ano"; lembra a escolha no aparelho) | botão | Calendário pequeno | Contas e orçamento → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | `modulos/calendario-menu.js:56-93` |
-| G-LAT-07 | Janela do dia: aviso de feriado 🎌, compromissos do dia, "Lançado neste dia", botões "+ Novo" e "Fechar" | janela | Calendário pequeno → toque num dia | Contas e orçamento → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | `abrirDia` 28191-28217 |
+| G-LAT-06 | Calendário pequeno do mês (só no BudgetONE) | calendário | Barra lateral, rodapé | BudgetONE → Custos → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | `#navCal` 75; `renderCalendarioMenu` 28508-28544; `Cal.html` 17313-17393 |
+| G-LAT-06a | ‹ mês anterior · › próximo mês | botão | Calendário pequeno | BudgetONE → Custos → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | 17313-17393; 29531-29540 |
+| G-LAT-06b | Título do mês ▾ ("escolher mês e ano") | botão | Calendário pequeno | BudgetONE → Custos → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | `data-calpular` 17313-17393 |
+| G-LAT-06c | Botão "hoje" | botão | Calendário pequeno | BudgetONE → Custos → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | `data-calhoje` 17313-17393 |
+| G-LAT-06d | Dia com ponto (tem compromisso) ou marca de feriado; toque abre a janela do dia | botão | Calendário pequeno | BudgetONE → Custos → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | `data-caldia` 17313-17393 |
+| G-LAT-06e | Seta para recolher/abrir o calendário (recolhido mostra só "📅 mês de ano"; lembra a escolha no aparelho) | botão | Calendário pequeno | BudgetONE → Custos → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | `modulos/calendario-menu.js:56-93` |
+| G-LAT-07 | Janela do dia: aviso de feriado 🎌, compromissos do dia, "Lançado neste dia", botões "+ Novo" e "Fechar" | janela | Calendário pequeno → toque num dia | BudgetONE → Custos → A pagar e a receber → Agenda (calendário com legenda de entrada, saída e pendente; sai do menu) | `abrirDia` 28191-28217 |
 | G-LAT-08 | "Nível das explicações": Iniciante · Médio · Expert (só aparece no Coach, no Glossário e nas telas com ⓘ que muda por nível; com subtítulo do efeito) | campo | Barra lateral, rodapé | junta com C-TOD-01b → ⚙ → Aparência e idioma → Nível das explicações (e visível dentro de cada ⓘ) | `#navNivel` 76-83; 28525-28544; 29382-29384 |
 | G-LAT-09 | Versão: não está na barra lateral; fica no rodapé da página (ver G-AJU-12) | texto | Rodapé do conteúdo | junta com C-TOD-15 → ⚙ → rodapé "Sobre o app" | 128-135 |
 
@@ -123,11 +124,11 @@ Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, l
 
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
-| G-BXO-01 | Barra de atalhos fixa embaixo (só no celular), com os atalhos do app atual | barra | Rodapé do celular | uma barra de favoritos só (até 5); de fábrica: Início · Lançamentos · Contas e orçamento · Patrimônio | `nav.tabbar` 170-172; `montarNav` 10055-10066 |
-| G-BXO-02 | Atalhos de fábrica — BudgetONE: Painel, Lançamentos, Custos, Fluxo | botão | Rodapé do celular | uma barra de favoritos só (até 5); de fábrica: Início · Lançamentos · Contas e orçamento · Patrimônio | `mobile:true` em 9916-9933 |
-| G-BXO-03 | Atalhos de fábrica — InvestifyONE: Painel, Carteira, Prognóstico, Coach | botão | Rodapé do celular | uma barra de favoritos só (até 5); de fábrica: Início · Lançamentos · Contas e orçamento · Patrimônio | 9934-9944 |
-| G-BXO-04 | Atalhos de fábrica — FiscalONE: Painel, Imposto do ano, PJ × CLT, Declarações, Restituição e processos (PJ também é marcado, mas o limite é 5) | botão | Rodapé do celular | uma barra de favoritos só (até 5); de fábrica: Início · Lançamentos · Contas e orçamento · Patrimônio | 9947-9958; `MAX_BARRA` 13010 |
-| G-BXO-05 | Escolher quais ficam e em que ordem (até 5): arrastar ⠿, setas ↑ ↓, × tirar, + pôr, "voltar ao padrão" | cartão | Config → aba do app → "A barra de baixo no celular" (ver C-INV-04, C-BUD-09, C-FIS-01) | ⚙ → Aparência e idioma → Barra de atalhos (uma só, em vez de três) | `Barra.html` 13084-13135; `Barra.ligar` 13138-13180 |
+| G-BXO-01 | Barra de atalhos fixa embaixo (só no celular), com os atalhos do app atual | barra | Rodapé do celular | continua uma barra por app (até 5 favoritos); de fábrica, as telas do próprio app | `nav.tabbar` 170-172; `montarNav` 10055-10066 |
+| G-BXO-02 | Atalhos de fábrica — BudgetONE: Painel, Lançamentos, Custos, Fluxo | botão | Rodapé do celular | continua uma barra por app (até 5 favoritos); de fábrica, as telas do próprio app | `mobile:true` em 9916-9933 |
+| G-BXO-03 | Atalhos de fábrica — InvestifyONE: Painel, Carteira, Prognóstico, Coach | botão | Rodapé do celular | continua uma barra por app (até 5 favoritos); de fábrica, as telas do próprio app | 9934-9944 |
+| G-BXO-04 | Atalhos de fábrica — FiscalONE: Painel, Imposto do ano, PJ × CLT, Declarações, Restituição e processos (PJ também é marcado, mas o limite é 5) | botão | Rodapé do celular | continua uma barra por app (até 5 favoritos); de fábrica, as telas do próprio app | 9947-9958; `MAX_BARRA` 13010 |
+| G-BXO-05 | Escolher quais ficam e em que ordem (até 5): arrastar ⠿, setas ↑ ↓, × tirar, + pôr, "voltar ao padrão" | cartão | Config → aba do app → "A barra de baixo no celular" (ver C-INV-04, C-BUD-09, C-FIS-01) | ⚙ → Aparência e idioma → Barra de atalhos (um cartão só, com os 3 apps dentro) | `Barra.html` 13084-13135; `Barra.ligar` 13138-13180 |
 | G-BXO-06 | Sem botão "Mais" na barra de verdade (a lista inteira é o ☰ do topo) | regra | Rodapé do celular | regra continua (sem "Mais") | comentário 10060-10062 |
 
 ### 1.7 Entrar, conta, PIN, digital, família (G-ENT)
@@ -137,28 +138,28 @@ Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, l
 
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
-| G-ENT-01 | Tela de entrada "☁️ MoneyTRIO" | tela | Ao abrir o app sem sessão | Entrar (antes dos módulos) | `nuvem.js:2206` (`Tela`); `Portao.entrar` 2629-2667 |
-| G-ENT-01a | Botão "Entrar com Google" | botão | Tela de entrada | Entrar (antes dos módulos) | `nuvem.js:2629-2667` (`nvGo`) |
-| G-ENT-01b | Campos E-mail e Senha + botão "Entrar com e-mail" | campo | Tela de entrada | Entrar (antes dos módulos) | `nuvem.js:2629-2667` (`nvEm`, `nvPw`, `nvIn`) |
-| G-ENT-01c | Botão "Criar conta" | botão | Tela de entrada | Entrar (antes dos módulos) | `nuvem.js:2629-2667` (`nvNova`) |
-| G-ENT-01d | Botão "Esqueci a senha" | botão | Tela de entrada | Entrar (antes dos módulos) | `nuvem.js:2629-2667` (`nvEsq`) |
-| G-ENT-01e | Botão "Usar o MoneyTRIO só neste aparelho (sem conta, sem nuvem)" | botão | Tela de entrada | Entrar (antes dos módulos) — o modo "só neste aparelho, sem conta" depende da decisão P-3 (ver pergunta 7) | `nuvem.js:2629-2667` (`nvSoAqui`); 3456 |
-| G-ENT-01f | Aviso de dados guardados só neste aparelho | aviso | Tela de entrada | Entrar (antes dos módulos) | `nuvem.js:2629-2667` |
-| G-ENT-01g | Aviso "Abrir no Chrome" (Android dentro de outro app, navegador da Samsung ou outro) | aviso | Tela de entrada | Entrar (antes dos módulos) | `modulos/abrir-no-chrome.js:77-87` |
-| G-ENT-02 | Confirmação do link recebido por e-mail ("Sim, sou eu" / "Não") | tela | Ao abrir o link do e-mail | Entrar (antes dos módulos) | `nuvem.js:2669` |
-| G-ENT-03 | "Nova senha da conta" ("Salvar a senha" / "Depois") | tela | Depois de "Esqueci a senha" | Entrar (antes dos módulos) | `nuvem.js:2677` |
-| G-ENT-04 | "Abrindo os seus dados… %" (andamento) | tela | Logo depois de entrar | Entrar (antes dos módulos) | `nuvem.js:2689-2696` |
-| G-ENT-05 | "Qual família?" (quem está em mais de uma; mostra o papel: chefe ou responsável) | tela | Depois de entrar | Entrar (antes dos módulos) | `nuvem.js:2697` |
-| G-ENT-06 | "Primeira vez neste aparelho" (aprovação de aparelho novo) | tela | Primeira entrada num aparelho | Entrar (antes dos módulos) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:2705-2756` |
-| G-ENT-06a | "Aprovar pelo outro aparelho" | botão | Primeira vez neste aparelho | Entrar (antes dos módulos) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:2705-2756` (`nvApOutro`) |
-| G-ENT-06b | "Pedir para alguém da família aprovar" | botão | Primeira vez neste aparelho | Entrar (antes dos módulos) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:2705-2756` (`nvApFam`) |
-| G-ENT-06c | "Usar a digital (passkey)" | botão | Primeira vez neste aparelho | Entrar (antes dos módulos) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:2705-2756` (`nvApPasskey`); 1051-1081 |
-| G-ENT-06d | "Tenho o código de recuperação antigo" | botão | Primeira vez neste aparelho | Entrar (antes dos módulos) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:2705-2756`; tela do código 2758-2790 |
-| G-ENT-06e | "Voltar" e "Sair da conta" | botão | Primeira vez neste aparelho | Entrar (antes dos módulos) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:2705-2756` (`nvSairC`) |
-| G-ENT-07 | Espera da aprovação: "Números para comparar" (6 números), "Não feche esta página…", "Cancelar", "Pedir de novo"; "O pedido venceu"; "Pedido recusado" | tela | Depois de pedir aprovação | Entrar (antes dos módulos) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:779-822` |
-| G-ENT-08 | Aviso no aparelho antigo: "Pedido de acesso de …" ("Ver" / "Agora não") | aviso | Em qualquer tela do aparelho já aprovado | Entrar (antes dos módulos) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:868-874` |
-| G-ENT-09 | Janela "Pedido de acesso": campo PIN, "Os números são iguais: aprovar", "Aprovar com a digital", "Não fui eu: recusar", "Agora não" | janela | Aviso → "Ver"; ou Segurança e aparelhos → "Ver pedidos de acesso" | Entrar (antes dos módulos) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:879-951` |
-| G-ENT-10 | Aviso para a família: "Um aparelho novo entrou na sua conta…" ("Tirar" / "Está certo") | aviso | Aparece sozinho | Entrar (antes dos módulos) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:983-991` |
+| G-ENT-01 | Tela de entrada "☁️ MoneyTRIO" | tela | Ao abrir o app sem sessão | Entrar (antes dos apps) | `nuvem.js:2206` (`Tela`); `Portao.entrar` 2629-2667 |
+| G-ENT-01a | Botão "Entrar com Google" | botão | Tela de entrada | Entrar (antes dos apps) | `nuvem.js:2629-2667` (`nvGo`) |
+| G-ENT-01b | Campos E-mail e Senha + botão "Entrar com e-mail" | campo | Tela de entrada | Entrar (antes dos apps) | `nuvem.js:2629-2667` (`nvEm`, `nvPw`, `nvIn`) |
+| G-ENT-01c | Botão "Criar conta" | botão | Tela de entrada | Entrar (antes dos apps) | `nuvem.js:2629-2667` (`nvNova`) |
+| G-ENT-01d | Botão "Esqueci a senha" | botão | Tela de entrada | Entrar (antes dos apps) | `nuvem.js:2629-2667` (`nvEsq`) |
+| G-ENT-01e | Botão "Usar o MoneyTRIO só neste aparelho (sem conta, sem nuvem)" | botão | Tela de entrada | Entrar (antes dos apps) — o modo "só neste aparelho, sem conta" depende da decisão P-3 (ver pergunta 5) | `nuvem.js:2629-2667` (`nvSoAqui`); 3456 |
+| G-ENT-01f | Aviso de dados guardados só neste aparelho | aviso | Tela de entrada | Entrar (antes dos apps) | `nuvem.js:2629-2667` |
+| G-ENT-01g | Aviso "Abrir no Chrome" (Android dentro de outro app, navegador da Samsung ou outro) | aviso | Tela de entrada | Entrar (antes dos apps) | `modulos/abrir-no-chrome.js:77-87` |
+| G-ENT-02 | Confirmação do link recebido por e-mail ("Sim, sou eu" / "Não") | tela | Ao abrir o link do e-mail | Entrar (antes dos apps) | `nuvem.js:2669` |
+| G-ENT-03 | "Nova senha da conta" ("Salvar a senha" / "Depois") | tela | Depois de "Esqueci a senha" | Entrar (antes dos apps) | `nuvem.js:2677` |
+| G-ENT-04 | "Abrindo os seus dados… %" (andamento) | tela | Logo depois de entrar | Entrar (antes dos apps) | `nuvem.js:2689-2696` |
+| G-ENT-05 | "Qual família?" (quem está em mais de uma; mostra o papel: chefe ou responsável) | tela | Depois de entrar | Entrar (antes dos apps) | `nuvem.js:2697` |
+| G-ENT-06 | "Primeira vez neste aparelho" (aprovação de aparelho novo) | tela | Primeira entrada num aparelho | Entrar (antes dos apps) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:2705-2756` |
+| G-ENT-06a | "Aprovar pelo outro aparelho" | botão | Primeira vez neste aparelho | Entrar (antes dos apps) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:2705-2756` (`nvApOutro`) |
+| G-ENT-06b | "Pedir para alguém da família aprovar" | botão | Primeira vez neste aparelho | Entrar (antes dos apps) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:2705-2756` (`nvApFam`) |
+| G-ENT-06c | "Usar a digital (passkey)" | botão | Primeira vez neste aparelho | Entrar (antes dos apps) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:2705-2756` (`nvApPasskey`); 1051-1081 |
+| G-ENT-06d | "Tenho o código de recuperação antigo" | botão | Primeira vez neste aparelho | Entrar (antes dos apps) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:2705-2756`; tela do código 2758-2790 |
+| G-ENT-06e | "Voltar" e "Sair da conta" | botão | Primeira vez neste aparelho | Entrar (antes dos apps) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:2705-2756` (`nvSairC`) |
+| G-ENT-07 | Espera da aprovação: "Números para comparar" (6 números), "Não feche esta página…", "Cancelar", "Pedir de novo"; "O pedido venceu"; "Pedido recusado" | tela | Depois de pedir aprovação | Entrar (antes dos apps) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:779-822` |
+| G-ENT-08 | Aviso no aparelho antigo: "Pedido de acesso de …" ("Ver" / "Agora não") | aviso | Em qualquer tela do aparelho já aprovado | Entrar (antes dos apps) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:868-874` |
+| G-ENT-09 | Janela "Pedido de acesso": campo PIN, "Os números são iguais: aprovar", "Aprovar com a digital", "Não fui eu: recusar", "Agora não" | janela | Aviso → "Ver"; ou Segurança e aparelhos → "Ver pedidos de acesso" | Entrar (antes dos apps) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:879-951` |
+| G-ENT-10 | Aviso para a família: "Um aparelho novo entrou na sua conta…" ("Tirar" / "Está certo") | aviso | Aparece sozinho | Entrar (antes dos apps) e ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): a aprovação de aparelho novo sai | `nuvem.js:983-991` |
 | G-ENT-11 | "Crie o PIN da sua conta SolverONE" (PIN de 6+ números, repetir, "Salvar o PIN", "Cancelar") | tela | Aviso "Criar agora"; Segurança e aparelhos; Família no MoneyTRIO | ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): o PIN por aparelho sai | `nuvem.js:2795-2820`; 2883-2912 |
 | G-ENT-11a | Aviso "Crie o PIN da sua conta SolverONE (opcional)…" ("O que é isso?" / "Criar agora" / "Depois") | aviso | Aparece sozinho | ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): o PIN por aparelho sai | `nuvem.js:1027-1036` |
 | G-ENT-11b | Janela "PIN da conta e aparelho novo" (O que é · É obrigatório? · Entrar num celular novo, passo a passo · "Entendi") | janela | "O que é isso?" | ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): o PIN por aparelho sai | `nuvem.js:2824-2850` |
@@ -169,8 +170,8 @@ Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, l
 | G-ENT-16 | "Usar a digital neste aparelho" ("Usar a digital" / "Agora não") | tela | Oferecida depois de criar o PIN | ⚙ → Segurança e aparelhos — MUDA pela decisão P-3 do dono (um jeito só de entrar, com passkey): o PIN por aparelho sai | `nuvem.js:3046-3057` |
 | G-ENT-17 | Tela "MoneyTRIO bloqueado": motivo, "Você continua conectado como …", campo PIN, "Abrir", "Desbloquear com a digital", "Esqueci o PIN", "Entrar com outra conta" (10 erros bloqueiam) | tela | Depois do bloqueio (automático ou "Bloquear agora") | ⚙ → Segurança e aparelhos → Bloqueio (a tela de bloqueio continua; desbloqueia pelo jeito único de entrar) | `nuvem.js:3059-3100` |
 | G-ENT-18 | Bloqueio automático (15 min parado ou 10 min fora) com aviso "Por segurança, o MoneyTRIO vai bloquear em N" + "Continuar usando" | aviso | Aparece sozinho | ⚙ → Segurança e aparelhos → Bloqueio (a tela de bloqueio continua; desbloqueia pelo jeito único de entrar) | `nuvem.js:3137-3206` |
-| G-ENT-19 | "Levar para a nuvem?" ("Baixar a cópia de segurança", "Levar para a nuvem", "Agora não (começar vazio)") | tela | Primeira entrada com dados locais | Entrar (antes dos módulos) (primeira vez) e ⚙ → Dados e backup | `nuvem.js:3105-3130` |
-| G-ENT-20 | Aviso "Este aparelho foi tirado da sua conta em outro aparelho. Para usar aqui de novo, entre e peça a aprovação." | aviso | Aparece sozinho | Entrar (antes dos módulos) (aviso) | `nuvem.js:1043` |
+| G-ENT-19 | "Levar para a nuvem?" ("Baixar a cópia de segurança", "Levar para a nuvem", "Agora não (começar vazio)") | tela | Primeira entrada com dados locais | Entrar (antes dos apps) (primeira vez) e ⚙ → Dados e backup | `nuvem.js:3105-3130` |
+| G-ENT-20 | Aviso "Este aparelho foi tirado da sua conta em outro aparelho. Para usar aqui de novo, entre e peça a aprovação." | aviso | Aparece sozinho | Entrar (antes dos apps) (aviso) | `nuvem.js:1043` |
 
 ### Família, convites, visão "Só a casa", papéis
 
@@ -240,12 +241,12 @@ Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, l
 | G-AJU-02 | "ler mais" / "ler menos" nos parágrafos longos de explicação | botão | Em qualquer tela com texto longo | fica igual em toda tela: ⓘ em todo termo técnico (o "ler mais" vazio sai) | `UX.dobrarExplicacoes` 18584-18604 |
 | G-AJU-03 | Glossário em janela: é a janela do ⓘ (G-AJU-01a); o glossário completo é uma TELA do InvestifyONE | janela | ⓘ → "Ver no glossário" leva à tela Glossário com o termo buscado | Ajuda e mais → Aprender → Glossário | 29422-29427; `viewGlossario` 27175 |
 | G-AJU-04 | Central "Assist ONE" com abas 💡 Esta tela · 🧭 Tutorial · ✨ Começar · 🔎 Buscar | janela | 🔍 do topo; avatar → "Ajuda e tutorial" | central antiga "Assist ONE" de 4 abas → AssistONE (só o lugar; quem decide é a conversa ASSISTONE); a busca fica na 🔍 do topo | `#assistModal` 234-243; `Assist` 19084-19132; textos por tela `AJUDA_TELAS` 19131+ |
-| G-AJU-05 | Personagem do AssistONE (só o lugar): canto de todas as telas, inclusive a inicial | botão | Canto da tela (interruptor `assistone`) | AssistONE (só o lugar; quem decide é a conversa ASSISTONE): canto de toda tela; o passeio passa a ter um roteiro só, o do app único | `#assistOne` 258; montado por `assistone/assistone-visual.js` (30917) |
+| G-AJU-05 | Personagem do AssistONE (só o lugar): canto de todas as telas, inclusive a inicial | botão | Canto da tela (interruptor `assistone`) | AssistONE (só o lugar; quem decide é a conversa ASSISTONE): canto de toda tela; o roteiro do passeio é da conversa ASSISTONE | `#assistOne` 258; montado por `assistone/assistone-visual.js` (30917) |
 | G-AJU-05a | AssistONE nas Configurações: liga/desliga + "Abrir o AssistONE" + "Recomeçar o passo a passo e as dicas" | campo | Config → Preferências (ver C-TOD-01g) | ⚙ → Aparência e idioma → Ajuda na tela (ligar, abrir, recomeçar o passo a passo) | 27242-27261; ações 30087-30096 |
-| G-AJU-05b | "💬 Perguntar ao assistente" (só o lugar: dentro do balão do AssistONE) | botão | Dentro do AssistONE | AssistONE (só o lugar; quem decide é a conversa ASSISTONE): canto de toda tela; o passeio passa a ter um roteiro só, o do app único | `modulos/assist-hermes.js` |
-| G-AJU-06 | Passeio (tour) com foco no elemento: balão com "Pular", "Anterior", "Próximo" / "Começar a usar" | janela | Central Assist → 🧭 Tutorial; primeira vez no app; AssistONE | AssistONE (só o lugar; quem decide é a conversa ASSISTONE): canto de toda tela; o passeio passa a ter um roteiro só, o do app único | `modulos/tour.js:1-20, 135-140`; `Assist.abrir('tutorial')` 19084-19132 |
-| G-AJU-06a | Passeio "Início" (6 paradas: BudgetONE, InvestifyONE, FiscalONE, ir e voltar, conta, AssistONE) | passeio | Na tela inicial | AssistONE (só o lugar; quem decide é a conversa ASSISTONE): canto de toda tela; o passeio passa a ter um roteiro só, o do app único | `modulos/tour.js:40-58` |
-| G-AJU-06b | Passeio "Módulo" (menu, trocar de app, conta, AssistONE; no BudgetONE também Painel, Lançamentos e Custos) | passeio | Dentro de um app | AssistONE (só o lugar; quem decide é a conversa ASSISTONE): canto de toda tela; o passeio passa a ter um roteiro só, o do app único | `modulos/tour.js:60-82` |
+| G-AJU-05b | "💬 Perguntar ao assistente" (só o lugar: dentro do balão do AssistONE) | botão | Dentro do AssistONE | AssistONE (só o lugar; quem decide é a conversa ASSISTONE): canto de toda tela; o roteiro do passeio é da conversa ASSISTONE | `modulos/assist-hermes.js` |
+| G-AJU-06 | Passeio (tour) com foco no elemento: balão com "Pular", "Anterior", "Próximo" / "Começar a usar" | janela | Central Assist → 🧭 Tutorial; primeira vez no app; AssistONE | AssistONE (só o lugar; quem decide é a conversa ASSISTONE): canto de toda tela; o roteiro do passeio é da conversa ASSISTONE | `modulos/tour.js:1-20, 135-140`; `Assist.abrir('tutorial')` 19084-19132 |
+| G-AJU-06a | Passeio "Início" (6 paradas: BudgetONE, InvestifyONE, FiscalONE, ir e voltar, conta, AssistONE) | passeio | Na tela inicial | AssistONE (só o lugar; quem decide é a conversa ASSISTONE): canto de toda tela; o roteiro do passeio é da conversa ASSISTONE | `modulos/tour.js:40-58` |
+| G-AJU-06b | Passeio "Módulo" (menu, trocar de app, conta, AssistONE; no BudgetONE também Painel, Lançamentos e Custos) | passeio | Dentro de um app | AssistONE (só o lugar; quem decide é a conversa ASSISTONE): canto de toda tela; o roteiro do passeio é da conversa ASSISTONE | `modulos/tour.js:60-82` |
 | G-AJU-07 | 🔊 ouvir o texto de um cartão (ler em voz alta; toque de novo para parar) | botão | Cartões marcados para leitura (ex.: resultado da calculadora de salário) | fica igual em toda tela (ouvir o texto e falar o valor) | `Voz` 4853-5176; `UX.botoesDeVoz` 18822-18838 |
 | G-AJU-08 | 🎤 "falar o valor" ao lado dos campos de valor | botão | Campos de valor em todo o app (interruptor `voz`) | fica igual em toda tela (ouvir o texto e falar o valor) | `UX.reguasDeValor` 18740-18749 |
 | G-AJU-08a | 🎤 falar a pergunta na janela da IA | botão | Janela IA (ver G-TOP-04i) | fica igual em toda tela (ouvir o texto e falar o valor) | 25109 |
@@ -269,7 +270,7 @@ Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, l
 | G-AJU-20 | Aviso que se repete sai no máximo 1 vez por dia e vira item no 📥 | regra | Automático | regra do app, fica igual | `modulos/toast-fechavel.js:8-10` |
 | G-AJU-21 | Folha de edição (todo "editar" abre por cima, com "Cancelar" e "Salvar" fixos e pergunta "Sair sem salvar?") | janela | Hoje só em Pessoas | vira o padrão de todo "editar": gaveta de lado, com Cancelar e Salvar fixos | `modulos/folha-editar.js:1-16` |
 | G-AJU-22 | Fechar janelas: botão, toque fora, Esc; Enter aciona o botão principal | regra | Qualquer janela | regra do app, fica igual | 29390-29414 |
-| G-AJU-23 | Fundo animado atrás do app e das telas de entrar e de PIN (para com "Reduzir animações") | visual | Todas as telas | SUGESTÃO: tirar — fundo animado; o pedido do dono é um visual sóbrio e minimalista | `modulos/fundo-animado.js:1-22` |
+| G-AJU-23 | Fundo animado atrás do app e das telas de entrar e de PIN (para com "Reduzir animações") | visual | Todas as telas | fica igual (o dono decidiu em 10/Dez/2026: o fundo animado fica) | `modulos/fundo-animado.js:1-22` |
 | G-AJU-24 | 👁 mostrar/esconder o que foi digitado (só em campos de senha e de chave; não há "olho" geral de privacidade) | botão | Campos de senha e chave | regra do app, fica igual | `campoSenha` 27654; `campoChave` 27663 |
 
 ### 2.1 Aba Compartilhadas (C-TOD)
@@ -280,7 +281,7 @@ Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, l
 | C-TOD-01a | Moeda base (BRL, USD, EUR) com ⓘ | campo | Preferências | ⚙ → Aparência e idioma → Moeda e formatos | 27242-27261 (`cMoeda`) |
 | C-TOD-01b | Nível das explicações (Iniciante, Médio, Expert) com ⓘ | campo | Preferências | ⚙ → Aparência e idioma → Nível das explicações | 27242-27261 (`cNivel`) |
 | C-TOD-01c | Tema (Escuro, Pérola, Claro) | campo | Preferências | ⚙ → Aparência e idioma → Tema, letra e animações | 27242-27261 (`cTema`) |
-| C-TOD-01d | Tema animado (Ligado, Desligado) | campo | Preferências | SUGESTÃO: tirar — "Tema animado" duplica "Reduzir animações"; o visual novo é sóbrio | 27242-27261 (`cFundo`) |
+| C-TOD-01d | Tema animado (Ligado, Desligado) | campo | Preferências | ⚙ → Aparência e idioma → Tema, letra e animações (o dono decidiu em 10/Dez/2026: o tema animado fica) | 27242-27261 (`cFundo`) |
 | C-TOD-01e | Tamanho da letra (Normal, Grande, Maior) | campo | Preferências | ⚙ → Aparência e idioma → Tema, letra e animações | 27242-27261 (`cLetra`) |
 | C-TOD-01f | Reduzir animações (Não, Sim) | campo | Preferências | ⚙ → Aparência e idioma → Tema, letra e animações | 27242-27261 (`cAnim`) |
 | C-TOD-01g | AssistONE (Ligado, Desligado; ou "Desligado pela administração da SolverONE") | campo | Preferências | ⚙ → Aparência e idioma → Ajuda na tela (AssistONE) | 27242-27261 (`cAssist`) |
@@ -401,32 +402,32 @@ Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, l
 
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
-| C-INV-01 | **Fita de cotações e notícias (topo)** | cartão | Config → InvestifyONE | ⚙ → Bancos e contas → Cotações → Fita de cotações | 27269-27291 |
-| C-INV-01a | Mostrar a fita | campo | Fita de cotações e notícias | ⚙ → Bancos e contas → Cotações → Fita de cotações | 27269-27291 (`cFitaLigada`) |
-| C-INV-01b | O que passa nela (Cotações + manchetes; Só cotações; Só manchetes) | campo | Fita de cotações e notícias | ⚙ → Bancos e contas → Cotações → Fita de cotações | 27269-27291 (`cFitaModo`) |
-| C-INV-01c | Sentido | campo | Fita de cotações e notícias | ⚙ → Bancos e contas → Cotações → Fita de cotações | 27269-27291 (`cFitaDir`) |
-| C-INV-01d | Velocidade (Devagar, Média, Rápida) | campo | Fita de cotações e notícias | ⚙ → Bancos e contas → Cotações → Fita de cotações | 27269-27291 (`cFitaVel`) |
-| C-INV-01e | Buscar notícias sozinho (5, 10, 15, 30 min; Só quando eu clicar) | campo | Fita de cotações e notícias | SUGESTÃO: tirar — escolhas das manchetes; vão junto com a decisão sobre Notícias (I-NOT) | 27269-27291 (`cNotAuto`) |
-| C-INV-01f | "De onde vêm as manchetes" (uma etiqueta por fonte, liga/desliga; 🇧🇷 ou 🇺🇸) | campo | Fita de cotações e notícias | SUGESTÃO: tirar — escolhas das manchetes; vão junto com a decisão sobre Notícias (I-NOT) | 27269-27291 (`data-fonte-toggle`) |
-| C-INV-01g | "Chave do rss2json (opcional)" (com 👁) | campo | Fita de cotações e notícias | SUGESTÃO: tirar — escolhas das manchetes; vão junto com a decisão sobre Notícias (I-NOT) | 27269-27291 (`kRss`) |
+| C-INV-01 | **Fita de cotações e notícias (topo)** | cartão | Config → InvestifyONE | ⚙ → Bancos e contas → Cotações → Fita de cotações e notícias | 27269-27291 |
+| C-INV-01a | Mostrar a fita | campo | Fita de cotações e notícias | ⚙ → Bancos e contas → Cotações → Fita de cotações e notícias | 27269-27291 (`cFitaLigada`) |
+| C-INV-01b | O que passa nela (Cotações + manchetes; Só cotações; Só manchetes) | campo | Fita de cotações e notícias | ⚙ → Bancos e contas → Cotações → Fita de cotações e notícias | 27269-27291 (`cFitaModo`) |
+| C-INV-01c | Sentido | campo | Fita de cotações e notícias | ⚙ → Bancos e contas → Cotações → Fita de cotações e notícias | 27269-27291 (`cFitaDir`) |
+| C-INV-01d | Velocidade (Devagar, Média, Rápida) | campo | Fita de cotações e notícias | ⚙ → Bancos e contas → Cotações → Fita de cotações e notícias | 27269-27291 (`cFitaVel`) |
+| C-INV-01e | Buscar notícias sozinho (5, 10, 15, 30 min; Só quando eu clicar) | campo | Fita de cotações e notícias | ⚙ → Bancos e contas → Cotações → Fita de cotações e notícias (fica; a chave técnica vai para "Avançado") | 27269-27291 (`cNotAuto`) |
+| C-INV-01f | "De onde vêm as manchetes" (uma etiqueta por fonte, liga/desliga; 🇧🇷 ou 🇺🇸) | campo | Fita de cotações e notícias | ⚙ → Bancos e contas → Cotações → Fita de cotações e notícias (fica; a chave técnica vai para "Avançado") | 27269-27291 (`data-fonte-toggle`) |
+| C-INV-01g | "Chave do rss2json (opcional)" (com 👁) | campo | Fita de cotações e notícias | ⚙ → Bancos e contas → Cotações → Fita de cotações e notícias (fica; a chave técnica vai para "Avançado") | 27269-27291 (`kRss`) |
 | C-INV-02 | **Cota das fontes gratuitas hoje** | cartão | Config → InvestifyONE | ⚙ → Bancos e contas → Cotações → Avançado (sai da frente; "cota" é jargão) | 27341-27356 |
 | C-INV-02a | Tabela por fonte: usadas hoje, por dia, por minuto, barra | texto | Cota das fontes | ⚙ → Bancos e contas → Cotações → Avançado (sai da frente; "cota" é jargão) | 27341-27356 |
 | C-INV-02b | Caixa "Não reler o mesmo feed de notícias antes de 1 hora" | campo | Cota das fontes | ⚙ → Bancos e contas → Cotações → Avançado (sai da frente; "cota" é jargão) | 27341-27356 (`cPlanoRss`) |
 | C-INV-03 | **De onde vêm os dados** (lista: câmbio; cripto; ações, FIIs e ETFs do Brasil; EUA; Selic, CDI, IPCA e poupança) | cartão | Config → InvestifyONE | ⚙ → Bancos e contas → Cotações → De onde vêm os dados | 27439-27447 |
-| C-INV-04 | **A barra de baixo no celular — InvestifyONE** | cartão | Config → InvestifyONE | ⚙ → Aparência e idioma → Barra de atalhos (uma só) | `Barra.html` 13084-13135; chamada 27638-27640 |
-| C-INV-04a | Prévia "Vai ficar assim:" | texto | A barra de baixo | ⚙ → Aparência e idioma → Barra de atalhos (uma só) | 13116-13120 |
-| C-INV-04b | Coluna "Na barra de baixo (N de 5)": arrastar ⠿, ↑ ↓, × tirar | campo | A barra de baixo | ⚙ → Aparência e idioma → Barra de atalhos (uma só) | 13089-13107; 13122-13125 |
-| C-INV-04c | Coluna "Só no menu ☰": + pôr na barra | campo | A barra de baixo | ⚙ → Aparência e idioma → Barra de atalhos (uma só) | 13104-13107; 13126-13130 |
-| C-INV-04d | Link "voltar ao padrão" | botão | A barra de baixo | ⚙ → Aparência e idioma → Barra de atalhos (uma só) | ação `ba-restaurar` 13132 |
-| C-INV-05 | **Salários** (o mesmo cartão das outras abas) | cartão | Config → InvestifyONE | junta com B-REN-23 → Renda → Trabalho → cadastro de salário (o único do app) | `blocoSalarios` 20476-20512; chamada 27642-27643 |
-| C-INV-05a | Botão "+ Cadastrar"; números (Cai na conta por mês, Bruto por mês, IR na fonte por mês); linhas clicáveis para editar | botão | Salários | junta com B-REN-23 → Renda → Trabalho → cadastro de salário (o único do app) | 20476-20512 |
+| C-INV-04 | **A barra de baixo no celular — InvestifyONE** | cartão | Config → InvestifyONE | ⚙ → Aparência e idioma → Barra de atalhos (um cartão só, com os 3 apps dentro) | `Barra.html` 13084-13135; chamada 27638-27640 |
+| C-INV-04a | Prévia "Vai ficar assim:" | texto | A barra de baixo | ⚙ → Aparência e idioma → Barra de atalhos (um cartão só, com os 3 apps dentro) | 13116-13120 |
+| C-INV-04b | Coluna "Na barra de baixo (N de 5)": arrastar ⠿, ↑ ↓, × tirar | campo | A barra de baixo | ⚙ → Aparência e idioma → Barra de atalhos (um cartão só, com os 3 apps dentro) | 13089-13107; 13122-13125 |
+| C-INV-04c | Coluna "Só no menu ☰": + pôr na barra | campo | A barra de baixo | ⚙ → Aparência e idioma → Barra de atalhos (um cartão só, com os 3 apps dentro) | 13104-13107; 13126-13130 |
+| C-INV-04d | Link "voltar ao padrão" | botão | A barra de baixo | ⚙ → Aparência e idioma → Barra de atalhos (um cartão só, com os 3 apps dentro) | ação `ba-restaurar` 13132 |
+| C-INV-05 | **Salários** (o mesmo cartão das outras abas) | cartão | Config → InvestifyONE | junta com B-REN-23 → BudgetONE → Renda → Trabalho → cadastro de salário (o único do app) | `blocoSalarios` 20476-20512; chamada 27642-27643 |
+| C-INV-05a | Botão "+ Cadastrar"; números (Cai na conta por mês, Bruto por mês, IR na fonte por mês); linhas clicáveis para editar | botão | Salários | junta com B-REN-23 → BudgetONE → Renda → Trabalho → cadastro de salário (o único do app) | 20476-20512 |
 
 ### 2.3 Aba BudgetONE (C-BUD)
 
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
-| C-BUD-01 | **🏷️ Renomear categoria** | cartão | Config → BudgetONE | junta com B-CUS-69 → Contas e orçamento → Orçamento → Acompanhar um custo → ajustes da categoria (renomear) | `modulos/categorias.js:89-103` |
-| C-BUD-01a | Grupo; Categoria; campo "nome novo"; botão "Renomear"; linha "Nomes antigos que viram o novo" | campo | Renomear categoria | junta com B-CUS-69 → Contas e orçamento → Orçamento → Acompanhar um custo → ajustes da categoria (renomear) | `modulos/categorias.js:89-103` |
+| C-BUD-01 | **🏷️ Renomear categoria** | cartão | Config → BudgetONE | junta com B-CUS-69 → BudgetONE → Custos → Orçamento → Acompanhar um custo → ajustes da categoria (renomear) | `modulos/categorias.js:89-103` |
+| C-BUD-01a | Grupo; Categoria; campo "nome novo"; botão "Renomear"; linha "Nomes antigos que viram o novo" | campo | Renomear categoria | junta com B-CUS-69 → BudgetONE → Custos → Orçamento → Acompanhar um custo → ajustes da categoria (renomear) | `modulos/categorias.js:89-103` |
 | C-BUD-02 | **🔄 Dados do banco** (interruptor `sincronizar-banco`; só para quem pode) | cartão | Config → BudgetONE | ⚙ → Bancos e contas → De onde os dados chegam → Robô do banco (um botão só "Buscar agora") | `modulos/sincronizar.js:67-75` |
 | C-BUD-02a | Botão "🔄 Sincronizar com o banco agora"; "Sem internet…"; "Última entrega do banco: …" | botão | Dados do banco | ⚙ → Bancos e contas → De onde os dados chegam → Robô do banco (um botão só "Buscar agora") | `modulos/sincronizar.js:52, 67-75` |
 | C-BUD-03 | **🧹 Limpar e recarregar os dados financeiros** (interruptor `limpar-recarregar`; só para quem pode) | cartão | Config → BudgetONE | ⚙ → Dados e backup → Avançado → Limpar e recarregar | `modulos/limpar-recarregar.js:190-197` |
@@ -450,10 +451,10 @@ Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, l
 | C-BUD-05b | Cidade (+ texto "Entram também: …") | campo | Feriados | ⚙ → Bancos e contas → Feriados | 11050-11073 (`cFerCidade`) |
 | C-BUD-05c | "Feriados que você acrescentou" (lista com "tirar") | lista | Feriados | ⚙ → Bancos e contas → Feriados | 11050-11073 (`fer-tirar`) |
 | C-BUD-05d | Dia + Nome + botão "+ Acrescentar feriado" | campo | Feriados | ⚙ → Bancos e contas → Feriados | 11050-11073 (`cFerData`, `cFerNome`, `fer-add`) |
-| C-BUD-06 | **Salário** | cartão | Config → BudgetONE | junta com B-REN-23 → Renda → Trabalho | 27522-27536 |
-| C-BUD-06a | Texto "Guardado: R$ … de salário líquido" | texto | Salário | junta com B-REN-23 → Renda → Trabalho | 27522-27536 |
-| C-BUD-06b | Botão "Bruto → líquido" (calculadora) | botão | Salário | Imposto → Simulações → Bruto → líquido | ação `salario` |
-| C-BUD-06c | Botão "Comparar PJ × CLT" | botão | Salário | junta com F-PJC-01 → Imposto → Simulações → PJ × CLT | ação `pj-clt` |
+| C-BUD-06 | **Salário** | cartão | Config → BudgetONE | junta com B-REN-23 → BudgetONE → Renda → Trabalho | 27522-27536 |
+| C-BUD-06a | Texto "Guardado: R$ … de salário líquido" | texto | Salário | junta com B-REN-23 → BudgetONE → Renda → Trabalho | 27522-27536 |
+| C-BUD-06b | Botão "Bruto → líquido" (calculadora) | botão | Salário | FiscalONE → Simulações → Bruto → líquido | ação `salario` |
+| C-BUD-06c | Botão "Comparar PJ × CLT" | botão | Salário | junta com F-PJC-01 → FiscalONE → Simulações → PJ × CLT | ação `pj-clt` |
 | C-BUD-07 | **A fita do BudgetONE** | cartão | Config → BudgetONE | SUGESTÃO: tirar — configura a fita do BudgetONE (ver G-FIT-04); a escolha do que avisar passa para ⚙ → Avisos | 27538-27548 |
 | C-BUD-07a | Mostrar a fita | campo | A fita do BudgetONE | SUGESTÃO: tirar — configura a fita do BudgetONE (ver G-FIT-04); a escolha do que avisar passa para ⚙ → Avisos | 27538-27548 (`cFitaB`); 28951-28954 |
 | C-BUD-07b | Caixa: Contas a vencer | campo | A fita do BudgetONE | SUGESTÃO: tirar — configura a fita do BudgetONE (ver G-FIT-04); a escolha do que avisar passa para ⚙ → Avisos | `AVISOS_FITA` 9343-9352 |
@@ -466,14 +467,14 @@ Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, l
 | C-BUD-07i | Caixa: Patrimônio | campo | A fita do BudgetONE | SUGESTÃO: tirar — configura a fita do BudgetONE (ver G-FIT-04); a escolha do que avisar passa para ⚙ → Avisos | 9343-9352 |
 | C-BUD-08 | **Como o BudgetONE conta** | cartão | Config → BudgetONE | ⚙ → Bancos e contas → Como o app conta (período de referência); o mesmo texto aparece no "como calculei" dos números | 27550-27558 |
 | C-BUD-08a | Período de referência (últimos 12 meses; últimos 24 meses; ano corrente) | campo | Como o BudgetONE conta | ⚙ → Bancos e contas → Como o app conta (período de referência); o mesmo texto aparece no "como calculei" dos números | 27550-27558 (`cBRef`) |
-| C-BUD-09 | **A barra de baixo no celular — BudgetONE** (mesmos itens de C-INV-04a a 04d) | cartão | Config → BudgetONE | junta com C-INV-04 → ⚙ → Aparência e idioma → Barra de atalhos (uma só) | 13084-13135; chamada 27638-27640 |
-| C-BUD-10 | **Salários** (mesmo cartão de C-INV-05) | cartão | Config → BudgetONE | junta com B-REN-23 → Renda → Trabalho | 20476-20512; chamada 27642-27643 |
+| C-BUD-09 | **A barra de baixo no celular — BudgetONE** (mesmos itens de C-INV-04a a 04d) | cartão | Config → BudgetONE | junta com C-INV-04 → ⚙ → Aparência e idioma → Barra de atalhos (um cartão só, com os 3 apps dentro) | 13084-13135; chamada 27638-27640 |
+| C-BUD-10 | **Salários** (mesmo cartão de C-INV-05) | cartão | Config → BudgetONE | junta com B-REN-23 → BudgetONE → Renda → Trabalho | 20476-20512; chamada 27642-27643 |
 
 ### 2.4 Aba FiscalONE (C-FIS)
 
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
-| C-FIS-01 | **A barra de baixo no celular — FiscalONE** (mesmos itens de C-INV-04a a 04d) | cartão | Config → FiscalONE | junta com C-INV-04 → ⚙ → Aparência e idioma → Barra de atalhos (uma só) | 13084-13135; chamada 27638-27640 |
-| C-FIS-02 | **Salários** (mesmo cartão de C-INV-05) | cartão | Config → FiscalONE | junta com B-REN-23 → Renda → Trabalho | 20476-20512; chamada 27642-27643 |
+| C-FIS-01 | **A barra de baixo no celular — FiscalONE** (mesmos itens de C-INV-04a a 04d) | cartão | Config → FiscalONE | junta com C-INV-04 → ⚙ → Aparência e idioma → Barra de atalhos (um cartão só, com os 3 apps dentro) | 13084-13135; chamada 27638-27640 |
+| C-FIS-02 | **Salários** (mesmo cartão de C-INV-05) | cartão | Config → FiscalONE | junta com B-REN-23 → BudgetONE → Renda → Trabalho | 20476-20512; chamada 27642-27643 |
 
 ### 2.5 Contagem dos cartões
