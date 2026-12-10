@@ -1,7 +1,7 @@
 # Inventário linha a linha — Parte A — BudgetONE
 
 Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, lido do código da `main` em 10/Dez/2026.
-Versão 4 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia já estão aplicadas.
+Versão 5 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia já estão aplicadas.
 
 **Como ler**
 
@@ -366,7 +366,7 @@ Versão 4 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
 | B-CAR-01 | Tela "🚗 Quanto o carro custa" | tela | tela própria fora do menu (acesso direto incerto — ver Dúvidas) | junta com B-CUS-73 → BudgetONE → Custos → Orçamento → Por assunto → Veículo | veiculos.js:178–230 |
-| B-CAR-02 | Cartão "Meus veículos" (apelido, "Não tenho mais", pasta do carro no Drive, campo de apelido + "+ Adicionar") | cartão | Custos → Detalhamento → Veículo → "Acompanhar ›" | junta com I-BEN-06 → BudgetONE → Patrimônio → Bens (cadastro do veículo, um só); o custo fica em BudgetONE → Custos → Orçamento → Veículo | veiculos.js:170–176 |
+| B-CAR-02 | Cartão "Meus veículos" (apelido, "Não tenho mais", pasta do carro no Drive, campo de apelido + "+ Adicionar") | cartão | Custos → Detalhamento → Veículo → "Acompanhar ›" | junta com I-BEN-06 → BudgetONE → Patrimônio → Bens (cadastro do veículo, um só; a "pasta do carro no Drive" sai, por decisão do dono em 10/Dez/2026); o custo fica em BudgetONE → Custos → Orçamento → Por assunto → Veículo | veiculos.js:170–176 |
 | B-CAR-03 | Seletor de carro e de mês (‹ ›) | filtro | tela do carro | BudgetONE → Custos → Orçamento → Por assunto → Veículo | veiculos.js:188 |
 | B-CAR-04 | Relatório do mês em blocos "Ter", "Usar", "Manutenção", "Outros" | cartão | tela do carro | BudgetONE → Custos → Orçamento → Por assunto → Veículo | veiculos.js:178–230 |
 | B-CAR-05 | "Serviços parcelados" (com 📄 documento do serviço) | lista | tela do carro; e Acompanhamento de Veículo | BudgetONE → Custos → Orçamento → Por assunto → Veículo | veiculos.js:178–230 |

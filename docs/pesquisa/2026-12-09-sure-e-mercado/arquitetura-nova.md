@@ -1,6 +1,6 @@
 # Arquitetura nova do MoneyTRIO — Fase 1: onde fica cada função
 
-- **Data:** 10/Dez/2026. **Versão 4** (corrigida três vezes no mesmo dia, depois das respostas do dono).
+- **Data:** 10/Dez/2026. **Versão 5** (corrigida quatro vezes no mesmo dia, depois das respostas do dono). **Todas as perguntas da Fase 1 estão respondidas.**
 - **Base:** MoneyTRIO 3.155, código da `main` (o app atual está congelado; nada nele foi alterado).
 - **O que é:** a proposta de **onde fica cada função** no app novo.
 - **O que não é:** não tem desenho de tela, não tem protótipo e não tem código. Isso é a Fase 2.
@@ -25,7 +25,6 @@ com Patrimônio e área Imposto" e eu li ao pé da letra. O dono corrigiu:
 | 7 | **Conta local antiga: tirar tudo.** O dono quer um login só, seguro, com mais de uma confirmação (MFA) | 25 linhas passam de "sugestão" para "sai por decisão do dono" |
 | 8 | **Espelho em cookie e varredura da tradução: saem** | 2 linhas passam para "sai por decisão do dono" |
 | 9 | **O leitor de arquivos e a ligação com os bancos (Open Finance) não podem se perder.** A ligação com os bancos é o maior ganho; uma segunda família vai começar a usar o app | Seção nova 2.7. A ligação com os bancos ganha nome de leigo e lugar de destaque |
-
 | 10 | **Patrimônio (bens e dívidas) vai para o BudgetONE** | Item "Patrimônio" confirmado no menu do BudgetONE |
 | 11 | **"Só a casa": o padrão proposto vale, mas tem de ser configuração.** Quem administra as finanças da casa pode liberar mais para cada pessoa | "Família: quem vê o quê" passa a ser onde isso se escolhe |
 | 12 | **A tela Deslocamentos sai** ("é custo de veículo") | 8 linhas passam para "sai por decisão do dono". O custo do carro continua em Custos → Veículo |
@@ -33,12 +32,16 @@ com Patrimônio e área Imposto" e eu li ao pé da letra. O dono corrigiu:
 | 14 | **Preços dentro de Painel → Futuro:** pode ser | Sem mudança |
 | 15 | **O modo "só neste aparelho, sem conta" sai** | 2 linhas passam para "sai por decisão do dono" |
 | 16 | **Perguntar à IA só no AssistONE.** O ✨ do topo sai. A IA dentro de uma função (como "Ler com a IA" do leitor) continua na função | 13 linhas apontam para o AssistONE |
-| 17 | **"Google Drive · plataforma" vai para o RootifyONE** | 2 linhas passam para "sai do MoneyTRIO" |
+| 17 | **"Google Drive · plataforma" sai do MoneyTRIO** (é ajuste da plataforma) | 2 linhas passam para "sai do MoneyTRIO" |
 | 18 | **"Família: quem vê o quê" em "Eu e a família"**, com ajuste de nomes no protótipo | Sem mudança |
 | 19 | **O que não se aplica à pessoa fica escondido, ou no máximo apagado (cinza).** Vale para o InvestifyONE de quem não investe e para o app todo | Virou regra geral (seção 2.1, regra 5) |
 | 20 | **O que ainda não existe** entra no protótipo marcado como novo, e sai se for distração | Seção 5 |
+| 21 | **"Levar a carteira para dentro do site": tirar** | 6 linhas passam para "sai por decisão do dono" |
+| 22 | **O MoneyTRIO não organiza o Google Drive de ninguém** ("para mim é too much"; o dono cuida do Drive dele por fora) | Saem a sincronização com o Google Drive, a fila de envio e a "pasta do carro no Drive" (10 linhas). Os arquivos enviados ficam guardados no próprio app |
+| 23 | **"Ligar meu banco" confunde** (parece ligar por telefone) | O nome passa a ser "Conectar meu banco" e "Bancos conectados (Open Finance)" |
+| 24 | **Contratos chegam pelo motor Intake da plataforma**, que recebe os e-mails e entrega ao app certo; a maior parte é do OmniLifeONE. "Posso ensinar o robô depois" | Contrato que vira renda deixa de ser lugar reservado no MoneyTRIO (seção 2.7) |
 
-Das 8 sugestões de tirar da versão 1, sobrou 1 esperando resposta (seção 3.3).
+Nenhuma sugestão de tirar ficou sem resposta.
 
 ## Resumo em um minuto
 
@@ -47,11 +50,11 @@ Das 8 sugestões de tirar da versão 1, sobrou 1 esperando resposta (seção 3.3
 
 | O que acontece | Linhas |
 |---|---|
-| Fica (no mesmo lugar ou num lugar novo) | 1.024 |
-| Junta com outra igual (hoje aparece em 2 lugares ou mais) | 209 |
+| Fica (no mesmo lugar ou num lugar novo) | 1.015 |
+| Junta com outra igual (hoje aparece em 2 lugares ou mais) | 208 |
 | Sai do 📥 e vai para outro lugar (você já pediu isso na anamnese) | 14 |
-| **Sai por decisão sua** (conta local antiga, modo sem conta, Deslocamentos, espelho em cookie, varredura da tradução, Google Drive · plataforma) | 39 |
-| **SUGESTÃO: tirar**, esperando a sua resposta (1 assunto, seção 3.3) | 6 |
+| **Sai por decisão sua** (seção 3.3) | 55 |
+| Sugestão de tirar sem resposta | 0 |
 | Não existe hoje, mas a diretriz ou a anamnese pedem | 2 |
 
 3. **Estrutura nova:** os mesmos 3 apps, com menus menores.
@@ -70,9 +73,9 @@ Das 8 sugestões de tirar da versão 1, sobrou 1 esperando resposta (seção 3.3
 | Mandar arquivo ou foto | 4 jeitos | 1 botão "+ Novo" |
 
 4. **O leitor e os bancos:** tudo o que o app lê hoje (foto, print, PDF, CSV, Excel, OFX, texto) e a ligação com os
-   bancos continuam. Nenhuma das 133 funções de entrada de dados e de conferência está marcada para sair (seção 2.7).
-5. **O que preciso de você:** só uma resposta, sobre "Levar a carteira para dentro do site" (seção 5). O resto
-   está decidido ou fica para o protótipo.
+   bancos continuam. Das 133 funções de entrada de dados e de conferência, a única que sai é a fila de envio ao
+   Google Drive, que não é leitura (seção 2.7).
+5. **O que falta:** nada nesta fase. O que ficou para o protótipo está na seção 5.
 
 ---
 
@@ -445,10 +448,10 @@ você propôs na anamnese, iguais nos 3 apps. Aqui está em qual grupo cai cada 
 |---|---|---|---|
 | 1 | **Eu e a família** | Minha conta · Pessoas · Família: quem vê o quê (quem administra as finanças da casa escolhe, pessoa por pessoa; o padrão de "Só a casa" é Painel, Lançamentos e Custos do BudgetONE) | C-TOD-03, C-TOD-22 |
 | 2 | **Segurança e aparelhos** | Uma tela só: Seus dados · Entrar e bloquear · Seus aparelhos · Sair | C-TOD-02, G-SEG |
-| 3 | **Dados e backup** | Onde os dados ficam, baixar e restaurar cópia · Google Drive · Planilha espelho · Avançado (Limpar e recarregar, Apagar tudo) | C-TOD-12, C-TOD-14, C-TOD-04, C-BUD-03 |
+| 3 | **Dados e backup** | Onde os dados ficam, baixar e restaurar cópia · Planilha espelho · Avançado (Limpar e recarregar, Apagar tudo) | C-TOD-12, C-TOD-04, C-BUD-03 |
 | 4 | **Avisos** | Quais avisos, horário silencioso, antecedência · Salto de preço | C-TOD-19, C-TOD-05 |
 | 5 | **Aparência e idioma** | Idioma · Tema, letra e animações (com o tema e o fundo animados) · Moeda e formatos · Nível das explicações · Ajuda na tela · Barra de atalhos · Fita do topo (um cartão, com os 3 apps) | C-TOD-17, C-TOD-01, C-INV-04, C-BUD-09, C-FIS-01, C-INV-01, C-BUD-07 |
-| 6 | **Bancos e contas** | **Bancos ligados (Open Finance)**, primeiro item · Bancos e cartões · Feriados · De onde mais os dados chegam (e-mails, contas de outras pessoas, dados para abrir arquivos com senha) · Cotações (chaves, de onde vêm) · Como o app conta | C-BUD-02, C-BUD-04, C-BUD-05, C-TOD-10, C-TOD-06, C-TOD-07, C-TOD-11, C-INV-03, C-INV-02, C-BUD-08 |
+| 6 | **Bancos e contas** | **Bancos conectados (Open Finance)**, primeiro item · Bancos e cartões · Feriados · De onde mais os dados chegam (e-mails, contas de outras pessoas, dados para abrir arquivos com senha) · Cotações (chaves, de onde vêm) · Como o app conta | C-BUD-02, C-BUD-04, C-BUD-05, C-TOD-10, C-TOD-06, C-TOD-07, C-TOD-11, C-INV-03, C-INV-02, C-BUD-08 |
 | 7 | **Instalar o app** | Um lugar só | C-TOD-08, C-TOD-20 |
 | | Rodapé "Sobre o app" | Versão e novidades · Termos e privacidade | C-TOD-15, C-TOD-16 |
 
@@ -458,8 +461,9 @@ você propôs na anamnese, iguais nos 3 apps. Aqui está em qual grupo cai cada 
   calculadoras vão para FiscalONE → Simulações.
 - "Renomear categoria" (C-BUD-01) vai para onde a categoria aparece: BudgetONE → Custos → Orçamento.
 - 2 cartões saem por decisão do dono: "Conta" (C-TOD-18) e "Entrar e compartilhar" (C-TOD-21), da conta local antiga.
-- "Google Drive · plataforma" (C-TOD-09) sai do MoneyTRIO e vai para o RootifyONE, por decisão do dono.
-- 1 cartão está nas sugestões de tirar, esperando resposta (seção 3.3): C-TOD-13.
+- "Google Drive · plataforma" (C-TOD-09) sai do MoneyTRIO, por decisão do dono.
+- "Levar a carteira para dentro do site" (C-TOD-13) e "Sincronizar com o Google Drive" (C-TOD-14) saem, por
+  decisão do dono.
 
 Os nomes dos grupos ("Eu e a família", "Segurança e aparelhos") podem mudar no protótipo; o dono achou
 "Eu e a família" estranho.
@@ -503,7 +507,7 @@ grupos de hoje.
 | 8. Automação antes de revisão | A ligação com os bancos é a primeira opção de quem começa (seção 2.7). O resto é regra de cálculo, anotada para a construção |
 | 9. Largura por tipo de janela | Fase 2. Aqui só fixo que detalhe abre em gaveta |
 | 10. Ajuda igual em todo lugar | ⓘ em todo termo; nível das explicações em Aparência e idioma; Glossário único |
-| 11. Linguagem de leigo | Nomes de itens e abas são do dia a dia; "robô" vira "Bancos ligados"; jargão vai para "Avançado" ou sai (seção 3.3) |
+| 11. Linguagem de leigo | Nomes de itens e abas são do dia a dia; "robô" vira "Bancos conectados"; jargão vai para "Avançado" ou sai (seção 3.3) |
 | 12. Painel curto, com índice | BudgetONE → Painel → Este mês com 7 blocos; "+ Dívida" no topo de Dívidas |
 | 13. Sugestão de dinheiro com aviso | Vale para Prognóstico e Simulações. Texto na Fase 2 |
 | 14. Navegação previsível | Nenhuma tela fora do menu: as 10 de hoje ganham lugar fixo |
@@ -512,8 +516,8 @@ grupos de hoje.
 ### 2.7 O leitor de arquivos e a ligação com os bancos: o que não se perde
 
 O dono pediu em 10/Dez/2026: o leitor e a ligação com os bancos não podem se perder, e a ligação com os bancos é
-o maior ganho do app. O inventário tem **114 funções de entrada de dados e 19 de conferência; nenhuma está
-marcada para sair.** O que muda é a porta: hoje são 4 jeitos de mandar um arquivo; passa a ser um botão só.
+o maior ganho do app. O inventário tem **114 funções de entrada de dados e 19 de conferência. A única que sai é
+a fila de envio ao Google Drive (E-ARQ-16), que não é leitura.** O que muda é a porta: hoje são 4 jeitos de mandar um arquivo; passa a ser um botão só.
 
 **O que o app lê hoje e continua lendo** (tudo pelo "+ Novo" → Foto, print ou arquivo; o app diz o que parece ser
 e a pessoa confirma):
@@ -538,33 +542,35 @@ e a pessoa confirma):
 
 *Como é hoje, pelo código e pelas pendências já registradas:*
 
-- Os bancos são ligados **fora do app**, no site do serviço de Open Finance (Pluggy). Um programa que roda
+- Os bancos são conectados **fora do app**, no site do serviço de Open Finance (Pluggy). Um programa que roda
   sozinho (no código e em algumas telas ele se chama "robô") busca os dados e entrega ao app.
 - Dentro do app isso aparece em pedaços: o cartão "Dados do banco" em Configurações → BudgetONE, 3 botões de
   "buscar agora" em lugares diferentes, a "Conferência com o banco" no Painel e os lançamentos com a origem "robô".
-- **Não existe no app** um passo a passo "Ligar meu banco". Está registrado como pendência N53 (dono, 11/Nov/2026:
+- **Não existe no app** um passo a passo "Conectar meu banco". Está registrado como pendência N53 (dono, 11/Nov/2026:
   registrar, não construir ainda). A pendência N17 (dono, 03/Nov/2026) já dizia que "robô" é técnico demais.
 
 *O que eu proponho:*
 
 | # | Proposta | Lugar |
 |---|---|---|
-| 1 | Nome de leigo: **"Bancos ligados (Open Finance)"**. A palavra "robô" sai das telas | em todo lugar |
-| 2 | Um lugar fixo, o **primeiro item** de "Bancos e contas": quais bancos estão ligados, quando foi a última entrega, um botão só "Buscar agora" e "Ligar outro banco" | ⚙ → Bancos e contas |
-| 3 | Para quem começa do zero, **"Ligar meu banco" é o primeiro dos 3 caminhos** da tela vazia (os outros: mandar um extrato; lançar à mão) | BudgetONE → Painel, tela vazia |
+| 1 | Nome de leigo: **"Bancos conectados (Open Finance)"**. A palavra "robô" sai das telas | em todo lugar |
+| 2 | Um lugar fixo, o **primeiro item** de "Bancos e contas": quais bancos estão conectados, quando foi a última entrega, um botão só "Buscar agora" e "Conectar outro banco" | ⚙ → Bancos e contas |
+| 3 | Para quem começa do zero, **"Conectar meu banco" é o primeiro dos 3 caminhos** da tela vazia (os outros: mandar um extrato; lançar à mão) | BudgetONE → Painel, tela vazia |
 | 4 | O que o banco mandou aparece num lugar só, e o que precisa de confirmação em outro | Lançamentos → Importações; Lançamentos → A conferir |
 | 5 | Banco × app (saldos e faturas) | Patrimônio → Contas e saldos |
-| 6 | **NÃO EXISTE HOJE, lugar reservado:** o passo a passo "Ligar meu banco" (pendência N53) | abre pelos itens 2 e 3 |
+| 6 | **NÃO EXISTE HOJE, lugar reservado:** o passo a passo "Conectar meu banco" (pendência N53) | abre pelos itens 2 e 3 |
 | 7 | **NÃO ACHEI HOJE, lugar reservado:** aviso quando um banco para de entregar | 📥 → Urgente |
 
-**Contrato para cadastrar renda.** O dono lembrou dos contratos de trabalho (CLT) e de prestação de serviço. Hoje,
-para a renda, o leitor lê holerite, Carteira de Trabalho, extrato do FGTS e extrato do vale (B-REN-09, B-REN-24,
-E-ARQ-09); isso continua em Renda → Trabalho. O contrato em PDF é lido hoje para criar uma **conta a pagar**
-(E-ARQ-07). **Não achei** leitura de contrato para criar uma **renda**. Lugar reservado: ao mandar um contrato
-pelo "+ Novo", o app pergunta "é uma conta a pagar ou uma renda?" e, se for renda, leva para Renda → Trabalho.
+**E-mails e contratos.** O que chega por e-mail passa pelo motor **Intake** da plataforma: ele recebe a mensagem
+e entrega ao app certo (às vezes o MoneyTRIO, às vezes o OmniLifeONE). No MoneyTRIO isso aparece em ⚙ → Bancos e
+contas → De onde mais os dados chegam → E-mails, e o que chega cai em Lançamentos → A conferir. Sobre contratos:
+hoje o leitor lê holerite, Carteira de Trabalho, extrato do FGTS e extrato do vale para a renda (continua em
+Renda → Trabalho) e lê contrato em PDF para criar uma conta a pagar (E-ARQ-07, continua). Ler contrato para
+criar uma **renda** não existe hoje, e o dono disse em 10/Dez/2026 que contrato é mais assunto do OmniLifeONE e
+que "pode ensinar o robô depois". Não reservei lugar para isso no MoneyTRIO.
 
 A instalação para a segunda família é o teste de campo dessa parte: cada tela fotografada vira um passo do
-roteiro "Ligar meu banco" e mostra o que dá para automatizar. Construir os itens 6 e 7 é decisão do dono, pela
+roteiro "Conectar meu banco" e mostra o que dá para automatizar. Construir os itens 6 e 7 é decisão do dono, pela
 regra zero; aqui eu só reservo o lugar.
 
 ---
@@ -634,9 +640,9 @@ resumo por tela, o que junta e o que eu sugiro tirar.
 | Glossário | Tela do InvestifyONE, janela do ⓘ e glossário fiscal da PJ | Ajuda e mais → Aprender |
 | Calendário | Rodapé do menu e Agenda de Custos | BudgetONE → Custos → A pagar e a receber → Agenda |
 
-### 3.3 O que sai, e o que ainda espera a sua resposta
+### 3.3 O que sai, por decisão do dono
 
-**Sai por decisão do dono em 10/Dez/2026 (39 linhas do inventário):**
+**Sai por decisão do dono em 10/Dez/2026 (55 linhas do inventário):**
 
 | O que | O que era, na tela | ids |
 |---|---|---|
@@ -644,28 +650,15 @@ resumo por tela, o que junta e o que eu sugiro tirar.
 | **"Manter espelho em cookie"** | Uma caixinha em "Onde seus dados ficam salvos" que guardava uma segunda cópia dos dados no navegador. É de antes da nuvem | C-TOD-12b |
 | **Modo "usar só neste aparelho, sem conta"** | O botão da tela de entrar e o "Usar só neste aparelho (sem nuvem)" do Avançado. Nada mora só no aparelho. O "Levar para a nuvem" fica só como passo único de mudança, para quem ainda tem dados guardados no aparelho | G-ENT-01e; G-SEG-05c |
 | **Tela Deslocamentos** | Lugares e trajetos de carro. Nenhum botão levava até ela. O custo do carro continua em Custos → Veículo | B-DES-01 a 08 |
-| **"Google Drive · plataforma"** | Cartão que só aparece para o dono, com 3 códigos do Google. Sai do MoneyTRIO e vai para o RootifyONE | C-TOD-09 |
+| **"Levar a carteira para dentro do site"** | Botão que fazia uma cópia do aplicativo com todos os dados dentro, trancada por senha, para colocar na internet. Era de antes da nuvem | C-TOD-13; C-TOD-12g |
+| **Google Drive** | "Sincronizar com o Google Drive", a fila "envios ao Drive esperando a internet" e a "pasta do carro no Drive". O MoneyTRIO deixa de mexer no Drive da pessoa; os arquivos enviados ficam guardados no próprio app. Isto desfaz a pendência N84 (guardar a foto do serviço do carro no Drive), aprovada em 24/Nov/2026 e já feita na 3.103 | C-TOD-14; P-GRP-10.2; E-ARQ-16; parte de B-CAR-02 |
+| **"Google Drive · plataforma"** | Cartão que só aparece para o dono, com 3 códigos do Google. Sai do MoneyTRIO; se outro app ainda usar o Drive, o lugar é o RootifyONE | C-TOD-09 |
 | **"Varredura da tradução"** | Uma caixa dentro de "Idioma" que lista os textos que faltam traduzir. Sai do app; se a conferência ainda for útil, o lugar é o RootifyONE | C-TOD-17c |
 
-**SUGESTÃO: tirar, esperando a sua resposta (1 assunto, 6 linhas):**
-
-**"Levar a carteira para dentro do site (com senha)"**
-
-- *O que é:* um botão antigo de Configurações. "Carteira", aqui, não é carteira de investimento: é o nome
-  antigo que o app dá para **tudo o que você cadastrou** (lançamentos, contas, investimentos). O botão faz uma
-  cópia do aplicativo inteiro com tudo isso dentro, trancada por uma senha, para ser colocada na internet no
-  lugar do site. Servia para abrir os dados em outro celular quando a nuvem ainda não existia.
-- *Por que eu tiraria:* a nuvem já faz isso sozinha. E a tela de senha que abria essa cópia faz parte da conta
-  local antiga, que o dono já mandou tirar; sem ela, o botão fica sem uso.
-- *Se ficar:* ⚙ → Dados e backup → Avançado.
-- *ids:* C-TOD-13; C-TOD-12g.
+**Sugestões de tirar sem resposta:** nenhuma.
 
 **O que saiu das sugestões por decisão sua e fica no app:** a tela Notícias com as escolhas das manchetes, o
 tema e o fundo animados e as fitas do BudgetONE e do FiscalONE.
-
-**Sobre o Google Drive, que o dono perguntou:** no MoneyTRIO ele faz duas coisas, e as duas ficam em ⚙ → Dados
-e backup: guarda uma cópia de segurança dos dados no Drive da pessoa e guarda lá os documentos que ela envia
-(notas, informes). Só o cartão técnico da plataforma vai para o RootifyONE.
 
 ### 3.4 O que muda sem ser sugestão minha
 
@@ -708,7 +701,7 @@ cronômetro. Os de depois são a meta para o protótipo.
 
 ---
 
-## 5. Respostas do dono e o que falta
+## 5. Respostas do dono e o que fica para o protótipo
 
 **Respondidas em 10/Dez/2026:**
 
@@ -721,14 +714,12 @@ cronômetro. Os de depois são a meta para o protótipo.
 | 5 | O modo "só neste aparelho, sem conta" sai? | Sim |
 | 6 | Perguntar à IA num lugar só? | Sim, só no AssistONE. A IA dentro de uma função que precise dela continua |
 | 7 | RachAí e Preços saem do menu? | Preços: pode ir para Painel → Futuro. RachAí: função à parte, com ícone fácil no celular; o lugar no BudgetONE se decide no protótipo, com duas versões |
-| 8 | Sugestões de tirar | Fitas: ficam. Conta local antiga, espelho em cookie, varredura da tradução: saem. Google Drive · plataforma: vai para o RootifyONE. **Falta: "Levar a carteira para dentro do site"** |
+| 8 | Sugestões de tirar | Fitas: ficam. Conta local antiga, espelho em cookie, varredura da tradução: saem. Google Drive · plataforma: sai do MoneyTRIO. "Levar a carteira para dentro do site": sai. Google Drive (sincronizar e enviar arquivos): sai |
 | 9 | "Família: quem vê o quê" fica em qual grupo? | "Eu e a família", com ajuste de nomes no protótipo |
 | 10 | Como o InvestifyONE aparece para quem não investe? | Menor, com menos itens. Regra geral: o que não se aplica fica escondido ou apagado |
 | 11 | Reservar lugar para o que não existe? | Ver no protótipo e tirar se for distração |
 
-**Falta responder (1):**
-
-- **"Levar a carteira para dentro do site": tirar?** Explicação na seção 3.3. Eu tiraria.
+**Falta responder:** nada. A Fase 1 está fechada, à espera só da leitura final do dono.
 
 **Para decidir no protótipo (Fase 2):**
 
@@ -740,8 +731,7 @@ cronômetro. Os de depois são a meta para o protótipo.
    - o número **"ainda dá para gastar"**: quanto sobra do mês depois das contas que ainda vão vencer;
    - **"confirmar vários"**: marcar vários lançamentos de uma vez no 📥 e confirmar com um toque só, em vez de um por um;
    - o botão de **opinião** (💬) em toda tela, que a diretriz da plataforma pede;
-   - o passo a passo **"Ligar meu banco"** e o aviso de banco que parou de entregar (seção 2.7);
-   - **contrato que vira renda** (seção 2.7).
+   - o passo a passo **"Conectar meu banco"** e o aviso de banco que parou de entregar (seção 2.7).
 
 ---
 
@@ -751,12 +741,11 @@ cronômetro. Os de depois são a meta para o protótipo.
 
 - **RootifyONE:** nada muda agora. Ficam anotados para ele, todos pela regra zero (listar e confirmar antes):
   um interruptor para ligar e desligar as fitas do topo (ideia do dono em 10/Dez/2026); a conferência da
-  tradução, se ainda for útil; e a configuração "Google Drive · plataforma", que o dono mandou sair do
-  MoneyTRIO.
-- **ArchONE:** nenhum recurso novo ou removido; nenhuma ligação nova; nenhuma mudança de estado ou capacidade.
-  São só 5 arquivos de documento numa branch.
+  tradução, se ainda for útil; e a configuração "Google Drive · plataforma", se outro app ainda usar o Drive.
+- **ArchONE:** nada muda agora; são só 5 arquivos de documento numa branch. Quando o app novo for construído,
+  uma ligação será removida: MoneyTRIO → Google Drive (decisão do dono em 10/Dez/2026).
 - **EaglePlanONE:** item do roadmap "MoneyTRIO novo — Fase 1 (onde fica cada função)" entregue para a sua
-  revisão. Falta 1 resposta (seção 5); o resto está decidido ou vai para o protótipo.
+  revisão. Todas as perguntas foram respondidas em 10/Dez/2026; o próximo passo é a Fase 2 (protótipo).
 - **Definição de pronto (12 pontos):** vale o ponto 12 (registro), que é este documento. Os outros 11 não se
   aplicam hoje, porque nada do app mudou.
 

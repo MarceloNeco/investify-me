@@ -1,7 +1,7 @@
 # Inventário linha a linha — Parte C — 📥 Pendências e entradas de dados (valem nos 3 apps)
 
 Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, lido do código da `main` em 10/Dez/2026.
-Versão 4 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia já estão aplicadas.
+Versão 5 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia já estão aplicadas.
 
 **Como ler**
 
@@ -232,8 +232,8 @@ Versão 4 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia
 | P-GRP-10.1a | "⬆️ Subir o arquivo" ou "✓ Já guardei" | ação de item | idem | 📥 → Falta documento | modulos/documentos.js:99-108 |
 | P-GRP-10.1b | "📋 Copiar o pedido para o Claude in Chrome" | ação de item | idem | 📥 → Falta documento | modulos/documentos.js:99-108 |
 | P-GRP-10.1c | "Lembrar em 7 dias" | ação de item | idem | 📥 → Falta documento | modulos/documentos.js:99-108 |
-| P-GRP-10.2 | "N envio(s) ao Drive esperando a internet" | item | 📥 › Documentos que o app pede | ⚙ → Dados e backup (estado do envio); no 📥 só aparece se o envio falhar → 📥 → Avisos | modulos/carro-drive.js:128-132 |
-| P-GRP-10.2a | "Enviar agora" | ação de item | idem | ⚙ → Dados e backup (estado do envio); no 📥 só aparece se o envio falhar → 📥 → Avisos | modulos/carro-drive.js:128-132 |
+| P-GRP-10.2 | "N envio(s) ao Drive esperando a internet" | item | 📥 › Documentos que o app pede | SAI (decisão do dono em 10/Dez/2026) — o MoneyTRIO deixa de mexer no Google Drive da pessoa; os arquivos enviados ficam guardados no próprio app (a fila de envio ao Drive deixa de existir) | modulos/carro-drive.js:128-132 |
+| P-GRP-10.2a | "Enviar agora" | ação de item | idem | SAI (decisão do dono em 10/Dez/2026) — o MoneyTRIO deixa de mexer no Google Drive da pessoa; os arquivos enviados ficam guardados no próprio app (a fila de envio ao Drive deixa de existir) | modulos/carro-drive.js:128-132 |
 | P-GRP-10.3 | "🩺 … : falta a nota fiscal" (despesa médica sem NF) | item | 📥 › Documentos que o app pede | 📥 → Falta documento | modulos/nf-ir.js:353-364 |
 | P-GRP-10.3a | "📎 Anexar" | ação de item | idem | 📥 → Falta documento | modulos/nf-ir.js:353-364 |
 | P-GRP-10.3b | "Pedi a nota" / "Pedi de novo" | ação de item | idem | 📥 → Falta documento | modulos/nf-ir.js:353-364 |
@@ -440,7 +440,7 @@ Versão 4 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia
 | E-ARQ-13 | No lançamento: bloco "🧾 Nota fiscal: aguardando / recebida" ("Recebi a NF", "📎 Anexar PDF", "📄 Ver o PDF", "Não precisa", "Voltar para aguardando") | bloco | Editar lançamento | junta com B-LAN-27 → BudgetONE → Lançamentos → Todos → gaveta do lançamento | modulos/nf-ir.js:336-347 |
 | E-ARQ-14 | No lançamento: bloco "🩺 Despesa médica" (Quem foi atendido, Tipo, Profissional, CPF ou CNPJ; "copiar", "📎 Anexar", "Pedi a nota", "Recebi a nota", "A nota foi para outra pessoa", "Não vai ter nota (só recibo)", "Ver", "Voltar para o começo") | bloco | Editar lançamento | junta com B-LAN-27 → BudgetONE → Lançamentos → Todos → gaveta do lançamento | modulos/nf-ir.js:265-287 |
 | E-ARQ-15 | Cofre de arquivos da família (onde ficam os PDFs e fotos guardados; sem tela própria) | serviço interno | aparece na Pasta do IR e nos links "📎 arquivo ↗" | BudgetONE → Lançamentos → Importações → Arquivos guardados (os do IR também em FiscalONE → Documentos e deduções → Pasta do IR) | modulos/arquivos.js (cabeçalho) |
-| E-ARQ-16 | Fila "envio(s) ao Drive esperando a internet" | serviço | 📥 › Documentos que o app pede | junta com P-GRP-10.2 → ⚙ → Dados e backup | modulos/carro-drive.js:128-132 |
+| E-ARQ-16 | Fila "envio(s) ao Drive esperando a internet" | serviço | 📥 › Documentos que o app pede | SAI (decisão do dono em 10/Dez/2026) — o MoneyTRIO deixa de mexer no Google Drive da pessoa; os arquivos enviados ficam guardados no próprio app (a fila de envio ao Drive deixa de existir) | modulos/carro-drive.js:128-132 |
 
 ### 2.5 Imposto de renda
 
@@ -465,7 +465,7 @@ Versão 4 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
 | E-ROB-01 | Caixa do robô (`money_entrada`): o app abre os pacotes; despesa e receita viram lançamento com origem "robô"; saldo vai para a conferência; transferência, fatura e investimento não viram gasto | entrada automática | sem botão: acontece ao sincronizar | BudgetONE → Lançamentos → Importações (mostra o que o robô trouxe; a regra continua igual) | nuvem.js:1702-1741, 1988-2062 |
-| E-ROB-02 | "🔄 Sincronizar com o banco agora" (cartão "🔄 Dados do banco", com "Última entrega do banco: dd/Mmm hh:mm") | botão | Configurações › BudgetONE; também no fim de "Limpar e recarregar" | junta com C-BUD-02 e G-SEG-04b → ⚙ → Bancos e contas → Bancos ligados (Open Finance) — primeiro item do grupo; hoje se chama "Dados do banco" e "robô" (um botão só "Buscar agora") | modulos/sincronizar.js:52, 67-75, 85; nuvem.js:3362-3363 |
+| E-ROB-02 | "🔄 Sincronizar com o banco agora" (cartão "🔄 Dados do banco", com "Última entrega do banco: dd/Mmm hh:mm") | botão | Configurações › BudgetONE; também no fim de "Limpar e recarregar" | junta com C-BUD-02 e G-SEG-04b → ⚙ → Bancos e contas → Bancos conectados (Open Finance) — primeiro item do grupo; hoje se chama "Dados do banco" e "robô" (um botão só "Buscar agora") | modulos/sincronizar.js:52, 67-75, 85; nuvem.js:3362-3363 |
 | E-ROB-03 | Cartão "🏦 Conferência com o banco" (Conta corrente e poupança / Cartões de crédito / Investimentos) | bloco | BudgetONE › Painel | junta com B-PAI-16 → BudgetONE → Patrimônio → Contas e saldos | modulos/saldo-banco.js:235-251, 257 |
 | E-ROB-03a | "ver os lançamentos" (quando há diferença entre banco e app) | botão | Conferência com o banco | junta com B-PAI-16 → BudgetONE → Patrimônio → Contas e saldos | modulos/saldo-banco.js:206-207, 264-268 |
 | E-ROB-03b | "cadastre o dia no cartão" | botão | Conferência com o banco | junta com B-PAI-16 → BudgetONE → Patrimônio → Contas e saldos | modulos/saldo-banco.js:228, 269-275 |
