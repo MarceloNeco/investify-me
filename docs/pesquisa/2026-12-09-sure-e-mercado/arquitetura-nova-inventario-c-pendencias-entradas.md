@@ -1,7 +1,7 @@
 # Inventário linha a linha — Parte C — 📥 Pendências e entradas de dados (valem nos 3 apps)
 
 Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, lido do código da `main` em 10/Dez/2026.
-Versão 2 (10/Dez/2026): os 3 apps continuam, como o dono decidiu.
+Versão 3 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia já estão aplicadas.
 
 **Como ler**
 
@@ -11,6 +11,7 @@ Versão 2 (10/Dez/2026): os 3 apps continuam, como o dono decidiu.
 - **lugar novo**: onde a função fica na arquitetura nova. O caminho começa pelo app (BudgetONE, InvestifyONE ou FiscalONE), depois o item do menu, depois a aba. Pode dizer também:
   - "junta com X": hoje a mesma função aparece em mais de um lugar; passa a ter um só.
   - "sai do 📥": o dono já pediu na anamnese; a função continua, em outro lugar.
+  - "SAI (decisão do dono em 10/Dez/2026)": o dono mandou tirar.
   - "SUGESTÃO: tirar": só uma sugestão, com o motivo. **Quem decide é o dono.**
   - "NÃO EXISTE HOJE": não achei no código.
 - **fonte no código**: arquivo e linha (sem nome de arquivo = `index.html`).
@@ -464,7 +465,7 @@ Versão 2 (10/Dez/2026): os 3 apps continuam, como o dono decidiu.
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
 | E-ROB-01 | Caixa do robô (`money_entrada`): o app abre os pacotes; despesa e receita viram lançamento com origem "robô"; saldo vai para a conferência; transferência, fatura e investimento não viram gasto | entrada automática | sem botão: acontece ao sincronizar | BudgetONE → Lançamentos → Importações (mostra o que o robô trouxe; a regra continua igual) | nuvem.js:1702-1741, 1988-2062 |
-| E-ROB-02 | "🔄 Sincronizar com o banco agora" (cartão "🔄 Dados do banco", com "Última entrega do banco: dd/Mmm hh:mm") | botão | Configurações › BudgetONE; também no fim de "Limpar e recarregar" | junta com C-BUD-02 e G-SEG-04b → ⚙ → Bancos e contas → De onde os dados chegam → Robô do banco (um botão só "Buscar agora") | modulos/sincronizar.js:52, 67-75, 85; nuvem.js:3362-3363 |
+| E-ROB-02 | "🔄 Sincronizar com o banco agora" (cartão "🔄 Dados do banco", com "Última entrega do banco: dd/Mmm hh:mm") | botão | Configurações › BudgetONE; também no fim de "Limpar e recarregar" | junta com C-BUD-02 e G-SEG-04b → ⚙ → Bancos e contas → Bancos ligados (Open Finance) — primeiro item do grupo; hoje se chama "Dados do banco" e "robô" (um botão só "Buscar agora") | modulos/sincronizar.js:52, 67-75, 85; nuvem.js:3362-3363 |
 | E-ROB-03 | Cartão "🏦 Conferência com o banco" (Conta corrente e poupança / Cartões de crédito / Investimentos) | bloco | BudgetONE › Painel | junta com B-PAI-16 → BudgetONE → Patrimônio → Contas e saldos | modulos/saldo-banco.js:235-251, 257 |
 | E-ROB-03a | "ver os lançamentos" (quando há diferença entre banco e app) | botão | Conferência com o banco | junta com B-PAI-16 → BudgetONE → Patrimônio → Contas e saldos | modulos/saldo-banco.js:206-207, 264-268 |
 | E-ROB-03b | "cadastre o dia no cartão" | botão | Conferência com o banco | junta com B-PAI-16 → BudgetONE → Patrimônio → Contas e saldos | modulos/saldo-banco.js:228, 269-275 |

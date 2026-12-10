@@ -1,7 +1,7 @@
 # Inventário linha a linha — Parte A — BudgetONE
 
 Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, lido do código da `main` em 10/Dez/2026.
-Versão 2 (10/Dez/2026): os 3 apps continuam, como o dono decidiu.
+Versão 3 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia já estão aplicadas.
 
 **Como ler**
 
@@ -11,6 +11,7 @@ Versão 2 (10/Dez/2026): os 3 apps continuam, como o dono decidiu.
 - **lugar novo**: onde a função fica na arquitetura nova. O caminho começa pelo app (BudgetONE, InvestifyONE ou FiscalONE), depois o item do menu, depois a aba. Pode dizer também:
   - "junta com X": hoje a mesma função aparece em mais de um lugar; passa a ter um só.
   - "sai do 📥": o dono já pediu na anamnese; a função continua, em outro lugar.
+  - "SAI (decisão do dono em 10/Dez/2026)": o dono mandou tirar.
   - "SUGESTÃO: tirar": só uma sugestão, com o motivo. **Quem decide é o dono.**
   - "NÃO EXISTE HOJE": não achei no código.
 - **fonte no código**: arquivo e linha (sem nome de arquivo = `index.html`).

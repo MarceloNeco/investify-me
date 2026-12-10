@@ -1,6 +1,6 @@
 # Arquitetura nova do MoneyTRIO — Fase 1: onde fica cada função
 
-- **Data:** 10/Dez/2026. **Versão 2** (corrigida no mesmo dia, depois da resposta do dono).
+- **Data:** 10/Dez/2026. **Versão 3** (corrigida duas vezes no mesmo dia, depois das respostas do dono).
 - **Base:** MoneyTRIO 3.155, código da `main` (o app atual está congelado; nada nele foi alterado).
 - **O que é:** a proposta de **onde fica cada função** no app novo.
 - **O que não é:** não tem desenho de tela, não tem protótipo e não tem código. Isso é a Fase 2.
@@ -9,7 +9,7 @@
   em certas condições foi lido no código, não visto na tela.
 - **Dados:** nenhum dado pessoal. Onde precisa de exemplo, uso "Pessoa A", "Empresa 1", "Loja 1" e "R$ ●●●".
 
-## O que mudou da versão 1 para a versão 2 (decisões do dono em 10/Dez/2026)
+## O que mudou desde a versão 1 (decisões do dono em 10/Dez/2026)
 
 Na versão 1 eu juntei os três apps num app só, com 7 partes. **Estava errado.** A anamnese diz "um app da família
 com Patrimônio e área Imposto" e eu li ao pé da letra. O dono corrigiu:
@@ -20,8 +20,13 @@ com Patrimônio e área Imposto" e eu li ao pé da letra. O dono corrigiu:
 | 2 | **Renda faz parte do BudgetONE** (custo e renda juntos: é o resultado da família) | Renda é um item do menu do BudgetONE, ao lado de Custos |
 | 3 | **Notícias ficam** | A tela Notícias continua, dentro de Mercado. A faixa de cotações e manchetes do InvestifyONE continua |
 | 4 | **Tema animado e fundo animado ficam** | Saíram da lista de sugestões de tirar |
+| 5 | **Fluxo e Futuro: opção A** (botões no alto do Painel). O layout pode ser ajustado depois | O menu do BudgetONE fica com 5 itens |
+| 6 | **Nenhuma fita sai.** As 3 ficam; "de repente podem ser desligadas pelo RootifyONE" | As fitas do BudgetONE e do FiscalONE saíram das sugestões. Liga e desliga num cartão só de Configurações; o interruptor no RootifyONE fica reservado (seção 6) |
+| 7 | **Conta local antiga: tirar tudo.** O dono quer um login só, seguro, com mais de uma confirmação (MFA) | 25 linhas passam de "sugestão" para "sai por decisão do dono" |
+| 8 | **Espelho em cookie e varredura da tradução: saem** | 2 linhas passam para "sai por decisão do dono" |
+| 9 | **O leitor de arquivos e a ligação com os bancos (Open Finance) não podem se perder.** A ligação com os bancos é o maior ganho; o pai do dono será a segunda família | Seção nova 2.7. A ligação com os bancos ganha nome de leigo e lugar de destaque |
 
-As sugestões de tirar caíram de 8 para 6 (seção 3.3). As perguntas foram reescritas em linguagem simples (seção 5).
+Das 8 sugestões de tirar da versão 1, sobraram 2 esperando resposta (seção 3.3). As perguntas estão na seção 5.
 
 ## Resumo em um minuto
 
@@ -30,10 +35,11 @@ As sugestões de tirar caíram de 8 para 6 (seção 3.3). As perguntas foram ree
 
 | O que acontece | Linhas |
 |---|---|
-| Fica (no mesmo lugar ou num lugar novo) | 1.018 |
+| Fica (no mesmo lugar ou num lugar novo) | 1.034 |
 | Junta com outra igual (hoje aparece em 2 lugares ou mais) | 209 |
 | Sai do 📥 e vai para outro lugar (você já pediu isso na anamnese) | 14 |
-| **SUGESTÃO: tirar** (6 assuntos; você decide, seção 3.3) | 51 |
+| **Sai por decisão sua** (conta local antiga, espelho em cookie, varredura da tradução) | 27 |
+| **SUGESTÃO: tirar**, esperando a sua resposta (2 assuntos, seção 3.3) | 8 |
 | Não existe hoje, mas a diretriz ou a anamnese pedem | 2 |
 
 3. **Estrutura nova:** os mesmos 3 apps, com menus menores.
@@ -51,7 +57,9 @@ As sugestões de tirar caíram de 8 para 6 (seção 3.3). As perguntas foram ree
 | Patrimônio | 5 ou 6 lugares, com 3 valores | 1 lugar (BudgetONE → Patrimônio) |
 | Mandar arquivo ou foto | 4 jeitos | 1 botão "+ Novo" |
 
-4. **O que preciso de você:** responder as 11 perguntas da seção 5. As que mais mudam o protótipo são a 1, a 2 e a 8.
+4. **O leitor e os bancos:** tudo o que o app lê hoje (foto, print, PDF, CSV, Excel, OFX, texto) e a ligação com os
+   bancos continuam. Nenhuma das 133 funções de entrada de dados e de conferência está marcada para sair (seção 2.7).
+5. **O que preciso de você:** responder as perguntas da seção 5. A 1 já foi respondida. A que mais muda o protótipo é a 2.
 
 ---
 
@@ -242,8 +250,9 @@ MoneyTRIO" não tem aba própria e aparece nas quatro.
 - Investimento ou movimentação (só para quem usa o InvestifyONE).
 - Anotar preço.
 
-**A faixa que corre no topo:** continua no InvestifyONE, com cotações e manchetes. A do BudgetONE e a do FiscalONE
-estão na lista de sugestões (seção 3.3, item 1).
+**A faixa que corre no topo (a "fita"):** continua nos 3 apps, por decisão do dono. No InvestifyONE passa cotações
+e manchetes; no BudgetONE, avisos do mês; no FiscalONE, prazos do IR. Liga e desliga num cartão só de
+Configurações (seção 2.4).
 
 **O que sai do topo:** o ✨ IA (pergunta 6) e a ☁ (passa a morar em 👤 → "Dados salvos" e só volta ao topo quando
 há problema).
@@ -261,7 +270,7 @@ há problema).
 | | **Mercado** | Como está o mercado? | Cotações · Notícias | Mercado e Notícias |
 | | **Prognóstico** | Aonde isso me leva? | (sem abas) | Prognóstico |
 | **FiscalONE** | **Imposto do ano** | Quanto de imposto, a pagar ou a restituir? | (sem abas; "Restituição e processos" aparece quando há) | Painel, Imposto do ano, Restituição e processos |
-| | **Documentos e deduções** | O que falta para declarar? | Declarações · Documentos · Deduções (com Notas que faltam e Saúde) · Pasta do IR | Declarações, Documentos do IR, Deduções, Pasta do IR, NFs que faltam, Profissionais |
+| | **Documentos e deduções** | O que falta para declarar? | Declarações · Documentos · Deduções · Pasta do IR | Declarações, Documentos do IR, Deduções, Pasta do IR, NFs que faltam, Profissionais |
 | | **Minha empresa (PJ)** | Como vai a empresa? | Cadastro e documentos · O mês da empresa | Cofre da empresa e PJ |
 | | **Simulações** | E se…? | PJ × CLT · Bruto → líquido | PJ × CLT e as calculadoras de Configurações |
 
@@ -286,8 +295,8 @@ No ☰ dos 3 apps entra também o grupo fixo **"Ajuda e mais"**: Aprender, Ajuda
 | | Os meses caros do ano | B-PAI-36 |
 | | Preços: o que subiu | B-PRE |
 
-O Painel de hoje tem 38 funções em cerca de 21 telas de rolagem. A aba "Este mês" fica com 7 blocos. Se você
-preferir Fluxo e Projeção como itens do menu, veja a pergunta 1.
+O Painel de hoje tem 38 funções em cerca de 21 telas de rolagem. A aba "Este mês" fica com 7 blocos. O dono
+aprovou as 3 abas em 10/Dez/2026 ("a gente pode fazer ajustes no layout, se necessário").
 
 #### BudgetONE → Lançamentos
 
@@ -373,7 +382,7 @@ O valor dos investimentos dentro do Patrimônio é lido do InvestifyONE (um tota
 
 - O InvestifyONE passa a **abrir na Carteira**. O Painel de hoje deixa de ser um item: os gráficos dele viram a
   aba "Desempenho", e o patrimônio, os bens e as dívidas vão para o BudgetONE → Patrimônio.
-- A **faixa de cotações e manchetes** continua no topo do InvestifyONE (G-FIT-01 a 03).
+- A **fita de cotações e manchetes** continua no topo do InvestifyONE (G-FIT-01 a 03).
 - Coach e Glossário vão para "Ajuda e mais → Aprender", abertos nos 3 apps.
 
 #### FiscalONE → os 4 itens
@@ -413,8 +422,8 @@ você propôs na anamnese, iguais nos 3 apps. Aqui está em qual grupo cai cada 
 | 2 | **Segurança e aparelhos** | Uma tela só: Seus dados · Entrar e bloquear · Seus aparelhos · Sair | C-TOD-02, G-SEG |
 | 3 | **Dados e backup** | Onde os dados ficam, baixar e restaurar cópia · Google Drive · Planilha espelho · Avançado (Limpar e recarregar, Apagar tudo) | C-TOD-12, C-TOD-14, C-TOD-04, C-BUD-03 |
 | 4 | **Avisos** | Quais avisos, horário silencioso, antecedência · Salto de preço | C-TOD-19, C-TOD-05 |
-| 5 | **Aparência e idioma** | Idioma · Tema, letra e animações (com o tema e o fundo animados) · Moeda e formatos · Nível das explicações · Ajuda na tela · Barra de atalhos | C-TOD-17, C-TOD-01, C-INV-04, C-BUD-09, C-FIS-01 |
-| 6 | **Bancos e contas** | Bancos e cartões · Feriados · De onde os dados chegam (robô do banco, e-mails, contas de outras pessoas, dados para abrir arquivos com senha) · Cotações (faixa de cotações e notícias, chaves, de onde vêm) · Como o app conta | C-BUD-04, C-BUD-05, C-BUD-02, C-TOD-10, C-TOD-06, C-TOD-07, C-INV-01, C-TOD-11, C-INV-03, C-INV-02, C-BUD-08 |
+| 5 | **Aparência e idioma** | Idioma · Tema, letra e animações (com o tema e o fundo animados) · Moeda e formatos · Nível das explicações · Ajuda na tela · Barra de atalhos · Fita do topo (um cartão, com os 3 apps) | C-TOD-17, C-TOD-01, C-INV-04, C-BUD-09, C-FIS-01, C-INV-01, C-BUD-07 |
+| 6 | **Bancos e contas** | **Bancos ligados (Open Finance)**, primeiro item · Bancos e cartões · Feriados · De onde mais os dados chegam (e-mails, contas de outras pessoas, dados para abrir arquivos com senha) · Cotações (chaves, de onde vêm) · Como o app conta | C-BUD-02, C-BUD-04, C-BUD-05, C-TOD-10, C-TOD-06, C-TOD-07, C-TOD-11, C-INV-03, C-INV-02, C-BUD-08 |
 | 7 | **Instalar o app** | Um lugar só | C-TOD-08, C-TOD-20 |
 | | Rodapé "Sobre o app" | Versão e novidades · Termos e privacidade | C-TOD-15, C-TOD-16 |
 
@@ -423,7 +432,8 @@ você propôs na anamnese, iguais nos 3 apps. Aqui está em qual grupo cai cada 
 - Os 4 cartões de salário (C-BUD-06, C-BUD-10, C-INV-05, C-FIS-02) vão para BudgetONE → Renda → Trabalho. As
   calculadoras vão para FiscalONE → Simulações.
 - "Renomear categoria" (C-BUD-01) vai para onde a categoria aparece: BudgetONE → Custos → Orçamento.
-- 5 cartões estão na lista de sugestões de tirar (seção 3.3): C-TOD-09, C-TOD-13, C-TOD-18, C-TOD-21 e C-BUD-07.
+- 2 cartões saem por decisão do dono: "Conta" (C-TOD-18) e "Entrar e compartilhar" (C-TOD-21), da conta local antiga.
+- 2 cartões estão nas sugestões de tirar, esperando resposta (seção 3.3): C-TOD-09 e C-TOD-13.
 
 Os 3 cartões "Barra de baixo" (um por app) viram um cartão só, com os 3 apps dentro. A tela de Configurações
 ganha busca e índice; hoje são 21 cartões numa aba só, sem busca.
@@ -461,14 +471,66 @@ grupos de hoje.
 | 5. Não pedir de novo | O FiscalONE e o InvestifyONE leem o salário e os lançamentos do BudgetONE; ninguém cadastra duas vezes |
 | 6. Por assunto, não por app | Os 3 apps continuam, mas cada assunto mora num só; Configurações em 7 grupos; um Instalar; um seletor de idioma |
 | 7. 📥 curto | 5 grupos; selo só do Urgente; "confirmar vários"; nada repetido |
-| 8. Automação antes de revisão | É regra de cálculo, não de lugar. Fica anotada para a construção |
+| 8. Automação antes de revisão | A ligação com os bancos é a primeira opção de quem começa (seção 2.7). O resto é regra de cálculo, anotada para a construção |
 | 9. Largura por tipo de janela | Fase 2. Aqui só fixo que detalhe abre em gaveta |
 | 10. Ajuda igual em todo lugar | ⓘ em todo termo; nível das explicações em Aparência e idioma; Glossário único |
-| 11. Linguagem de leigo | Nomes de itens e abas são do dia a dia; jargão vai para "Avançado" ou sai (seção 3.3) |
+| 11. Linguagem de leigo | Nomes de itens e abas são do dia a dia; "robô" vira "Bancos ligados"; jargão vai para "Avançado" ou sai (seção 3.3) |
 | 12. Painel curto, com índice | BudgetONE → Painel → Este mês com 7 blocos; "+ Dívida" no topo de Dívidas |
 | 13. Sugestão de dinheiro com aviso | Vale para Prognóstico e Simulações. Texto na Fase 2 |
 | 14. Navegação previsível | Nenhuma tela fora do menu: as 10 de hoje ganham lugar fixo |
 | 15. Calendário com legenda | BudgetONE → Custos → A pagar e a receber → Agenda |
+
+### 2.7 O leitor de arquivos e a ligação com os bancos: o que não se perde
+
+O dono pediu em 10/Dez/2026: o leitor e a ligação com os bancos não podem se perder, e a ligação com os bancos é
+o maior ganho do app. O inventário tem **114 funções de entrada de dados e 19 de conferência; nenhuma está
+marcada para sair.** O que muda é a porta: hoje são 4 jeitos de mandar um arquivo; passa a ser um botão só.
+
+**O que o app lê hoje e continua lendo** (tudo pelo "+ Novo" → Foto, print ou arquivo; o app diz o que parece ser
+e a pessoa confirma):
+
+| O que | Como chega | Onde o resultado aparece | ids |
+|---|---|---|---|
+| Canhoto de maquininha, nota, cupom, recibo | foto, print, PDF | Lançamentos → A conferir, em 4 blocos: já está no banco · parecido, confirme · não veio do banco · valor em dúvida | E-FOT-01, E-FOT-02 |
+| Print do app do banco | imagem ou colar (passa a valer para todos, não só na visão "Só a casa") | Lançamentos → A conferir | E-FOT-03 |
+| Extrato do banco | CSV · TXT · XML · OFX · XLSX · DOCX · PDF (não lê .xls e .doc antigos) | Lançamentos → Importações, com prévia: novos, repetidos, parecidos | E-ARQ-01 |
+| Planilha de gastos ou de contas | Excel ou CSV | Lançamentos → Importações; Custos → Compromissos | E-ARQ-01b, E-ARQ-06 |
+| Texto colado | colar | o mesmo funil | E-FOT-01c, E-ARQ-02a |
+| Contrato com valores, boleto, apólice de seguro | PDF ou foto | Custos → Compromissos ("Conferir o que foi lido") | E-ARQ-05, 07, 08; E-CAR-04h |
+| Holerite, Carteira de Trabalho, extrato do FGTS, extrato do vale | PDF, TXT ou foto | Renda → Trabalho; Patrimônio → Bens | E-FOT-05 a 07; E-ARQ-09, 10 |
+| Extrato de investimento e posições | PDF, CSV, texto colado, arquivo de posições | InvestifyONE → Carteira | E-ARQ-02, E-ARQ-03 |
+| Informe de rendimentos, declaração do IR, notas fiscais | PDF, arquivo da declaração | FiscalONE → Documentos e deduções | E-IR, E-ARQ-11, E-ARQ-12 |
+| Extrato do banco da empresa | CSV ou OFX | FiscalONE → Minha empresa (PJ) | E-ARQ-04 |
+| Cartão (para cadastrar) | foto ou print; a foto não é guardada | ⚙ → Bancos e contas → Bancos e cartões | E-FOT-04 |
+| Qualquer um dos acima, pelo "Compartilhar" do celular | imagem, PDF, CSV, TXT, XML | o mesmo funil | E-CAR-07 |
+| Comprovantes e recibos que chegam por e-mail | e-mail encaminhado | Lançamentos → A conferir | E-ROB-04, E-ROB-05 |
+
+**A ligação com os bancos (Open Finance)**
+
+*Como é hoje, pelo código e pelas pendências já registradas:*
+
+- Os bancos são ligados **fora do app**, no site do serviço de Open Finance (Pluggy). Um programa que roda
+  sozinho (no código e em algumas telas ele se chama "robô") busca os dados e entrega ao app.
+- Dentro do app isso aparece em pedaços: o cartão "Dados do banco" em Configurações → BudgetONE, 3 botões de
+  "buscar agora" em lugares diferentes, a "Conferência com o banco" no Painel e os lançamentos com a origem "robô".
+- **Não existe no app** um passo a passo "Ligar meu banco". Está registrado como pendência N53 (dono, 11/Nov/2026:
+  registrar, não construir ainda). A pendência N17 (dono, 03/Nov/2026) já dizia que "robô" é técnico demais.
+
+*O que eu proponho:*
+
+| # | Proposta | Lugar |
+|---|---|---|
+| 1 | Nome de leigo: **"Bancos ligados (Open Finance)"**. A palavra "robô" sai das telas | em todo lugar |
+| 2 | Um lugar fixo, o **primeiro item** de "Bancos e contas": quais bancos estão ligados, quando foi a última entrega, um botão só "Buscar agora" e "Ligar outro banco" | ⚙ → Bancos e contas |
+| 3 | Para quem começa do zero, **"Ligar meu banco" é o primeiro dos 3 caminhos** da tela vazia (os outros: mandar um extrato; lançar à mão) | BudgetONE → Painel, tela vazia |
+| 4 | O que o banco mandou aparece num lugar só, e o que precisa de confirmação em outro | Lançamentos → Importações; Lançamentos → A conferir |
+| 5 | Banco × app (saldos e faturas) | Patrimônio → Contas e saldos |
+| 6 | **NÃO EXISTE HOJE, lugar reservado:** o passo a passo "Ligar meu banco" (pendência N53) | abre pelos itens 2 e 3 |
+| 7 | **NÃO ACHEI HOJE, lugar reservado:** aviso quando um banco para de entregar | 📥 → Urgente |
+
+A instalação para a segunda família é o teste de campo dessa parte: cada tela fotografada vira um passo do
+roteiro "Ligar meu banco" e mostra o que dá para automatizar. Construir os itens 6 e 7 é decisão do dono, pela
+regra zero; aqui eu só reservo o lugar.
 
 ---
 
@@ -536,70 +598,42 @@ resumo por tela, o que junta e o que eu sugiro tirar.
 | Glossário | Tela do InvestifyONE, janela do ⓘ e glossário fiscal da PJ | Ajuda e mais → Aprender |
 | Calendário | Rodapé do menu e Agenda de Custos | BudgetONE → Custos → A pagar e a receber → Agenda |
 
-### 3.3 SUGESTÃO: tirar (quem decide é você)
+### 3.3 O que sai, e o que ainda espera a sua resposta
 
-São 6 assuntos (51 linhas do inventário). Para cada um digo **o que é, na tela de hoje**, por que eu tiraria e
-onde fica se a sua resposta for "não tira".
+**Sai por decisão do dono em 10/Dez/2026 (27 linhas do inventário):**
 
-**1. A faixa que corre no topo do BudgetONE e do FiscalONE** (a do InvestifyONE fica)
+| O que | O que era, na tela | ids |
+|---|---|---|
+| **Conta local antiga** ("pode tirar tudo") | O jeito de entrar de antes da nuvem: apelido e senha guardados só no aparelho, com tipos de pessoa (visitante, membro, premium, anunciante, administrador). Sobravam os cartões "Conta" e "Entrar e compartilhar", a janela "Entrar / Criar conta / Esqueci a senha", a tela de bloqueio "da carteira cifrada" e os painéis do administrador e do anunciante. O dono quer um login só, seguro, com mais de uma confirmação (MFA) | G-ENT-30 a 36; C-TOD-18; C-TOD-21; G-AJU-09b |
+| **"Manter espelho em cookie"** | Uma caixinha em "Onde seus dados ficam salvos" que guardava uma segunda cópia dos dados no navegador. É de antes da nuvem | C-TOD-12b |
+| **"Varredura da tradução"** | Uma caixa dentro de "Idioma" que lista os textos que faltam traduzir. Sai do app; se a conferência ainda for útil, o lugar é o RootifyONE | C-TOD-17c |
 
-- *O que é:* a mesma faixa de texto que passa no alto da tela. No InvestifyONE ela mostra cotações e manchetes.
-  No BudgetONE ela passa avisos ("contas a vencer", "dinheiro a entrar", "como vai o mês", "maior gasto do mês").
-  No FiscalONE passa prazos do IR e notas que faltam. Em Configurações → BudgetONE existe o cartão "A fita do
-  BudgetONE", com 9 caixinhas para escolher o que passa.
-- *Por que eu tiraria só essas duas:* repetem o que já está no Painel e no 📥. Você pediu aviso de vencimento num
-  lugar só.
-- *Se ficar:* continuam no topo, como hoje, e o cartão vai para ⚙ → Avisos.
-- *ids:* G-FIT-04 a 08; F-GER-04; C-BUD-07 (com as 9 caixinhas).
+**SUGESTÃO: tirar, esperando a sua resposta (2 assuntos, 8 linhas):**
 
-**2. A conta local antiga**
+**1. "Levar a carteira para dentro do site (com senha)"**
 
-- *O que é:* o jeito de entrar de antes da nuvem. Era um apelido e uma senha guardados só no aparelho, com tipos
-  de pessoa (visitante, membro, premium, anunciante, administrador). Hoje quem vale é a conta SolverONE, mas
-  sobraram na tela: os cartões "Conta" e "Entrar e compartilhar" em Configurações, a janela "Entrar / Criar conta
-  / Esqueci a senha", a tela de bloqueio "da carteira cifrada", um painel do administrador e um do anunciante.
-- *Por que eu tiraria:* são dois jeitos de entrar convivendo. A anamnese pede "sem papéis antigos" e você decidiu
-  um jeito só de entrar.
-- *Se ficar:* ⚙ → Segurança e aparelhos → Avançado. Os painéis de administrador e de anunciante iriam para o
-  RootifyONE.
-- *ids:* G-ENT-30 a 36; C-TOD-18; C-TOD-21; G-AJU-09b.
-
-**3. "Levar a carteira para dentro do site (com senha)"**
-
-- *O que é:* um cartão de Configurações. A pessoa digita uma senha, e o app gera um arquivo do site já com os
-  dados embaralhados dentro, para ela publicar no GitHub. Era o jeito de levar os dados de um aparelho para outro
-  antes de existir a nuvem.
-- *Por que eu tiraria:* a nuvem faz isso sozinha, e o cartão tem um guia técnico de publicação.
+- *O que é:* "carteira", aqui, é o nome antigo que o app dá para **todos os seus dados** (vem do tempo em que o
+  app era só a carteira de investimentos). O cartão pede uma senha e monta uma cópia do site com os seus dados
+  embaralhados dentro, para você publicar na internet por cima do site atual. Era o jeito de abrir os dados em
+  outro aparelho antes de existir a nuvem.
+- *Por que eu tiraria:* a nuvem já faz isso sozinha, e o cartão pede para a pessoa publicar um arquivo no GitHub.
 - *Se ficar:* ⚙ → Dados e backup → Avançado.
 - *ids:* C-TOD-13; C-TOD-12g.
 
-**4. "Manter espelho em cookie"**
+**2. "Google Drive · plataforma"**
 
-- *O que é:* uma caixinha dentro do cartão "Onde seus dados ficam salvos". Marcada, o app guarda uma segunda
-  cópia dos dados num cantinho do navegador (o "cookie"). É de antes da nuvem.
-- *Por que eu tiraria:* com os dados no banco (sua decisão "nada mora só no aparelho"), essa cópia perde o sentido.
-- *Se ficar:* ⚙ → Dados e backup → Avançado.
-- *id:* C-TOD-12b.
-
-**5. "Google Drive · plataforma"**
-
-- *O que é:* um cartão de Configurações que **só aparece para você** (o dono), com campos técnicos da ligação da
-  plataforma com o Google Drive. Não é o "Google Drive" normal de backup, que fica.
-- *Por que eu tiraria do app:* é configuração da plataforma, não do MoneyTRIO. A sugestão é **mover para o
-  RootifyONE**, não apagar.
+- *O que é:* não é a planilha. Em Configurações há 3 coisas com "Google" no nome:
+  - "Planilha espelho": o link da sua planilha. **Fica.**
+  - "Sincronizar com o Google Drive": o backup dos seus dados no seu Drive. **Fica.**
+  - "Google Drive · plataforma": um cartão que **só aparece para você**, onde se digitam 3 códigos do painel do
+    Google para o botão de backup funcionar para todo mundo. Digita-se uma vez e nunca mais.
+- *Por que eu tiraria do app:* é ajuste de quem administra a plataforma, não de quem usa o MoneyTRIO. A sugestão
+  é **mover para o RootifyONE**, não apagar.
 - *Se ficar:* ⚙ → Dados e backup → Avançado, visível só para o dono.
 - *id:* C-TOD-09.
 
-**6. "Varredura da tradução"**
-
-- *O que é:* uma caixa dentro do cartão "Idioma" que conta quantos textos do app ainda faltam traduzir e lista
-  quais são. É uma ferramenta de conferência para quem cuida do app.
-- *Por que eu tiraria do app:* quem usa o app não precisa dela. A sugestão é **mover para o RootifyONE**.
-- *Se ficar:* ⚙ → Aparência e idioma → Idioma → Avançado.
-- *id:* C-TOD-17c.
-
-**O que saiu desta lista por decisão sua:** a tela Notícias com as escolhas das manchetes (fica) e o tema e o
-fundo animados (ficam).
+**O que saiu das sugestões por decisão sua e fica no app:** a tela Notícias com as escolhas das manchetes, o
+tema e o fundo animados e as fitas do BudgetONE e do FiscalONE.
 
 ### 3.4 O que muda sem ser sugestão minha
 
@@ -644,16 +678,12 @@ cronômetro. Os de depois são a meta para o protótipo.
 ## 5. Perguntas para você
 
 Em cada uma digo **como é hoje**, **o que eu proponho** e **qual é a outra opção**. Pode responder só com o número
-e "A" ou "B". As que mais mudam o protótipo são a 1, a 2 e a 8.
+e "A" ou "B". A que mais muda o protótipo é a 2.
 
-**1. Fluxo e Projeção: botões dentro do Painel, ou continuam no menu do BudgetONE?**
+**1. Fluxo e Projeção: botões dentro do Painel, ou continuam no menu do BudgetONE?** — **RESPONDIDA em 10/Dez/2026: opção A.**
 
-- *Hoje:* o menu do BudgetONE tem 8 itens; "Fluxo" e "Projeção" são dois deles, cada um uma tela.
-- *A (o que eu proponho):* o Painel ganha 3 botões no alto, [Este mês] [Fluxo] [Futuro], do mesmo jeito que a
-  tela Custos já tem 3 botões no alto hoje. Tocar em "Fluxo" mostra o que hoje é a tela Fluxo, sem sair do
-  Painel. "Futuro" mostra a Projeção. O menu fica com 5 itens.
-- *B:* Fluxo e Projeção continuam no menu. O menu fica com 7 itens (Painel, Lançamentos, Custos, Renda,
-  Patrimônio, Fluxo, Projeção).
+- O Painel ganha 3 botões no alto, [Este mês] [Fluxo] [Futuro]. O menu do BudgetONE fica com 5 itens. O layout
+  pode ser ajustado na Fase 2.
 
 **2. Patrimônio (bens e dívidas) passa para o BudgetONE?**
 
@@ -694,13 +724,13 @@ e "A" ou "B". As que mais mudam o protótipo são a 1, a 2 e a 8.
 - *Hoje:* "RachAI" e "Preços" são itens do menu do BudgetONE.
 - *A (o que eu proponho):* RachAí vira o botão "Dividir conta" no alto da tela Lançamentos; Preços vira uma
   seção de Painel → Futuro. Nenhum dos dois some; só deixam de ocupar o menu.
-- *B:* os dois continuam no menu (o menu sobe para 7 itens; com a opção B da pergunta 1, 9).
+- *B:* os dois continuam no menu (o menu sobe de 5 para 7 itens).
 
-**8. As 6 sugestões de tirar (seção 3.3): sim ou não para cada uma?**
+**8. As 2 sugestões de tirar que sobraram (seção 3.3): sim ou não para cada uma?**
 
-- 1 faixa do BudgetONE e do FiscalONE · 2 conta local antiga · 3 levar a carteira para dentro do site ·
-  4 espelho em cookie · 5 Google Drive · plataforma (mover para o RootifyONE) · 6 varredura da tradução (mover
-  para o RootifyONE).
+- *8a.* "Levar a carteira para dentro do site": tirar?
+- *8b.* "Google Drive · plataforma": mover para o RootifyONE?
+- (Já respondidas: as fitas ficam; a conta local antiga, o espelho em cookie e a varredura da tradução saem.)
 
 **9. "Família: quem vê o quê" fica em qual grupo de Configurações?**
 
@@ -725,9 +755,10 @@ e "A" ou "B". As que mais mudam o protótipo são a 1, a 2 e a 8.
 
 **O que cada um precisaria saber desta entrega:**
 
-- **RootifyONE:** nada muda agora. Se as sugestões 2, 5 e 6 forem aceitas, três coisas passam a ser dele: os
-  painéis de administrador e de anunciante, a configuração "Google Drive · plataforma" e a "Varredura da
-  tradução".
+- **RootifyONE:** nada muda agora. Ficam anotados para ele, todos pela regra zero (listar e confirmar antes):
+  um interruptor para ligar e desligar as fitas do topo (ideia do dono em 10/Dez/2026); a conferência da
+  tradução, se ainda for útil; e, se a sugestão 2 da seção 3.3 for aceita, a configuração "Google Drive ·
+  plataforma".
 - **ArchONE:** nenhum recurso novo ou removido; nenhuma ligação nova; nenhuma mudança de estado ou capacidade.
   São só 5 arquivos de documento numa branch.
 - **EaglePlanONE:** item do roadmap "MoneyTRIO novo — Fase 1 (onde fica cada função)" entregue para a sua
