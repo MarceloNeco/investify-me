@@ -1,7 +1,7 @@
 # Inventário linha a linha — Parte C — 📥 Pendências e entradas de dados (valem nos 3 apps)
 
 Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, lido do código da `main` em 10/Dez/2026.
-Versão 3 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia já estão aplicadas.
+Versão 4 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia já estão aplicadas.
 
 **Como ler**
 

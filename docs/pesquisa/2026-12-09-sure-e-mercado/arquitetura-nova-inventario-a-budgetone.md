@@ -1,7 +1,7 @@
 # Inventário linha a linha — Parte A — BudgetONE
 
 Anexo de [arquitetura-nova.md](arquitetura-nova.md) (Fase 1). MoneyTRIO 3.155, lido do código da `main` em 10/Dez/2026.
-Versão 3 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia já estão aplicadas.
+Versão 4 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia já estão aplicadas.
 
 **Como ler**
 
@@ -86,7 +86,7 @@ Versão 3 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia
 | B-PAI-30 | Cartão "📌 Contas fixas do mês" + "Ver todas" (leva a Custos) | cartão | Painel (módulo contas-fixas) | BudgetONE → Custos → A pagar e a receber; no Painel fica o resumo "O que vem por aí" | contas-fixas.js:44–47 |
 | B-PAI-31 | Cartão "📉 Saldo previsto da conta" (gráfico por conta) | cartão | Painel (módulo saldo-previsto) | junta com B-CUS-27 → BudgetONE → Custos → A pagar e a receber → Saldo previsto | saldo-previsto.js:385–397, 421 |
 | B-PAI-32 | Cartão-atalho "💸 Estornos e reembolsos a receber" (leva à tela A receber) | botão | Painel (módulo a-receber) | junta com B-REC-01 → BudgetONE → Custos → A pagar e a receber → A receber (o cartão-atalho deixa de existir) | a-receber.js:247–249 |
-| B-PAI-33 | Cartão-atalho "🍽️ RachAI · rachar a conta…" (leva ao RachAI) | botão | Painel (módulo rachai) | junta com B-RAC-01 → BudgetONE → Lançamentos → Dividir conta (RachAí) (o cartão-atalho deixa de existir) | rachai.js:370–371 |
+| B-PAI-33 | Cartão-atalho "🍽️ RachAI · rachar a conta…" (leva ao RachAI) | botão | Painel (módulo rachai) | junta com B-RAC-01 → BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:370–371 |
 | B-PAI-34 | Cartão "Para onde foi" (rosca + barras por grupo; toque abre grupo → categorias → lançamentos; "Peso na renda"; ⓘ) | gráfico | Painel | BudgetONE → Painel → Este mês → Para onde foi | index:10197–10208 |
 | B-PAI-35 | Cartão "Mês a mês" (barras por mês; ⓘ) com seletor "Sobrou na conta / Dia a dia" | gráfico | Painel | BudgetONE → Painel → Fluxo → Mês a mês | index:10211–10230; mes-a-mes.js:104–107 |
 | B-PAI-36 | Cartão "Os meses caros do seu ano" (colunas por mês do ano) | gráfico | Painel | BudgetONE → Painel → Futuro → Meses caros do ano | index:10237–10243 |
@@ -331,21 +331,21 @@ Versão 3 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia
 
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
-| B-RAC-01 | Tela "RachAI" com abas "🍽️ Mesas" e "🧳 Viagens" | aba | BudgetONE → RachAI (ou Painel → cartão "RachAI") | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:160–310, 270–271 |
-| B-RAC-02 | "➕ Nova mesa" + lista de mesas (toque abre) | lista | RachAI → Mesas | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:167–168 |
-| B-RAC-03 | Mesa: "← Mesas"; campos Nome, Local, Data, Link do cardápio, "Da casa" | tela | RachAI → Mesas → uma mesa | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:174–180 |
-| B-RAC-04 | Cartão "👥 Pessoas" ("+ Pessoa", 🏠 pessoa da casa, 🍺 não bebe, ✕ tirar) | cartão | RachAI → uma mesa | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:182–188 |
-| B-RAC-05 | Cartão "🧾 O que foi pedido": "📷 Cardápio por foto", itens (🍺 bebida alcoólica, ✕, −/+ por pessoa, "÷ dividir entre…", "Todos"), "+ Item" | cartão | RachAI → uma mesa | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:191–206 |
-| B-RAC-06 | Taxas: Serviço %, Couvert, Gorjeta | filtro | RachAI → uma mesa | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:208–210 |
-| B-RAC-07 | "💳 Quem pagou" + "Um pagou tudo…" | cartão | RachAI → uma mesa | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:211–213 |
-| B-RAC-08 | Cartão "✅ Fechamento" + "💸 Quem paga para quem (N Pix)" | cartão | RachAI → uma mesa | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:215–219 |
-| B-RAC-09 | Botões "📷 Conferir a conta do bar", "📤 Compartilhar", "🏠 Lançar a parte da família" | botão | RachAI → uma mesa → fim | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:220–221 |
-| B-RAC-10 | "➕ Nova viagem" + lista de viagens (toque abre) | lista | RachAI → Viagens | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:275–276 |
-| B-RAC-11 | Viagem: "← Viagens"; campos Nome, Ida, Volta, Peso da criança, Roteiro, "Da casa" | tela | RachAI → Viagens → uma viagem | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:282–288 |
-| B-RAC-12 | Cartão "👨‍👩‍👧 Quem vai" ("+ Participante", ✕) | cartão | RachAI → uma viagem | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:289–295 |
-| B-RAC-13 | Cartão "💰 Custos" ("+ Custo", regra de divisão, "só alguns", ✕) | cartão | RachAI → uma viagem | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:296–303 |
-| B-RAC-14 | Cartão "✅ Rateio" + "Quem paga para quem" | cartão | RachAI → uma viagem | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:304–307 |
-| B-RAC-15 | Botão "🧳 Pôr a parte da família nos Gastos planejados" / "Atualizar" | botão | RachAI → uma viagem → fim | BudgetONE → Lançamentos → Dividir conta (RachAí) | rachai.js:308 |
+| B-RAC-01 | Tela "RachAI" com abas "🍽️ Mesas" e "🧳 Viagens" | aba | BudgetONE → RachAI (ou Painel → cartão "RachAI") | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:160–310, 270–271 |
+| B-RAC-02 | "➕ Nova mesa" + lista de mesas (toque abre) | lista | RachAI → Mesas | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:167–168 |
+| B-RAC-03 | Mesa: "← Mesas"; campos Nome, Local, Data, Link do cardápio, "Da casa" | tela | RachAI → Mesas → uma mesa | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:174–180 |
+| B-RAC-04 | Cartão "👥 Pessoas" ("+ Pessoa", 🏠 pessoa da casa, 🍺 não bebe, ✕ tirar) | cartão | RachAI → uma mesa | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:182–188 |
+| B-RAC-05 | Cartão "🧾 O que foi pedido": "📷 Cardápio por foto", itens (🍺 bebida alcoólica, ✕, −/+ por pessoa, "÷ dividir entre…", "Todos"), "+ Item" | cartão | RachAI → uma mesa | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:191–206 |
+| B-RAC-06 | Taxas: Serviço %, Couvert, Gorjeta | filtro | RachAI → uma mesa | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:208–210 |
+| B-RAC-07 | "💳 Quem pagou" + "Um pagou tudo…" | cartão | RachAI → uma mesa | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:211–213 |
+| B-RAC-08 | Cartão "✅ Fechamento" + "💸 Quem paga para quem (N Pix)" | cartão | RachAI → uma mesa | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:215–219 |
+| B-RAC-09 | Botões "📷 Conferir a conta do bar", "📤 Compartilhar", "🏠 Lançar a parte da família" | botão | RachAI → uma mesa → fim | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:220–221 |
+| B-RAC-10 | "➕ Nova viagem" + lista de viagens (toque abre) | lista | RachAI → Viagens | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:275–276 |
+| B-RAC-11 | Viagem: "← Viagens"; campos Nome, Ida, Volta, Peso da criança, Roteiro, "Da casa" | tela | RachAI → Viagens → uma viagem | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:282–288 |
+| B-RAC-12 | Cartão "👨‍👩‍👧 Quem vai" ("+ Participante", ✕) | cartão | RachAI → uma viagem | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:289–295 |
+| B-RAC-13 | Cartão "💰 Custos" ("+ Custo", regra de divisão, "só alguns", ✕) | cartão | RachAI → uma viagem | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:296–303 |
+| B-RAC-14 | Cartão "✅ Rateio" + "Quem paga para quem" | cartão | RachAI → uma viagem | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:304–307 |
+| B-RAC-15 | Botão "🧳 Pôr a parte da família nos Gastos planejados" / "Atualizar" | botão | RachAI → uma viagem → fim | BudgetONE → RachAí (o dono decidiu em 10/Dez/2026: função à parte; no celular, ícone próprio na tela inicial, ao lado dos 3 apps; o lugar dentro do BudgetONE sai do protótipo, com duas versões) | rachai.js:308 |
 | B-RAC-16 | Cartão "🧳 Viagens do RachAI" para os Gastos planejados (registrado, mas a aba não chama esse ponto — ver Dúvidas) | cartão | previsto para Custos → Gastos planejados | junta com B-CUS-60 → BudgetONE → Custos → Planejados → Viagens e eventos (hoje este cartão não aparece em lugar nenhum) | rachai.js:363–367 |
 
 ### 9. Viagens (B-VIA) (fora do menu)
@@ -388,14 +388,14 @@ Versão 3 (10/Dez/2026): os 3 apps continuam e as decisões do dono do mesmo dia
 
 | id | função | tipo | onde está hoje | lugar novo | fonte no código |
 |---|---|---|---|---|---|
-| B-DES-01 | Tela "Deslocamentos" | tela | tela própria fora do menu (acesso incerto — ver Dúvidas) | BudgetONE → Custos → Orçamento → Por assunto → Veículo → Deslocamentos (hoje sem entrada no menu; ver pergunta 4) | index:21099–21165 |
-| B-DES-02 | Botões "+ Lugar" e "+ Trajeto" | botão | Deslocamentos → topo | BudgetONE → Custos → Orçamento → Por assunto → Veículo → Deslocamentos (hoje sem entrada no menu; ver pergunta 4) | index:21099–21165 |
-| B-DES-03 | Indicadores "Combustível por mês", "Pedágios", "App/táxi", "Ônibus e metrô" | cartão | Deslocamentos | BudgetONE → Custos → Orçamento → Por assunto → Veículo → Deslocamentos (hoje sem entrada no menu; ver pergunta 4) | index:21099–21165 |
-| B-DES-04 | Cartão "🚗 O carro e os preços" | cartão | Deslocamentos | BudgetONE → Custos → Orçamento → Por assunto → Veículo → Deslocamentos (hoje sem entrada no menu; ver pergunta 4) | index:21099–21165 |
-| B-DES-05 | Cartão "📍 Lugares" | lista | Deslocamentos | BudgetONE → Custos → Orçamento → Por assunto → Veículo → Deslocamentos (hoje sem entrada no menu; ver pergunta 4) | index:21099–21165 |
-| B-DES-06 | Cartão "🧭 Trajetos" com "Lançar como custo fixo" | lista | Deslocamentos | BudgetONE → Custos → Orçamento → Por assunto → Veículo → Deslocamentos (hoje sem entrada no menu; ver pergunta 4) | index:21141 |
-| B-DES-07 | Janela "Novo lugar" (com "🗺️ Achar no mapa") | janela | Deslocamentos → "+ Lugar" | BudgetONE → Custos → Orçamento → Por assunto → Veículo → Deslocamentos (hoje sem entrada no menu; ver pergunta 4) | index:21167–21193 |
-| B-DES-08 | Janela "Novo trajeto" | janela | Deslocamentos → "+ Trajeto" | BudgetONE → Custos → Orçamento → Por assunto → Veículo → Deslocamentos (hoje sem entrada no menu; ver pergunta 4) | index:21217–21262 |
+| B-DES-01 | Tela "Deslocamentos" | tela | tela própria fora do menu (acesso incerto — ver Dúvidas) | SAI (decisão do dono em 10/Dez/2026) — a tela Deslocamentos sai; o custo do carro continua em BudgetONE → Custos → Orçamento → Por assunto → Veículo | index:21099–21165 |
+| B-DES-02 | Botões "+ Lugar" e "+ Trajeto" | botão | Deslocamentos → topo | SAI (decisão do dono em 10/Dez/2026) — a tela Deslocamentos sai; o custo do carro continua em BudgetONE → Custos → Orçamento → Por assunto → Veículo | index:21099–21165 |
+| B-DES-03 | Indicadores "Combustível por mês", "Pedágios", "App/táxi", "Ônibus e metrô" | cartão | Deslocamentos | SAI (decisão do dono em 10/Dez/2026) — a tela Deslocamentos sai; o custo do carro continua em BudgetONE → Custos → Orçamento → Por assunto → Veículo | index:21099–21165 |
+| B-DES-04 | Cartão "🚗 O carro e os preços" | cartão | Deslocamentos | SAI (decisão do dono em 10/Dez/2026) — a tela Deslocamentos sai; o custo do carro continua em BudgetONE → Custos → Orçamento → Por assunto → Veículo | index:21099–21165 |
+| B-DES-05 | Cartão "📍 Lugares" | lista | Deslocamentos | SAI (decisão do dono em 10/Dez/2026) — a tela Deslocamentos sai; o custo do carro continua em BudgetONE → Custos → Orçamento → Por assunto → Veículo | index:21099–21165 |
+| B-DES-06 | Cartão "🧭 Trajetos" com "Lançar como custo fixo" | lista | Deslocamentos | SAI (decisão do dono em 10/Dez/2026) — a tela Deslocamentos sai; o custo do carro continua em BudgetONE → Custos → Orçamento → Por assunto → Veículo | index:21141 |
+| B-DES-07 | Janela "Novo lugar" (com "🗺️ Achar no mapa") | janela | Deslocamentos → "+ Lugar" | SAI (decisão do dono em 10/Dez/2026) — a tela Deslocamentos sai; o custo do carro continua em BudgetONE → Custos → Orçamento → Por assunto → Veículo | index:21167–21193 |
+| B-DES-08 | Janela "Novo trajeto" | janela | Deslocamentos → "+ Trajeto" | SAI (decisão do dono em 10/Dez/2026) — a tela Deslocamentos sai; o custo do carro continua em BudgetONE → Custos → Orçamento → Por assunto → Veículo | index:21217–21262 |
 
 ### 13. Plano de saúde (B-SAU) (fora do menu)
 
