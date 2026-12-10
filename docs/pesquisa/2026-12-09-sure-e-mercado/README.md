@@ -13,6 +13,8 @@ Os três anexos têm o detalhe, com o caminho de cada arquivo do Sure citado:
 | [anexo-2-sure-arquitetura.md](anexo-2-sure-arquitetura.md) | Anamnese técnica: sincronização, provedores de banco, leitura de PDF, IA, regras, testes e CI, armadilhas que eles já pagaram (~1.150 linhas) |
 | [anexo-3-mercado.md](anexo-3-mercado.md) | Mercado: 25 apps do Brasil e de fora, preços, por que Guiabolso, Olivia, Mint e Maybe morreram, fontes com link (~480 linhas) |
 | [anexo-4-sure-design.md](anexo-4-sure-design.md) | Design: como são as telas do Sure (com links para as imagens oficiais), estilo, o que serve e o que não serve para o MoneyTRIO |
+| [anamnese-navegacao.md](anamnese-navegacao.md) | Anamnese do MoneyTRIO 3.155, rodadas 1 a 4 (BudgetONE), mascarada |
+| [anamnese-consolidada.md](anamnese-consolidada.md) | Anamnese das 8 rodadas: Configurações, Segurança, 📥, InvestifyONE, FiscalONE, proposta do dono e 15 regras para o protótipo novo |
 
 ---
 
