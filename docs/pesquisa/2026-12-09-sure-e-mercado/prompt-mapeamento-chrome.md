@@ -32,7 +32,7 @@ ESTA É A CONTA REAL DA FAMÍLIA. VOCÊ SÓ OLHA. REGRAS QUE NÃO PODEM SER QUEB
 
 1. Somente leitura. Pode: clicar em menus, abas, cartões, "Avançado", setas de abrir/fechar e botões que só ABREM uma
    janela; rolar; passar o mouse; tirar print. Ao abrir uma janela ou formulário, tire o print e feche com "Cancelar",
-   "Fechar", "✕" ou a tecla Esc.
+   "Fechar", "✕" ou a tecla Esc. Clique só no que está visível na tela, mirando nele; nunca clique por script.
 2. Nunca clique em Salvar, Confirmar, Aplicar, Enviar, Excluir, Apagar, Remover, Juntar, Pagar, Marcar como pago, Importar,
    Desfazer, nem em nada que grave. Nunca digite em campo nenhum, a não ser na caixa de busca para ver as sugestões (e
    apague depois). Nunca marque nem desmarque caixas ou chaves (interruptores).
@@ -314,9 +314,73 @@ RODADA 6: Segurança e aparelhos, e a caixa 📥 ("Pendências"). Checklist:
 10. Proposta: como agruparia o 📥 em no máximo 5 grupos, e o que deveria sair dele (vira notificação, vira tela, some).
 ```
 
+## RODADA 7: InvestifyONE
+
+```
+RODADA 7: InvestifyONE. Para entrar: no hub, cartão InvestifyONE; ou, de dentro do BudgetONE, nome do app no topo
+("BudgetONE ▾") → "📈 InvestifyONE". Menu ☰ esperado: Painel · Carteira · Movimentações · Mercado · Notícias · Prognóstico ·
+Coach · Glossário · Configurações (· Instalar o app, proibido). Nesta rodada também é PROIBIDO: "Novo investimento",
+"Nova movimentação", "Importar extrato", "Ler comprovante", "Posições do consórcio (CSV)", "Fatura do cartão…", digitar
+um código de ativo no Mercado (gasta cota das fontes de cotação), "Buscar notícias"/atualizar notícias, mexer em
+qualquer campo, barra deslizante ou chip do Prognóstico que não seja só de visualização (se não tiver certeza, não toque).
+Na barra de baixo do celular e no rodapé do ☰: só olhar. Checklist:
+1. Cabeçalho do InvestifyONE: a fita do topo (cotações? notícias?), os mesmos ícones do BudgetONE (✨, 🔍, 📥, ☁, avatar)?
+   O que muda em relação ao BudgetONE? O "Nível das explicações" aparece no pé do ☰?
+2. Painel: todos os blocos de cima para baixo (quanto está investido, quanto rendeu, como está dividido, Brasil × exterior,
+   gráficos), o número principal, se mostra quando as cotações foram atualizadas, os atalhos do topo. Diga o que se
+   clica e aonde leva.
+3. Carteira: abas (ex.: Investimentos, Dívidas, outras), colunas, filtros, ordenação, totais. Toque numa linha: o que
+   abre (print, feche com "Cancelar"/"✕"). Na aba Dívidas, "+ Dívida" (abrir, print, "Cancelar"). Moeda: como mostra
+   ativos em dólar.
+4. Movimentações: lista, colunas, filtros, tipos (aporte, compra, venda, resgate, provento). Toque numa linha: abrir e
+   cancelar. Como um aporte aqui aparece (ou não) no BudgetONE ("Foi investir")?
+5. Mercado: o que mostra sem digitar nada (índices, moedas, lista?). Não pesquise ativo. Anote de onde vêm as cotações
+   e se diz a hora.
+6. Notícias: assuntos, fontes, filtros, como é cada manchete (abre fora do app?). Não peça para buscar de novo.
+7. Prognóstico: o que projeta, até quando, que suposições usa (taxa, aporte, inflação), o que dá para mudar (só
+   descrever, não mexer). Compare com BudgetONE → Projeção "Quanto tempo a carteira aguenta": usam o mesmo patrimônio?
+8. Coach: lista das aulas; abra UMA aula, print, volte. Glossário: busca (digite "CDI", print, apague), quantos termos,
+   como o nível muda o texto.
+9. Repetições entre apps: patrimônio (InvestifyONE × BudgetONE Fluxo × Projeção), dívidas (Carteira × BudgetONE Painel ×
+   Projeção), salário, chaves de cotação (Mercado × Configurações "Chaves gratuitas"), fita do topo.
+10. Os 5 piores problemas e a sua proposta: o InvestifyONE deveria ser um app separado, uma aba do BudgetONE ou uma tela
+    "Patrimônio" dentro do mesmo app? Por quê?
+```
+
+## RODADA 8: FiscalONE
+
+```
+RODADA 8: FiscalONE. Para entrar: no hub, cartão FiscalONE; ou nome do app no topo → "🧾 FiscalONE". Menu ☰ esperado:
+Painel · Imposto do ano · PJ × CLT · Declarações · Restituição e processos · Documentos do IR · Deduções · Cofre da empresa
+· PJ · Configurações. ATENÇÃO EXTRA DE PRIVACIDADE: estas telas têm CPF, CNPJ, número de recibo, número de processo,
+nomes de dependentes e de empresas. Nada disso entra no relatório (use "Pessoa A", "Empresa 1", "processo nº ●●●").
+Nesta rodada também é PROIBIDO: "Cadastrar salário", "Ler documentos", "Ler comprovante", "Importar declaração", "Novo
+processo", colar a lista do e-Processo, qualquer envio ou leitura de arquivo, digitar bruto/líquido, alíquota ou
+qualquer valor nas calculadoras, abrir documento guardado no "Cofre da empresa" (só ver a lista de títulos), "Emitir",
+"Gerar DAS" ou parecido. Checklist:
+1. Cabeçalho do FiscalONE: o que muda em relação ao BudgetONE (fita, ícones, atalhos)? A barra de baixo no celular.
+2. Painel: blocos de cima para baixo (previsão do ajuste: pagar ou restituir, imposto retido, deduções, processos), o
+   número principal, os atalhos ("Cadastrar salário", "Ler documentos", "Importar declaração": só anotar), o que
+   acontece sem salário cadastrado.
+3. Imposto do ano: tabelas de INSS e IRRF (dizem a data em que valem?), cálculo mês a mês, de onde vem o salário. Só olhar.
+4. PJ × CLT: o que compara, que suposições usa (Simples, Fator R, pró-labore), o aviso "não é aconselhamento". Só olhar.
+5. Declarações: lista das declarações importadas, o que mostra de cada uma (abrir uma, print mascarado, fechar), a
+   conferência "número a número". Restituição e processos: cartões, prazos, cores (vermelho = prazo vencido).
+6. Documentos do IR e Deduções: o que lista, o que diz que falta, como chegam os lançamentos do BudgetONE (saúde,
+   educação, dependentes). Compare com BudgetONE → caixinha "IRPF" do lançamento e com o 📥 "Declaração do IR".
+7. Cofre da empresa e PJ: só os títulos e o que cada tela mostra (notas, DAS, pró-labore, distribuição de lucros,
+   oportunidades). Compare com BudgetONE → Renda → "Faturamento Empresas" e com o 📥 "Empresa (PJ)".
+8. Salário em quantos lugares do app inteiro (FiscalONE Painel/Imposto do ano, BudgetONE Renda, Configurações "Salário" e
+   "Salários")? Os números batem?
+9. Linguagem: termos que um leigo não entende (Fator R, carnê-leão, ajuste anual, malha fina, DARF, DAS…): há "ⓘ"
+   explicando? O nível das explicações muda o texto?
+10. Os 5 piores problemas e a sua proposta: o FiscalONE deveria ser um app separado ou uma área "Imposto" dentro do app
+    da família? O que é para todo mundo (IR da pessoa física) e o que é só para quem tem empresa?
+```
+
 ---
 
-## Depois das 6 rodadas
+## Depois das 8 rodadas
 
-Cole os 6 relatórios na conversa do MoneyTRIO no Claude Code. Ela junta tudo num mapa só da navegação de hoje, com a
+Cole os 8 relatórios na conversa do MoneyTRIO no Claude Code. Ela junta tudo num mapa só da navegação de hoje, com a
 lista de duplicidades e uma proposta de navegação nova, usando o que a pesquisa do Sure e do mercado mostrou.
