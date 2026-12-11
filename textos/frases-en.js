@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.155 · 30/Nov/2026
+   textos/frases-en.js — a lista de frases inteiras em inglês (o Verter do index.html usa)   3.156 · 11/Dez/2026
    ---------------------------------------------------------------------
    Saiu do index.html na 3.48 (arrumação interna). Cada versão nova acrescenta aqui, no topo, o título e os itens
    das MUDANCAS em inglês e as frases novas da tela. Carregado ANTES do código do app (é uma const global).
@@ -56,6 +56,9 @@ const FRASES_EN = {
   'minutos':'minutes',
   'hora':'hour',
   'horas':'hours',
+  /* 3.156 Novidades (rascunho, revisar) */
+  'AssistONE: aviso quando a resposta demora':'AssistONE: a heads-up when the answer is slow',
+  '💬 O assistente avisa quando a resposta está demorando e não deixa você esperando mais de 30 segundos.':'💬 The assistant tells you when the answer is taking a while and never leaves you waiting more than 30 seconds.',
   /* 3.155 Novidades (rascunho, revisar) */
   'Custos em 3 abas e "Sincronizar com o banco agora"':'Costs in 3 tabs and "Sync with the bank now"',
   '📌 "Contas fixas" voltou a se chamar Custos e ganhou 3 abas: Gestão de gastos, Gastos planejados e Detalhamento. Viagens, Carro e Material escolar saíram do menu e moram dentro de Custos (um link ou atalho antigo leva ao lugar novo).':'📌 "Fixed bills" is called Costs again and has 3 tabs: Cost management, Planned costs and Breakdown. Trips, Car and School supplies left the menu and live inside Costs (an old link or shortcut takes you to the new place).',

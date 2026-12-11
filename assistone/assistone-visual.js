@@ -1,5 +1,5 @@
 /* =====================================================================
-   assistone-visual.js — o visual novo do AssistONE (personagem + painel)       1.2.3 · 29/Nov/2026
+   assistone-visual.js — o visual novo do AssistONE (personagem + painel)       1.2.5 · 11/Dez/2026
    MASTER no repositório privado MarceloNeco/assist-one (balao/visual/). Nos apps, a pasta
    assistone/ é uma CÓPIA IDÊNTICA: nunca editar a cópia; mudar aqui, testar e copiar.
    Desenho aprovado pelo dono (Claude Design, 26/Nov/2026, decisões D-A15 e de 26/11):
@@ -7,7 +7,8 @@
    Precisa de assistone-visual.css (mesma pasta, com img/ e fontes/).
    Partes: 1) o personagem (assistone-personagem.js do pacote, com 2 ajustes marcados "AssistONE 1.0.0");
            2) o painel com o menu (AssistOneVisual) e, desde a 1.1.0, a conversa (v.conversa: escrevendo, três pontinhos,
-              resposta com "Isso responde?" Sim/Não).
+              resposta com "Isso responde?" Sim/Não). 1.2.4: a escolha fica bem visível (cheia, com ✓) e o AssistONE responde na
+              hora (Sim: "Obrigado!"; Não: "Que pena…" com os próximos passos).
    Quem liga e desliga continua sendo o RootifyONE (data-recurso="assistone" e os interruptores do app).
    ===================================================================== */
 
@@ -153,8 +154,9 @@
   var TX = {
     pt: { menu: { tag_ia: 'IA', perguntar: 'Perguntar ao assistente', comecar: 'Começar', tour: 'Tour rápido', procurar: 'Procurar algo',
                   ajuda_tela: 'Ajuda desta tela', agora_nao: 'Agora não', desligar: 'Desligar o AssistONE', voce_esta_em: 'Você está em', me_mostra: 'Me mostra onde fica', nao_achei: 'Não consegui achar esse lugar agora. Ele pode estar em outra tela ou escondido.' },
-          conversa: { titulo: 'AssistONE', hoje: 'Hoje', ultimos7: 'Últimos 7 dias', respondendo: 'AssistONE está respondendo…', respondendo_curto: 'respondendo…', aguarde: 'Aguarde a resposta…',
-                      outra: 'Escreva outra pergunta', nota: 'Não escreva senha, PIN nem dados de cartão.', isso_responde: 'Isso responde?', sim: 'Sim', nao: 'Não' },
+          conversa: { titulo: 'AssistONE', hoje: 'Hoje', ultimos7: 'Últimos 7 dias', respondendo: 'AssistONE está respondendo…', respondendo_curto: 'respondendo…', aguarde: 'Aguarde a resposta…', demorando: 'Está demorando um pouco mais… só mais um instante.', demorou: 'Não consegui responder a tempo. Tente de novo em instantes.',
+                      outra: 'Escreva outra pergunta', nota: 'Não escreva senha, PIN nem dados de cartão.', isso_responde: 'Isso responde? É só tocar em Sim ou Não.', sim: 'Sim', nao: 'Não',
+                      obrigado: 'Obrigado! 👍', pena: 'Que pena. Quer tentar de outro jeito?', reformular: 'Perguntar de outro jeito', chamado: 'Abrir um chamado' },
           aria: { fechar: 'Fechar', enviar: 'Enviar pergunta', enviar_aguarde: 'Enviar pergunta (aguarde)', voltar_menu: 'Voltar ao menu', abrir_personagem: 'AssistONE' },
           historico: { title: 'Conversas', showing: 'Mostrando os últimos 7 dias.', delall: 'Apagar tudo', delone: 'Apagar esta conversa', only: 'Só você vê estas conversas.',
                        q1: 'Apagar esta conversa?', qall: 'Apagar todas as conversas?', p1: 'Ela some da sua lista dos últimos 7 dias. Isso não dá para desfazer.',
@@ -163,8 +165,9 @@
                        ask: 'Perguntar ao assistente', grupo_hoje: 'Hoje', grupo_ontem: 'Ontem' } },
     en: { menu: { tag_ia: 'AI', perguntar: 'Ask the assistant', comecar: 'Get started', tour: 'Quick tour', procurar: 'Find something',
                   ajuda_tela: 'Help with this screen', agora_nao: 'Not now', desligar: 'Turn off AssistONE', voce_esta_em: 'You are on', me_mostra: 'Show me where it is', nao_achei: 'I could not find that place right now. It may be on another screen or hidden.' },
-          conversa: { titulo: 'AssistONE', hoje: 'Today', ultimos7: 'Last 7 days', respondendo: 'AssistONE is answering…', respondendo_curto: 'answering…', aguarde: 'Wait for the answer…',
-                      outra: 'Write another question', nota: 'Do not type a password, PIN or card details.', isso_responde: 'Does this answer it?', sim: 'Yes', nao: 'No' },
+          conversa: { titulo: 'AssistONE', hoje: 'Today', ultimos7: 'Last 7 days', respondendo: 'AssistONE is answering…', respondendo_curto: 'answering…', aguarde: 'Wait for the answer…', demorando: 'This is taking a bit longer… just a moment more.', demorou: 'I could not answer in time. Please try again in a moment.',
+                      outra: 'Write another question', nota: 'Do not type a password, PIN or card details.', isso_responde: 'Does this answer it? Just tap Yes or No.', sim: 'Yes', nao: 'No',
+                      obrigado: 'Thank you! 👍', pena: 'Sorry about that. Want to try another way?', reformular: 'Ask another way', chamado: 'Open a ticket' },
           aria: { fechar: 'Close', enviar: 'Send question', enviar_aguarde: 'Send question (wait)', voltar_menu: 'Back to the menu', abrir_personagem: 'AssistONE' },
           historico: { title: 'Conversations', showing: 'Showing the last 7 days.', delall: 'Delete all', delone: 'Delete this conversation', only: 'Only you can see these conversations.',
                        q1: 'Delete this conversation?', qall: 'Delete all conversations?', p1: 'It disappears from your last 7 days list. This cannot be undone.',
@@ -173,8 +176,9 @@
                        ask: 'Ask the assistant', grupo_hoje: 'Today', grupo_ontem: 'Yesterday' } },
     es: { menu: { tag_ia: 'IA', perguntar: 'Preguntar al asistente', comecar: 'Empezar', tour: 'Recorrido rápido', procurar: 'Buscar algo',
                   ajuda_tela: 'Ayuda de esta pantalla', agora_nao: 'Ahora no', desligar: 'Apagar AssistONE', voce_esta_em: 'Estás en', me_mostra: 'Muéstrame dónde está', nao_achei: 'No pude encontrar ese lugar ahora. Puede estar en otra pantalla u oculto.' },
-          conversa: { titulo: 'AssistONE', hoje: 'Hoy', ultimos7: 'Últimos 7 días', respondendo: 'AssistONE está respondiendo…', respondendo_curto: 'respondiendo…', aguarde: 'Espera la respuesta…',
-                      outra: 'Escribe otra pregunta', nota: 'No escribas contraseña, PIN ni datos de tarjeta.', isso_responde: '¿Esto responde tu pregunta?', sim: 'Sí', nao: 'No' },
+          conversa: { titulo: 'AssistONE', hoje: 'Hoy', ultimos7: 'Últimos 7 días', respondendo: 'AssistONE está respondiendo…', respondendo_curto: 'respondiendo…', aguarde: 'Espera la respuesta…', demorando: 'Está tardando un poco más… solo un momento.', demorou: 'No pude responder a tiempo. Inténtalo de nuevo en un momento.',
+                      outra: 'Escribe otra pregunta', nota: 'No escribas contraseña, PIN ni datos de tarjeta.', isso_responde: '¿Esto responde tu pregunta? Solo toca Sí o No.', sim: 'Sí', nao: 'No',
+                      obrigado: '¡Gracias! 👍', pena: 'Vaya, lo siento. ¿Quieres intentarlo de otra forma?', reformular: 'Preguntar de otra forma', chamado: 'Abrir una incidencia' },
           aria: { fechar: 'Cerrar', enviar: 'Enviar pregunta', enviar_aguarde: 'Enviar pregunta (espera)', voltar_menu: 'Volver al menú', abrir_personagem: 'AssistONE' },
           historico: { title: 'Conversaciones', showing: 'Mostrando los últimos 7 días.', delall: 'Borrar todo', delone: 'Borrar esta conversación', only: 'Solo tú ves estas conversaciones.',
                        q1: '¿Borrar esta conversación?', qall: '¿Borrar todas las conversaciones?', p1: 'Desaparece de tu lista de los últimos 7 días. No se puede deshacer.',
@@ -408,6 +412,9 @@
        v.conversa({ titulo, sub, exemplo,
                     enviar:   function (texto) → Promise<{ id, resposta } | { erro: 'texto para a pessoa' }>,
                     avaliar:  function (id, util) → Promise (opcional; "Isso responde?" Sim = true, Não = false),
+                    avisoMs, prazoMs (opcionais, 1.2.5: 15000 e 30000; aos 15 s "está demorando", aos 30 s erro),
+                    chamado:  function ({ id, pergunta, resposta }) (opcional, 1.2.4: só quando o app tiver chamado DE VERDADE;
+                              sem ela, o "Não" não oferece chamado),
                     carregar: function () → Promise<[{ id, pergunta, resposta, util, criado_em }]> (opcional: as dos últimos 7 dias) })
        Fases: escrevendo → enviou (três pontinhos, "AssistONE está respondendo…" para o leitor de tela, a caixa fica cinza,
        o brilho do personagem acende) → respondeu ("Isso responde?" Sim e Não, só isso). O aviso do cadeado fica fixo.
@@ -471,8 +478,10 @@
         if (dd !== ultimoDia) { h += '<div class="aov-dia">' + esc(rotuloDia(dd)) + '</div>'; ultimoDia = dd; }
         h += '<div class="aov-eu">' + textoEmLinhas(i.pergunta) + '</div>';
         if (i.estado === 'esperando') {
-          h += '<div class="aov-espera"><div class="aov-bot" role="status" aria-live="polite"><span class="ao-sr">' + esc(x.conversa.respondendo) + '</span>' +
-               '<span class="aov-dots" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="aov-lblt" aria-hidden="true">' + esc(x.conversa.respondendo) + '</div></div>';
+          /* 1.2.5 (dono, 11/Dez): os três pontinhos piscam o tempo todo; aos 15 s entra "Está demorando um pouco mais…" */
+          var rotEspera = i.lento ? x.conversa.demorando : x.conversa.respondendo;
+          h += '<div class="aov-espera"><div class="aov-bot" role="status" aria-live="polite"><span class="ao-sr">' + esc(rotEspera) + '</span>' +
+               '<span class="aov-dots" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="aov-lblt' + (i.lento ? ' aov-lento' : '') + '" aria-hidden="true">' + esc(rotEspera) + '</div></div>';
         } else if (i.erro) {
           h += '<div class="aov-bot aov-bot-erro" role="status">' + textoEmLinhas(i.erro) + '</div>';
         } else {
@@ -480,9 +489,20 @@
           if (i.lugar) h += '<button type="button" class="aov-chip aov-mostra" data-lugar="' + esc(i.lugar.id) + '">' + icone('screen', 20) + esc(x.menu.me_mostra) + '</button>' +
             (i.naoAchou ? '<div class="aov-lblt" role="status">' + esc(x.menu.nao_achei) + '</div>' : '');
           if (i === ultimaRespondida && conv.op.avaliar) {
-            h += '<div class="aov-lblt" id="' + painel.id + '-ir">' + esc(x.conversa.isso_responde) + '</div><div class="aov-q2" role="group" aria-labelledby="' + painel.id + '-ir">' +
-              '<button type="button" class="aov-chip2" data-util="1" aria-pressed="' + (i.util === true) + '">' + esc(x.conversa.sim) + '</button>' +
-              '<button type="button" class="aov-chip2" data-util="0" aria-pressed="' + (i.util === false) + '">' + esc(x.conversa.nao) + '</button></div>';
+            /* 1.2.4 (dono, 06/Dez): a escolha fica cheia (dourado sólido, com ✓) e a outra apagada; avaliar é só tocar (não usa a setinha) */
+            var esc2 = i.util === true || i.util === false;
+            h += '<div class="aov-lblt" id="' + painel.id + '-ir">' + esc(x.conversa.isso_responde) + '</div><div class="aov-q2' + (esc2 ? ' aov-escolhido' : '') + '" role="group" aria-labelledby="' + painel.id + '-ir">' +
+              '<button type="button" class="aov-chip2" data-util="1" aria-pressed="' + (i.util === true) + '">' + (i.util === true ? icone('check', 18) : '') + esc(x.conversa.sim) + '</button>' +
+              '<button type="button" class="aov-chip2" data-util="0" aria-pressed="' + (i.util === false) + '">' + (i.util === false ? icone('check', 18) : '') + esc(x.conversa.nao) + '</button></div>';
+            if (i.util === true) h += '<div class="aov-bot aov-bot-depois">' + esc(x.conversa.obrigado) + '</div>';
+            if (i.util === false) {
+              var itensMenu = (op.itens && op.itens()) || {};
+              h += '<div class="aov-bot aov-bot-depois">' + esc(x.conversa.pena) + '</div><div class="aov-q2 aov-depois">' +
+                '<button type="button" class="aov-chip aov-reformular">' + icone('sparkle', 18) + esc(x.conversa.reformular) + '</button>' +
+                (itensMenu.procurar === false ? '' : '<button type="button" class="aov-chip" data-aov="procurar">' + icone('search', 18) + esc(x.menu.procurar) + '</button>') +
+                (typeof conv.op.chamado === 'function' ? '<button type="button" class="aov-chip aov-chamado">' + icone('doc', 18) + esc(x.conversa.chamado) + '</button>' : '') +
+                '</div>';
+            }
           }
         }
       });
@@ -503,7 +523,16 @@
       var item = { pergunta: txt, quando: new Date().toISOString(), estado: 'esperando' }, op2 = conv.op;
       fio.push(item); ta.value = ''; ajustarAltura(ta);
       desenharConversa();
+      /* 1.2.5 (dono, 11/Dez): 15 s → aviso de que está demorando; 30 s → erro, e a caixa volta. A resposta que chegar depois
+         disso não aparece nesta visita (fica guardada no servidor e volta na lista dos últimos 7 dias). */
+      var AVISO = op2.avisoMs || 15000, PRAZO = op2.prazoMs || 30000, encerrado = false;
+      var tAviso = setTimeout(function () { if (item.estado === 'esperando') { item.lento = true; desenharConversa(); } }, AVISO);
+      var tPrazo = setTimeout(function () {
+        if (item.estado !== 'esperando') return;
+        encerrado = true; item.erro = t().conversa.demorou; fim();
+      }, PRAZO);
       var fim = function () {
+        clearTimeout(tAviso); clearTimeout(tPrazo);
         item.estado = 'respondida';
         if (!global.document.contains(painel)) return;
         casa.classList.toggle('aov-pensando', esperando());
@@ -511,9 +540,10 @@
         var t2 = conv && conv.no.querySelector('.aov-ta'); if (t2 && vista === 'conversa') try { t2.focus({ preventScroll: true }); } catch (e) {}
       };
       Promise.resolve().then(function () { return op2.enviar(txt); }).then(function (r) {
+        if (encerrado) return;
         r = r || {};
         if (r.erro) item.erro = String(r.erro); else { item.id = r.id; item.resposta = r.resposta; item.lugar = escolherLugar(item.pergunta, r.resposta, lugares(), lingua(), telaAgora()); }
-      }, function (e) { item.erro = (op2.erroPadrao && op2.erroPadrao(e)) || (e && e.message) || '…'; }).then(fim);
+      }, function (e) { if (!encerrado) item.erro = (op2.erroPadrao && op2.erroPadrao(e)) || (e && e.message) || '…'; }).then(function () { if (!encerrado) fim(); });
     }
     function ajustarAltura(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 132) + 'px'; }
 
@@ -521,7 +551,7 @@
       c = c || {};
       var x = t();
       var no = d.createElement('div'); no.className = 'aov-conv';
-      no.innerHTML = '<div class="aov-msgs"></div>' +
+      no.innerHTML = '<div class="aov-msgs"></div><div class="ao-sr aov-aviso-voz" role="status" aria-live="polite"></div>' +
         '<div class="aov-comp"><div class="aov-comp-l"><textarea class="aov-ta" rows="1" maxlength="2000" aria-label="' + esc(c.titulo || x.menu.perguntar) + '"></textarea>' +
         '<button type="button" class="aov-send">' + icone('send') + '</button></div>' +
         '<div class="aov-nota">' + icone('lock', 18) + '<span>' + esc(x.conversa.nota) + '</span></div></div>';
@@ -542,11 +572,23 @@
           mostrarLugar(it && it.lugar).then(function (ok) { if (ok === 'ficou') { bm.disabled = false; return; } if (it) it.naoAchou = !ok; if (!ok) { desenharConversa(); } });
           return;
         }
-        var b = ev.target.closest('.aov-chip2'); if (!b) return;
         var ult = fio[fio.length - 1], alvo = ult && ult.estado === 'respondida' && !ult.erro && ult.id != null ? ult : null;
+        /* 1.2.4: os próximos passos depois do "Não" */
+        if (ev.target.closest('.aov-reformular')) {
+          var ta2 = no.querySelector('.aov-ta');
+          if (alvo && !ta2.value) { ta2.value = alvo.pergunta; ajustarAltura(ta2); }
+          try { ta2.focus(); ta2.setSelectionRange(ta2.value.length, ta2.value.length); } catch (e) {}
+          return;
+        }
+        if (ev.target.closest('.aov-chamado')) {
+          if (alvo && typeof c.chamado === 'function') try { c.chamado({ id: alvo.id, pergunta: alvo.pergunta, resposta: tirarMarcas(alvo.resposta) }); } catch (e) {}
+          return;
+        }
+        var b = ev.target.closest('.aov-chip2'); if (!b) return;
         if (!alvo) return;
         alvo.util = b.getAttribute('data-util') === '1';
         desenharConversa();
+        var voz = no.querySelector('.aov-aviso-voz'); if (voz) voz.textContent = alvo.util ? t().conversa.obrigado : t().conversa.pena;
         if (c.avaliar) Promise.resolve().then(function () { return c.avaliar(alvo.id, alvo.util); }).catch(function () {});
         var f = no.querySelector('.aov-chip2[aria-pressed="true"]'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
       });
@@ -649,5 +691,5 @@
     };
   }
 
-  global.AssistOneVisual = { VERSAO: '1.2.3', montar: montar, TEXTOS: TX, icone: icone, destacar: destacar };
+  global.AssistOneVisual = { VERSAO: '1.2.5', montar: montar, TEXTOS: TX, icone: icone, destacar: destacar };
 })(window);

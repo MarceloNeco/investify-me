@@ -1,5 +1,5 @@
 /* =====================================================================
-   modulos/assist-hermes.js — "💬 Perguntar ao assistente" no AssistONE            1.1.1 · 26/Nov/2026 (3.113)
+   modulos/assist-hermes.js — "💬 Perguntar ao assistente" no AssistONE            1.1.2 · 11/Dez/2026 (3.156)
    ---------------------------------------------------------------------
    PILOTO da IA da plataforma no AssistONE (só o MoneyTRIO, só quem está logado na nuvem).
    Como funciona: a pergunta (com o nome da tela onde a pessoa está) vai para a fila assist_perguntas no Supabase
@@ -63,7 +63,7 @@
     return t('Não consegui enviar a pergunta. Tente de novo.', 'I could not send the question. Try again.');
   }
 
-  /* 1.1.0 (3.111): manda a pergunta e espera a resposta (a cada 2 s, até 75 s). Continua esperando mesmo com o painel
+  /* 1.1.0 (3.111): manda a pergunta e espera a resposta (a cada 2 s, até 30 s; era 75 s até a 1.1.1). Continua esperando mesmo com o painel
      fechado: a resposta fica na conversa para quando a pessoa abrir de novo. */
   async function perguntar(txt) {
     var n = nuvem();
@@ -71,7 +71,7 @@
     try {
       var r = await n.perguntar(nomeTela(), txt, L());
       if (!r || !r.ok) return { erro: motivo(r) };
-      var fim = Date.now() + 75000;
+      var fim = Date.now() + 30000;   /* 1.1.2 (3.156, pedido da ASSISTONE): 30 s, igual ao prazo do visual 1.2.5 */
       while (Date.now() < fim) {
         await espera(2000);
         var s = await n.resposta(r.id);

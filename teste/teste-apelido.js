@@ -39,6 +39,9 @@ const LOCAL = { v: 1, config: { fitaLigada: false }, posicoes: [], gastos, recor
     await ctx.route('**/*', (r) => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
     await ctx.addInitScript((t) => { if (!sessionStorage.getItem('s')) { localStorage.setItem('investifyme.dados.v1', t); localStorage.setItem('moneytrio.soNesteAparelho', '1'); localStorage.setItem('moneytrio.tutorial.v1', 'visto'); sessionStorage.setItem('s', '1'); } }, JSON.stringify(LOCAL));
     const p = await ctx.newPage(); p.erros = []; p.on('pageerror', (e) => p.erros.push(String(e))); p.on('dialog', (x) => x.accept());
+    /* 3.156: o "hoje" da página fica no dia 20 do mês dos dados. Os lançamentos do teste são dos dias 12 e 13 do mês corrente;
+       do dia 1 ao 12 eles eram futuros, a lista não os mostrava e o teste falhava (visto em 01/Dez e 11/Dez/2026). */
+    await p.clock.setFixedTime(new Date(d + '20T12:00:00'));
     await p.goto(BASE + '/'); await p.waitForFunction(() => typeof Store !== 'undefined' && Store.estado && typeof Apelido !== 'undefined');
     await p.evaluate(() => { I18n.atual = 'pt'; Assist.marcarTutorial(); ST.config.assistOne = false; AssistOne.aplicar(); abrirApp('budget'); irPara('b-lanc'); render(); });
     const apelidar = async (id, nome) => { await p.evaluate((i) => abrirLancamento(i), id); await p.waitForTimeout(120); await p.fill('#glApelido', nome); await p.click('[data-acao="gl-salvar"]'); await p.waitForTimeout(150); };
