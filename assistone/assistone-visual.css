@@ -1,5 +1,5 @@
 /* =====================================================================
-   assistone-visual.css — o visual novo do AssistONE (personagem + painel)      1.2.3 · 29/Nov/2026
+   assistone-visual.css — o visual novo do AssistONE (personagem + painel)      1.2.5 · 11/Dez/2026
    MASTER no repositório privado MarceloNeco/assist-one (balao/visual/). Nos apps, a pasta
    assistone/ é uma CÓPIA IDÊNTICA: nunca editar a cópia; mudar aqui, testar e copiar.
    Desenho aprovado pelo dono (Claude Design, 26/Nov/2026): docs/desenho-pacote/ESPECIFICACAO.md.
@@ -411,9 +411,14 @@
 .aov-dots i:nth-child(3){animation-delay:.36s}
 @keyframes aovDot{0%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-4px);opacity:1}}
 .aov-lblt{font-size:12.5px;color:var(--ao-mu);padding-left:4px;align-self:flex-start}
+.aov-lblt.aov-lento{color:var(--ao-goldtx);font-weight:600}
 .aov-q2{display:flex;gap:8px;align-self:flex-start;flex-wrap:wrap;margin-top:-4px}
-.aov-painel .aov-chip2{height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--ao-goldl);font-size:14px;font-weight:700;color:var(--ao-tx)}
-.aov-painel .aov-chip2[aria-pressed="true"]{background:var(--ao-goldt);border-color:var(--ao-gold)}
+.aov-painel .aov-chip2{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--ao-goldl);font-size:14px;font-weight:700;color:var(--ao-tx)}
+/* 1.2.4 (dono, 06/Dez): a escolha cheia (dourado sólido, com ✓) e a outra apagada; a outra continua tocável para trocar */
+.aov-painel .aov-chip2[aria-pressed="true"]{background:var(--ao-btn);border-color:var(--ao-btn);color:var(--ao-btntx)}
+.aov-painel .aov-escolhido .aov-chip2[aria-pressed="false"]{opacity:.5}
+.aov-bot-depois{margin-top:2px}
+.aov-depois{margin-top:-4px}
 .aov-painel .aov-chip2:focus-visible{outline-offset:2px}
 .aov-comp{padding:10px 14px 14px;border-top:1px solid var(--ao-line);display:flex;flex-direction:column;gap:8px;flex:none;background:var(--ao-sheet)}
 .aov-comp-l{display:flex;gap:10px;align-items:flex-end}

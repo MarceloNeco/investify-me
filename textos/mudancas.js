@@ -1,11 +1,14 @@
 /* =====================================================================
-   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.155 · 30/Nov/2026
+   textos/mudancas.js — a versão do app e o histórico de mudanças ("O que há de novo")   3.156 · 11/Dez/2026
    ---------------------------------------------------------------------
    A versão é escrita à mão a cada entrega, no topo da lista (VERSAO = MUDANCAS[0].v no index.html).
    Saiu do index.html na 3.48 (arrumação interna). Textos em PT; o inglês vai em textos/frases-en.js.
    Carregado ANTES do código do app (é uma const global). Troque o ?v= no index.html e no sw.js a cada versão.
    ===================================================================== */
 const MUDANCAS = [
+  {v:'3.156', d:'2026-12-11', t:'AssistONE: aviso quando a resposta demora', itens:[
+    '💬 O assistente avisa quando a resposta está demorando e não deixa você esperando mais de 30 segundos.'
+  ]},
   {v:'3.155', d:'2026-11-30', t:'Custos em 3 abas e "Sincronizar com o banco agora"', itens:[
     '📌 "Contas fixas" voltou a se chamar Custos e ganhou 3 abas: Gestão de gastos, Gastos planejados e Detalhamento. Viagens, Carro e Material escolar saíram do menu e moram dentro de Custos (um link ou atalho antigo leva ao lugar novo).',
     '🗂 Gestão de gastos: os dois cartões do topo continuam; Por categoria mostra cada grupo com o que tem dentro, a média de 12 meses e o que está "a confirmar" (nunca some); Vencimentos junta "Este mês" e "Próximos 45 dias", por semana, com os filtros Só pendentes, Categoria e Conta; o saldo previsto ficou uma linha por conta, e o gráfico abre ao tocar.',

@@ -1,5 +1,5 @@
 /* =====================================================================
-   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.155 · 30/Nov/2026
+   textos/frases-es.js — as frases inteiras em espanhol (da Espanha) para o Verter (3.89)   3.156 · 11/Dez/2026
    ---------------------------------------------------------------------
    Mesmo esquema do textos/frases-en.js: a chave é a frase em português, o valor é a frase em espanhol. O que não estiver
    aqui aparece em INGLÊS (FRASES_EN). O espanhol ainda é ESCONDIDO: só o interruptor de teste ?lang=es liga, e ele
@@ -332,6 +332,9 @@ const FRASES_ES = {
   'minutos':'minutos',
   'hora':'hora',
   'horas':'horas',
+  /* 3.156 Novidades (rascunho, revisar) */
+  'AssistONE: aviso quando a resposta demora':'AssistONE: aviso cuando la respuesta tarda',
+  '💬 O assistente avisa quando a resposta está demorando e não deixa você esperando mais de 30 segundos.':'💬 El asistente te avisa cuando la respuesta está tardando y no te deja esperando más de 30 segundos.',
   /* 3.155 Novidades (rascunho, revisar) */
   'Nenhum custo ainda':'Ningún gasto todavía',
   'Custos em 3 abas e "Sincronizar com o banco agora"':'Gastos en 3 pestañas y "Sincronizar con el banco ahora"',
