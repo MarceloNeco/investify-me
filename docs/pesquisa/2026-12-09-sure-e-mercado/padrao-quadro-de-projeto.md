@@ -152,9 +152,9 @@ QUANDO O QUADRO É OBRIGATÓRIO
      vitrine é corrigida.
 
 11. O QUE MUDA DE APP PARA APP
-   Só o conteúdo e a quantidade de páginas com letra. A ordem, os números, a página 0, o índice, a legenda, o formato das
-   páginas de tabela, a regra dos nomes dos ids e a galeria de telas são iguais. O que não se aplica ao app
-   hoje aparece como "não aplicável hoje", com o motivo em uma linha.
+   Só o conteúdo e a quantidade de páginas com letra. A ordem, os números, a página 0, o índice, a legenda,
+   o formato das páginas de tabela, a regra dos nomes dos ids e a galeria de telas são iguais. O que não se
+   aplica ao app hoje aparece como "não aplicável hoje", com o motivo em uma linha.
 
 12. ESTÁ PRONTO QUANDO
    [ ] o menu está na ordem 0, 1, 2, 3 e as filhas em ordem de letra
