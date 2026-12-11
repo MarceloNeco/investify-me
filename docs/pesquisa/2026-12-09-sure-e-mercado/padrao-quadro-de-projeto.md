@@ -1,16 +1,18 @@
-# Padrão "Quadro de projeto" · versão 2 (rascunho para virar diretriz)
+# Padrão "Quadro de projeto" · versão 3 (rascunho para virar diretriz)
 
 Origem: o quadro do MoneyTRIO novo (11/Dez/2026). O dono gostou da estrutura e decidiu que ela vira padrão.
 Versão 2 (11/Dez/2026): junta a revisão do GuardiONE (Ponte, 11/Dez: 5 pontos e 2 ajustes) e vem com o pedido
 para CRIAR o quadro, porque a versão 1, sozinha, só gerou pareceres.
+Versão 3 (11/Dez/2026): junta os três acréscimos da conversa de Diretrizes (RootifyONE): a página 0 "Para que
+serve", quando o quadro é obrigatório, e nenhum dado de hoje some sem destino.
 Nada aqui muda a diretriz master: quem escreve a diretriz é a conversa de diretrizes.
-A versão 1 e o pedido específico do LinkONE estão no histórico deste arquivo (commit 6ed2e2b).
+A versão 1 e o pedido específico do LinkONE estão no histórico deste arquivo (commit 6ed2e2b); a versão 2, no commit 8029f66.
 
 Um texto só, para colar na conversa de cada app:
 
 ```text
 PEDIDO: CRIE O QUADRO DE PROJETO DESTE APP
-(padrão SolverONE "Quadro de projeto", versão 2, 11/Dez/2026)
+(padrão SolverONE "Quadro de projeto", versão 3, 11/Dez/2026)
 
 Isto é um pedido para FAZER, não para opinar. Quero o quadro de projeto do app desta conversa, criado agora,
 seguindo o padrão que está logo abaixo. Se você tiver sugestão para o padrão, escreva na Ponte para a conversa
@@ -18,7 +20,8 @@ de Diretrizes e crie o quadro assim mesmo.
 
 O QUE ENTREGAR
 1. O quadro (no Claude: artefato do tipo Quadro/Whiteboard, com páginas), com:
-   1 · Esquema de dados (índice + páginas com letra), 2 · Fluxo de dados, 3 · Telas (protótipo).
+   0 · Para que serve, 1 · Esquema de dados (índice + páginas com letra), 2 · Fluxo de dados,
+   3 · Telas (protótipo).
 2. A fonte do quadro na pasta docs/quadro-de-projeto/ do repositório do app (um arquivo por página, com os
    mesmos nomes), numa branch sua. É só documento.
 3. No fim, uma resposta curta: o link do quadro, o que há em cada página, o que ficou faltando e as perguntas
@@ -29,8 +32,8 @@ COMO FAZER
 - Use os nomes reais do que existe. Não invente tabela, campo nem tela.
 - Se o app já existe e não há mudança grande em estudo, o quadro retrata o app de hoje: a coluna "Situação"
   fica "fica como está", e o que você achar errado entra como proposta sua, marcada como proposta.
-- App grande: entregue nesta ordem e diga no índice o que falta: índice, mapa das chaves, páginas das tabelas
-  principais, fluxo, telas. A primeira entrega sai nesta conversa, não em promessa.
+- App grande: entregue nesta ordem e diga no índice o que falta: página 0, índice, mapa das chaves, páginas das
+  tabelas principais, fluxo, telas. A primeira entrega sai nesta conversa, não em promessa.
 - Em Telas (protótipo), liste o protótipo principal e TODOS os pedaços de validação que já existem.
 - Meu "pode" neste pedido vale para duas coisas: criar o quadro e gravar a pasta docs/quadro-de-projeto/ numa
   branch (sem juntar na main antes de falar comigo). Fora isso é só leitura: não mude código, banco nem nada
@@ -43,22 +46,31 @@ Exemplo pronto (se você conseguir abrir): o quadro do MoneyTRIO,
 https://claude.ai/artifact/U3MJZpYxZ2jQkirE3Qecg2
 
 ======================================================================================================
-PADRÃO "QUADRO DE PROJETO" DA SOLVERONE · versão 2 (11/Dez/2026)
+PADRÃO "QUADRO DE PROJETO" DA SOLVERONE · versão 3 (11/Dez/2026)
 
 PARA QUE SERVE
 Um lugar só, que uma pessoa consegue navegar (o dono não é desenvolvedor), onde se decide um app novo ou uma
 mudança grande ANTES de construir, e onde se enxerga um app que já existe. O dono revisa, comenta e aprova ali.
 
+QUANDO O QUADRO É OBRIGATÓRIO
+   - App novo.
+   - Mudança que cria ou muda várias tabelas, ou um fluxo inteiro.
+   - Quando o dono pede o quadro de um app que já existe.
+   Mudança pequena não passa pelo quadro: vai direto para a ficha em docs/specs.
+
 1. A ORDEM DO TRABALHO (sempre a mesma)
-   1 · Esquema de dados  →  2 · Fluxo de dados  →  3 · Telas (protótipo)  →  4 · Construir
-   - Não se começa pelo fim: primeiro o que o app guarda, depois o caminho do dado, depois as telas.
+   0 · Para que serve  →  1 · Esquema de dados  →  2 · Fluxo de dados  →  3 · Telas (protótipo)  →  4 · Construir
+   - Não se começa pelo fim: primeiro para que o app serve, depois o que ele guarda, depois o caminho do dado,
+     depois as telas.
    - Só se constrói depois da revisão (item 9) e do "pode" do dono.
    - O menu de páginas e a numeração seguem essa ordem.
-   - No alto do índice há uma faixa com os quatro passos e a marca "estamos aqui" no passo atual.
+   - No alto do índice há uma faixa com os passos e a marca "estamos aqui" no passo atual.
 
 2. AS PÁGINAS
    Páginas de topo (com número):
-     1 · Esquema de dados: índice (comece por aqui)
+     0 · Para que serve (curta, antes do esquema): para que o app serve, para quem, o que ele precisa fazer
+         e o que fica de fora
+     1 · Esquema de dados: índice
      2 · Fluxo de dados (depois do esquema)
      3 · Telas (protótipo)
    Páginas filhas do esquema (com letra, nesta ordem):
@@ -76,7 +88,7 @@ mudança grande ANTES de construir, e onde se enxerga um app que já existe. O d
    - Título e um parágrafo: o que é o quadro e em que pé está (quantas tabelas, quantas perguntas em aberto,
      se já foi revisado, o que já tem o "pode" do dono).
    - Legenda das cores.
-   - Um cartão por página, com uma linha dizendo o que há nela.
+   - Um cartão por página, a começar pela página 0, com uma linha dizendo o que há nela.
    - Lista de todas as tabelas de A a Z, com a página onde cada uma está.
    - Toda página tem, no alto, o link de volta "← Índice".
 
@@ -89,6 +101,7 @@ mudança grande ANTES de construir, e onde se enxerga um app que já existe. O d
        Campo | O que guarda | Dado de pessoa? (sim/não) | Como é hoje (fato, com o nome no código) | Situação (proposta)
    - No máximo 4 cores, sempre com o texto escrito junto (nunca só a cor) e com legenda:
        fica como está · hoje em mais de um lugar: vira um só · falta hoje, ou está escondido no código · sai
+   - Campo ou tabela marcado "sai" ou "vira um só" diz para onde vai o dado que as pessoas já têm ali.
    - No fim, "Perguntas em aberto": numeradas, cada uma com "como é hoje × o que proponho" e a recomendação.
      O dono decide; pergunta só o que for decisão dele.
 
@@ -121,6 +134,7 @@ mudança grande ANTES de construir, e onde se enxerga um app que já existe. O d
    - Português simples, frases inteiras, sem sigla nem "código cifrado". Explicar pelo que aparece na tela.
    - Separar FATO (como é hoje) de PROPOSTA. Tudo é proposta até o dono aprovar.
    - Nenhuma função atual pode sumir sem estar escrito para onde foi.
+   - Nenhum dado de hoje some sem estar escrito para onde vai.
    - Só dados fictícios nos exemplos. Nenhuma senha, chave ou token, em lugar nenhum.
    - Nunca reconstruir o quadro do zero: mudar só o que mudou e dizer ao dono o que mudou e em qual página.
    - O dono comenta no próprio quadro; cada comentário é respondido ali.
@@ -138,18 +152,20 @@ mudança grande ANTES de construir, e onde se enxerga um app que já existe. O d
      vitrine é corrigida.
 
 11. O QUE MUDA DE APP PARA APP
-   Só o conteúdo e a quantidade de páginas com letra. A ordem, os números, o índice, a legenda, o formato das
+   Só o conteúdo e a quantidade de páginas com letra. A ordem, os números, a página 0, o índice, a legenda, o formato das
    páginas de tabela, a regra dos nomes dos ids e a galeria de telas são iguais. O que não se aplica ao app
    hoje aparece como "não aplicável hoje", com o motivo em uma linha.
 
 12. ESTÁ PRONTO QUANDO
-   [ ] o menu está na ordem 1, 2, 3 e as filhas em ordem de letra
+   [ ] o menu está na ordem 0, 1, 2, 3 e as filhas em ordem de letra
+   [ ] a página 0 diz para que o app serve, para quem, o que precisa fazer e o que fica de fora
    [ ] o índice tem a faixa da ordem, a legenda, um cartão por página e a lista de A a Z
    [ ] toda página tem o link de volta e cabe numa tela
    [ ] nenhum campo chama só "id"
    [ ] toda tabela diz o tamanho (hoje e em 3 anos) e quem pode ver e mudar
    [ ] todo campo diz se é dado de pessoa
    [ ] toda tabela separa "como é hoje" de "proposta", e toda cor tem o texto junto
+   [ ] nenhum dado de hoje some sem destino escrito
    [ ] toda pergunta em aberto tem recomendação
    [ ] o fluxo diz, para cada tela, o que busca, com qual filtro e o máximo de linhas
    [ ] a página 3 lista o protótipo principal e todos os pedaços em validação, com situação e data
