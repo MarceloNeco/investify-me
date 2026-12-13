@@ -142,3 +142,26 @@ Vai nascer também uma teia de integrações entre os apps, o RootifyONE, o Arch
   "Dar uma opinião" e "Abrir um chamado" ficam fora do balão até existirem de verdade. Detalhe na diretriz geral do
   `rootify-one`, seção "AssistONE", bloco "O pacote do AssistONE".
 - **Neste repositório (MoneyTRIO)** são da ASSISTONE: o objeto `AssistOne` do `index.html`, `modulos/assist-hermes.js`, a pasta `assistone/` e o `assistone.js`. Antes de mexer no balão, no tour ou no "Perguntar", pedir na Ponte.
+
+## Contrato primeiro, teste antes do código (regra da plataforma; dono, 13/Dez/2026)
+
+Vale para todo código novo deste repositório. A fonte é o documento **`02-METODO-CONTRATO-PRIMEIRO`** (Drive
+"0-Orchestration", ao lado da `01-PONTE-GERAL`); aqui fica só o resumo. Se os dois diferirem, vale o documento.
+
+1. **Fonte única.** Antes de codificar existe UMA especificação verificável: critérios de aceite escritos e, quando há
+   protótipo ou desenho aprovado, o "contrato" tirado dele por script (controles com papel e nome, textos, estilos-chave, o
+   que cada clique faz). Só muda com o "aprovado" do dono.
+2. **Teste antes do código.** Para cada critério, primeiro o teste automático, que entra VERMELHO num commit próprio. Só
+   depois o código, até ficar verde. Não vale escrever o código e depois um teste que confere o que se escreveu.
+3. **Comportamento na língua do dono.** Cada critério no formato "Dado … Quando … Então …". Cada botão novo tem teste de
+   que existe, tem o nome certo em PT, EN e ES e FAZ alguma coisa ao clicar.
+4. **Testar o teste.** O teste passa contra a referência (zero falhas) e reprova um caso errado de propósito. Falha contra
+   a referência é defeito do teste, consertado antes de olhar o app.
+5. **Portão.** Só conta pronto com os testes verdes, rodados na conversa antes do pull request, com o resultado no corpo
+   do pull request. Se a realidade mudou, corrige-se primeiro a especificação.
+6. **Sem reauditoria por IA.** O que dá para medir é medido por teste determinístico. O dono só olha o que o teste não
+   mede (beleza, fluxo, decisão).
+
+"Já seguimos" não vale sem prova. Para dizer "adotado" na Ponte são precisas as 4 provas: (1) o commit em que o teste entrou
+vermelho antes do commit do código; (2) um teste de botão que clica e confere o efeito; (3) a saída do teste contra a
+referência (zero falhas) e contra um caso errado (reprova); (4) este resumo, com o caminho do arquivo.
